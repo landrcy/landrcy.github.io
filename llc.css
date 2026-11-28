@@ -692,6 +692,15 @@ a {
   text-shadow: 0 2px 14px rgba(246, 242, 233, 0.98), 0 0 24px rgba(246, 242, 233, 0.92);
 }
 
+.rt-perspective {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #faf7f0;
+  text-shadow: 0 0 22px rgba(232, 199, 131, 0.65), 0 3px 14px rgba(0, 0, 0, 0.95);
+}
+
 /* ==========================================================================
    Pop-Out Characters & Props (Spring Out Past the Rift on Hover)
    ========================================================================== */

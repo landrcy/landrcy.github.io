@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 79;
+window.LLC_VERSION = 80;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,20 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'perspective',
+    title: 'Perspective',
+    url: 'https://landrcy.github.io/perspective/',
+    category: 'games',
+    added: '2026-11-28',
+    pixel: false,
+    seed: 2626,
+    scene: 'perspective',
+    titleStyle: 'perspective',
+    rim: '#e8c783',
+    glow: '#f2d493',
+    bg: '#141418',
+  },
   {
     id: 'ai-village',
     title: 'AI Village',

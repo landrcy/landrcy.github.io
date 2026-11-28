@@ -260,6 +260,8 @@ window.LLCRifts = (() => {
         return `<div class="rt-mimic"><span class="mimic-dot"></span>MIMIC</div>`;
       case 'aivillage':
         return `<div class="rt-aivillage">AI Village</div>`;
+      case 'perspective':
+        return `<div class="rt-perspective">Perspective</div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -1476,6 +1478,34 @@ window.LLCRifts = (() => {
         };
         drawMini(W * 0.25, H * 0.84, 1, '#c96d51', 0);
         drawMini(W * 0.64, H * 0.84, -1, '#6f8a6e', 2.2);
+        break;
+      }
+
+      case 'perspective': {
+        // Surreal minimalist 3D perspective tunnel converging onto a glowing CRT TV showing the pixel house!
+        ctx.fillStyle = '#15151a';
+        ctx.fillRect(0, 0, W, H);
+        // Converging architectural perspective frames
+        const cx = W * 0.5, cy = H * 0.52;
+        for (let i = 0; i < 6; i++) {
+          const p = ((i / 6) + (t * 0.14) % (1 / 6));
+          const fw = W * (0.18 + p * 0.95);
+          const fh = H * (0.22 + p * 0.92);
+          ctx.strokeStyle = `rgba(232, 199, 131, ${(1 - p) * 0.42})`;
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(cx - fw * 0.5, cy - fh * 0.5, fw, fh);
+        }
+        // Subtle glowing CRT TV frame at vanishing point
+        const tw = W * 0.28, th = H * 0.44;
+        ctx.fillStyle = '#0e0e11';
+        ctx.fillRect(cx - tw * 0.5 - 4, cy - th * 0.5 - 4, tw + 8, th + 8);
+        ctx.fillStyle = '#efe8d8';
+        ctx.fillRect(cx - tw * 0.5, cy - th * 0.5, tw, th * 0.78);
+        ctx.fillStyle = '#c9b492';
+        ctx.fillRect(cx - tw * 0.5, cy - th * 0.5 + th * 0.78, tw, th * 0.22);
+        // Tiny pixel door glowing open inside the TV
+        ctx.fillStyle = '#fff3d1';
+        ctx.fillRect(cx + tw * 0.22, cy - th * 0.08, tw * 0.18, th * 0.36);
         break;
       }
 
