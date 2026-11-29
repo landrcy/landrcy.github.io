@@ -268,6 +268,8 @@ window.LLCRifts = (() => {
         return `<div class="rt-sandbox"><span class="sandbox-dot"></span>PIXEL TOYBOX</div>`;
       case 'battle':
         return `<div class="rt-battle"><span class="battle-pill-dot is-blue"></span>Little Guys Battle<span class="battle-pill-dot is-red"></span></div>`;
+      case 'nexustank':
+        return `<div class="rt-nexustank"><span class="nexustank-gem"></span>NEXUS TANK</div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -1840,6 +1842,122 @@ window.LLCRifts = (() => {
         const ay2 = H * 0.82 - Math.sin(p2 * Math.PI) * 14;
         ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(ax2 + 6, ay2); ctx.lineTo(ax2 - 5, ay2); ctx.stroke();
+        break;
+      }
+
+      case 'nexustank': {
+        // Nexus Tank Remastered: moody plum-slate masonry floor, warm amber fortress perimeter walls,
+        // spinning glowing cyan Nexus crystal with Bayer-dithered aura on left, emerald pixel tank firing
+        // golden shots & cyan beams across goofy marching blobs on right!
+        ctx.fillStyle = '#181322';
+        ctx.fillRect(0, 0, W, H);
+        // Dark masonry brick grid
+        for (let row = 0; row < Math.ceil(H / 6); row++) {
+          const y = row * 6;
+          const off = (row % 2) * 6;
+          for (let col = -1; col < Math.ceil(W / 12) + 1; col++) {
+            const x = col * 12 + off;
+            ctx.fillStyle = ((row * 5 + col * 11) & 3) === 0 ? '#2b2439' : '#231d30';
+            ctx.fillRect(x + 1, y + 1, 10, 4);
+            ctx.fillStyle = '#332b44';
+            ctx.fillRect(x + 1, y + 1, 10, 1);
+          }
+        }
+        // Top & bottom warm amber fortress wall strips
+        ctx.fillStyle = '#1c1016';
+        ctx.fillRect(0, 0, W, 6);
+        ctx.fillRect(0, H - 6, W, 6);
+        for (let bx = 0; bx < W; bx += 10) {
+          ctx.fillStyle = (bx % 20 === 0) ? '#d8882c' : '#b8681c';
+          ctx.fillRect(bx + 1, 1, 8, 4);
+          ctx.fillStyle = '#f8c456';
+          ctx.fillRect(bx + 1, 1, 8, 1);
+          ctx.fillStyle = (bx % 20 === 0) ? '#985016' : '#7c3e12';
+          ctx.fillRect(bx + 1, H - 5, 8, 4);
+        }
+
+        // Upper-left: Spinning cyan Nexus crystal with crisp dithered cyan glow!
+        const nx = 22, ny = Math.floor(H * 0.34);
+        const glowR = 22 + Math.sin(t * 4.5) * 2;
+        for (let gy = Math.max(6, Math.floor(ny - glowR)); gy < Math.min(H - 6, Math.ceil(ny + glowR)); gy += 2) {
+          for (let gx = Math.max(2, Math.floor(nx - glowR)); gx < Math.min(W - 2, Math.ceil(nx + glowR)); gx += 2) {
+            const d = Math.hypot(gx - nx, gy - ny) / glowR;
+            if (d < 1) {
+              const a = (1 - d) * (1 - d);
+              if (a > (((gx + gy) & 2) ? 0.16 : 0.34)) {
+                ctx.fillStyle = a > 0.45 ? 'rgba(56, 216, 240, 0.36)' : 'rgba(56, 216, 240, 0.16)';
+                ctx.fillRect(gx, gy, 2, 2);
+              }
+            }
+          }
+        }
+        // 8-point spinning Nexus star
+        const rot = t * 1.8;
+        for (let py = -8; py <= 8; py++) {
+          for (let px = -8; px <= 8; px++) {
+            const d = Math.hypot(px, py);
+            const a = Math.atan2(py, px);
+            const r1 = 8 * (0.34 + 0.66 * Math.pow(Math.abs(Math.cos((a - rot) * 2)), 1.6));
+            const r2 = 7 * (0.30 + 0.55 * Math.pow(Math.abs(Math.cos((a + rot * 1.3 + 0.78) * 2)), 1.6));
+            if (d <= r1 || d <= r2) {
+              ctx.fillStyle = d < 2.8 ? '#ffffff' : d < 5.2 ? '#96f6ff' : '#38d8f0';
+              ctx.fillRect(nx + px, ny + py, 1, 1);
+            }
+          }
+        }
+
+        // Lower-left: Emerald normal-mapped pixel Tank firing across the courtyard!
+        const tx = 26, ty = Math.floor(H * 0.76 + Math.sin(t * 2.4) * 3);
+        ctx.fillStyle = '#12121e';
+        ctx.fillRect(tx - 7, ty - 7, 14, 14);
+        ctx.fillStyle = '#444c64';
+        ctx.fillRect(tx - 6, ty - 6, 12, 3);
+        ctx.fillRect(tx - 6, ty + 3, 12, 3);
+        ctx.fillStyle = '#248c44';
+        ctx.fillRect(tx - 5, ty - 4, 10, 8);
+        ctx.fillStyle = '#5ee078';
+        ctx.fillRect(tx - 4, ty - 3, 8, 4);
+        ctx.fillStyle = '#9aa8c4';
+        ctx.fillRect(tx + 2, ty - 1, 9, 2);
+        ctx.fillStyle = '#e6f0ff';
+        ctx.fillRect(tx + 9, ty - 1, 2, 2);
+
+        // Flying golden shots streaking underneath the title
+        for (let s = 0; s < 3; s++) {
+          const p = (t * 1.35 + s * 0.33) % 1;
+          const sx = Math.floor(tx + 13 + p * (W - tx - 38));
+          const sy = Math.floor(ty - p * 4 + Math.sin(s * 2.1) * 2);
+          ctx.fillStyle = '#22141a';
+          ctx.fillRect(sx - 2, sy - 2, 5, 5);
+          ctx.fillStyle = '#ffbe3c';
+          ctx.fillRect(sx - 1, sy - 1, 3, 3);
+          ctx.fillStyle = '#fff6c4';
+          ctx.fillRect(sx - 1, sy - 1, 1, 1);
+        }
+
+        // Right: Incoming goofy normal-mapped blobs!
+        const foes = [
+          { x: W - 26, y: H * 0.34, col: '#b83244', hi: '#f46c68' },
+          { x: W - 18, y: H * 0.62, col: '#584472', hi: '#927cb0' },
+          { x: W - 34, y: H * 0.72, col: '#d49022', hi: '#ffe078' },
+        ];
+        for (let i = 0; i < foes.length; i++) {
+          const f = foes[i];
+          const fx = Math.floor(f.x - ((t * 12 + i * 9) % 14));
+          const fy = Math.floor(f.y + Math.sin(t * 5 + i * 2) * 2);
+          ctx.fillStyle = '#181020';
+          ctx.fillRect(fx - 4, fy - 4, 9, 9);
+          ctx.fillStyle = f.col;
+          ctx.fillRect(fx - 3, fy - 3, 7, 7);
+          ctx.fillStyle = f.hi;
+          ctx.fillRect(fx - 2, fy - 2, 4, 3);
+          ctx.fillStyle = '#fff6cc';
+          ctx.fillRect(fx - 2, fy - 1, 2, 2);
+          ctx.fillRect(fx + 1, fy - 1, 2, 2);
+          ctx.fillStyle = '#181020';
+          ctx.fillRect(fx - 2, fy, 1, 1);
+          ctx.fillRect(fx + 1, fy, 1, 1);
+        }
         break;
       }
 

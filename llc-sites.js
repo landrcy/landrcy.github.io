@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 81;
+window.LLC_VERSION = 82;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,20 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'nexus-tank-remastered',
+    title: 'Nexus Tank Remastered',
+    url: 'https://landrcy.github.io/nexus-tank-remastered/',
+    category: 'games',
+    added: '2026-11-28',
+    pixel: true,
+    seed: 3030,
+    scene: 'nexustank',
+    titleStyle: 'nexustank',
+    rim: '#38d8f0',
+    glow: '#f4b242',
+    bg: '#181322',
+  },
   {
     id: 'planet-lab',
     title: 'Planet Lab',
