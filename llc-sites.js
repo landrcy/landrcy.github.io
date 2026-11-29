@@ -18,7 +18,7 @@ window.LLC_SITES = [
   {
     id: 'nexus-tank-remastered',
     title: 'Nexus Tank Remastered',
-    url: 'https://landrcy.github.io/nexus-tank-remastered/',
+    url: 'https://landrcy.github.io/tank/',
     category: 'games',
     added: '2026-11-28',
     pixel: true,
