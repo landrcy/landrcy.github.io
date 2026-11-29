@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 80;
+window.LLC_VERSION = 81;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,50 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'planet-lab',
+    title: 'Planet Lab',
+    url: 'https://landrcy.github.io/planet-lab/',
+    category: 'games',
+    added: '2026-11-28',
+    pixel: false,
+    seed: 2929,
+    scene: 'planetlab',
+    titleStyle: 'planetlab',
+    rim: '#1f2329',
+    glow: '#f4a8b8',
+    bg: '#ffffff',
+    light: true,
+  },
+  {
+    id: 'sandbox',
+    title: 'Pixel Toybox',
+    url: 'https://landrcy.github.io/sandbox/',
+    category: 'games',
+    added: '2026-11-28',
+    pixel: true,
+    seed: 2828,
+    scene: 'sandbox',
+    titleStyle: 'sandbox',
+    rim: '#ff9038',
+    glow: '#ff9e4a',
+    bg: '#1b1521',
+  },
+  {
+    id: 'battle',
+    title: 'Little Guys Battle',
+    url: 'https://landrcy.github.io/battle/',
+    category: 'games',
+    added: '2026-11-28',
+    pixel: false,
+    seed: 2727,
+    scene: 'battle',
+    titleStyle: 'battle',
+    rim: '#d45448',
+    glow: '#4b86f6',
+    bg: '#e6d5b8',
+    light: true,
+  },
   {
     id: 'perspective',
     title: 'Perspective',

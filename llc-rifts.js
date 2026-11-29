@@ -262,6 +262,12 @@ window.LLCRifts = (() => {
         return `<div class="rt-aivillage">AI Village</div>`;
       case 'perspective':
         return `<div class="rt-perspective">Perspective</div>`;
+      case 'planetlab':
+        return `<div class="rt-planetlab">planet lab</div>`;
+      case 'sandbox':
+        return `<div class="rt-sandbox"><span class="sandbox-dot"></span>PIXEL TOYBOX</div>`;
+      case 'battle':
+        return `<div class="rt-battle"><span class="battle-pill-dot is-blue"></span>Little Guys Battle<span class="battle-pill-dot is-red"></span></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -1506,6 +1512,334 @@ window.LLCRifts = (() => {
         // Tiny pixel door glowing open inside the TV
         ctx.fillStyle = '#fff3d1';
         ctx.fillRect(cx + tw * 0.22, cy - th * 0.08, tw * 0.18, th * 0.36);
+        break;
+      }
+
+      case 'planetlab': {
+        // Ultra-minimal white Planet Lab with swirling cosmic beaker on left & orbiting ringed pastel planet on right
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        const ink = '#1f2329';
+
+        // Soft pastel glow behind beaker
+        const bx = W * 0.175, by = H * 0.56, bw = H * 0.34, bh = H * 0.54;
+        const bgGrad = ctx.createRadialGradient(bx, by + bh * 0.1, 4, bx, by + bh * 0.1, bh * 1.15);
+        bgGrad.addColorStop(0, 'rgba(255, 166, 146, 0.26)');
+        bgGrad.addColorStop(1, 'rgba(255, 166, 146, 0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W * 0.45, H);
+
+        // Curved glass beaker
+        ctx.save();
+        ctx.translate(bx, by);
+        const topY = -bh * 0.5, botY = bh * 0.5, hw = bw * 0.5, rad = bw * 0.18;
+        const beakerPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(-hw - bw * 0.12, topY - 2);
+          ctx.quadraticCurveTo(-hw, topY + 2, -hw, topY + bh * 0.14);
+          ctx.lineTo(-hw, botY - rad);
+          ctx.quadraticCurveTo(-hw, botY, -hw + rad, botY);
+          ctx.lineTo(hw - rad, botY);
+          ctx.quadraticCurveTo(hw, botY, hw, botY - rad);
+          ctx.lineTo(hw, topY + bh * 0.12);
+          ctx.quadraticCurveTo(hw, topY + 2, hw + bw * 0.08, topY - 2);
+          ctx.closePath();
+        };
+        // Shadow under beaker
+        ctx.fillStyle = 'rgba(31, 35, 41, 0.08)';
+        ctx.beginPath(); ctx.ellipse(0, botY + 5, hw * 0.9, 4, 0, 0, Math.PI * 2); ctx.fill();
+        // Glass tint fill
+        beakerPath();
+        ctx.fillStyle = '#f2f8fc';
+        ctx.fill();
+        // Swirling liquid clipped to beaker
+        ctx.save();
+        beakerPath();
+        ctx.clip();
+        const liqY = topY + bh * 0.46;
+        ctx.fillStyle = '#ff8b78';
+        ctx.beginPath();
+        ctx.moveTo(-hw - 8, botY + 4);
+        for (let x = -hw - 4; x <= hw + 4; x += 6) {
+          const wy = liqY + Math.sin(x * 0.12 + t * 3.8) * 3.2;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(hw + 8, botY + 4);
+        ctx.closePath();
+        ctx.fill();
+        // Swirling pastel ribbons inside liquid
+        ctx.save();
+        ctx.translate(0, (liqY + botY) * 0.52);
+        ctx.rotate(t * 1.4);
+        ctx.fillStyle = '#d4e9a6';
+        ctx.beginPath(); ctx.arc(bw * 0.08, 0, bw * 0.22, 0, Math.PI * 1.35); ctx.fill();
+        ctx.fillStyle = '#9fd7c8';
+        ctx.beginPath(); ctx.arc(-bw * 0.08, -2, bw * 0.16, Math.PI * 0.8, Math.PI * 2.1); ctx.fill();
+        ctx.restore();
+        // Rising bubbles
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
+        for (let i = 0; i < 4; i++) {
+          const prog = (t * 0.45 + i * 0.27) % 1;
+          const bubX = Math.sin(i * 2.3 + t * 2) * hw * 0.52;
+          const bubY = botY - 8 - prog * (botY - liqY + 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath(); ctx.arc(bubX, bubY, 2.2 + (i % 2), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        // Highlight bar on glass
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillRect(-hw + 5, topY + bh * 0.16, 4.5, bh * 0.58);
+        ctx.restore();
+        // Beaker thick charcoal outline + rim
+        ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        beakerPath(); ctx.stroke();
+        // Graduations
+        ctx.strokeStyle = 'rgba(31,35,41,0.35)'; ctx.lineWidth = 1.6;
+        for (let i = 0; i < 3; i++) {
+          const gy = topY + bh * (0.35 + i * 0.18);
+          ctx.beginPath(); ctx.moveTo(hw - 8, gy); ctx.lineTo(hw - 2, gy); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Orbiting ringed pastel gas giant on right
+        const px = W * 0.845, py = H * 0.54 + Math.sin(t * 1.9) * 5, pr = H * 0.195;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(-0.24);
+        // Back half of ring
+        ctx.lineWidth = 5; ctx.strokeStyle = ink;
+        ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.66, pr * 0.44, 0, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2.8; ctx.strokeStyle = '#efe2cd';
+        ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.66, pr * 0.44, 0, Math.PI, Math.PI * 2); ctx.stroke();
+        // Planet disc with pastel bands
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#f6b8c4'; ctx.fillRect(-pr, -pr, pr * 2, pr * 2);
+        const shift = (t * 8) % (pr * 2);
+        ctx.fillStyle = '#d9edac'; ctx.fillRect(-pr, -pr * 0.36 + Math.sin(t) * 2, pr * 2, pr * 0.42);
+        ctx.fillStyle = '#f7d6a8'; ctx.fillRect(-pr, pr * 0.25, pr * 2, pr * 0.32);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.ellipse(-pr * 0.34, -pr * 0.34, pr * 0.22, pr * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = ink; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.stroke();
+        // Front half of ring
+        ctx.lineWidth = 5; ctx.strokeStyle = ink;
+        ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.66, pr * 0.44, 0, 0, Math.PI); ctx.stroke();
+        ctx.lineWidth = 2.8; ctx.strokeStyle = '#efe2cd';
+        ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.66, pr * 0.44, 0, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+
+        // Tiny glowing yellow star + mini black hole accents
+        const sx = W * 0.72, sy = H * 0.23 + Math.cos(t * 2.3) * 3;
+        ctx.fillStyle = '#ffe17a'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, H * 0.06, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const bhx = W * 0.30, bhy = H * 0.24 + Math.sin(t * 2.1 + 1) * 3;
+        ctx.save(); ctx.translate(bhx, bhy); ctx.rotate(-0.22);
+        ctx.strokeStyle = '#f5843b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 0, H * 0.10, H * 0.032, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(0, 0, H * 0.052, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        break;
+      }
+
+      case 'sandbox': {
+        // Pixel Toybox Sandbox: dark purple brick wall, hanging ceiling lamp with dithered light cone,
+        // terracotta pot pyramid with flickering pixel fire on right, bouncing balls & spring on left
+        ctx.fillStyle = '#14101a';
+        ctx.fillRect(0, 0, W, H);
+
+        // Dark purple brick grid
+        for (let row = 0; row < Math.ceil(H / 6); row++) {
+          const y = row * 6;
+          const off = (row % 2) * 6;
+          for (let col = -1; col < Math.ceil(W / 12) + 1; col++) {
+            const x = col * 12 + off;
+            const shade = ((row * 7 + col * 13) & 3) === 0 ? '#241e30' : '#1d1828';
+            ctx.fillStyle = shade;
+            ctx.fillRect(x + 1, y + 1, 10, 4);
+          }
+        }
+        // Floor trim
+        ctx.fillStyle = '#0d0912';
+        ctx.fillRect(0, H - 5, W, 5);
+        ctx.fillStyle = '#2d2338';
+        ctx.fillRect(0, H - 5, W, 1);
+
+        // Hanging lamp at top center + warm dithered pixel light cone
+        const lx = Math.floor(W * 0.5);
+        const flk = 0.92 + 0.08 * Math.sin(t * 9.5);
+        for (let py = 6; py < H - 6; py += 2) {
+          const spread = 4 + (py - 6) * 0.52;
+          const fade = Math.max(0, 1 - (py - 6) / (H * 0.88)) * flk;
+          for (let px = Math.floor(lx - spread); px <= Math.ceil(lx + spread); px += 2) {
+            const d = Math.abs(px - lx) / spread;
+            const intensity = (1 - d * d) * fade;
+            if (intensity > (((px + py) & 2) ? 0.24 : 0.42)) {
+              ctx.fillStyle = intensity > 0.55 ? 'rgba(255, 240, 184, 0.22)' : 'rgba(235, 214, 168, 0.11)';
+              ctx.fillRect(px, py, 2, 2);
+            }
+          }
+        }
+        ctx.fillStyle = '#6c7288';
+        ctx.fillRect(lx - 4, 2, 8, 2);
+        ctx.fillStyle = '#2a2434';
+        ctx.fillRect(lx - 5, 4, 10, 2);
+        ctx.fillStyle = '#fff5b5';
+        ctx.fillRect(lx - 2, 6, 4, 2);
+
+        // Right: pyramid of terracotta pots + burning fire pot on top with warm radial dithered glow
+        const fireX = W - 21, fireY = H - 29;
+        const glowR = 24 + Math.sin(t * 11) * 2;
+        for (let gy = Math.max(4, Math.floor(fireY - glowR)); gy < H - 5; gy += 2) {
+          for (let gx = Math.max(W - 52, Math.floor(fireX - glowR)); gx < W - 2; gx += 2) {
+            const dist = Math.hypot(gx - fireX, gy - fireY) / glowR;
+            if (dist < 1) {
+              const a = (1 - dist) * (1 - dist);
+              if (a > (((gx ^ gy) & 2) ? 0.14 : 0.30)) {
+                ctx.fillStyle = a > 0.45 ? 'rgba(255, 180, 82, 0.28)' : 'rgba(255, 134, 52, 0.14)';
+                ctx.fillRect(gx, gy, 2, 2);
+              }
+            }
+          }
+        }
+        const drawPot = (px, py, lit) => {
+          ctx.fillStyle = '#140c10';
+          ctx.fillRect(px - 1, py - 1, 10, 10);
+          ctx.fillStyle = lit ? '#e59452' : '#7b4128';
+          ctx.fillRect(px, py + 1, 8, 7);
+          ctx.fillStyle = lit ? '#ffd38c' : '#a8603a';
+          ctx.fillRect(px + 1, py, 6, 2);
+          ctx.fillStyle = lit ? '#fff0bd' : '#c67d4c';
+          ctx.fillRect(px + 1, py + 2, 2, 4);
+        };
+        // Bottom row (3 pots), middle row (2 pots), top pot (lit fire pot)
+        drawPot(fireX - 14, H - 14, false);
+        drawPot(fireX - 4, H - 14, false);
+        drawPot(fireX + 6, H - 14, false);
+        drawPot(fireX - 9, H - 23, true);
+        drawPot(fireX + 1, H - 23, true);
+        drawPot(fireX - 4, H - 32, true);
+        // Flickering pixel flame on top pot
+        const fh = 4 + ((Math.floor(t * 10) % 3) === 0 ? 2 : 0);
+        const fxOff = Math.round(Math.sin(t * 14));
+        ctx.fillStyle = '#ff5a22';
+        ctx.fillRect(fireX - 2, H - 32 - fh, 5, fh);
+        ctx.fillStyle = '#ffb830';
+        ctx.fillRect(fireX - 1 + fxOff, H - 32 - fh + 1, 3, fh - 1);
+        ctx.fillStyle = '#fff8c4';
+        ctx.fillRect(fireX, H - 34, 2, 2);
+        // Rising pixel spark
+        const sparkY = Math.floor(H - 36 - ((t * 14) % 18));
+        ctx.fillStyle = '#ffd86b';
+        ctx.fillRect(fireX + Math.round(Math.sin(t * 7) * 3), sparkY, 1, 1);
+
+        // Left: spring + bouncing red ball & rolling blue ball
+        ctx.fillStyle = '#8b95ad';
+        ctx.fillRect(14, H - 7, 10, 2);
+        ctx.fillStyle = '#e03e52';
+        ctx.fillRect(14, H - 9, 10, 2);
+        const bounce = Math.abs(Math.sin(t * 3.8));
+        const bY = Math.floor(H - 16 - bounce * 22);
+        // Red bouncy ball
+        ctx.fillStyle = '#a81e36';
+        ctx.fillRect(16, bY, 6, 6);
+        ctx.fillStyle = '#f44c54';
+        ctx.fillRect(16, bY, 5, 5);
+        ctx.fillStyle = '#ff9fa0';
+        ctx.fillRect(17, bY + 1, 2, 2);
+        // Blue bouncy ball
+        const bx2 = Math.floor(33 + Math.sin(t * 1.6) * 5);
+        ctx.fillStyle = '#1b5f94';
+        ctx.fillRect(bx2, H - 11, 6, 6);
+        ctx.fillStyle = '#33a3e8';
+        ctx.fillRect(bx2, H - 11, 5, 5);
+        ctx.fillStyle = '#a6e5ff';
+        ctx.fillRect(bx2 + 1, H - 10, 2, 2);
+        break;
+      }
+
+      case 'battle': {
+        // Little Guys Battle Simulator: warm sand arena, dashed center line, blue squad vs red squad charging!
+        ctx.fillStyle = '#e6d5b8';
+        ctx.fillRect(0, 0, W, H);
+        // Subtle sand grain dots
+        ctx.fillStyle = 'rgba(138, 114, 82, 0.14)';
+        for (let i = 0; i < 36; i++) {
+          const gx = ((i * 73 + 17) % 100) * 0.01 * W;
+          const gy = ((i * 41 + 29) % 100) * 0.01 * H;
+          ctx.fillRect(gx, gy, 2, 2);
+        }
+        // Center dashed battle line
+        ctx.save();
+        ctx.strokeStyle = 'rgba(110, 92, 70, 0.34)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(W * 0.5, 6); ctx.lineTo(W * 0.5, H - 6); ctx.stroke();
+        ctx.restore();
+
+        // Helper to draw a cute little guy with big expressive googly eyes
+        const drawGuy = (gx, gy, team, phase) => {
+          const hop = Math.abs(Math.sin(t * 5.2 + phase)) * 4.5;
+          const fill = team === 'blue' ? '#3b82f6' : '#ef4444';
+          const edge = team === 'blue' ? '#1d4ed8' : '#b91c1c';
+          const dir = team === 'blue' ? 1 : -1;
+          ctx.save();
+          ctx.translate(gx, gy);
+          // Ground shadow
+          ctx.fillStyle = 'rgba(85, 68, 46, 0.22)';
+          ctx.beginPath(); ctx.ellipse(0, 12, 8.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.translate(0, -hop);
+          // Legs
+          const stride = Math.sin(t * 5.2 + phase) * 3;
+          ctx.strokeStyle = edge; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-2.5, 4); ctx.lineTo(-3 - stride, 11);
+          ctx.moveTo(2.5, 4); ctx.lineTo(3 + stride, 11);
+          ctx.stroke();
+          // Torso
+          ctx.fillStyle = fill; ctx.strokeStyle = edge; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Arms
+          ctx.beginPath();
+          ctx.moveTo(-5, -2); ctx.lineTo(-9, 2 + Math.cos(t * 5.2 + phase) * 2);
+          ctx.moveTo(5, -2); ctx.lineTo(9, 2 - Math.cos(t * 5.2 + phase) * 2);
+          ctx.stroke();
+          // Head
+          ctx.beginPath(); ctx.arc(0, -11, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Googly eye facing opponent
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(dir * 2.4, -11.6, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111827';
+          ctx.beginPath(); ctx.arc(dir * 3.3, -11.6, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+
+        // Blue squad on left, Red squad on right (framed clearly outside the title pill)
+        const bluePos = [
+          [W * 0.11, H * 0.34, 0.0],
+          [W * 0.17, H * 0.56, 1.4],
+          [W * 0.12, H * 0.78, 2.7],
+        ];
+        const redPos = [
+          [W * 0.89, H * 0.34, 0.8],
+          [W * 0.83, H * 0.56, 2.1],
+          [W * 0.88, H * 0.78, 3.5],
+        ];
+        for (const [x, y, ph] of bluePos) drawGuy(x, y, 'blue', ph);
+        for (const [x, y, ph] of redPos) drawGuy(x, y, 'red', ph);
+
+        // Two little arcing arrows crossing high/low
+        const p1 = (t * 0.55) % 1;
+        const ax1 = W * (0.24 + p1 * 0.52);
+        const ay1 = H * 0.24 - Math.sin(p1 * Math.PI) * 18;
+        ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ax1 - 6, ay1); ctx.lineTo(ax1 + 5, ay1); ctx.stroke();
+        const p2 = (t * 0.55 + 0.5) % 1;
+        const ax2 = W * (0.76 - p2 * 0.52);
+        const ay2 = H * 0.82 - Math.sin(p2 * Math.PI) * 14;
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ax2 + 6, ay2); ctx.lineTo(ax2 - 5, ay2); ctx.stroke();
         break;
       }
 
