@@ -757,6 +757,45 @@ a {
   flex-shrink: 0;
 }
 
+.rt-bulwark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f4c46a;
+  text-shadow: 2px 2px 0 #963b56, 4px 4px 0 #07060f, 0 0 18px rgba(232, 166, 78, 0.6);
+}
+
+/* little orange core with a teal shield arc hugging its top-right */
+.bulwark-core {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  background: #e8a64e;
+  border: 2px solid #07060f;
+  box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #d2703d, 0 0 10px rgba(232, 166, 78, 0.7);
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+.bulwark-core::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -9px;
+  width: 14px;
+  height: 18px;
+  border: 3px solid #55b096;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 0 10px 0 0;
+  transform: translateX(4px);
+  filter: drop-shadow(1px 1px 0 #07060f);
+}
+
 .rt-battle {
   display: inline-flex;
   align-items: center;
@@ -1045,6 +1084,7 @@ a {
   .rt-planetlab { font-size: 36px; }
   .rt-sandbox { font-size: 22px; gap: 8px; }
   .rt-nexustank { font-size: 22px; gap: 8px; }
+  .rt-bulwark { font-size: 24px; gap: 8px; }
   .rt-battle { font-size: 20px; padding: 5px 14px; gap: 7px; }
 
   .pop-pix svg, .pop-vec svg { width: 30px; height: 30px; }

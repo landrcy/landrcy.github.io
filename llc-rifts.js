@@ -270,6 +270,8 @@ window.LLCRifts = (() => {
         return `<div class="rt-battle"><span class="battle-pill-dot is-blue"></span>Little Guys Battle<span class="battle-pill-dot is-red"></span></div>`;
       case 'nexustank':
         return `<div class="rt-nexustank"><span class="nexustank-gem"></span>NEXUS TANK</div>`;
+      case 'bulwark':
+        return `<div class="rt-bulwark"><span class="bulwark-core" aria-hidden="true"></span>BULWARK</div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -1957,6 +1959,126 @@ window.LLCRifts = (() => {
           ctx.fillStyle = '#181020';
           ctx.fillRect(fx - 2, fy, 1, 1);
           ctx.fillRect(fx + 1, fy, 1, 1);
+        }
+        break;
+      }
+
+      case 'bulwark': {
+        // BULWARK: violet deep space with a wine nebula, a dotted target grid, the glowing orange core
+        // locked in the middle and its teal shield arc swinging to meet blocks flying in from every side.
+        // A green boomerang curves back, a teal tether sweeps in, and blocks shatter into sparks.
+        ctx.fillStyle = '#0b0a1a';
+        ctx.fillRect(0, 0, W, H);
+        const cx = Math.floor(W * 0.83), cy = Math.floor(H / 2);
+        const XS = 0.74; // canvas is stretched wide on the card, squash x so round things stay round
+        // banded vignette (lighter toward the core) with dithered seams
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const r = Math.hypot((x - cx) * 0.8, (y - cy) * 1.6) / 70 + ((((x & 1) ^ (y & 1)) ? 0.04 : -0.04));
+            if (r < 0.55) { ctx.fillStyle = '#191e3b'; ctx.fillRect(x, y, 1, 1); }
+            else if (r < 0.9) { ctx.fillStyle = '#11132a'; ctx.fillRect(x, y, 1, 1); }
+          }
+        }
+        // wine nebula clump on a diagonal
+        for (let i = 0; i < 70; i++) {
+          const a = hash(i * 3.1) * Math.PI * 2, rr = hash(i * 7.7) * 11;
+          const nx = Math.floor(W * 0.42 + Math.cos(a) * rr * 1.6), ny = Math.floor(H * 0.2 + Math.sin(a) * rr);
+          ctx.fillStyle = rr < 5 ? '#56284a' : '#2a1f45';
+          ctx.fillRect(nx, ny, 2, 1);
+        }
+        for (let i = 0; i < 40; i++) {
+          const a = hash(i * 5.3 + 2) * Math.PI * 2, rr = hash(i * 2.9 + 1) * 9;
+          ctx.fillStyle = rr < 4 ? '#56284a' : '#2a1f45';
+          ctx.fillRect(Math.floor(W * 0.16 + Math.cos(a) * rr * 1.5), Math.floor(H * 0.78 + Math.sin(a) * rr), 2, 1);
+        }
+        // twinkling stars
+        for (let i = 0; i < 46; i++) {
+          const sx = Math.floor(hash(i * 1.37) * W), sy = Math.floor(hash(i * 2.71 + 5) * H);
+          const v = Math.sin(t * (0.8 + hash(i) * 2.2) + i);
+          if (v > 0.9) { ctx.fillStyle = '#f4ecd6'; ctx.fillRect(sx, sy, 1, 1); ctx.fillStyle = '#8883b6'; ctx.fillRect(sx - 1, sy, 1, 1); ctx.fillRect(sx + 1, sy, 1, 1); ctx.fillRect(sx, sy - 1, 1, 1); ctx.fillRect(sx, sy + 1, 1, 1); }
+          else if (v > 0.2) { ctx.fillStyle = '#525a8a'; ctx.fillRect(sx, sy, 1, 1); }
+        }
+        // dotted grid rings with a sweeping highlight
+        const sweep = (t * 0.9) % (Math.PI * 2);
+        for (const R of [17, 25, 33]) {
+          const n = Math.round(Math.PI * 2 * R / 4);
+          for (let k = 0; k < n; k++) {
+            const a = k / n * Math.PI * 2;
+            const x = Math.round(cx + Math.cos(a) * R * XS * 1.3), y = Math.round(cy + Math.sin(a) * R);
+            if (x < 0 || y < 0 || x >= W || y >= H) continue;
+            let da = (sweep - a) % (Math.PI * 2); if (da < 0) da += Math.PI * 2;
+            ctx.fillStyle = da < 0.35 ? '#525a8a' : '#232a4d';
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+        // incoming blocks from all around; each one is met by the shield and shatters
+        const SR = 11;
+        const cycle = 1.15;
+        const k = Math.floor(t / cycle), f = (t % cycle) / cycle;
+        const angOf = (n) => hash(n * 4.17 + 0.5) * Math.PI * 2;
+        const curA = angOf(k), prevA = angOf(k - 1);
+        // shield swings fast to the current block (blend from previous over the first part of the cycle)
+        let dA = curA - prevA; while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
+        const sw = Math.min(1, f / 0.35), ease = sw * sw * (3 - 2 * sw);
+        const shieldA = prevA + dA * ease;
+        const cols = [['#363e68', '#8883b6', '#bbb7d8'], ['#963b56', '#c75a4e', '#e9cf98'], ['#2d7678', '#55b096', '#9bd8b2'], ['#d2703d', '#e8a64e', '#e9cf98']];
+        // the block of this cycle flies in, then bursts at the shield
+        const bc = cols[k & 3];
+        const dist = 52 - (52 - SR - 3) * Math.min(1, f / 0.8);
+        if (f < 0.8) {
+          const bx = Math.round(cx + Math.cos(curA) * dist * XS * 1.3), by = Math.round(cy + Math.sin(curA) * dist * 0.62);
+          ctx.fillStyle = '#07060f'; ctx.fillRect(bx - 3, by - 3, 6, 6);
+          ctx.fillStyle = bc[1]; ctx.fillRect(bx - 2, by - 2, 4, 4);
+          ctx.fillStyle = bc[2]; ctx.fillRect(bx - 2, by - 2, 4, 1); ctx.fillRect(bx - 2, by - 2, 1, 4);
+          ctx.fillStyle = bc[0]; ctx.fillRect(bx - 2, by + 1, 4, 1);
+        } else {
+          const p = (f - 0.8) / 0.2;
+          for (let s = 0; s < 9; s++) {
+            const a = curA + (hash(k * 13 + s) - 0.5) * 2.2, r = SR + 3 + p * (6 + hash(s + k) * 10);
+            ctx.fillStyle = s % 3 === 0 ? '#fffaf0' : bc[1 + (s & 1)];
+            ctx.fillRect(Math.round(cx + Math.cos(a) * r * XS * 1.3), Math.round(cy + Math.sin(a) * r * 0.62), 1, 1);
+          }
+        }
+        // a second block queued farther out from a nearby angle (fair follow-up)
+        const nA = angOf(k + 1), nc = cols[(k + 1) & 3], nd = 52 - 14 * f;
+        const nx2 = Math.round(cx + Math.cos(nA) * nd * XS * 1.3), ny2 = Math.round(cy + Math.sin(nA) * nd * 0.62);
+        if (nx2 > 1 && ny2 > 1 && nx2 < W - 2 && ny2 < H - 2) { ctx.fillStyle = '#07060f'; ctx.fillRect(nx2 - 3, ny2 - 3, 6, 6); ctx.fillStyle = nc[1]; ctx.fillRect(nx2 - 2, ny2 - 2, 4, 4); ctx.fillStyle = nc[2]; ctx.fillRect(nx2 - 2, ny2 - 2, 4, 1); }
+        // green boomerang looping out and curving back
+        const bt = (t * 0.45) % 1, ba = 1.6 + Math.sin(bt * Math.PI * 2) * 0.8, brr = 22 + Math.sin(bt * Math.PI) * 18;
+        const bmx = Math.round(cx + Math.cos(ba) * brr * XS * 1.3), bmy = Math.round(cy + Math.sin(ba) * brr * 0.62);
+        const BM = (Math.floor(t * 10) & 1) ? ['1...1', '11.11', '.111.', '..1..'] : ['11...', '.11..', '..111', '.11..', '11...'];
+        for (let r = 0; r < BM.length; r++) for (let c = 0; c < BM[r].length; c++) if (BM[r][c] === '1') { ctx.fillStyle = r === 0 ? '#e9cf98' : '#55b096'; ctx.fillRect(bmx + c - 2, bmy + r - 2, 1, 1); }
+        // teal tether sweeping in along the right
+        const tp = (t * 0.32) % 1;
+        for (let i = 0; i < 9; i++) {
+          const a = 3.6 + i * 0.06 + tp * 0.5, rr = 50 - tp * 22 + i * 2;
+          const lx = Math.round(cx + Math.cos(a) * rr * XS * 1.3), ly = Math.round(cy + Math.sin(a) * rr * 0.62);
+          if (lx < 0 || ly < 0 || lx >= W || ly >= H) continue;
+          if (i === 0 || i === 8) { ctx.fillStyle = '#07060f'; ctx.fillRect(lx - 2, ly - 2, 5, 5); ctx.fillStyle = i === 0 ? '#2d7678' : '#5a98bf'; ctx.fillRect(lx - 1, ly - 1, 3, 3); ctx.fillStyle = '#acdcee'; ctx.fillRect(lx - 1, ly - 1, 1, 1); }
+          else { ctx.fillStyle = ((i + Math.floor(t * 14)) % 3) ? '#acdcee' : '#fffaf0'; ctx.fillRect(lx, ly, 1, 1); }
+        }
+        // core glow (dithered), the core itself, and orbiting motes
+        for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+          const d = Math.hypot(x, y);
+          if (d < 4.5 || d > 8 + Math.sin(t * 3.2)) continue;
+          if (((x + y) & 1) === 0) { ctx.fillStyle = d < 6.5 ? '#d2703d' : '#963b56'; ctx.fillRect(cx + x, cy + y, 1, 1); }
+        }
+        for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) {
+          const d = Math.hypot(x, y); if (d > 4.3) continue;
+          ctx.fillStyle = d > 3.4 ? '#d2703d' : x + y > 1 ? '#e8a64e' : x + y < -2 ? '#fffaf0' : '#e9cf98';
+          ctx.fillRect(cx + Math.round(x * 0.8), cy + y, 1, 1);
+        }
+        for (let i = 0; i < 2; i++) { const a = t * (1.4 + i * 0.6) + i * 2; ctx.fillStyle = i ? '#9bd8b2' : '#e9cf98'; ctx.fillRect(Math.round(cx + Math.cos(a) * 6), Math.round(cy + Math.sin(a) * 6), 1, 1); }
+        // the shield arc (3px thick, highlight on the outer edge, cream tips, flashes white on impact)
+        const hit = f > 0.78 && f < 0.88;
+        for (let y = -SR - 2; y <= SR + 2; y++) for (let x = -SR - 2; x <= SR + 2; x++) {
+          const d = Math.hypot(x, y);
+          const px = cx + Math.round(x * XS);
+          if (d < SR - 1.5 || d > SR + 1.5) continue;
+          let da = Math.atan2(y, x) - shieldA; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+          if (Math.abs(da) > 0.7) continue;
+          ctx.fillStyle = hit ? '#fffaf0' : Math.abs(da) > 0.6 ? '#f4ecd6' : d < SR - 0.5 ? '#2d7678' : d < SR + 0.5 ? '#55b096' : '#9bd8b2';
+          ctx.fillRect(px, cy + y, 1, 1);
         }
         break;
       }

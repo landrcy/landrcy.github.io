@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 82;
+window.LLC_VERSION = 83;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,20 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'bulwark',
+    title: 'BULWARK',
+    url: 'https://landrcy.github.io/bulwark/',
+    category: 'games',
+    added: '2026-11-30',
+    pixel: true,
+    seed: 3131,
+    scene: 'bulwark',
+    titleStyle: 'bulwark',
+    rim: '#55b096',
+    glow: '#e8a64e',
+    bg: '#0b0a1a',
+  },
   {
     id: 'nexus-tank-remastered',
     title: 'Nexus Tank Remastered',
