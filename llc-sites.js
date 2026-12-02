@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 83;
+window.LLC_VERSION = 84;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,21 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'maggie-scrapbook',
+    title: 'Maggie — A Paper Archive',
+    url: 'https://landrcy.github.io/maggie-scrapbook/',
+    category: 'projects',
+    added: '2026-12-02',
+    pixel: false,
+    seed: 3232,
+    scene: 'scrapbook',
+    titleStyle: 'scrapbook',
+    rim: '#a85c3a',
+    glow: '#d4946a',
+    bg: '#faf6ef',
+    light: true,
+  },
   {
     id: 'bulwark',
     title: 'BULWARK',

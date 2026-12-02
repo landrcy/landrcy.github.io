@@ -272,6 +272,8 @@ window.LLCRifts = (() => {
         return `<div class="rt-nexustank"><span class="nexustank-gem"></span>NEXUS TANK</div>`;
       case 'bulwark':
         return `<div class="rt-bulwark"><span class="bulwark-core" aria-hidden="true"></span>BULWARK</div>`;
+      case 'scrapbook':
+        return `<div class="rt-scrapbook-wrap"><img class="scrapbook-plate is-left" src="${assetBase}world/titles/scrapbook-cutpaper.jpg?v=15" alt="" aria-hidden="true" /><div class="rt-scrapbook"><span class="rt-scrapbook-main">Maggie</span><span class="rt-scrapbook-sub">PAPER ARCHIVE</span></div><img class="scrapbook-plate is-right" src="${assetBase}world/titles/scrapbook-watercolor.jpg?v=15" alt="" aria-hidden="true" /></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -2079,6 +2081,132 @@ window.LLCRifts = (() => {
           if (Math.abs(da) > 0.7) continue;
           ctx.fillStyle = hit ? '#fffaf0' : Math.abs(da) > 0.6 ? '#f4ecd6' : d < SR - 0.5 ? '#2d7678' : d < SR + 0.5 ? '#55b096' : '#9bd8b2';
           ctx.fillRect(px, cy + y, 1, 1);
+        }
+        break;
+      }
+
+      case 'scrapbook': {
+        // Maggie — A Paper Archive: warm cotton-washi open sketchbook spread with subtle linen fibers,
+        // central bound spine crease, staggered pastel chapter tabs, and a gently breathing peeling corner!
+        const desk = ctx.createLinearGradient(0, 0, W, H);
+        desk.addColorStop(0, '#eee5d5');
+        desk.addColorStop(1, '#e2d4be');
+        ctx.fillStyle = desk;
+        ctx.fillRect(0, 0, W, H);
+
+        // Open cotton-paper book spread inset gently inside the rift
+        const padX = Math.max(10, W * 0.032);
+        const padY = Math.max(8, H * 0.065);
+        const bw = W - padX * 2;
+        const bh = H - padY * 2;
+
+        // Three staggered archival chapter tabs peeking on the right page edge
+        const tabs = [
+          { y: padY + bh * 0.14, h: bh * 0.19, col: '#c47656' },
+          { y: padY + bh * 0.39, h: bh * 0.19, col: '#c8a56a' },
+          { y: padY + bh * 0.64, h: bh * 0.19, col: '#8a9e82' },
+        ];
+        for (const tab of tabs) {
+          ctx.fillStyle = tab.col;
+          ctx.beginPath();
+          ctx.roundRect(padX + bw - 3, tab.y, 10, tab.h, [0, 3, 3, 0]);
+          ctx.fill();
+        }
+
+        // Subtle stacked page thickness shadow
+        ctx.fillStyle = 'rgba(72, 54, 38, 0.11)';
+        ctx.fillRect(padX + 2, padY + 3, bw, bh);
+
+        // Main cream cotton-washi spread with lower-right corner clipped cleanly for the animated peel!
+        const curl = 15 + Math.sin(t * 1.45) * 4.5;
+        const rx = padX + bw;
+        const by = padY + bh;
+
+        // Warm sunlit golden-peach sheet peeking beneath the peeling corner
+        ctx.fillStyle = '#e8c290';
+        ctx.beginPath();
+        ctx.moveTo(rx - curl - 2, by);
+        ctx.lineTo(rx, by);
+        ctx.lineTo(rx, by - curl - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main warm paper sheet (with lower-right triangle folded back)
+        const paper = ctx.createLinearGradient(padX, padY, rx, by);
+        paper.addColorStop(0, '#fcf9f3');
+        paper.addColorStop(0.5, '#faf5ec');
+        paper.addColorStop(1, '#f3eadb');
+        ctx.fillStyle = paper;
+        ctx.beginPath();
+        ctx.moveTo(padX, padY);
+        ctx.lineTo(rx, padY);
+        ctx.lineTo(rx, by - curl);
+        ctx.lineTo(rx - curl, by);
+        ctx.lineTo(padX, by);
+        ctx.closePath();
+        ctx.fill();
+
+        // Delicate paper fiber flecks across the cotton stock
+        ctx.fillStyle = 'rgba(130, 104, 78, 0.11)';
+        for (let i = 0; i < 42; i++) {
+          const fx = padX + 6 + hash(i * 19 + 3) * (bw - 12);
+          const fy = padY + 5 + hash(i * 31 + 7) * (bh - 10);
+          ctx.fillRect(fx, fy, (i % 3 === 0) ? 2.2 : 1.3, 1);
+        }
+
+        // Subtle fine-art hairline page rules (minimalist book margin framing)
+        ctx.strokeStyle = 'rgba(148, 124, 98, 0.20)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padX + 7, padY + 6, bw * 0.5 - 14, bh - 12);
+        ctx.strokeRect(padX + bw * 0.5 + 7, padY + 6, bw * 0.5 - 14, bh - 12);
+
+        // Soft bound-book center gutter crease shadow
+        const midX = padX + bw * 0.5;
+        const gutter = ctx.createLinearGradient(midX - 20, 0, midX + 20, 0);
+        gutter.addColorStop(0, 'rgba(64, 48, 34, 0)');
+        gutter.addColorStop(0.45, 'rgba(64, 48, 34, 0.08)');
+        gutter.addColorStop(0.5, 'rgba(52, 38, 26, 0.16)');
+        gutter.addColorStop(0.55, 'rgba(64, 48, 34, 0.07)');
+        gutter.addColorStop(1, 'rgba(64, 48, 34, 0)');
+        ctx.fillStyle = gutter;
+        ctx.fillRect(midX - 20, padY, 40, bh);
+
+        // Soft cast shadow from the curled-back paper flap
+        ctx.fillStyle = 'rgba(46, 34, 24, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(rx - curl, by);
+        ctx.lineTo(rx - curl * 0.85, by - curl * 0.92);
+        ctx.lineTo(rx, by - curl);
+        ctx.closePath();
+        ctx.fill();
+
+        // Curled-back paper underside flap with warm cotton highlight
+        const flap = ctx.createLinearGradient(rx - curl, by - curl, rx, by);
+        flap.addColorStop(0, '#fffdf9');
+        flap.addColorStop(1, '#e8dcc8');
+        ctx.fillStyle = flap;
+        ctx.beginPath();
+        ctx.moveTo(rx - curl, by);
+        ctx.quadraticCurveTo(rx - curl * 0.72, by - curl * 0.72, rx, by - curl);
+        ctx.lineTo(rx - curl * 0.78, by - curl * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 104, 78, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx - curl, by);
+        ctx.lineTo(rx - curl * 0.78, by - curl * 0.78);
+        ctx.lineTo(rx, by - curl);
+        ctx.stroke();
+
+        // Gentle drifting warm sunlit dust motes
+        for (let i = 0; i < 6; i++) {
+          const mx = padX + ((hash(i + 5) * bw + Math.sin(t * 0.55 + i * 1.4) * 12) % bw);
+          const my = padY + ((hash(i + 17) * bh + Math.cos(t * 0.48 + i) * 7) % bh);
+          ctx.fillStyle = 'rgba(168, 92, 58, 0.13)';
+          ctx.beginPath();
+          ctx.arc(mx, my, 1.8 + (i % 2) * 0.8, 0, Math.PI * 2);
+          ctx.fill();
         }
         break;
       }
