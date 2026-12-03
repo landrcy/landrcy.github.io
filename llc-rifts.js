@@ -274,6 +274,14 @@ window.LLCRifts = (() => {
         return `<div class="rt-bulwark"><span class="bulwark-core" aria-hidden="true"></span>BULWARK</div>`;
       case 'scrapbook':
         return `<div class="rt-scrapbook-wrap"><img class="scrapbook-plate is-left" src="${assetBase}world/titles/scrapbook-cutpaper.jpg?v=15" alt="" aria-hidden="true" /><div class="rt-scrapbook"><span class="rt-scrapbook-main">Maggie</span><span class="rt-scrapbook-sub">PAPER ARCHIVE</span></div><img class="scrapbook-plate is-right" src="${assetBase}world/titles/scrapbook-watercolor.jpg?v=15" alt="" aria-hidden="true" /></div>`;
+      case 'satdesmos':
+        return `<div class="rt-satdesmos"><span class="sat-badge" aria-hidden="true"><svg viewBox="0 0 64 64" width="32" height="32"><rect width="64" height="64" rx="14" fill="#15803d"/><line x1="14" y1="46" x2="50" y2="46" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="14" x2="32" y2="50" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round"/><path d="M 16 18 Q 32 62 48 18" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="40" r="4.2" fill="#ffffff"/></svg></span><span class="sat-word">SAT Desmos</span></div>`;
+      case 'maggietcg':
+        return `<div class="rt-maggietcg-wrap"><div class="tcg-mini is-left" aria-hidden="true"><img src="${assetBase}world/titles/tcg-mythic.jpg?v=16" alt="" /><span class="tcg-stars">★★★★★</span></div><div class="rt-maggietcg"><span class="rt-maggietcg-main">MAGGIE TCG</span><span class="rt-maggietcg-sub">BOOSTER PACKS</span></div><div class="tcg-mini is-right" aria-hidden="true"><img src="${assetBase}world/titles/tcg-ultra.jpg?v=16" alt="" /><span class="tcg-stars">★★★★</span></div></div>`;
+      case 'megamaggie':
+        return `<div class="rt-megamaggie"><span class="rt-megamaggie-main">Mega Maggie</span><span class="rt-megamaggie-sub">3D PHOTO CLOUD</span></div>`;
+      case 'sidebyside':
+        return `<div class="rt-sbs-wrap"><img class="sbs-thumb is-left" src="${assetBase}world/titles/sbs-a.jpg?v=16" alt="" aria-hidden="true" /><div class="rt-sbs"><span class="rt-sbs-main">Side by Side</span><span class="rt-sbs-sub">ALIGNED ARCHIVE</span></div><img class="sbs-thumb is-right" src="${assetBase}world/titles/sbs-b.jpg?v=16" alt="" aria-hidden="true" /></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -2208,6 +2216,286 @@ window.LLCRifts = (() => {
           ctx.arc(mx, my, 1.8 + (i % 2) * 0.8, 0, Math.PI * 2);
           ctx.fill();
         }
+        break;
+      }
+
+      case 'satdesmos': {
+        // SAT Desmos: crisp white Desmos coordinate grid, live animated Forest Green parabola,
+        // Bluebook blue secant line with algebraically solved glowing intersection dots, and amber regression points!
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Minor + major coordinate grid
+        const step = 18;
+        const ox = W * 0.5;
+        const oy = H * 0.56;
+        ctx.strokeStyle = '#edf2f7';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = ox % step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = oy % step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+
+        // Main X & Y axes
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, oy); ctx.lineTo(W, oy);
+        ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
+        ctx.stroke();
+
+        // Map math coords -> canvas pixels (x in [-6..6], y in [-2.4..2.8])
+        const sx = W / 11.2;
+        const sy = H / 4.4;
+        const toX = (mx) => ox + mx * sx;
+        const toY = (my) => oy - my * sy;
+
+        // Warm amber regression scatter points + dashed best-fit line on left
+        ctx.save();
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(-5.2), toY(-1.5));
+        ctx.lineTo(toX(-1.4), toY(1.65));
+        ctx.stroke();
+        ctx.restore();
+        const regPts = [[-4.8, -1.05], [-4.2, -0.78], [-3.6, -0.05], [-3.1, 0.12], [-2.5, 0.85], [-1.9, 1.15]];
+        for (let i = 0; i < regPts.length; i++) {
+          const [rx, ry] = regPts[i];
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath();
+          ctx.arc(toX(rx), toY(ry + Math.sin(t * 2 + i) * 0.06), 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Animated Desmos Forest Green parabola: y = a(x - h)^2 + k
+        const a = 0.24;
+        const h = 1.9 + Math.sin(t * 0.95) * 0.75;
+        const k = -1.15 + Math.cos(t * 0.75) * 0.28;
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let px = 0; px <= W; px += 3) {
+          const mx = (px - ox) / sx;
+          const my = a * (mx - h) * (mx - h) + k;
+          const py = toY(my);
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Intersecting Bluebook blue line: y = m*x + b
+        const m = 0.32;
+        const b = -0.55;
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, toY(m * (-ox / sx) + b));
+        ctx.lineTo(W, toY(m * ((W - ox) / sx) + b));
+        ctx.stroke();
+
+        // Vertex dot (Forest Green with crisp white ring)
+        const vx = toX(h), vy = toY(k);
+        ctx.fillStyle = '#15803d';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(vx, vy, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Exact algebraic intersection dots: a*x^2 - (2ah + m)x + (ah^2 + k - b) = 0
+        const qa = a;
+        const qb = -(2 * a * h + m);
+        const qc = a * h * h + k - b;
+        const disc = qb * qb - 4 * qa * qc;
+        if (disc >= 0) {
+          const sd = Math.sqrt(disc);
+          for (const ix of [(-qb - sd) / (2 * qa), (-qb + sd) / (2 * qa)]) {
+            const iy = m * ix + b;
+            const px = toX(ix), py = toY(iy);
+            if (px > 4 && px < W - 4 && py > 4 && py < H - 4) {
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+          }
+        }
+        break;
+      }
+
+      case 'maggietcg': {
+        // Maggie TCG: obsidian collector felt with sweeping prismatic holographic foil beams & golden star sparkles!
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0b0d15');
+        bg.addColorStop(0.5, '#171b2d');
+        bg.addColorStop(1, '#0c0e18');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle collector diamond filigree background lattice
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.06)';
+        ctx.lineWidth = 1;
+        const dStep = 24;
+        ctx.beginPath();
+        for (let x = -H; x < W + H; x += dStep) {
+          ctx.moveTo(x, 0); ctx.lineTo(x + H, H);
+          ctx.moveTo(x + H, 0); ctx.lineTo(x, H);
+        }
+        ctx.stroke();
+
+        // Sweeping diagonal holographic rainbow/gold prism sheen
+        const sweep = ((t * 0.24) % 1.6) - 0.3;
+        const sx = sweep * W;
+        const holo = ctx.createLinearGradient(sx - 90, 0, sx + 90, H);
+        holo.addColorStop(0, 'rgba(251, 191, 36, 0)');
+        holo.addColorStop(0.28, 'rgba(244, 114, 182, 0.14)');
+        holo.addColorStop(0.50, 'rgba(253, 224, 71, 0.22)');
+        holo.addColorStop(0.72, 'rgba(56, 189, 248, 0.14)');
+        holo.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = holo;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm central mythic aura behind MAGGIE TCG
+        const aura = ctx.createRadialGradient(W * 0.5, H * 0.5, 8, W * 0.5, H * 0.5, W * 0.36);
+        aura.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling 4-point holographic foil sparkles
+        for (let i = 0; i < 16; i++) {
+          const px = 16 + hash(i * 17 + 3) * (W - 32);
+          const py = 12 + hash(i * 29 + 5) * (H - 24);
+          const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.4 + i * 1.9), 2);
+          const r = (2.6 + (i % 3) * 1.4) * tw;
+          ctx.fillStyle = i % 3 === 0 ? `rgba(255, 255, 255, ${0.85 * tw})` : `rgba(253, 224, 71, ${0.88 * tw})`;
+          ctx.beginPath();
+          ctx.moveTo(px, py - r);
+          ctx.quadraticCurveTo(px, py, px + r, py);
+          ctx.quadraticCurveTo(px, py, px, py + r);
+          ctx.quadraticCurveTo(px, py, px - r, py);
+          ctx.quadraticCurveTo(px, py, px, py - r);
+          ctx.closePath();
+          ctx.fill();
+        }
+        break;
+      }
+
+      case 'megamaggie': {
+        // Mega Maggie: warm sunlit daylight studio with TWO orbiting 3D-in-2D floating untinted photo clouds!
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#f8f2e9');
+        bg.addColorStop(0.75, '#f2e9dc');
+        bg.addColorStop(1, '#e6d9c6');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Helper: draw an orbiting holographic 3D Maggie photo cloud at (cx, cy)
+        const palette = ['#f6efe4', '#ead9c1', '#dcc3a2', '#f2e6d5', '#ceb08c', '#fffaf2', '#b89674', '#5c4636'];
+        const bodyPts = [
+          // Head dome & snout
+          [0.0, -0.62, 0.28, 0], [-0.14, -0.58, 0.24, 1], [0.14, -0.58, 0.24, 1],
+          [0.0, -0.44, 0.36, 7], // dark espresso nose
+          [-0.12, -0.56, 0.34, 7], [0.12, -0.56, 0.34, 7], // expressive eyes
+          // Big Maggie ears
+          [-0.28, -0.84, 0.16, 2], [-0.34, -0.74, 0.12, 1],
+          [0.28, -0.84, 0.16, 2], [0.34, -0.74, 0.12, 1],
+          // Fluffy white chest ruff
+          [0.0, -0.26, 0.28, 5], [-0.16, -0.22, 0.24, 5], [0.16, -0.22, 0.24, 5],
+          // Compact fawn body & haunches
+          [-0.22, -0.02, 0.10, 2], [0.0, -0.02, 0.16, 1], [0.22, -0.02, 0.10, 2],
+          [-0.24, 0.18, -0.08, 4], [0.0, 0.14, -0.18, 2], [0.24, 0.18, -0.08, 4],
+          [-0.14, 0.34, 0.18, 0], [0.14, 0.34, 0.18, 0],
+          [-0.26, 0.36, -0.18, 1], [0.26, 0.36, -0.18, 1],
+          // Curled plume tail behind
+          [0.0, -0.04, -0.36, 2], [0.04, -0.24, -0.42, 1], [0.08, -0.42, -0.36, 0],
+          // Airy floating outer hologram photo cards
+          [-0.44, -0.28, 0.04, 3], [0.46, -0.20, -0.08, 5], [-0.40, 0.24, 0.14, 6], [0.42, 0.22, 0.12, 3],
+        ];
+
+        const drawCloud = (cx, cy, scale, rotPhase, dir) => {
+          // Soft studio shadow + subtle projection ring beneath cloud
+          ctx.fillStyle = 'rgba(130, 96, 66, 0.10)';
+          ctx.beginPath(); ctx.ellipse(cx, cy + scale * 0.56, scale * 0.52, scale * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(156, 88, 42, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(cx, cy + scale * 0.56, scale * 0.62, scale * 0.17, 0, 0, Math.PI * 2); ctx.stroke();
+
+          const ang = t * 0.72 * dir + rotPhase;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const proj = [];
+          for (let i = 0; i < bodyPts.length; i++) {
+            const [bx, by, bz, cidx] = bodyPts[i];
+            const drift = Math.sin(t * 1.8 + i * 1.1) * 0.035;
+            const rx = bx * ca - bz * sa;
+            const rz = bx * sa + bz * ca;
+            const persp = 1 / (1.85 - rz * 0.55);
+            proj.push({
+              x: cx + rx * scale * persp * 1.45,
+              y: cy + (by + drift) * scale * persp * 1.35,
+              z: rz,
+              sz: (5.4 + persp * 3.8) * (scale / 54),
+              col: palette[cidx],
+            });
+          }
+          proj.sort((p1, p2) => p1.z - p2.z);
+          for (const pt of proj) {
+            const cw = pt.sz * 1.25;
+            const ch = pt.sz;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(pt.x - cw * 0.5 - 0.8, pt.y - ch * 0.5 - 0.8, cw + 1.6, ch + 1.6);
+            ctx.fillStyle = pt.col;
+            ctx.fillRect(pt.x - cw * 0.5, pt.y - ch * 0.5, cw, ch);
+          }
+        };
+
+        const sc = Math.min(54, H * 0.44);
+        drawCloud(W * 0.155, H * 0.54, sc, 0.35, 1);
+        drawCloud(W * 0.845, H * 0.54, sc, -0.55, -1);
+        break;
+      }
+
+      case 'sidebyside': {
+        // Side by Side: Fuseki-inspired archival white paper, precision alignment guides,
+        // and a live animated teal Wiper comparison bar gliding across the center!
+        ctx.fillStyle = '#fcfcfb';
+        ctx.fillRect(0, 0, W, H);
+
+        // Live animated wiper split position oscillating smoothly through center
+        const wx = W * (0.5 + Math.sin(t * 1.05) * 0.16);
+        ctx.fillStyle = '#f2f5f4';
+        ctx.fillRect(0, 0, wx, H);
+
+        // Subtle face-alignment horizontal eye-level & nose-level hairlines
+        ctx.strokeStyle = 'rgba(0, 121, 107, 0.13)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, H * 0.38); ctx.lineTo(W - 16, H * 0.38);
+        ctx.moveTo(16, H * 0.64); ctx.lineTo(W - 16, H * 0.64);
+        ctx.stroke();
+
+        // Corner precision registration ticks
+        ctx.strokeStyle = 'rgba(0, 121, 107, 0.28)';
+        ctx.lineWidth = 1.4;
+        const m = 18;
+        ctx.beginPath();
+        ctx.moveTo(m, m + 8); ctx.lineTo(m, m); ctx.lineTo(m + 8, m);
+        ctx.moveTo(W - m - 8, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + 8);
+        ctx.moveTo(m, H - m - 8); ctx.lineTo(m, H - m); ctx.lineTo(m + 8, H - m);
+        ctx.moveTo(W - m - 8, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - 8);
+        ctx.stroke();
+
+        // Animated teal vertical Wiper line + circular grip dot
+        ctx.strokeStyle = 'rgba(0, 121, 107, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(wx, 8); ctx.lineTo(wx, H - 8);
+        ctx.stroke();
+        ctx.fillStyle = '#00796b';
+        ctx.beginPath(); ctx.arc(wx, H * 0.5, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         break;
       }
 

@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 84;
+window.LLC_VERSION = 85;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -15,6 +15,50 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'sat-desmos',
+    title: 'SAT Desmos',
+    url: 'https://landrcy.github.io/SAT/',
+    category: 'tools',
+    added: '2026-12-03',
+    pixel: false,
+    seed: 3636,
+    scene: 'satdesmos',
+    titleStyle: 'satdesmos',
+    rim: '#15803d',
+    glow: '#22c55e',
+    bg: '#ffffff',
+    light: true,
+  },
+  {
+    id: 'maggie-cards',
+    title: 'Maggie TCG',
+    url: 'https://landrcy.github.io/maggie-cards/',
+    category: 'games',
+    added: '2026-12-02',
+    pixel: false,
+    seed: 3535,
+    scene: 'maggietcg',
+    titleStyle: 'maggietcg',
+    rim: '#f59e0b',
+    glow: '#fbbf24',
+    bg: '#0d0f17',
+  },
+  {
+    id: 'mega-maggie',
+    title: 'Mega Maggie',
+    url: 'https://landrcy.github.io/mega-maggie/',
+    category: 'projects',
+    added: '2026-12-02',
+    pixel: false,
+    seed: 3434,
+    scene: 'megamaggie',
+    titleStyle: 'megamaggie',
+    rim: '#9c582a',
+    glow: '#d4874f',
+    bg: '#f4ede4',
+    light: true,
+  },
   {
     id: 'maggie-scrapbook',
     title: 'Maggie — A Paper Archive',
@@ -28,6 +72,21 @@ window.LLC_SITES = [
     rim: '#a85c3a',
     glow: '#d4946a',
     bg: '#faf6ef',
+    light: true,
+  },
+  {
+    id: 'side-by-side',
+    title: 'Side by Side',
+    url: 'https://landrcy.github.io/side-by-side/',
+    category: 'projects',
+    added: '2026-12-01',
+    pixel: false,
+    seed: 3333,
+    scene: 'sidebyside',
+    titleStyle: 'sidebyside',
+    rim: '#00796b',
+    glow: '#26a69a',
+    bg: '#fcfcfb',
     light: true,
   },
   {

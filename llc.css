@@ -869,6 +869,221 @@ a {
   transform: rotate(5.8deg) translateY(-2px);
 }
 
+/* SAT Desmos: Desmos Forest Green parabola badge + crisp Bluebook title */
+.rt-satdesmos {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 18px 7px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.10);
+}
+
+.sat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(21, 128, 61, 0.28));
+}
+
+.sat-word {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  line-height: 1;
+}
+
+/* Maggie TCG: Holographic gold & rose-gold collector cards flanking MAGGIE TCG */
+.rt-maggietcg-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.rt-maggietcg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.rt-maggietcg-main {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #fef3c7;
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.72), 0 3px 10px rgba(0, 0, 0, 0.9);
+}
+
+.rt-maggietcg-sub {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #fbbf24;
+  line-height: 1;
+}
+
+.tcg-mini {
+  position: relative;
+  width: 68px;
+  height: 92px;
+  padding: 3px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  transition: transform 0.28s var(--ease);
+}
+
+.tcg-mini.is-left {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 45%, #fef08a 75%, #d97706 100%);
+  transform: rotate(-7deg);
+}
+
+.tcg-mini.is-right {
+  background: linear-gradient(135deg, #fb7185 0%, #f59e0b 50%, #c084fc 100%);
+  transform: rotate(7deg);
+}
+
+.tcg-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.tcg-stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  font-size: 7.5px;
+  letter-spacing: 1px;
+  color: #fef08a;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  text-align: center;
+  line-height: 1;
+}
+
+.rift-card:hover .tcg-mini.is-left,
+.rift-card:focus-visible .tcg-mini.is-left {
+  transform: rotate(-10deg) translateY(-3px) scale(1.04);
+}
+
+.rift-card:hover .tcg-mini.is-right,
+.rift-card:focus-visible .tcg-mini.is-right {
+  transform: rotate(10deg) translateY(-3px) scale(1.04);
+}
+
+/* Mega Maggie: Warm sunlit editorial serif floating over 3D untinted photo cloud */
+.rt-megamaggie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 20px;
+  border-radius: 14px;
+  background: rgba(244, 237, 228, 0.78);
+  backdrop-filter: blur(3px);
+  box-shadow: 0 2px 14px rgba(244, 237, 228, 0.85);
+}
+
+.rt-megamaggie-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 0.96;
+  color: #241e1a;
+}
+
+.rt-megamaggie-sub {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #9c582a;
+  line-height: 1;
+}
+
+/* Side by Side: Two eye-aligned Maggie portraits flanking Fuseki-teal editorial serif */
+.rt-sbs-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.rt-sbs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(252, 252, 251, 0.88);
+  flex-shrink: 0;
+}
+
+.rt-sbs-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 0.96;
+  color: #1b1f22;
+}
+
+.rt-sbs-sub {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #00796b;
+  padding-top: 5px;
+  border-top: 1px solid rgba(0, 121, 107, 0.34);
+  line-height: 1;
+}
+
+.sbs-thumb {
+  width: 86px;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 3px;
+  border: 1px solid rgba(0, 121, 107, 0.35);
+  box-shadow: 0 4px 12px rgba(27, 31, 34, 0.14);
+  flex-shrink: 0;
+  transition: transform 0.26s var(--ease);
+}
+
+.rift-card:hover .sbs-thumb.is-left,
+.rift-card:focus-visible .sbs-thumb.is-left {
+  transform: translateX(-2px);
+}
+
+.rift-card:hover .sbs-thumb.is-right,
+.rift-card:focus-visible .sbs-thumb.is-right {
+  transform: translateX(2px);
+}
+
 .rt-battle {
   display: inline-flex;
   align-items: center;
@@ -1163,6 +1378,19 @@ a {
   .rt-scrapbook-sub { font-size: 8.5px; letter-spacing: 0.2em; }
   .scrapbook-plate.is-left { width: 68px; height: 58px; }
   .scrapbook-plate.is-right { width: 56px; height: 66px; }
+  .rt-satdesmos { padding: 5px 14px 5px 8px; gap: 8px; }
+  .sat-badge svg { width: 24px; height: 24px; }
+  .sat-word { font-size: 22px; }
+  .rt-maggietcg-main { font-size: 21px; }
+  .rt-maggietcg-sub { font-size: 7.5px; letter-spacing: 0.18em; }
+  .tcg-mini { width: 48px; height: 66px; padding: 2px; }
+  .tcg-stars { font-size: 6px; }
+  .rt-megamaggie-main { font-size: 30px; }
+  .rt-megamaggie-sub { font-size: 8px; }
+  .rt-sbs { padding: 5px 10px; gap: 5px; }
+  .rt-sbs-main { font-size: 26px; }
+  .rt-sbs-sub { font-size: 7.5px; letter-spacing: 0.16em; }
+  .sbs-thumb { width: 60px; height: 60px; padding: 2px; }
 
   .pop-pix svg, .pop-vec svg { width: 30px; height: 30px; }
   .pop-sprite { width: 38px; height: 38px; }
