@@ -21,7 +21,7 @@
 
   function buildRiftCell(site, showMeta, assetBase) {
     const li = document.createElement('li');
-    li.className = 'rift-cell';
+    li.className = 'rift-cell' + (site.featured ? ' is-featured' : '');
 
     if (showMeta) {
       const strip = document.createElement('div');
@@ -36,6 +36,7 @@
     const a = document.createElement('a');
     a.className =
       'rift-card' +
+      (site.featured ? ' is-featured' : '') +
       (site.pixel ? ' is-pixel' : ' is-smooth') +
       (isLight ? ' is-light' : '');
     a.href = site.url;
@@ -72,6 +73,10 @@
       const items = VISIBLE_SITES
         .filter((s) => s.category === cat.id)
         .sort((a, b) => {
+          // Pin featured flagship rifts to the very top
+          const fa = a.featured ? 0 : 1;
+          const fb = b.featured ? 0 : 1;
+          if (fa !== fb) return fa - fb;
           // Pin quizzes to the bottom of Games
           const qa = a.quiz ? 1 : 0;
           const qb = b.quiz ? 1 : 0;
@@ -107,6 +112,9 @@
 
     const sorted = VISIBLE_SITES.slice().sort((a, b) => {
       if (a.added !== b.added) return (b.added || '').localeCompare(a.added || '');
+      const fa = a.featured ? 0 : 1;
+      const fb = b.featured ? 0 : 1;
+      if (fa !== fb) return fa - fb;
       return 0;
     });
 

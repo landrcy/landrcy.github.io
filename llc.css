@@ -172,6 +172,10 @@ a {
   gap: 8px;
 }
 
+.rift-cell.is-featured {
+  grid-column: 1 / -1;
+}
+
 .rift-meta-strip {
   display: flex;
   align-items: baseline;
@@ -197,6 +201,10 @@ a {
   overflow: visible;
   cursor: pointer;
   transition: transform 0.24s var(--ease);
+}
+
+.rift-card.is-featured {
+  height: 224px;
 }
 
 .rift-card:hover,
@@ -270,6 +278,14 @@ a {
   z-index: 4;
   pointer-events: none;
   overflow: visible;
+}
+
+.rift-card.is-featured .rift-fracture-svg {
+  /* Matches viewBox="-24 -20 1248 280" relative to portal 1200x240 */
+  left: -2%;
+  top: -8.333%;
+  width: 104%;
+  height: 116.667%;
 }
 
 .crack-outline-dark {
@@ -1117,6 +1133,162 @@ a {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
 }
 
+/* liep.io: Iconic Diep.io Ubuntu white-stroked flagship logo + vector cyan tank emblem */
+.rt-liep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.liep-tank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.26));
+  transition: transform 0.28s var(--spring);
+}
+
+.rift-card:hover .liep-tank-badge,
+.rift-card:focus-visible .liep-tank-badge {
+  transform: rotate(-10deg) scale(1.08);
+}
+
+.rt-liep-word {
+  font-family: 'Ubuntu', 'Inter', -apple-system, sans-serif;
+  font-size: 74px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #ffffff;
+  -webkit-text-stroke: 8px #383838;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 rgba(34, 34, 34, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.24));
+}
+
+/* ORIGAMI: Warm cream studio card with vermilion diamond fold mark & Cormorant Garamond serif */
+.rt-origami {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 22px 9px 16px;
+  border-radius: 12px;
+  background: rgba(250, 246, 238, 0.88);
+  border: 1px solid rgba(36, 31, 26, 0.14);
+  box-shadow: 0 4px 16px rgba(48, 36, 22, 0.12);
+}
+
+.origami-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(200, 75, 49, 0.28));
+  transition: transform 0.28s var(--ease);
+}
+
+.rift-card:hover .origami-mark,
+.rift-card:focus-visible .origami-mark {
+  transform: rotate(15deg) scale(1.06);
+}
+
+.rt-origami-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.rt-origami-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 0.95;
+  color: #241f1a;
+}
+
+.rt-origami-sub {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #c84b31;
+  line-height: 1;
+}
+
+/* Isometric Broward: Crisp frosted paper map HUD badge + orthographic blue isometric cube */
+.rt-broward {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 13px;
+  border-radius: 12px;
+  background: rgba(252, 250, 245, 0.92);
+  border: 1px solid rgba(27, 34, 40, 0.18);
+  box-shadow: 0 5px 16px rgba(20, 28, 36, 0.18);
+}
+
+.broward-cube {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rt-broward-main {
+  font-family: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #1b2228;
+}
+
+/* The CA Sorter: Enchanted Dark Academia antique gold Cinzel Decorative crest */
+.rt-casorter {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.casorter-star {
+  font-size: 18px;
+  color: #d8b36a;
+  text-shadow: 0 0 12px rgba(240, 211, 148, 0.85);
+}
+
+.rt-casorter-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.rt-casorter-main {
+  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff2cc 0%, #e4c27a 52%, #b98e40 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #140d18) drop-shadow(0 0 14px rgba(216, 179, 106, 0.45));
+}
+
+.rt-casorter-sub {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #cbbda9;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
 /* ==========================================================================
    Pop-Out Characters & Props (Spring Out Past the Rift on Hover)
    ========================================================================== */
@@ -1329,6 +1501,15 @@ a {
     grid-template-columns: 1fr;
     gap: 36px;
   }
+
+  .rift-card.is-featured {
+    height: 196px;
+  }
+
+  .rt-liep-word {
+    font-size: 58px;
+    -webkit-text-stroke: 6.5px #383838;
+  }
 }
 
 @media (max-width: 540px) {
@@ -1341,6 +1522,7 @@ a {
   .directory { margin-top: 34px; gap: 44px; }
 
   .rift-card { height: 142px; }
+  .rift-card.is-featured { height: 162px; }
   .rift-title-layer { padding: 12px 26px; }
   .rift-title-img { max-height: 62px; }
   .rift-title-img.tall,
@@ -1374,6 +1556,20 @@ a {
   .rt-nexustank { font-size: 22px; gap: 8px; }
   .rt-bulwark { font-size: 24px; gap: 8px; }
   .rt-battle { font-size: 20px; padding: 5px 14px; gap: 7px; }
+  .rt-liep { gap: 9px; }
+  .liep-tank-badge svg { width: 32px; height: 32px; }
+  .rt-liep-word { font-size: 40px; -webkit-text-stroke: 4.5px #383838; }
+  .rt-origami { padding: 6px 14px 6px 11px; gap: 9px; }
+  .origami-mark svg { width: 22px; height: 22px; }
+  .rt-origami-main { font-size: 26px; }
+  .rt-origami-sub { font-size: 7.5px; letter-spacing: 0.18em; }
+  .rt-broward { padding: 6px 13px 6px 10px; gap: 8px; }
+  .broward-cube svg { width: 20px; height: 20px; }
+  .rt-broward-main { font-size: 19px; }
+  .rt-casorter { gap: 9px; }
+  .casorter-star { font-size: 14px; }
+  .rt-casorter-main { font-size: 22px; }
+  .rt-casorter-sub { font-size: 7.5px; letter-spacing: 0.2em; }
   .rt-scrapbook-main { font-size: 34px; }
   .rt-scrapbook-sub { font-size: 8.5px; letter-spacing: 0.2em; }
   .scrapbook-plate.is-left { width: 68px; height: 58px; }

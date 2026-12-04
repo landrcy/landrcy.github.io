@@ -50,8 +50,9 @@ window.LLCRifts = (() => {
   }
 
   function buildCrackGeometry(site) {
-    const W = 600;
-    const H = 200;
+    const isFeatured = !!site.featured;
+    const W = isFeatured ? 1200 : 600;
+    const H = isFeatured ? 240 : 200;
     const r = mkRng(site.seed || 42);
     const isPx = !!site.pixel;
 
@@ -60,16 +61,16 @@ window.LLCRifts = (() => {
     if (isPx) {
       // Chunky, bold blocky pixel-stepped rift (inspired by the beloved blocky style,
       // with bigger bold notched corners & deep pixel bites — zero thin hairlines!)
-      const topNotch = 2 + Math.floor(r() * 4); // index of a bigger top crack notch
-      const botNotch = 2 + Math.floor(r() * 4);
-      const segs = 9;
+      const segs = isFeatured ? 16 : 9;
+      const topNotch = 2 + Math.floor(r() * Math.max(4, segs - 4));
+      const botNotch = 2 + Math.floor(r() * Math.max(4, segs - 4));
       const topPts = [];
       const botPts = [];
 
       const leftIn = 12 + Math.floor(r() * 2) * 12;
       const rightIn = W - 12 - Math.floor(r() * 2) * 12;
-      const leftMidY = 70 + Math.floor(r() * 5) * 10;
-      const rightMidY = 70 + Math.floor(r() * 5) * 10;
+      const leftMidY = Math.round(H * 0.35 / 10) * 10 + Math.floor(r() * 5) * 10;
+      const rightMidY = Math.round(H * 0.35 / 10) * 10 + Math.floor(r() * 5) * 10;
 
       for (let i = 1; i < segs; i++) {
         const u = i / segs;
@@ -101,40 +102,42 @@ window.LLCRifts = (() => {
       poly = stepify(raw, 12, 10);
     } else {
       // Bold, clean angular torn rift (strong geometric facets + 1-2 big wide crack notches)
-      const segs = 10;
-      const leftY = 82 + r() * 36;
-      const rightY = 82 + r() * 36;
-      const topBite = 2 + Math.floor(r() * 5);
-      const botBite = 2 + Math.floor(r() * 5);
+      const segs = isFeatured ? 18 : 10;
+      const leftY = H * 0.41 + r() * (H * 0.18);
+      const rightY = H * 0.41 + r() * (H * 0.18);
+      const topBite = 2 + Math.floor(r() * (isFeatured ? 6 : 5));
+      const topBite2 = isFeatured ? 10 + Math.floor(r() * 5) : -1;
+      const botBite = 2 + Math.floor(r() * (isFeatured ? 6 : 5));
+      const botBite2 = isFeatured ? 10 + Math.floor(r() * 5) : -1;
 
       const topPts = [];
       const botPts = [];
       for (let i = 1; i < segs; i++) {
-        const u = i / segs + (r() - 0.5) * 0.035;
+        const u = i / segs + (r() - 0.5) * (isFeatured ? 0.02 : 0.035);
         const x = 18 + u * (W - 36);
         let y = 10 + r() * 12;
         if (i === 1 || i === segs - 1) y += 10;
-        if (i === topBite) y = 29 + r() * 5;
+        if (i === topBite || i === topBite2) y = 30 + r() * 6;
         topPts.push([x, y]);
       }
       for (let i = segs - 1; i >= 1; i--) {
-        const u = i / segs + (r() - 0.5) * 0.035;
+        const u = i / segs + (r() - 0.5) * (isFeatured ? 0.02 : 0.035);
         const x = 18 + u * (W - 36);
         let y = H - 10 - r() * 12;
         if (i === 1 || i === segs - 1) y -= 10;
-        if (i === botBite) y = H - 29 - r() * 5;
+        if (i === botBite || i === botBite2) y = H - 30 - r() * 6;
         botPts.push([x, y]);
       }
 
       poly = [
         [4, leftY],
-        [24, Math.max(18, leftY - 44)],
+        [24, Math.max(18, leftY - 48)],
         ...topPts,
-        [W - 24, Math.max(18, rightY - 44)],
+        [W - 24, Math.max(18, rightY - 48)],
         [W - 4, rightY],
-        [W - 24, Math.min(H - 18, rightY + 44)],
+        [W - 24, Math.min(H - 18, rightY + 48)],
         ...botPts,
-        [24, Math.min(H - 18, leftY + 44)],
+        [24, Math.min(H - 18, leftY + 48)],
       ].map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
     }
 
@@ -146,14 +149,23 @@ window.LLCRifts = (() => {
     const polyPath =
       'M ' + poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ') + ' Z';
 
-    // 4 chunky detached floating corner blocks/shards (bigger & cleaner, zero thin lines!)
+    // Chunky detached floating corner blocks/shards (bigger & cleaner, zero thin lines!)
     const shards = [];
-    const shardSpots = [
-      [12 + r() * 18, 6 - r() * 12],
-      [W - 22 - r() * 18, 6 - r() * 12],
-      [16 + r() * 20, H - 6 + r() * 12],
-      [W - 26 - r() * 20, H - 6 + r() * 12],
-    ];
+    const shardSpots = isFeatured
+      ? [
+          [16 + r() * 20, 6 - r() * 12],
+          [W * 0.34 + r() * 30, 4 - r() * 10],
+          [W - 24 - r() * 20, 6 - r() * 12],
+          [18 + r() * 22, H - 6 + r() * 12],
+          [W * 0.66 - r() * 30, H - 4 + r() * 10],
+          [W - 28 - r() * 22, H - 6 + r() * 12],
+        ]
+      : [
+          [12 + r() * 18, 6 - r() * 12],
+          [W - 22 - r() * 18, 6 - r() * 12],
+          [16 + r() * 20, H - 6 + r() * 12],
+          [W - 26 - r() * 20, H - 6 + r() * 12],
+        ];
     for (let k = 0; k < shardSpots.length; k++) {
       const [sx, sy] = shardSpots[k];
       const cls = k % 2 === 0 ? 'rift-shard is-accent' : 'rift-shard is-dark';
@@ -161,8 +173,8 @@ window.LLCRifts = (() => {
         const sz = 7 + Math.floor(r() * 5);
         shards.push(`<rect class="${cls}" x="${quant(sx, 2)}" y="${quant(sy, 2)}" width="${sz}" height="${sz}" />`);
       } else {
-        const s1 = 6 + r() * 5;
-        const s2 = 5 + r() * 5;
+        const s1 = (isFeatured ? 8 : 6) + r() * 5;
+        const s2 = (isFeatured ? 7 : 5) + r() * 5;
         const a1 = r() * Math.PI * 2;
         const p1 = [sx + Math.cos(a1) * s1, sy + Math.sin(a1) * s1];
         const p2 = [sx + Math.cos(a1 + 2.2) * s2, sy + Math.sin(a1 + 2.2) * s2];
@@ -171,11 +183,13 @@ window.LLCRifts = (() => {
       }
     }
 
+    const vbW = W + 48;
+    const vbH = H + 40;
     const svgMarkup = `
-      <svg class="rift-fracture-svg" viewBox="-24 -20 648 240" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="rift-fracture-svg" viewBox="-24 -20 ${vbW} ${vbH}" preserveAspectRatio="none" aria-hidden="true">
         <g class="crack-shards">${shards.join('')}</g>
-        <path class="crack-outline-dark" d="${polyPath}" fill="none" stroke-width="${isPx ? 5 : 4}" stroke-linejoin="${isPx ? 'miter' : 'round'}" />
-        <path class="crack-outline-glow" d="${polyPath}" fill="none" stroke-width="${isPx ? 3.2 : 2.6}" stroke-linejoin="${isPx ? 'miter' : 'round'}" />
+        <path class="crack-outline-dark" d="${polyPath}" fill="none" stroke-width="${isPx ? 5 : isFeatured ? 4.8 : 4}" stroke-linejoin="${isPx ? 'miter' : 'round'}" />
+        <path class="crack-outline-glow" d="${polyPath}" fill="none" stroke-width="${isPx ? 3.2 : isFeatured ? 3.1 : 2.6}" stroke-linejoin="${isPx ? 'miter' : 'round'}" />
       </svg>
     `;
 
@@ -282,6 +296,14 @@ window.LLCRifts = (() => {
         return `<div class="rt-megamaggie"><span class="rt-megamaggie-main">Mega Maggie</span><span class="rt-megamaggie-sub">3D PHOTO CLOUD</span></div>`;
       case 'sidebyside':
         return `<div class="rt-sbs-wrap"><img class="sbs-thumb is-left" src="${assetBase}world/titles/sbs-a.jpg?v=16" alt="" aria-hidden="true" /><div class="rt-sbs"><span class="rt-sbs-main">Side by Side</span><span class="rt-sbs-sub">ALIGNED ARCHIVE</span></div><img class="sbs-thumb is-right" src="${assetBase}world/titles/sbs-b.jpg?v=16" alt="" aria-hidden="true" /></div>`;
+      case 'liep':
+        return `<div class="rt-liep"><span class="liep-tank-badge" aria-hidden="true"><svg viewBox="0 0 64 64" width="52" height="52"><rect x="30" y="21" width="28" height="22" rx="2" fill="#999999" stroke="#555555" stroke-width="4" stroke-linejoin="round"/><circle cx="28" cy="32" r="18" fill="#00b2e1" stroke="#555555" stroke-width="4"/></svg></span><span class="rt-liep-word">liep.io</span></div>`;
+      case 'origami':
+        return `<div class="rt-origami"><span class="origami-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="28" height="28"><polygon points="18,3 33,18 18,33 3,18" fill="#c84b31"/><polygon points="18,3 33,18 18,21" fill="#e06342"/><polygon points="18,21 3,18 18,33" fill="#faf6ee" opacity="0.92"/></svg></span><div class="rt-origami-stack"><span class="rt-origami-main">ORIGAMI</span><span class="rt-origami-sub">3D PAPER STUDIO</span></div></div>`;
+      case 'broward':
+        return `<div class="rt-broward"><span class="broward-cube" aria-hidden="true"><svg viewBox="0 0 36 36" width="26" height="26"><polygon points="18,3 32,11 18,19 4,11" fill="#3b82f6"/><polygon points="4,11 18,19 18,33 4,25" fill="#1d4e89"/><polygon points="32,11 18,19 18,33 32,25" fill="#12345e"/></svg></span><span class="rt-broward-main">Isometric Broward</span></div>`;
+      case 'casorter':
+        return `<div class="rt-casorter"><span class="casorter-star" aria-hidden="true">✦</span><div class="rt-casorter-stack"><span class="rt-casorter-main">The CA Sorter</span><span class="rt-casorter-sub">SORTING CEREMONY</span></div><span class="casorter-star" aria-hidden="true">✦</span></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -2499,6 +2521,534 @@ window.LLCRifts = (() => {
         break;
       }
 
+      case 'liep': {
+        // liep.io: authentic Diep.io #cdcdcd grid arena, vector tanks firing bullets & rockets,
+        // yellow squares, red triangles, blue pentagons, orbiting drones, and a 4D spinning Tesseract!
+        ctx.fillStyle = '#cdcdcd';
+        ctx.fillRect(0, 0, W, H);
+
+        // Gently panning classic Diep.io square grid
+        const gridSz = Math.max(20, Math.round(H * 0.125));
+        const gxOff = (t * 14) % gridSz;
+        const gyOff = (t * 6) % gridSz;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.085)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = -gridSz + gxOff; x < W + gridSz; x += gridSz) {
+          ctx.moveTo(x, 0); ctx.lineTo(x, H);
+        }
+        for (let y = -gridSz + gyOff; y < H + gridSz; y += gridSz) {
+          ctx.moveTo(0, y); ctx.lineTo(W, y);
+        }
+        ctx.stroke();
+
+        // Helper: draw crisp regular Diep.io polygon
+        const drawPoly = (cx, cy, r, sides, rot, fill) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          for (let i = 0; i < sides; i++) {
+            const a = (i / sides) * Math.PI * 2;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.lineWidth = Math.max(2.2, r * 0.15);
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#555555';
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const sc = H / 224;
+
+        // Ambient shapes scattered cleanly across left & right flanks (keeping center title crisp)
+        const shapes = [
+          [0.06, 0.24, 13, 4, 0.6, '#ffe869'],
+          [0.14, 0.80, 12, 3, -0.9, '#fc7677'],
+          [0.24, 0.20, 17, 5, 0.45, '#768dfc'],
+          [0.28, 0.82, 11, 4, 0.8, '#ffe869'],
+          [0.72, 0.21, 13, 3, -0.7, '#fc7677'],
+          [0.76, 0.80, 18, 5, 0.35, '#768dfc'],
+          [0.92, 0.78, 13, 4, -0.5, '#ffe869'],
+          [0.94, 0.24, 15, 3, 0.65, '#fc7677'],
+        ];
+        for (let i = 0; i < shapes.length; i++) {
+          const [ux, uy, rad, sides, spd, col] = shapes[i];
+          const sx = W * ux + Math.sin(t * 0.6 + i * 1.7) * 8 * sc;
+          const sy = H * uy + Math.cos(t * 0.7 + i * 2.1) * 6 * sc;
+          drawPoly(sx, sy, rad * sc, sides, t * spd + i, col);
+        }
+
+        // Rotating 4D Tesseract (signature liep.io hyper-shape) on upper-right flank
+        {
+          const tx = W * 0.835;
+          const ty = H * 0.27;
+          const tr = 20 * sc;
+          const ang1 = t * 0.9;
+          const ang2 = t * 0.65;
+          const c1 = Math.cos(ang1), s1 = Math.sin(ang1);
+          const c2 = Math.cos(ang2), s2 = Math.sin(ang2);
+          const verts = [];
+          for (let i = 0; i < 16; i++) {
+            let x = (i & 1) ? 1 : -1;
+            let y = (i & 2) ? 1 : -1;
+            let z = (i & 4) ? 1 : -1;
+            let w4 = (i & 8) ? 1 : -1;
+            // Rotate in XW and YZ planes
+            const nx = x * c1 - w4 * s1;
+            const nw = x * s1 + w4 * c1;
+            const ny = y * c2 - z * s2;
+            const nz = y * s2 + z * c2;
+            const p4 = 1 / (2.5 - nw * 0.65);
+            const p3 = 1 / (2.8 - nz * p4 * 0.6);
+            verts.push([tx + nx * p4 * p3 * tr * 2.4, ty + ny * p4 * p3 * tr * 2.4]);
+          }
+          const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, tr * 1.7);
+          glow.addColorStop(0, 'rgba(0, 212, 255, 0.34)');
+          glow.addColorStop(0.6, 'rgba(168, 85, 247, 0.14)');
+          glow.addColorStop(1, 'rgba(0, 212, 255, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(tx, ty, tr * 1.7, 0, Math.PI * 2); ctx.fill();
+
+          ctx.lineWidth = Math.max(1.5, 1.9 * sc);
+          for (let i = 0; i < 16; i++) {
+            for (let b = 0; b < 4; b++) {
+              const j = i ^ (1 << b);
+              if (j > i) {
+                ctx.strokeStyle = b === 3 ? 'rgba(192, 132, 252, 0.88)' : 'rgba(0, 178, 225, 0.9)';
+                ctx.beginPath();
+                ctx.moveTo(verts[i][0], verts[i][1]);
+                ctx.lineTo(verts[j][0], verts[j][1]);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        // Left Hero Blue Triplet Tank firing cyan bullets across left flank (clear of center logo)
+        {
+          const isNarrow = W < 540;
+          const bx = W * (isNarrow ? 0.12 : 0.135) + Math.sin(t * 0.9) * (isNarrow ? 5 : 10) * sc;
+          const by = H * 0.54 + Math.cos(t * 1.15) * 7 * sc;
+          const aim = -0.10 + Math.sin(t * 0.75) * 0.16;
+          const br = (isNarrow ? 15 : 21) * sc;
+
+          // Fired cyan bullets streaming outward within left arena flank
+          const bCount = isNarrow ? 3 : 4;
+          for (let k = 0; k < bCount; k++) {
+            const p = ((t * 0.85 + k / bCount) % 1);
+            const maxReach = isNarrow ? W * 0.12 : W * 0.165;
+            const dist = (isNarrow ? 22 : 34) * sc + p * maxReach;
+            const spread = ((k % 3) - 1) * 0.095;
+            const px = bx + Math.cos(aim + spread) * dist;
+            const py = by + Math.sin(aim + spread) * dist;
+            const alpha = p > 0.72 ? (1 - p) / 0.28 : 1;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.fillStyle = '#00b2e1';
+            ctx.strokeStyle = '#555555';
+            ctx.lineWidth = (isNarrow ? 1.8 : 2.4) * sc;
+            ctx.beginPath(); ctx.arc(px, py, (isNarrow ? 5.2 : 7.0) * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          // Triplet barrels with live recoil
+          const bsc = isNarrow ? sc * 0.72 : sc;
+          const rec = Math.abs(Math.sin(t * 5.2)) * 3.5 * bsc;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(aim);
+          ctx.fillStyle = '#999999';
+          ctx.strokeStyle = '#555555';
+          ctx.lineWidth = 3 * bsc;
+          ctx.lineJoin = 'round';
+          // Side barrels
+          ctx.fillRect(4 * bsc - rec * 0.6, -15 * bsc, 28 * bsc, 10 * bsc);
+          ctx.strokeRect(4 * bsc - rec * 0.6, -15 * bsc, 28 * bsc, 10 * bsc);
+          ctx.fillRect(4 * bsc - rec * 0.6, 5 * bsc, 28 * bsc, 10 * bsc);
+          ctx.strokeRect(4 * bsc - rec * 0.6, 5 * bsc, 28 * bsc, 10 * bsc);
+          // Center main barrel
+          ctx.fillRect(4 * bsc - rec, -6.5 * bsc, 34 * bsc, 13 * bsc);
+          ctx.strokeRect(4 * bsc - rec, -6.5 * bsc, 34 * bsc, 13 * bsc);
+          // Cyan tank hull
+          ctx.beginPath();
+          ctx.arc(0, 0, br, 0, Math.PI * 2);
+          ctx.fillStyle = '#00b2e1';
+          ctx.fill();
+          ctx.lineWidth = 3.2 * bsc;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Right Rival Red Overlord Tank with orbiting triangular drones
+        {
+          const rx = W * 0.855 + Math.cos(t * 0.8) * 10 * sc;
+          const ry = H * 0.56 + Math.sin(t * 1.05) * 9 * sc;
+          const rot = Math.PI + 0.1 + Math.sin(t * 0.65) * 0.22;
+          const rr = 20 * sc;
+
+          // 4 orbiting red triangular drones
+          for (let d = 0; d < 4; d++) {
+            const da = t * 1.45 + d * (Math.PI * 0.5);
+            const dr = (44 + Math.sin(t * 2.2 + d) * 6) * sc;
+            const dx = rx - 24 * sc + Math.cos(da) * dr * 1.25;
+            const dy = ry + Math.sin(da) * dr * 0.72;
+            drawPoly(dx, dy, 8.5 * sc, 3, da + Math.PI * 0.5, '#f14e54');
+          }
+
+          // 4 trapezoid drone spawners
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(rot);
+          ctx.fillStyle = '#999999';
+          ctx.strokeStyle = '#555555';
+          ctx.lineWidth = 2.8 * sc;
+          ctx.lineJoin = 'round';
+          for (let k = 0; k < 4; k++) {
+            ctx.save();
+            ctx.rotate(k * Math.PI * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(8 * sc, -7 * sc);
+            ctx.lineTo(27 * sc, -12 * sc);
+            ctx.lineTo(27 * sc, 12 * sc);
+            ctx.lineTo(8 * sc, 7 * sc);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Red tank hull
+          ctx.beginPath();
+          ctx.arc(0, 0, rr, 0, Math.PI * 2);
+          ctx.fillStyle = '#f14e54';
+          ctx.fill();
+          ctx.lineWidth = 3.2 * sc;
+          ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'origami': {
+        // ORIGAMI: warm cream Japanese washi paper studio, delicate mountain/valley crease blueprint,
+        // and two animated two-tone vermilion & cream folded paper cranes flapping smoothly!
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, W * 0.65);
+        bg.addColorStop(0, '#faf6ee');
+        bg.addColorStop(0.65, '#f3ecde');
+        bg.addColorStop(1, '#e6dcc8');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle square crease-pattern grid & diagonal fold lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(36, 31, 26, 0.075)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5);
+        ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, H);
+        ctx.moveTo(0, 0); ctx.lineTo(W, H);
+        ctx.moveTo(W, 0); ctx.lineTo(0, H);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(200, 75, 49, 0.13)';
+        ctx.setLineDash([7, 3, 2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.25, 0); ctx.lineTo(W * 0.25, H);
+        ctx.moveTo(W * 0.75, 0); ctx.lineTo(W * 0.75, H);
+        ctx.stroke();
+        ctx.restore();
+
+        // Helper: animated two-tone folded origami crane
+        const drawCrane = (cx, cy, s, phase, flip) => {
+          const flap = Math.sin(t * 2.1 + phase);
+          const bob = Math.cos(t * 2.1 + phase) * 3.5;
+          ctx.save();
+          ctx.translate(cx, cy + bob);
+          ctx.scale(flip, 1);
+
+          // Soft paper contact shadow below
+          ctx.fillStyle = 'rgba(48, 36, 22, 0.10)';
+          ctx.beginPath();
+          ctx.ellipse(0, s * 0.72 - bob * 0.5, s * 0.66, s * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Back wing (soft cream kami underside)
+          const bwY = -s * (0.48 + flap * 0.34);
+          ctx.fillStyle = '#efe7d8';
+          ctx.strokeStyle = 'rgba(36, 31, 26, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.18, 0);
+          ctx.lineTo(s * 0.08, bwY);
+          ctx.lineTo(s * 0.34, -s * 0.04);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Tail spire
+          ctx.fillStyle = '#b43e27';
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.26, s * 0.06);
+          ctx.lineTo(-s * 0.76, -s * 0.42);
+          ctx.lineTo(-s * 0.10, -s * 0.08);
+          ctx.closePath();
+          ctx.fill();
+
+          // Neck & folded beak
+          ctx.fillStyle = '#c84b31';
+          ctx.beginPath();
+          ctx.moveTo(s * 0.16, s * 0.08);
+          ctx.lineTo(s * 0.56, -s * 0.48);
+          ctx.lineTo(s * 0.72, -s * 0.36);
+          ctx.lineTo(s * 0.50, -s * 0.32);
+          ctx.lineTo(s * 0.30, s * 0.10);
+          ctx.closePath();
+          ctx.fill();
+
+          // Central geometric body facet (light warm paper + vermilion shade)
+          ctx.fillStyle = '#c84b31';
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.30, s * 0.06);
+          ctx.lineTo(s * 0.04, -s * 0.18);
+          ctx.lineTo(s * 0.32, s * 0.08);
+          ctx.lineTo(0, s * 0.24);
+          ctx.closePath();
+          ctx.fill();
+
+          // Front wing (vivid vermilion kami fold with crisp highlight crease)
+          const fwY = -s * (0.42 - flap * 0.40);
+          ctx.fillStyle = '#dc5a3f';
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.22, s * 0.04);
+          ctx.lineTo(-s * 0.12, fwY);
+          ctx.lineTo(s * 0.28, s * 0.04);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.restore();
+        };
+
+        const cs = Math.min(48, H * 0.34);
+        drawCrane(W * 0.145, H * 0.54, cs, 0, 1);
+        drawCrane(W * 0.855, H * 0.54, cs, Math.PI * 0.65, -1);
+        break;
+      }
+
+      case 'broward': {
+        // Isometric Broward: razor-sharp orthographic 3D campus map — manicured lawn,
+        // diagonal isometric roads & walkways, reflective blue campus lake, 3D buildings & trees!
+        ctx.fillStyle = '#92b86c';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle orthographic diamond turf grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.lineWidth = 1;
+        const step = 36;
+        ctx.beginPath();
+        for (let i = -H; i < W + H; i += step) {
+          ctx.moveTo(i, 0); ctx.lineTo(i + H * 1.8, H);
+          ctx.moveTo(i, 0); ctx.lineTo(i - H * 1.8, H);
+        }
+        ctx.stroke();
+
+        // Diagonal asphalt campus roads
+        ctx.strokeStyle = '#cfd5db';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(-20, H * 0.85); ctx.lineTo(W * 0.65, -10);
+        ctx.moveTo(W * 0.35, H + 10); ctx.lineTo(W + 20, H * 0.15);
+        ctx.stroke();
+
+        // Warm tan pedestrian walkways
+        ctx.strokeStyle = '#e7decb';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.1, H * 0.15); ctx.lineTo(W * 0.9, H * 0.82);
+        ctx.stroke();
+
+        // Shimmering reflective campus lake on right-lower side
+        const lx = W * 0.82, ly = H * 0.64;
+        ctx.fillStyle = '#58a7c7';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, W * 0.13, H * 0.22, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d9cfb8';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        // Animated water shimmer lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 3; i++) {
+          const rx = lx - 14 + i * 11 + Math.sin(t * 1.8 + i) * 4;
+          const ry = ly - 6 + i * 7;
+          ctx.beginPath(); ctx.moveTo(rx - 8, ry); ctx.lineTo(rx + 8, ry); ctx.stroke();
+        }
+
+        // Helper: draw crisp extruded orthographic isometric 3D building
+        const drawIsoBldg = (x, y, rx, ry, h, roofCol) => {
+          // Ground shadow
+          ctx.fillStyle = 'rgba(27, 34, 40, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(x + 8, y + 6);
+          ctx.lineTo(x + rx + 8, y + ry * 0.55 + 6);
+          ctx.lineTo(x + 8, y + ry + 6);
+          ctx.lineTo(x - rx + 8, y + ry * 0.55 + 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Left sunlit wall
+          ctx.fillStyle = '#e5dfd2';
+          ctx.beginPath();
+          ctx.moveTo(x - rx, y - h + ry * 0.5);
+          ctx.lineTo(x, y - h + ry);
+          ctx.lineTo(x, y + ry);
+          ctx.lineTo(x - rx, y + ry * 0.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Right shaded wall
+          ctx.fillStyle = '#c4bcb0';
+          ctx.beginPath();
+          ctx.moveTo(x + rx, y - h + ry * 0.5);
+          ctx.lineTo(x, y - h + ry);
+          ctx.lineTo(x, y + ry);
+          ctx.lineTo(x + rx, y + ry * 0.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bright roof face
+          ctx.fillStyle = roofCol || '#fcfaf5';
+          ctx.beginPath();
+          ctx.moveTo(x, y - h);
+          ctx.lineTo(x + rx, y - h + ry * 0.5);
+          ctx.lineTo(x, y - h + ry);
+          ctx.lineTo(x - rx, y - h + ry * 0.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(27, 34, 40, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        };
+
+        // Extruded campus buildings on left & right flanks
+        drawIsoBldg(W * 0.12, H * 0.40, 26, 24, 18, '#fcfaf5');
+        drawIsoBldg(W * 0.21, H * 0.72, 22, 20, 14, '#f5efe2');
+        drawIsoBldg(W * 0.87, H * 0.28, 28, 24, 20, '#fcfaf5');
+        drawIsoBldg(W * 0.72, H * 0.24, 18, 16, 13, '#e8edf2');
+
+        // Crisp 3D layered campus trees
+        const trees = [
+          [0.06, 0.66], [0.16, 0.22], [0.28, 0.84], [0.76, 0.44], [0.93, 0.48], [0.68, 0.78]
+        ];
+        for (let i = 0; i < trees.length; i++) {
+          const tx = W * trees[i][0];
+          const ty = H * trees[i][1];
+          const sway = Math.sin(t * 1.6 + i * 1.4) * 1.1;
+          ctx.fillStyle = 'rgba(24, 38, 18, 0.20)';
+          ctx.beginPath(); ctx.ellipse(tx + 3, ty + 4, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4f7e3c';
+          ctx.beginPath(); ctx.arc(tx + sway * 0.5, ty - 2, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6fa04e';
+          ctx.beginPath(); ctx.arc(tx - 1.5 + sway, ty - 4.5, 5.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Gentle passing sunlit cloud shadow band
+        const cloudX = ((t * 22) % (W + 180)) - 90;
+        const cg = ctx.createLinearGradient(cloudX - 60, 0, cloudX + 60, H);
+        cg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        cg.addColorStop(0.5, 'rgba(255, 255, 255, 0.12)');
+        cg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, W, H);
+        break;
+      }
+
+      case 'casorter': {
+        // The CA Sorter: Enchanted Dark Academia obsidian-plum hall, rotating antique-gold
+        // astrolabe rings, candlelight embers & 4 glowing House crest motes!
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 12, W * 0.5, H * 0.5, W * 0.62);
+        bg.addColorStop(0, '#23162b');
+        bg.addColorStop(0.52, '#150f19');
+        bg.addColorStop(1, '#0a070c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle rotating antique-gold sorting astrolabe rings centered behind crest
+        const cx = W * 0.5, cy = H * 0.5;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 0.14);
+        ctx.strokeStyle = 'rgba(216, 179, 106, 0.16)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, H * 0.44, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, H * 0.62, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        // Arcane cardinal ticks
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * H * 0.39, Math.sin(a) * H * 0.39);
+          ctx.lineTo(Math.cos(a) * H * 0.49, Math.sin(a) * H * 0.49);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Warm central candlelight glow
+        const candle = 0.85 + 0.15 * Math.sin(t * 4.3);
+        const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, W * 0.34);
+        halo.addColorStop(0, `rgba(216, 179, 106, ${0.22 * candle})`);
+        halo.addColorStop(0.55, `rgba(143, 29, 56, ${0.14 * candle})`);
+        halo.addColorStop(1, 'rgba(12, 9, 14, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+
+        // Four enchanted House crest orbs gently levitating on left & right flanks
+        const houses = [
+          [0.10, 0.34, '#c43456', 0],
+          [0.15, 0.70, '#309b74', 1.4],
+          [0.85, 0.34, '#447dd4', 2.8],
+          [0.90, 0.70, '#e4be70', 4.1],
+        ];
+        for (const [ux, uy, col, ph] of houses) {
+          const hx = W * ux + Math.sin(t * 0.85 + ph) * 4;
+          const hy = H * uy + Math.cos(t * 1.15 + ph) * 6;
+          const g = ctx.createRadialGradient(hx, hy, 1, hx, hy, 22);
+          g.addColorStop(0, col);
+          g.addColorStop(0.35, col + '55');
+          g.addColorStop(1, col + '00');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); ctx.fill();
+          // Crisp diamond crest core
+          ctx.fillStyle = '#fff6e0';
+          ctx.beginPath();
+          ctx.moveTo(hx, hy - 4.5);
+          ctx.lineTo(hx + 3.8, hy);
+          ctx.lineTo(hx, hy + 4.5);
+          ctx.lineTo(hx - 3.8, hy);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Drifting golden candlelight embers & twinkling dust motes
+        for (let i = 0; i < 20; i++) {
+          const ex = hash(i * 19 + 1) * W + Math.sin(t * 0.9 + i) * 7;
+          const ey = H - ((hash(i * 31 + 7) * H + t * (10 + (i % 4) * 4)) % (H + 16)) + 8;
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.1 + i * 2.3));
+          ctx.fillStyle = i % 3 === 0 ? `rgba(255, 240, 200, ${0.85 * tw})` : `rgba(216, 179, 106, ${0.78 * tw})`;
+          ctx.beginPath(); ctx.arc(ex, ey, 1.3 + (i % 3) * 0.65, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
       default:
         ctx.fillStyle = '#18181c';
         ctx.fillRect(0, 0, W, H);
@@ -2528,12 +3078,14 @@ window.LLCRifts = (() => {
 
   function sizeCanvas(entry) {
     if (entry.pixel) {
-      entry.canvas.width = 160;
-      entry.canvas.height = 60;
+      entry.canvas.width = entry.featured ? 320 : 160;
+      entry.canvas.height = entry.featured ? 80 : 60;
     } else {
       const rect = entry.canvas.getBoundingClientRect();
-      const w = Math.max(240, Math.min(480, Math.round(rect.width || 360)));
-      const h = Math.max(96, Math.min(200, Math.round(rect.height || 140)));
+      const maxW = entry.featured ? 1080 : 480;
+      const maxH = entry.featured ? 260 : 200;
+      const w = Math.max(240, Math.min(maxW, Math.round(rect.width || (entry.featured ? 960 : 360))));
+      const h = Math.max(96, Math.min(maxH, Math.round(rect.height || (entry.featured ? 224 : 140))));
       if (entry.canvas.width !== w || entry.canvas.height !== h) {
         entry.canvas.width = w;
         entry.canvas.height = h;
@@ -2573,6 +3125,7 @@ window.LLCRifts = (() => {
       canvas,
       scene: site.scene,
       pixel: !!site.pixel,
+      featured: !!site.featured,
       visible: true,
     };
     sizeCanvas(entry);
