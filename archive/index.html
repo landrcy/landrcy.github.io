@@ -7,7 +7,8 @@
   <meta name="description" content="Every past version of Landry's LLC website." />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Times New Roman,Times,serif' font-size='20' fill='%23111111'%3EL%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../llc.css?v=7" />
+  <script>try{if(localStorage.getItem('llc-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+  <link rel="stylesheet" href="../llc.css?v=18" />
   <style>
     .archive-intro {
       margin: 28px 0 34px;
@@ -30,8 +31,8 @@
       border: 1px solid var(--rule);
       border-radius: 6px;
       overflow: hidden;
-      background: #ffffff;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      background: var(--surface-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .archive-card:hover,
     .archive-card:focus-visible {
@@ -39,6 +40,10 @@
       border-color: var(--ink);
       box-shadow: 0 10px 24px rgba(17, 17, 17, 0.08);
       outline: none;
+    }
+    html[data-theme="dark"] .archive-card:hover,
+    html[data-theme="dark"] .archive-card:focus-visible {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
     }
     .archive-thumb {
       height: 144px;
@@ -117,6 +122,11 @@
 <body>
   <div class="page">
     <header class="site-header">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span class="theme-toggle-label">Dark</span>
+      </button>
       <a class="brand-link" href="../"><h1 class="site-title">LLC</h1></a>
       <nav class="site-nav" aria-label="Directory views">
         <a class="nav-item" href="../">All</a>
@@ -271,7 +281,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>V75</span>
+      <span>V87</span>
       <div class="footer-links">
         <a href="../">All</a>
         <a href="../newest/">Newest</a>
@@ -279,5 +289,7 @@
       </div>
     </footer>
   </div>
+  <script src="../llc-app.js?v=18"></script>
+  <script>window.initLLCTheme();</script>
 </body>
 </html>
