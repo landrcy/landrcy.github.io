@@ -170,6 +170,7 @@
       const a = document.createElement('a');
       a.className = 'vault-card';
       a.href = site.url;
+      a.dataset.siteId = site.id;
       a.innerHTML = `
         <span class="vault-card-title"></span>
         <span class="vault-card-meta">${catTitles[site.category] || site.category}</span>
@@ -238,6 +239,9 @@
       btn.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         applyTheme(next, true);
+        if (window.LLCStats && typeof window.LLCStats.recordThemeToggle === 'function') {
+          window.LLCStats.recordThemeToggle();
+        }
       });
     }
   };
@@ -250,7 +254,7 @@
     const countEl = document.getElementById('total-count');
     if (!dir) return;
 
-    if (countEl) countEl.textContent = `V${window.LLC_VERSION || 87}`;
+    if (countEl) countEl.textContent = `V${window.LLC_VERSION || 88}`;
 
     function setMode(mode, updateHash) {
       const isNewest = mode === 'newest';
