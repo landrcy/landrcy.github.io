@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 88;
+window.LLC_VERSION = 89;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -16,6 +16,20 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'finlandia-minigames',
+    title: 'Finlandia Minigames',
+    url: 'https://github.com/landrcy/finlandia-minigames/releases/latest',
+    category: 'games',
+    added: '2026-12-08',
+    pixel: true,
+    seed: 4141,
+    scene: 'finlandia',
+    titleStyle: 'finlandia',
+    rim: '#f472b6',
+    glow: '#f9a8d4',
+    bg: '#16182c',
+  },
   {
     id: 'liep',
     title: 'liep.io',

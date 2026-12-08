@@ -233,7 +233,7 @@
     const elCatalogSub = document.getElementById('kpi-catalog-sub');
     if (elCatalog) elCatalog.textContent = `${ALL_SITES.length} worlds`;
     if (elCatalogSub) {
-      elCatalogSub.textContent = `built in ${spanDays} days · V${window.LLC_VERSION || 88}`;
+      elCatalogSub.textContent = `built in ${spanDays} days · V${window.LLC_VERSION || 89}`;
     }
   }
 
@@ -285,7 +285,7 @@
         <div class="lb-empty">
           <h3 class="lb-empty-title">No ${escapeHtml(label)} clicks recorded yet</h3>
           <p class="lb-empty-desc">
-            Live click tracking just went live in V${window.LLC_VERSION || 88}. Launch any rift on the hub — or pick one below — and watch the leaderboard climb in real time.
+            Live click tracking just went live in V${window.LLC_VERSION || 89}. Launch any rift on the hub — or pick one below — and watch the leaderboard climb in real time.
           </p>
           <div class="quick-launch-row">
             ${picks
@@ -1016,7 +1016,7 @@
 
   function bindControls() {
     const versionEl = document.getElementById('total-count');
-    if (versionEl) versionEl.textContent = `V${window.LLC_VERSION || 88}`;
+    if (versionEl) versionEl.textContent = `V${window.LLC_VERSION || 89}`;
 
     // Scope switcher (Everyone / Your Browser)
     document.querySelectorAll('[data-scope]').forEach((btn) => {

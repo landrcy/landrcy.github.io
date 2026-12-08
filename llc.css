@@ -230,6 +230,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: 40px 48px;
 }
 
@@ -1382,6 +1383,59 @@ html[data-theme="dark"] .rift-shard.is-dark {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
+/* Finlandia Minigames: Minecraft Alpine Sakura Sky-Hub pixel badge + chunky blocky title */
+.rt-finlandia {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 18px 8px 13px;
+  border-radius: 6px;
+  background: rgba(16, 18, 36, 0.62);
+  border: 2px solid rgba(244, 114, 182, 0.45);
+  box-shadow: 0 5px 0 rgba(8, 10, 22, 0.62), 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+
+.finlandia-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 0 rgba(10, 12, 24, 0.72));
+  transition: transform 0.28s var(--spring);
+}
+
+.rift-card:hover .finlandia-emblem,
+.rift-card:focus-visible .finlandia-emblem {
+  transform: translateY(-3px) scale(1.08);
+}
+
+.rt-finlandia-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.rt-finlandia-main {
+  font-family: 'Silkscreen', 'Pixelify Sans', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 0.95;
+  color: #ffffff;
+  text-shadow: 0 3px 0 #2a1838, 0 0 14px rgba(244, 114, 182, 0.55);
+}
+
+.rt-finlandia-sub {
+  font-family: 'Pixelify Sans', 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fbcfe8;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(12, 12, 24, 0.9);
+}
+
 /* ==========================================================================
    Pop-Out Characters & Props (Spring Out Past the Rift on Hover)
    ========================================================================== */
@@ -1668,6 +1722,10 @@ html[data-theme="dark"] .rift-shard.is-dark {
   .casorter-star { font-size: 14px; }
   .rt-casorter-main { font-size: 22px; }
   .rt-casorter-sub { font-size: 7.5px; letter-spacing: 0.2em; }
+  .rt-finlandia { padding: 6px 13px 6px 10px; gap: 9px; }
+  .finlandia-emblem svg { width: 26px; height: 26px; }
+  .rt-finlandia-main { font-size: 21px; }
+  .rt-finlandia-sub { font-size: 8.5px; letter-spacing: 0.13em; }
   .rt-scrapbook-main { font-size: 34px; }
   .rt-scrapbook-sub { font-size: 8.5px; letter-spacing: 0.2em; }
   .scrapbook-plate.is-left { width: 68px; height: 58px; }

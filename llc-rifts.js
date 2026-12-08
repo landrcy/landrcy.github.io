@@ -304,6 +304,8 @@ window.LLCRifts = (() => {
         return `<div class="rt-broward"><span class="broward-cube" aria-hidden="true"><svg viewBox="0 0 36 36" width="26" height="26"><polygon points="18,3 32,11 18,19 4,11" fill="#3b82f6"/><polygon points="4,11 18,19 18,33 4,25" fill="#1d4e89"/><polygon points="32,11 18,19 18,33 32,25" fill="#12345e"/></svg></span><span class="rt-broward-main">Isometric Broward</span></div>`;
       case 'casorter':
         return `<div class="rt-casorter"><span class="casorter-star" aria-hidden="true">✦</span><div class="rt-casorter-stack"><span class="rt-casorter-main">The CA Sorter</span><span class="rt-casorter-sub">SORTING CEREMONY</span></div><span class="casorter-star" aria-hidden="true">✦</span></div>`;
+      case 'finlandia':
+        return `<div class="rt-finlandia"><span class="finlandia-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" width="36" height="36" shape-rendering="crispEdges"><rect x="13" y="13" width="6" height="9" fill="#5c3a28"/><rect x="14" y="13" width="2" height="9" fill="#7c523b"/><rect x="7" y="4" width="18" height="10" fill="#f472b6"/><rect x="5" y="7" width="22" height="6" fill="#f9a8d4"/><rect x="9" y="5" width="9" height="4" fill="#fbcfe8"/><rect x="18" y="10" width="5" height="3" fill="#db2777"/><rect x="4" y="21" width="24" height="4" fill="#4ade80"/><rect x="4" y="21" width="24" height="2" fill="#86efac"/><rect x="6" y="25" width="20" height="3" fill="#7c5b43"/><rect x="10" y="28" width="12" height="2" fill="#64748b"/><rect x="13" y="26" width="3" height="2" fill="#c084fc"/></svg></span><div class="rt-finlandia-stack"><span class="rt-finlandia-main">FINLANDIA</span><span class="rt-finlandia-sub">MINIGAMES &middot; MC MOD</span></div></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -3045,6 +3047,135 @@ window.LLCRifts = (() => {
           const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.1 + i * 2.3));
           ctx.fillStyle = i % 3 === 0 ? `rgba(255, 240, 200, ${0.85 * tw})` : `rgba(216, 179, 106, ${0.78 * tw})`;
           ctx.beginPath(); ctx.arc(ex, ey, 1.3 + (i % 3) * 0.65, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'finlandia': {
+        // Finlandia Minigames: Native 160x60 pixel-art Minecraft Alpine Sakura Sky-Hub —
+        // floating mossy grass & amethyst-veined cliff island with full Sakura World-Tree on left,
+        // Bed Wars satellite island + glowing Emerald Beacon on right, slime launch arc & falling petals!
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        };
+
+        // Twilight alpine sky bands
+        const skyBands = ['#0d1022', '#12162e', '#191e3c', '#23244a', '#312650'];
+        for (let b = 0; b < skyBands.length; b++) {
+          const y0 = Math.floor((b / skyBands.length) * H);
+          const y1 = Math.ceil(((b + 1) / skyBands.length) * H);
+          px(0, y0, W, y1 - y0, skyBands[b]);
+        }
+
+        // Twinkling pixel stars
+        for (let i = 0; i < 32; i++) {
+          const sx = Math.floor(hash(i * 17 + 3) * W);
+          const sy = Math.floor(hash(i * 29 + 5) * (H * 0.62));
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.9));
+          px(sx, sy, 1, 1, i % 4 === 0 ? `rgba(249, 168, 212, ${tw})` : `rgba(235, 242, 255, ${tw})`);
+        }
+
+        // Distant soft cloud wisps
+        const cOff = (t * 2.2) % (W + 40);
+        px(((18 + cOff) % (W + 40)) - 20, 9, 18, 2, 'rgba(244, 182, 218, 0.16)');
+        px(((96 + cOff * 0.7) % (W + 40)) - 20, 14, 22, 2, 'rgba(186, 210, 255, 0.14)');
+
+        // Vertical glowing Emerald Beacon beam rising from right Sky-Hub shrine
+        const bx = Math.floor(W * 0.80);
+        const pulse = 0.78 + 0.22 * Math.sin(t * 3.4);
+        px(bx - 2, 0, 5, H, `rgba(52, 211, 153, ${0.14 * pulse})`);
+        px(bx - 1, 0, 3, H, `rgba(110, 231, 183, ${0.28 * pulse})`);
+        px(bx, 0, 1, H, `rgba(236, 253, 245, ${0.72 * pulse})`);
+
+        // Left Floating Alpine Sakura Mountain Island (gently bobbing)
+        const bobL = Math.round(Math.sin(t * 1.35) * 0.8);
+        const lx = 7;
+        const ly = 36 + bobL;
+
+        // Craggy stalactite cliff underside + glowing Amethyst crystal veins
+        px(lx + 2, ly + 4, 34, 4, '#6e4e38');
+        px(lx + 5, ly + 8, 28, 4, '#586075');
+        px(lx + 9, ly + 12, 20, 4, '#454c61');
+        px(lx + 13, ly + 16, 11, 3, '#343a4d');
+        px(lx + 16, ly + 19, 5, 3, '#282d3d');
+        // Amethyst geodes glowing in the cliff wall
+        px(lx + 10, ly + 9, 3, 2, '#c084fc');
+        px(lx + 11, ly + 9, 1, 1, '#f3e8ff');
+        px(lx + 22, ly + 10, 3, 3, '#a855f7');
+        px(lx + 23, ly + 10, 1, 1, '#e9d5ff');
+        px(lx + 16, ly + 14, 2, 2, '#c084fc');
+
+        // Lush Minecraft grass rim + fallen pink petals
+        px(lx, ly, 38, 3, '#4ade80');
+        px(lx + 1, ly, 36, 1, '#86efac');
+        px(lx + 1, ly + 3, 36, 2, '#7c5b43');
+        px(lx + 4, ly, 2, 1, '#fbcfe8');
+        px(lx + 11, ly, 3, 1, '#f9a8d4');
+        px(lx + 26, ly, 2, 1, '#fbcfe8');
+        px(lx + 32, ly, 3, 1, '#f9a8d4');
+
+        // Twisting Sakura World-Tree (full canopy cleanly visible inside 60px height!)
+        px(lx + 14, ly - 14, 5, 14, '#5a392a');
+        px(lx + 15, ly - 14, 2, 14, '#7a503c');
+        px(lx + 11, ly - 3, 3, 3, '#5a392a');
+        px(lx + 19, ly - 2, 3, 2, '#472a1f');
+        // Angled branches
+        px(lx + 10, ly - 12, 5, 2, '#5a392a');
+        px(lx + 18, ly - 11, 5, 2, '#5a392a');
+        // Layered pure-pink Sakura canopy
+        px(lx + 4, ly - 22, 26, 9, '#f472b6');
+        px(lx + 2, ly - 19, 30, 6, '#f9a8d4');
+        px(lx + 8, ly - 25, 18, 5, '#fbcfe8');
+        px(lx + 11, ly - 26, 11, 2, '#fce7f3');
+        px(lx + 20, ly - 15, 10, 4, '#db2777');
+        px(lx + 4, ly - 14, 5, 3, '#f472b6');
+        // Hanging glowing blossom tendrils & warm golden lantern
+        const lGlow = 0.72 + 0.28 * Math.sin(t * 4.2);
+        px(lx + 6, ly - 11, 1, 3, '#fbcfe8');
+        px(lx + 27, ly - 11, 1, 3, '#94a3b8');
+        px(lx + 26, ly - 8, 3, 3, `rgba(250, 204, 21, ${0.35 * lGlow})`);
+        px(lx + 27, ly - 8, 1, 2, `rgba(254, 240, 138, ${lGlow})`);
+
+        // Right Floating Bed Wars / SkyWars Satellite Island
+        const bobR = Math.round(Math.cos(t * 1.45 + 1.1) * 0.8);
+        const rx = W - 44;
+        const ry = 37 + bobR;
+
+        px(rx + 3, ry + 4, 30, 4, '#6e4e38');
+        px(rx + 6, ry + 8, 24, 4, '#586075');
+        px(rx + 10, ry + 12, 16, 3, '#42495e');
+        px(rx + 14, ry + 15, 8, 3, '#313748');
+        px(rx + 1, ry, 34, 3, '#4ade80');
+        px(rx + 2, ry, 32, 1, '#86efac');
+        px(rx + 2, ry + 3, 32, 2, '#7c5b43');
+
+        // Beacon pyramid + tiny red Minecraft Bed + Slime Launch Pad on right island
+        px(rx + 11, ry - 2, 7, 2, '#10b981');
+        px(rx + 13, ry - 4, 3, 2, '#6ee7b7');
+        px(rx + 22, ry - 3, 8, 3, '#ef4444');
+        px(rx + 22, ry - 3, 3, 2, '#ffffff');
+        px(rx + 29, ry - 1, 1, 1, '#991b1b');
+        // Slime launch pad on inner rim
+        px(rx + 3, ry - 1, 5, 1, '#84cc16');
+        px(rx + 4, ry - 2, 3, 1, '#bef264');
+
+        // Animated parabolic Slime Launch-Pad trail leaping between islands
+        for (let k = 0; k < 7; k++) {
+          const u = ((t * 0.36 + k / 7) % 1);
+          const ax = (lx + 36) + u * ((rx + 5) - (lx + 36));
+          const ay = (ly - 1) - Math.sin(u * Math.PI) * 24;
+          const alpha = Math.sin(u * Math.PI) * 0.82;
+          px(ax, ay, 2, 1, `rgba(163, 230, 53, ${alpha})`);
+        }
+
+        // Drifting Sakura petals fluttering diagonally across the whole sky
+        for (let i = 0; i < 28; i++) {
+          const speed = 7 + (i % 4) * 2.4;
+          const pxPos = ((hash(i * 23 + 11) * W + t * speed) % (W + 8)) - 4;
+          const pyPos = ((hash(i * 37 + 19) * H + t * (4 + (i % 3) * 1.6)) % (H + 8)) - 4;
+          const col = i % 3 === 0 ? '#fbcfe8' : i % 3 === 1 ? '#f9a8d4' : '#f472b6';
+          px(pxPos, pyPos, i % 4 === 0 ? 2 : 1, 1, col);
         }
         break;
       }
