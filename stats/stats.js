@@ -81,8 +81,8 @@
   function categoryColor(catId) {
     const dark = isDarkTheme();
     const palette = dark
-      ? { games: '#38bdf8', projects: '#fb923c', maggie: '#2dd4bf', tools: '#a1a1aa' }
-      : { games: '#0284c7', projects: '#c2410c', maggie: '#0f766e', tools: '#52525b' };
+      ? { games: '#38bdf8', projects: '#fb923c', maggie: '#2dd4bf', school: '#4ade80', tools: '#a1a1aa' }
+      : { games: '#0284c7', projects: '#c2410c', maggie: '#0f766e', school: '#15803d', tools: '#52525b' };
     return palette[catId] || (dark ? '#d4d4d8' : '#3f3f46');
   }
 
@@ -233,7 +233,7 @@
     const elCatalogSub = document.getElementById('kpi-catalog-sub');
     if (elCatalog) elCatalog.textContent = `${ALL_SITES.length} worlds`;
     if (elCatalogSub) {
-      elCatalogSub.textContent = `built in ${spanDays} days · V${window.LLC_VERSION || 89}`;
+      elCatalogSub.textContent = `built in ${spanDays} days · V${window.LLC_VERSION || 90}`;
     }
   }
 
@@ -278,6 +278,7 @@
         games: 'game',
         projects: 'project',
         maggie: 'Maggie',
+        school: 'school',
         tools: 'tool',
       };
       const label = singularMap[state.category] || 'world';
@@ -285,7 +286,7 @@
         <div class="lb-empty">
           <h3 class="lb-empty-title">No ${escapeHtml(label)} clicks recorded yet</h3>
           <p class="lb-empty-desc">
-            Live click tracking just went live in V${window.LLC_VERSION || 89}. Launch any rift on the hub — or pick one below — and watch the leaderboard climb in real time.
+            Live click tracking just went live in V${window.LLC_VERSION || 90}. Launch any rift on the hub — or pick one below — and watch the leaderboard climb in real time.
           </p>
           <div class="quick-launch-row">
             ${picks
@@ -1016,7 +1017,7 @@
 
   function bindControls() {
     const versionEl = document.getElementById('total-count');
-    if (versionEl) versionEl.textContent = `V${window.LLC_VERSION || 89}`;
+    if (versionEl) versionEl.textContent = `V${window.LLC_VERSION || 90}`;
 
     // Scope switcher (Everyone / Your Browser)
     document.querySelectorAll('[data-scope]').forEach((btn) => {

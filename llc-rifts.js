@@ -306,6 +306,14 @@ window.LLCRifts = (() => {
         return `<div class="rt-casorter"><span class="casorter-star" aria-hidden="true">✦</span><div class="rt-casorter-stack"><span class="rt-casorter-main">The CA Sorter</span><span class="rt-casorter-sub">SORTING CEREMONY</span></div><span class="casorter-star" aria-hidden="true">✦</span></div>`;
       case 'finlandia':
         return `<div class="rt-finlandia"><span class="finlandia-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" width="36" height="36" shape-rendering="crispEdges"><rect x="13" y="13" width="6" height="9" fill="#5c3a28"/><rect x="14" y="13" width="2" height="9" fill="#7c523b"/><rect x="7" y="4" width="18" height="10" fill="#f472b6"/><rect x="5" y="7" width="22" height="6" fill="#f9a8d4"/><rect x="9" y="5" width="9" height="4" fill="#fbcfe8"/><rect x="18" y="10" width="5" height="3" fill="#db2777"/><rect x="4" y="21" width="24" height="4" fill="#4ade80"/><rect x="4" y="21" width="24" height="2" fill="#86efac"/><rect x="6" y="25" width="20" height="3" fill="#7c5b43"/><rect x="10" y="28" width="12" height="2" fill="#64748b"/><rect x="13" y="26" width="3" height="2" fill="#c084fc"/></svg></span><div class="rt-finlandia-stack"><span class="rt-finlandia-main">FINLANDIA</span><span class="rt-finlandia-sub">MINIGAMES &middot; MC MOD</span></div></div>`;
+      case 'amh2010':
+        return `<div class="rt-amh2010"><span class="amh-seal" aria-hidden="true"><svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="18" r="15" fill="#8b2635"/><circle cx="18" cy="18" r="11.5" fill="none" stroke="#f7eaeb" stroke-opacity="0.55" stroke-width="1.3"/><path d="M12 24V13.5l6-3.5 6 3.5V24M14.5 24v-7.5M18 24v-7.5M21.5 24v-7.5M10.5 24h15" fill="none" stroke="#faf8f4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="rt-amh-stack"><span class="rt-amh-main">AMH 2010</span><span class="rt-amh-sub">EXAM 3 &middot; DR. DOCKSWELL</span></div></div>`;
+      case 'algebrafinal':
+        return `<div class="rt-algebrafinal"><span class="alg-badge is-final" aria-hidden="true">f(x)</span><div class="rt-alg-stack"><span class="rt-alg-main">Algebra Final</span><span class="rt-alg-sub">MAC1105 &middot; EXAM REVIEW</span></div></div>`;
+      case 'unit4algebra':
+        return `<div class="rt-unit4algebra"><span class="alg-badge is-unit4" aria-hidden="true">log</span><div class="rt-alg-stack"><span class="rt-alg-main">Algebra Unit 4</span><span class="rt-alg-sub">4.2&ndash;4.5 &middot; HARD MODE</span></div></div>`;
+      case 'todo':
+        return `<div class="rt-todo"><span class="todo-check" aria-hidden="true"><svg viewBox="0 0 28 28" width="26" height="26"><rect width="28" height="28" rx="7" fill="#18181b"/><path d="M8.5 14.5l3.6 3.6 7.4-8.1" fill="none" stroke="#4ade80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="rt-todo-stack"><span class="rt-todo-main">School To-Do</span><span class="rt-todo-sub">CLASSES &amp; CHECKLISTS</span></div></div>`;
       default:
         return `<div class="rt-default">${site.title}</div>`;
     }
@@ -3177,6 +3185,254 @@ window.LLCRifts = (() => {
           const col = i % 3 === 0 ? '#fbcfe8' : i % 3 === 1 ? '#f9a8d4' : '#f472b6';
           px(pxPos, pyPos, i % 4 === 0 ? 2 : 1, 1, col);
         }
+        break;
+      }
+
+      case 'amh2010': {
+        // AMH 2010 Exam 3 Review: Warm archival parchment (#FAF8F4), fine notebook rules,
+        // crimson/navy/brass timeline rail, historical chapter year markers & floating flashcards!
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle warm archival vignette on edges
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.16, W * 0.5, H * 0.5, W * 0.62);
+        vig.addColorStop(0, 'rgba(250, 248, 244, 0)');
+        vig.addColorStop(1, 'rgba(200, 193, 180, 0.34)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        // Faint horizontal study-sheet ledger lines
+        ctx.strokeStyle = 'rgba(26, 34, 48, 0.055)';
+        ctx.lineWidth = 1;
+        for (let y = 18; y < H; y += 16) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        // Double crimson archival margin rule on left
+        ctx.strokeStyle = 'rgba(139, 38, 53, 0.24)';
+        ctx.beginPath(); ctx.moveTo(W * 0.09, 0); ctx.lineTo(W * 0.09, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W * 0.09 + 3, 0); ctx.lineTo(W * 0.09 + 3, H); ctx.stroke();
+
+        // Floating index flashcards on left & right flanks
+        const drawCard = (cx, cy, ang, accentCol) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#d6cfc2';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(-26, -16, 52, 32);
+          ctx.strokeRect(-26, -16, 52, 32);
+          ctx.fillStyle = accentCol;
+          ctx.fillRect(-26, -16, 52, 4);
+          ctx.fillStyle = 'rgba(26, 34, 48, 0.22)';
+          ctx.fillRect(-19, -5, 32, 2.2);
+          ctx.fillRect(-19, 1, 24, 2.2);
+          ctx.fillRect(-19, 7, 28, 2.2);
+          ctx.restore();
+        };
+        drawCard(W * 0.14, H * 0.34 + Math.sin(t * 1.1) * 3, -0.09 + Math.sin(t * 0.7) * 0.02, '#8b2635');
+        drawCard(W * 0.87, H * 0.66 + Math.cos(t * 1.05) * 3, 0.08 + Math.cos(t * 0.75) * 0.02, '#1e3a5f');
+        drawCard(W * 0.85, H * 0.25 + Math.sin(t * 1.3 + 1) * 2.5, -0.06, '#9a6b20');
+
+        // Brass historical timeline bar along bottom with pulsing chapter nodes (Ch. 10, 11, 13)
+        const ty = H * 0.84;
+        ctx.strokeStyle = 'rgba(154, 107, 32, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(W * 0.12, ty); ctx.lineTo(W * 0.88, ty); ctx.stroke();
+        const nodes = [0.16, 0.34, 0.50, 0.66, 0.84];
+        for (let i = 0; i < nodes.length; i++) {
+          const nx = W * nodes[i];
+          const p = 0.6 + 0.4 * Math.sin(t * 2.4 - i * 0.9);
+          ctx.fillStyle = i % 2 === 0 ? '#8b2635' : '#1e3a5f';
+          ctx.beginPath(); ctx.arc(nx, ty, 3 + p * 1.2, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'algebrafinal': {
+        // MAC1105 College Algebra Final: Deep slate coordinate grid (#0e1015), glowing blue
+        // quadratic & emerald cubic curves, moving glowing root/solution points & faint math glyphs!
+        ctx.fillStyle = '#0e1015';
+        ctx.fillRect(0, 0, W, H);
+
+        // Clean Cartesian grid
+        const step = Math.max(16, Math.round(H / 7));
+        ctx.strokeStyle = 'rgba(96, 165, 250, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = (W * 0.5) % step; x < W; x += step) {
+          ctx.moveTo(x, 0); ctx.lineTo(x, H);
+        }
+        for (let y = (H * 0.5) % step; y < H; y += step) {
+          ctx.moveTo(0, y); ctx.lineTo(W, y);
+        }
+        ctx.stroke();
+
+        // Main axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.56); ctx.lineTo(W, H * 0.56);
+        ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, H);
+        ctx.stroke();
+
+        // Glowing blue quadratic parabola spanning flanks
+        const phase = Math.sin(t * 0.7) * 0.14;
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 4) {
+          const u = (x - W * 0.5) / (W * 0.34);
+          const y = H * 0.80 - (u * u * (0.68 + phase)) * (H * 0.54);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Glowing emerald sine/cubic wave
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.78)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 4) {
+          const u = (x - W * 0.5) / (W * 0.24);
+          const y = H * 0.54 - Math.sin(u * 1.45 + t * 0.55) * (H * 0.26);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Tracing glowing solution points along the parabola
+        for (let k = 0; k < 2; k++) {
+          const u = (k === 0 ? -1 : 1) * (0.72 + Math.sin(t * 1.1 + k) * 0.32);
+          const px = W * 0.5 + u * W * 0.34;
+          const py = H * 0.80 - (u * u * (0.68 + phase)) * (H * 0.54);
+          ctx.fillStyle = 'rgba(96, 165, 250, 0.28)';
+          ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'unit4algebra': {
+        // College Algebra Unit 4 (Sections 4.2–4.5): Dark obsidian grid with dashed y = x
+        // reflection axis and paired glowing Amber exponential (e^x) + Cyan log (ln x) curves!
+        ctx.fillStyle = '#0f1115';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle coordinate grid
+        const step = Math.max(16, Math.round(H / 7));
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = (W * 0.5) % step; x < W; x += step) {
+          ctx.moveTo(x, 0); ctx.lineTo(x, H);
+        }
+        for (let y = (H * 0.5) % step; y < H; y += step) {
+          ctx.moveTo(0, y); ctx.lineTo(W, y);
+        }
+        ctx.stroke();
+
+        // Dashed mirror line y = x
+        ctx.save();
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = 'rgba(154, 163, 178, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.14, H * 0.92);
+        ctx.lineTo(W * 0.86, H * 0.08);
+        ctx.stroke();
+        ctx.restore();
+
+        // Amber exponential growth curve (left -> rising steep right)
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 4) {
+          const u = (x / W) * 4.2 - 2.3;
+          const y = H * 0.84 - Math.exp(u * 0.92) * (H * 0.14);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Cyan logarithmic curve (asymptote x = 0.08W -> rising gently right)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let started = false;
+        for (let x = Math.round(W * 0.08); x <= W; x += 4) {
+          const u = Math.max(0.06, (x - W * 0.07) / (W * 0.25));
+          const y = H * 0.64 - Math.log(u) * (H * 0.24);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Pulsing amber tracer dot riding exponential curve
+        const trU = -1.6 + ((t * 0.55) % 3.2);
+        const trX = ((trU + 2.3) / 4.2) * W;
+        const trY = H * 0.84 - Math.exp(trU * 0.92) * (H * 0.14);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.30)';
+        ctx.beginPath(); ctx.arc(trX, trY, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.arc(trX, trY, 3.6, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'todo': {
+        // School To-Do: Ultra-minimalist calm #fafafa workspace with crisp floating task rows
+        // on left & right flanks and animated emerald checkmarks ticking off smoothly!
+        ctx.fillStyle = '#fafafa';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle calm dot grid
+        ctx.fillStyle = 'rgba(24, 24, 27, 0.06)';
+        for (let x = 14; x < W; x += 18) {
+          for (let y = 14; y < H; y += 18) {
+            ctx.fillRect(x, y, 1.5, 1.5);
+          }
+        }
+
+        const drawTaskPill = (x, y, w, done, tagCol) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#e4e4e7';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, 24, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Checkbox
+          if (done) {
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath(); ctx.roundRect(x + 7, y + 6, 12, 12, 3); ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(x + 9.5, y + 12.2);
+            ctx.lineTo(x + 12, y + 14.6);
+            ctx.lineTo(x + 16.5, y + 9.6);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#a1a1aa';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(x + 7, y + 6, 12, 12, 3); ctx.stroke();
+          }
+
+          // Task text bar + subtle class pill
+          ctx.fillStyle = done ? 'rgba(113, 113, 122, 0.35)' : 'rgba(24, 24, 27, 0.42)';
+          ctx.fillRect(x + 25, y + 10, w - 50, 3.5);
+          ctx.fillStyle = tagCol;
+          ctx.beginPath(); ctx.roundRect(x + w - 20, y + 8, 12, 7, 3); ctx.fill();
+        };
+
+        const cycle = Math.floor(t * 0.65) % 4;
+        const leftW = Math.min(118, W * 0.27);
+        drawTaskPill(W * 0.04, H * 0.16, leftW, true, '#dcfce7');
+        drawTaskPill(W * 0.06, H * 0.44, leftW, cycle >= 1, '#fef3c7');
+        drawTaskPill(W * 0.04, H * 0.72, leftW, cycle >= 2, '#dbeafe');
+
+        const rightX = W - leftW - W * 0.04;
+        drawTaskPill(rightX, H * 0.18, leftW, cycle >= 3, '#fee2e2');
+        drawTaskPill(rightX - W * 0.02, H * 0.48, leftW, true, '#dcfce7');
+        drawTaskPill(rightX, H * 0.74, leftW, false, '#f4f4f5');
         break;
       }
 

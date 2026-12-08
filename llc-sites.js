@@ -6,16 +6,46 @@
    ========================================================================== */
 
 // Carried over from Laverse solar system (HUB_VERSION = 74 -> V75+). Increment on publish.
-window.LLC_VERSION = 89;
+window.LLC_VERSION = 90;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
   { id: 'projects', title: 'Projects' },
   { id: 'maggie', title: 'Maggie' },
+  { id: 'school', title: 'School' },
   { id: 'tools', title: 'Tools' },
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'amh2010-exam3-review',
+    title: 'AMH 2010 Exam 3',
+    url: 'https://landrcy.github.io/amh2010-exam3-review/',
+    category: 'school',
+    added: '2026-12-08',
+    pixel: false,
+    seed: 4545,
+    scene: 'amh2010',
+    titleStyle: 'amh2010',
+    rim: '#8b2635',
+    glow: '#c23a4f',
+    bg: '#faf8f4',
+    light: true,
+  },
+  {
+    id: 'algebra-final',
+    title: 'Algebra Final',
+    url: 'https://landrcy.github.io/algebra-final/',
+    category: 'school',
+    added: '2026-12-08',
+    pixel: false,
+    seed: 4444,
+    scene: 'algebrafinal',
+    titleStyle: 'algebrafinal',
+    rim: '#60a5fa',
+    glow: '#93c5fd',
+    bg: '#0e1015',
+  },
   {
     id: 'finlandia-minigames',
     title: 'Finlandia Minigames',
@@ -29,6 +59,35 @@ window.LLC_SITES = [
     rim: '#f472b6',
     glow: '#f9a8d4',
     bg: '#16182c',
+  },
+  {
+    id: 'unit4-algebra',
+    title: 'Algebra Unit 4',
+    url: 'https://landrcy.github.io/unit4-algebra/',
+    category: 'school',
+    added: '2026-12-07',
+    pixel: false,
+    seed: 4343,
+    scene: 'unit4algebra',
+    titleStyle: 'unit4algebra',
+    rim: '#f59e0b',
+    glow: '#fbbf24',
+    bg: '#0f1115',
+  },
+  {
+    id: 'school-todo',
+    title: 'School To-Do',
+    url: 'https://landrcy.github.io/todo/',
+    category: 'school',
+    added: '2026-12-06',
+    pixel: false,
+    seed: 4242,
+    scene: 'todo',
+    titleStyle: 'todo',
+    rim: '#52525b',
+    glow: '#22c55e',
+    bg: '#fafafa',
+    light: true,
   },
   {
     id: 'liep',
@@ -94,7 +153,7 @@ window.LLC_SITES = [
     id: 'sat-desmos',
     title: 'SAT Desmos',
     url: 'https://landrcy.github.io/SAT/',
-    category: 'tools',
+    category: 'school',
     added: '2026-12-03',
     pixel: false,
     seed: 3636,

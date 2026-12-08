@@ -254,7 +254,7 @@
     const countEl = document.getElementById('total-count');
     if (!dir) return;
 
-    if (countEl) countEl.textContent = `V${window.LLC_VERSION || 89}`;
+    if (countEl) countEl.textContent = `V${window.LLC_VERSION || 90}`;
 
     function setMode(mode, updateHash) {
       const isNewest = mode === 'newest';
