@@ -27,9 +27,61 @@ except Exception:
     prev = {}
     prev_views = {}
 out = {'updated': int(time.time()*1000), 'llc': [], 'ffc': [], 'latest': {}}
+
+EXACT_PUB = {}
+
+def exact_views(ids):
+    """Exact public view count per Short from the Short's own page (ytInitialPlayerResponse
+    "viewCount"). The innertube player API was tried first but returned inconsistent counts for
+    the same Short seconds apart (e.g. 36 vs 22), and the /shorts tab listing only has YouTube's
+    rounded display counts, so the page is the stable exact source.
+    Returns {id: int} only for ids whose page had a numeric count; failures are left out so the
+    caller keeps the last known value instead of writing a rounded or zero placeholder."""
+    from concurrent.futures import ThreadPoolExecutor
+    ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    def one(vid):
+        for attempt in range(6):
+            try:
+                req = urllib.request.Request(f'https://www.youtube.com/shorts/{vid}', headers={'User-Agent': ua, 'Accept-Language': 'en-US'})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    h = r.read().decode('utf-8', 'replace')
+                pm = re.search(r'"publishDate":"([^"]+)"', h) or re.search(r'"uploadDate":"([^"]+)"', h)
+                if pm:
+                    try:
+                        # yt-dlp's upload_date (the cached pub convention) is the UTC calendar date
+                        EXACT_PUB[vid] = datetime.datetime.fromisoformat(pm.group(1)).astimezone(datetime.timezone.utc).strftime('%Y-%m-%d')
+                    except ValueError:
+                        pass
+                m = re.search(r'"viewCount":"(\d+)"', h)
+                if m:
+                    return vid, int(m.group(1))
+                if re.search(r'"videoViewCountRenderer":\{"viewCount":\{"simpleText":"No views"', h):
+                    return vid, 0
+            except Exception as ex:
+                if attempt == 5:
+                    print('exact view fail', vid, ex, flush=True)
+            if attempt < 5:
+                time.sleep(1.5 * (attempt + 1))
+        print('exact view missing', vid, flush=True)
+        return vid, None
+    out = {}
+    with ThreadPoolExecutor(6) as pool:
+        for vid, vc in pool.map(one, ids):
+            if vc is not None:
+                out[vid] = vc
+        missing = [vid for vid in ids if vid not in out]
+        if missing:
+            time.sleep(3)
+            for vid, vc in pool.map(one, missing):
+                if vc is not None:
+                    out[vid] = vc
+    print('exact views', len(out), '/', len(ids), flush=True)
+    return out
+
 SUBS = {}
 HANDLES = {}
 NOSHORTS = set()
+VIEW_DEFAULTS = 0
 for g, ids in CH.items():
     for cid in ids:
         try:
@@ -50,21 +102,19 @@ for g, ids in CH.items():
         if d.get('channel_follower_count') is not None: SUBS[cid] = d['channel_follower_count']
         if ident: HANDLES[cid] = ident
         if ents: out['latest'][cid] = {'id': ents[0]['id'], 'title': ents[0].get('title') or ''}  # /shorts tab is newest-first
+        exact = exact_views([e['id'] for e in ents if e and e.get('id')])
         for e in ents:
             if not e or not e.get('id'): continue
-            vc = e.get('view_count')
+            # The /shorts listing (flat playlist or page text) only carries YouTube's rounded
+            # display count ("1.2K" -> 1200) or none at all, and yt-dlp's per-video extract is
+            # bot-walled, so take the exact count from the Short's own page.
+            vc = exact.get(e['id'])
             if vc is None:
-                # listing omits view_count for some public Shorts (often a true 0); fetch the video before skipping
-                try:
-                    r2 = subprocess.run(['yt-dlp','--skip-download','--print','%(view_count)s',f'https://www.youtube.com/shorts/{e["id"]}'],capture_output=True,text=True,timeout=60)
-                    raw = (r2.stdout or '').strip()
-                    vc = int(raw) if raw.isdigit() else None
-                except Exception as ex:
-                    print('view fail', e.get('id'), ex); vc = None
-            if vc is None:
-                # listing often hides a real 0; if the video-page fetch failed, keep last known count else 0
-                vc = prev_views.get(e['id'], 0)
+                vc = prev_views.get(e['id'])
+                if vc is None:
+                    vc = e.get('view_count') if isinstance(e.get('view_count'), int) else 0
                 print('view default', e.get('id'), vc, flush=True)
+                VIEW_DEFAULTS += 1
             out[g].append({'id': e['id'], 'title': e.get('title') or '', 'views': vc, 'ch': d.get('channel') or cid, 'cid': cid, 'first': prev.get(e['id']) or out['updated']})
 out['handles'] = HANDLES
 try:
@@ -88,6 +138,8 @@ try:
 except Exception:
     oldf = {}
 pub = oldf.get('pub', {})
+for vid, day in EXACT_PUB.items():
+    pub.setdefault(vid, day)  # publish date read from the Short page fetched for exact views
 for g in CH:
     for v in out[g]:
         if v['id'] in pub: continue
@@ -109,7 +161,10 @@ for g in CH:
         out['started'][cid] = st.isoformat()
 # server-side views history (sum of all Shorts view counts per channel) for an accurate LAST 24H
 vh = [p for p in oldf.get('vh', []) if out['updated'] - p['t'] < 8*86400*1000]
-vh.append({'t': out['updated'], 's': SUBS, 'v': {**{cid: sum(v['views'] for v in out[g] if v['cid'] == cid) for g in CH for cid in CH[g] if any(v['cid'] == cid for v in out[g])}, **{cid: 0 for cid in NOSHORTS}}})
+# 'xv': 1 marks snapshots whose view sums are exact per-Short counts (Short page). Older points hold
+# YouTube's rounded listing counts, so a views delta must not mix the two (that would show the
+# rounding gap as views gained). Subs are unaffected.
+vh.append({'t': out['updated'], **({'xv': 1} if VIEW_DEFAULTS == 0 else {}), 's': SUBS, 'v': {**{cid: sum(v['views'] for v in out[g] if v['cid'] == cid) for g in CH for cid in CH[g] if any(v['cid'] == cid for v in out[g])}, **{cid: 0 for cid in NOSHORTS}}})
 out['vh'] = vh
 # per-day (America/New_York) end-of-day Shorts view sums from REAL snapshots only (for streaks); kept 120 days
 try:
@@ -128,6 +183,12 @@ out['daily'] = {k: daily[k] for k in sorted(daily)[-120:]}
 def base24(k, cid):
     now = out['updated']; tgt = now - 86400*1000
     pts = [p for p in vh if cid in p.get(k, {})]
+    if k == 'v' and any(p.get('xv') for p in vh):
+        # exact snapshots exist: a views delta may only compare exact with exact. If the newest
+        # snapshot isn't exact, report no views delta rather than a mixed (rounded vs exact) one.
+        if not vh[-1].get('xv'):
+            return None
+        pts = [p for p in pts if p.get('xv')]
     if len(pts) < 2: return None
     lo = next((p for p in reversed(pts) if p['t'] <= tgt), None) or pts[0]
     span = now - lo['t']
@@ -153,6 +214,8 @@ for cid, cur in vh[-1]['v'].items():
             r['s'] = round(sv - bs[0])
             r['span'] = bs[1]
             if bs[2]: r['est'] = True
+    if vh[-1].get('xv'):
+        r['xv'] = 1  # views delta uses exact snapshots only; page must not fall back to rounded browser history
     out['d24'][cid] = r
 def comment_likes(toolbar):
     """likeCountNotliked is the displayed count ('7', '1.2K'); empty means zero."""

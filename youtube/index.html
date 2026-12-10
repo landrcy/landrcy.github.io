@@ -199,8 +199,11 @@ let VH=[],V90=null,D24=null;const lhist=id=>{try{return JSON.parse(localStorage.
 // server snapshots: subs + sum of Shorts views (fresher than channel viewCount); views offset so the latest point matches the live total
 function hist(id){const p=VH.filter(x=>(x.v&&x.v[id]!=null)||(x.s&&x.s[id]!=null));if(p.length<2)return lhist(id);
  const c=ALL.find(c=>c.id===id),L=[...p].reverse().find(x=>x.v&&x.v[id]!=null),off=(c&&c.views!=null&&L)?c.views-L.v[id]:0;
- const a=p.map(x=>({t:x.t,subs:x.s&&x.s[id]!=null?x.s[id]:null,views:x.v&&x.v[id]!=null?x.v[id]+off:null}));
- const old=lhist(id).filter(x=>x.t<a[0].t-60e3);a.unshift(...old);if(c&&(c.subs!=null||c.views!=null)&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs??a[a.length-1].subs,views:c.views??a[a.length-1].views});return a}
+ // 'xv' snapshots hold exact per-Short view counts; older ones hold YouTube's rounded listing counts.
+ // Once exact snapshots exist, drop views from the older rounded ones (and browser-cached samples) so charts/deltas don't show the rounding gap as a jump.
+ const xvOnly=!!(L&&L.xv);
+ const a=p.map(x=>({t:x.t,subs:x.s&&x.s[id]!=null?x.s[id]:null,views:x.v&&x.v[id]!=null&&(!xvOnly||x.xv)?x.v[id]+off:null}));
+ const old=xvOnly?[]:lhist(id).filter(x=>x.t<a[0].t-60e3);a.unshift(...old);if(c&&(c.subs!=null||c.views!=null)&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs??a[a.length-1].subs,views:c.views??a[a.length-1].views});return a}
 function addSample(c){if(c.subs==null&&c.views==null)return;const a=lhist(c.id),t=Date.now(),l=a[a.length-1],p=a[a.length-2];
  // coalesce only if the previous anchor is <MINGAP old (old code slid the last point forward forever when polls were <60s apart, so history never aged)
  if(l&&p&&t-p.t<MINGAP){l.t=t;l.subs=c.subs;l.views=c.views}else a.push({t,subs:c.subs,views:c.views});
@@ -210,7 +213,7 @@ function addSample(c){if(c.subs==null&&c.views==null)return;const a=lhist(c.id),
  try{localStorage.setItem(HK+c.id,JSON.stringify(a))}catch(e){}}
 // baseline for "last 24h": newest REAL sample at/before now-24h (else oldest); raw delta, never scaled/interpolated
 function at24(a,k){const now=Date.now(),tgt=now-864e5;const p=a.filter(x=>x[k]!=null);if(p.length<2)return null;let c=null;for(const x of p)if(x.t<=tgt)c=x;c=c||p[0];const span=now-c.t;if(span<=0)return null;return{v:c[k],span,est:Math.abs(span-864e5)>18e5}}
-function d24(c){const S=D24&&D24[c.id];if(S&&S.v!=null){const a=hist(c.id);return{subs:S.s??null,views:S.v,est:!!S.est,span:S.span,age:a.length?Date.now()-a[0].t:864e5}}const a=hist(c.id);const r={};for(const k of['subs','views']){const b=at24(a,k),cur=J(c,k);r[k]=(b==null||cur==null)?null:Math.round(cur-b.v);if(b){r.span=Math.max(r.span||0,b.span);if(b.est)r.est=true}}
+function d24(c){const S=D24&&D24[c.id];if(S&&(S.v!=null||S.xv)){const a=hist(c.id);return{subs:S.s??null,views:S.v,est:!!S.est,span:S.span,age:a.length?Date.now()-a[0].t:864e5}}const a=hist(c.id);const r={};for(const k of['subs','views']){const b=at24(a,k),cur=J(c,k);r[k]=(b==null||cur==null)?null:Math.round(cur-b.v);if(b){r.span=Math.max(r.span||0,b.span);if(b.est)r.est=true}}
  r.age=a.length?Date.now()-a[0].t:0;return r}
 const cmp=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':Math.abs(n)>=1e3?(n/1e3).toFixed(1)+'K':String(n);
 const sg=n=>`<span class="${n<0?'dn':'up'}">${n<0?'−':'+'}${cmp(Math.abs(n))}</span>`;
