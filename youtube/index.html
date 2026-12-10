@@ -366,7 +366,7 @@ function cboard(d){const el=document.getElementById('cboard');if(!el)return;cons
  if(note){let age='';if(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));age=` · last update ${m<90?m+' min':Math.round(m/60)+'h'} ago`}
   note.textContent='Best (most-liked) comments on L + F Shorts · refreshed every ~3h'+age}}
 function cboardFail(){const el=document.getElementById('cboard');if(el&&!el.querySelector('.nt'))el.innerHTML='<span class="na" style="color:#f3ecdf">couldn’t load comments — retrying</span>'}
-async function shorts(){try{const r=await fetch('shorts.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();shortsRender(d);try{localStorage.setItem('pc-shorts',JSON.stringify(d))}catch(e){}}catch(e){cboardFail()}}
+async function shorts(){const urls=['https://raw.githubusercontent.com/landrcy/landrcy.github.io/shorts-data/youtube/shorts.json?t='+Date.now(),'shorts.json?t='+Date.now()];for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const d=await r.json();shortsRender(d);try{localStorage.setItem('pc-shorts',JSON.stringify(d))}catch(e){}return}catch(e){}}cboardFail()}
 try{const c=JSON.parse(localStorage.getItem('pc-shorts'));if(c)shortsRender(c)}catch(e){}
 shorts();setInterval(()=>{if(!document.hidden)shorts()},60000);
 addEventListener('resize',render);render();boot();

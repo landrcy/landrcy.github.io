@@ -11,19 +11,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q yt-dlp
-      # GitHub only fires the */10 cron every few hours, so loop inside one job (~5.5h) to get real 10-min snapshots
+      # Commit shorts.json updates to a dedicated orphan `shorts-data` branch so main
+      # stays clean and GitHub Pages doesn't trigger 144 full 70MB site rebuilds/day.
       - run: |
           git config user.name shorts-bot; git config user.email shorts-bot@users.noreply.github.com
+          git fetch -q origin shorts-data || true
+          if git rev-parse --verify origin/shorts-data >/dev/null 2>&1; then
+            git worktree add -f /tmp/sd origin/shorts-data
+            git -C /tmp/sd checkout -B shorts-data origin/shorts-data
+          else
+            git worktree add --orphan -b shorts-data /tmp/sd
+          fi
+          git -C /tmp/sd config user.name shorts-bot
+          git -C /tmp/sd config user.email shorts-bot@users.noreply.github.com
+
           end=$(( $(date +%s) + 19800 ))
           while [ $(date +%s) -lt $end ]; do
-            # always start from a clean origin/main so a manual commit to shorts.json can't wedge the loop in a failed rebase
-            git rebase --abort 2>/dev/null || true
-            git fetch -q origin main && git reset -q --hard origin/main
+            git -C /tmp/sd fetch -q origin shorts-data 2>/dev/null || true
+            git -C /tmp/sd reset -q --hard origin/shorts-data 2>/dev/null || true
+            [ -f /tmp/sd/youtube/shorts.json ] && cp /tmp/sd/youtube/shorts.json youtube/shorts.json
             python3 scripts/shorts.py || true
-            git add youtube/shorts.json
-            if ! git diff --cached --quiet; then
-              git commit -qm "shorts stats"
-              git push -q || { cp youtube/shorts.json /tmp/s.json; git fetch -q origin main; git reset -q --hard origin/main; cp /tmp/s.json youtube/shorts.json; git add youtube/shorts.json; git commit -qm "shorts stats"; git push -q || true; }
+            mkdir -p /tmp/sd/youtube
+            cp youtube/shorts.json /tmp/sd/youtube/shorts.json
+            git -C /tmp/sd add youtube/shorts.json
+            if ! git -C /tmp/sd diff --cached --quiet; then
+              git -C /tmp/sd commit -qm "shorts stats"
+              git -C /tmp/sd push -q origin HEAD:shorts-data || true
             fi
             sleep 540
           done

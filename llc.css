@@ -1,13 +1,16 @@
 /* ==========================================================================
-   llc.css — Clean White Times New Roman LLC Outer Frame + Bold Blocky Rifts
-   Pure #ffffff background, centered all-caps LLC header, 2-column grid of
-   chunky blocky pixel & angular rifts (zero thin cracks), universal themed
-   hover glow on EVERY card, equalized big titles, animated THE VOID title,
-   and a secret bottom-of-page hidden archive.
+   llc.css — Clean Editorial LLC Outer Frame + Blocky Dimensional Rifts
+   Pure #ffffff / obsidian #0c0d10 surfaces, centered Times New Roman header,
+   static SVG shadow compositing (zero per-frame canvas blur thrash), unified
+   declarative title components, quiet filter bar, and hidden bottom vault.
    ========================================================================== */
 
 *, *::before, *::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 :root {
@@ -22,6 +25,7 @@
   --surface-card: #ffffff;
   --surface-hover: #f4f4f4;
   --font: 'Times New Roman', Times, Georgia, serif;
+  --ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --spring: cubic-bezier(0.22, 1.45, 0.36, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -50,7 +54,6 @@ html, body {
   line-height: 1.5;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 a {
@@ -75,7 +78,7 @@ a {
 }
 
 /* ==========================================================================
-   Centered All-Caps LLC Header (Times New Roman on Pure White / Obsidian Dark)
+   Centered Editorial LLC Header & Theme Toggle
    ========================================================================== */
 
 .site-header {
@@ -86,7 +89,6 @@ a {
   text-align: center;
   padding-bottom: 24px;
   border-bottom: 1px solid var(--rule-strong);
-  transition: border-color 0.22s ease;
 }
 
 .theme-toggle {
@@ -181,22 +183,146 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   text-decoration-thickness: 1px;
 }
 
-.nav-sep { color: var(--sep); user-select: none; }
+.nav-sep {
+  color: var(--sep);
+  user-select: none;
+}
+
+/* ==========================================================================
+   Quiet Editorial Category Jump & Quick Filter Bar
+   ========================================================================== */
+
+.hub-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.jump-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jump-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.jump-pill span {
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.jump-pill:hover,
+.jump-pill:focus-visible {
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--rule);
+  outline: none;
+}
+
+.hub-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 230px;
+  min-width: 170px;
+}
+
+.hub-search-icon {
+  position: absolute;
+  left: 11px;
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.hub-search-input {
+  width: 100%;
+  padding: 6px 28px 6px 30px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 13px;
+  line-height: 1.3;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hub-search-input::placeholder {
+  color: var(--ink-3);
+}
+
+.hub-search-input:focus {
+  outline: none;
+  border-color: var(--ink-2);
+  background: var(--surface-card);
+}
+
+.hub-search-clear {
+  position: absolute;
+  right: 8px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.hub-search-clear:hover {
+  color: var(--ink);
+}
+
+.hub-empty-msg {
+  margin: 36px 0 8px;
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ink-3);
+}
 
 /* ==========================================================================
    Category Sections & 2-Column Blocky Rift Grid
    ========================================================================== */
 
 .directory {
-  margin-top: 48px;
+  margin-top: 34px;
   display: flex;
   flex-direction: column;
-  gap: 58px;
+  gap: 54px;
 }
 
 .category-block {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: 24px;
 }
 
 .category-head {
@@ -205,7 +331,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   justify-content: space-between;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--rule);
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 .category-title {
@@ -231,7 +357,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: dense;
-  gap: 40px 48px;
+  gap: 38px 46px;
 }
 
 .rift-cell {
@@ -256,7 +382,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 }
 
 /* ==========================================================================
-   Individual Blocky Rift Card + Universal Vivid Hover Glow
+   Rift Card, Static SVG Shadow Compositing & Hover Glow
    ========================================================================== */
 
 .rift-card {
@@ -268,6 +394,8 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   height: 168px;
   overflow: visible;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.24s var(--ease);
 }
 
@@ -281,22 +409,62 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   outline: none;
 }
 
-/* Outer drop-shadow follows the exact blocky silhouette + VIVID hover glow on EVERY card */
+/* Static backdrop silhouette carries drop-shadow & hover glow so the live
+   animating <canvas> inside .rift-shell never triggers per-frame blur costs. */
+.rift-shadow-svg,
+.rift-fracture-svg {
+  position: absolute;
+  left: -4%;
+  top: -10%;
+  width: 108%;
+  height: 120%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.rift-card.is-featured .rift-shadow-svg,
+.rift-card.is-featured .rift-fracture-svg {
+  left: -2%;
+  top: -8.333%;
+  width: 104%;
+  height: 116.667%;
+}
+
+.rift-shadow-svg {
+  z-index: 1;
+  filter: drop-shadow(0 7px 14px rgba(14, 14, 18, 0.14));
+  transition: filter 0.26s var(--ease);
+}
+
+.rift-shadow-fill {
+  fill: var(--rift-bg);
+}
+
+.rift-card:hover .rift-shadow-svg,
+.rift-card:focus-visible .rift-shadow-svg {
+  filter:
+    drop-shadow(0 10px 18px rgba(14, 14, 18, 0.20))
+    drop-shadow(0 0 12px var(--glow))
+    drop-shadow(0 0 26px color-mix(in srgb, var(--glow) 60%, transparent));
+}
+
+html[data-theme="dark"] .rift-shadow-svg {
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.56));
+}
+
+html[data-theme="dark"] .rift-card:hover .rift-shadow-svg,
+html[data-theme="dark"] .rift-card:focus-visible .rift-shadow-svg {
+  filter:
+    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.68))
+    drop-shadow(0 0 14px var(--glow))
+    drop-shadow(0 0 30px color-mix(in srgb, var(--glow) 68%, transparent));
+}
+
 .rift-shell {
   position: relative;
   z-index: 2;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 7px 14px rgba(14, 14, 18, 0.14));
-  transition: filter 0.26s var(--ease);
-}
-
-.rift-card:hover .rift-shell,
-.rift-card:focus-visible .rift-shell {
-  filter:
-    drop-shadow(0 10px 18px rgba(14, 14, 18, 0.20))
-    drop-shadow(0 0 12px var(--glow))
-    drop-shadow(0 0 26px color-mix(in srgb, var(--glow) 60%, transparent));
 }
 
 .rift-portal {
@@ -325,40 +493,23 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   inset: 0;
   pointer-events: none;
   box-shadow:
-    inset 0 12px 20px rgba(0, 0, 0, 0.44),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.30);
+    inset 0 12px 20px rgba(0, 0, 0, 0.42),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.28);
 }
 
 .rift-card.is-light .rift-depth {
   box-shadow:
     inset 0 6px 14px rgba(20, 24, 30, 0.14),
-    inset 0 -5px 10px rgba(20, 24, 30, 0.10);
+    inset 0 -5px 10px rgba(20, 24, 30, 0.09);
 }
 
-/* Bold Blocky Rim & Floating Corner Shards SVG (Zero Thin Hairline Cracks) */
 .rift-fracture-svg {
-  position: absolute;
-  /* Matches viewBox="-24 -20 648 240" relative to portal 600x200 */
-  left: -4%;
-  top: -10%;
-  width: 108%;
-  height: 120%;
   z-index: 4;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.rift-card.is-featured .rift-fracture-svg {
-  /* Matches viewBox="-24 -20 1248 280" relative to portal 1200x240 */
-  left: -2%;
-  top: -8.333%;
-  width: 104%;
-  height: 116.667%;
 }
 
 .crack-outline-dark {
   stroke: #141316;
-  opacity: 0.90;
+  opacity: 0.9;
 }
 
 .crack-outline-glow {
@@ -385,36 +536,14 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   opacity: 0.82;
 }
 
-html[data-theme="dark"] .rift-shell {
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.56));
-}
-
-html[data-theme="dark"] .rift-card:hover .rift-shell,
-html[data-theme="dark"] .rift-card:focus-visible .rift-shell {
-  filter:
-    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.68))
-    drop-shadow(0 0 14px var(--glow))
-    drop-shadow(0 0 30px color-mix(in srgb, var(--glow) 68%, transparent));
-}
-
-html[data-theme="dark"] .crack-outline-dark {
-  stroke: #050507;
-  opacity: 0.94;
-}
-
-html[data-theme="dark"] .crack-outline-glow {
-  opacity: 0.88;
-}
-
-html[data-theme="dark"] .rift-shard.is-dark {
-  fill: #2c2d38;
-  opacity: 0.92;
-}
-
 .rift-shard.is-accent {
   fill: var(--rim);
   opacity: 0.92;
 }
+
+html[data-theme="dark"] .crack-outline-dark { stroke: #050507; opacity: 0.94; }
+html[data-theme="dark"] .crack-outline-glow { opacity: 0.88; }
+html[data-theme="dark"] .rift-shard.is-dark { fill: #2c2d38; opacity: 0.92; }
 
 .rift-card:hover .rift-shard.is-accent,
 .rift-card:focus-visible .rift-shard.is-accent {
@@ -435,7 +564,7 @@ html[data-theme="dark"] .rift-shard.is-dark {
 }
 
 /* ==========================================================================
-   Equalized BIG Authentic In-Game Title Layer (Zero Descriptions)
+   Unified Declarative Title Components (7 Kinds)
    ========================================================================== */
 
 .rift-title-layer {
@@ -446,7 +575,7 @@ html[data-theme="dark"] .rift-shard.is-dark {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 40px;
+  padding: 14px 36px;
   text-align: center;
   pointer-events: none;
   transition: transform 0.24s var(--ease);
@@ -454,13 +583,14 @@ html[data-theme="dark"] .rift-shard.is-dark {
 
 .rift-card:hover .rift-title-layer,
 .rift-card:focus-visible .rift-title-layer {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
+/* 1. Pixel-Art Image Logos */
 .rift-title-img {
   display: block;
   max-width: 82%;
-  max-height: 82px;
+  max-height: 84px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -469,40 +599,11 @@ html[data-theme="dark"] .rift-shard.is-dark {
   filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.72));
 }
 
-.rift-title-img.tall {
-  max-height: 112px;
-}
+.rift-title-img.tall { max-height: 112px; }
+.rift-title-img.is-sm { max-height: 62px; }
+.rift-title-img.is-lg { max-height: 104px; height: 88px; }
 
-.rift-card[data-site-id="mine"] .rift-title-img {
-  height: 92px;
-  max-height: 102px;
-  filter: drop-shadow(0 0 12px rgba(255, 210, 58, 0.70)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.92));
-}
-
-.rift-card[data-site-id="terra"] .rift-title-img {
-  max-height: 84px;
-  filter: drop-shadow(0 5px 10px rgba(10, 28, 12, 0.65));
-}
-
-.rift-card[data-site-id="pixel-museum"] .rift-title-img {
-  max-width: 86%;
-  max-height: 62px;
-  filter: drop-shadow(0 4px 0 #091326) drop-shadow(0 0 14px rgba(88, 226, 236, 0.65));
-}
-
-.rift-card[data-site-id="sea-of-thought"] .rift-title-img {
-  height: 86px;
-  max-width: 92%;
-  max-height: 118px;
-  filter: drop-shadow(0 4px 10px rgba(3, 18, 56, 0.88));
-}
-
-.rift-card[data-site-id="binding-of-ashaad"] .rift-title-img {
-  max-height: 110px;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
-}
-
-/* Animated THE VOID real title (zero-gravity cosmic float + pulsing violet event-horizon aura) */
+/* 2. Animated THE VOID Flagship Logo */
 .void-title-anim {
   position: relative;
   display: inline-flex;
@@ -525,12 +626,12 @@ html[data-theme="dark"] .rift-shard.is-dark {
 .void-logo-img {
   position: relative;
   z-index: 1;
-  max-height: 114px;
+  max-height: 112px;
   filter: drop-shadow(0 0 16px rgba(192, 77, 240, 0.72));
 }
 
 @keyframes voidFloat {
-  0%, 100% { transform: translateY(0px) scale(1); }
+  0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-5px) scale(1.035); }
 }
 
@@ -539,700 +640,21 @@ html[data-theme="dark"] .rift-shard.is-dark {
   50% { transform: scale(1.16); opacity: 1; }
 }
 
+/* 3. W.A.M. Pixel Glyph SVG */
 .title-wam-svg {
-  height: 56px;
+  height: 54px;
+  max-width: 86%;
   width: auto;
   filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.68));
 }
 
-/* TBOI (Isaac Rebirth chunky pixel purple->olive style) & STS2 (Slay the Spire II gold + turquoise style) QUIZ */
-.rt-tboi-sts2 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 11px;
-  line-height: 1;
-}
-
-.tboi-word {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 31px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #a796c6 0%, #7d739e 44%, #8d8c4a 58%, #686632 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 1.5px #120d10;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 3px 0 #120d10) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.85));
-}
-
-.quiz-amp {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 24px;
-  font-weight: 700;
-  color: #b7a792;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-}
-
-.sts-wrap {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-.sts-word {
-  font-family: 'Cinzel Decorative', Georgia, serif;
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fff24a 0%, #ffd51a 52%, #f09c08 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 1.5px #3a3630;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 3px 0 #26221c) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.78));
-}
-
-.sts-two {
-  font-family: 'Cinzel Decorative', Georgia, serif;
-  font-size: 46px;
-  font-weight: 900;
-  background: linear-gradient(180deg, #78f8ff 0%, #34dae6 52%, #1496b0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 1.5px #22383e;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 3px 0 #122428) drop-shadow(0 0 12px rgba(72, 232, 240, 0.52));
-}
-
-.quiz-word {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #f3eadc;
-  text-shadow: 0 3px 0 #1f1208, 0 0 10px rgba(228, 171, 73, 0.45);
-}
-
-/* Pure Black & White LLC Cards title */
-.rt-llccards {
-  font-family: 'Silkscreen', monospace;
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  color: #111111;
-  text-shadow:
-    2px 0 0 #ffffff,
-    -2px 0 0 #ffffff,
-    0 2px 0 #ffffff,
-    0 -2px 0 #ffffff,
-    0 5px 0 rgba(17, 17, 17, 0.18);
-}
-
-/* DDOM: Two Maggie portraits flanking exact blackish-brown serif title (#231a14) */
-.rt-ddom-wrap {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 6px;
-}
-
-.rt-ddom {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 56px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #231a14;
-  line-height: 1;
-}
-
-.ddom-maggie {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 6px;
-  border: 4px solid #ffffff;
-  box-shadow: 0 5px 14px rgba(35, 26, 20, 0.24);
-  flex-shrink: 0;
-}
-
-.ddom-maggie.is-left {
-  transform: rotate(-5deg);
-}
-
-.ddom-maggie.is-right {
-  transform: rotate(5deg);
-}
-
-.rt-aiquiz {
-  font-family: 'Silkscreen', monospace;
-  font-size: 56px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #8af4ff;
-  text-shadow: -3px 0 0 #ff5ad2, 0 4px 0 #06223d, 0 0 16px rgba(87, 240, 255, 0.52);
-}
-
-.rt-gallery {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #1b1a1d;
-  padding: 5px 22px 6px;
-  background: rgba(255, 255, 255, 0.90);
-  border: 1px solid rgba(27, 26, 29, 0.14);
-  border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(34, 24, 14, 0.14);
-}
-
-.rt-typefall {
-  font-family: 'Times New Roman', Times, serif;
-  font-style: italic;
-  font-size: 64px;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  color: #111111;
-}
-
-.rt-shaders {
-  font-family: 'Russo One', sans-serif;
-  font-size: 48px;
-  font-weight: 400;
-  letter-spacing: 0.07em;
-  color: #ffffff;
-  text-shadow: 0 0 18px rgba(102, 240, 255, 0.85), 3px 0 14px rgba(255, 92, 240, 0.65), 0 3px 8px rgba(3, 6, 12, 0.9);
-}
-
-/* Atlas: No white bubble — crisp clean white outline directly over the realistic Earth */
-.rt-atlas {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 50px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #0e1d30;
-  -webkit-text-stroke: 4px rgba(255, 255, 255, 0.94);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0 10px rgba(255, 255, 255, 0.95),
-    0 2px 6px rgba(255, 255, 255, 0.85);
-}
-
-.rt-terrain {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: #1d291f;
-  padding: 6px 20px;
-  border-radius: 999px;
-  background: rgba(252, 248, 240, 0.84);
-  border: 1px solid rgba(56, 74, 48, 0.18);
-  box-shadow: 0 4px 14px rgba(34, 28, 18, 0.14);
-}
-
-.rt-recommend {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 50px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #eef4ff;
-  text-shadow: 0 3px 16px rgba(6, 12, 28, 0.92), 0 0 18px rgba(122, 164, 255, 0.55);
-}
-
-.rt-channels {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: 'Roboto', -apple-system, sans-serif;
-  font-size: 29px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-}
-
-.yt-play-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 28px;
-  border-radius: 7px;
-  background: #ff0033;
-  color: #ffffff;
-  font-size: 14px;
-  flex-shrink: 0;
-  box-shadow: 0 2px 12px rgba(255, 0, 51, 0.55);
-}
-
-.rt-mimic {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 46px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #f4f7ff;
-  text-shadow: 0 0 18px rgba(56, 232, 255, 0.72), 0 3px 12px rgba(0, 0, 0, 0.9);
-}
-
-.mimic-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ff4d6a;
-  box-shadow: 0 0 12px #ff4d6a;
-}
-
-.rt-aivillage {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #22211e;
-  text-shadow: 0 2px 14px rgba(246, 242, 233, 0.98), 0 0 24px rgba(246, 242, 233, 0.92);
-}
-
-.rt-perspective {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 48px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  color: #faf7f0;
-  text-shadow: 0 0 22px rgba(232, 199, 131, 0.65), 0 3px 14px rgba(0, 0, 0, 0.95);
-}
-
-.rt-planetlab {
-  font-family: 'Fredoka', -apple-system, sans-serif;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #1f2329;
-  -webkit-text-stroke: 6px rgba(255, 255, 255, 0.94);
-  paint-order: stroke fill;
-  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
-}
-
-.rt-sandbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #ffe8c8;
-  text-shadow: 3px 3px 0 #0d0912, 0 0 18px rgba(255, 144, 56, 0.65);
-}
-
-.sandbox-dot {
-  width: 13px;
-  height: 13px;
-  background: #f44c54;
-  border: 2px solid #2c0e22;
-  box-shadow: inset -2px -2px 0 #b82240, inset 2px 2px 0 #ff9a92, 2px 2px 0 #0d0912;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.rt-nexustank {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #ffe08c;
-  text-shadow: 3px 3px 0 #120d1a, 0 0 18px rgba(56, 216, 240, 0.72);
-}
-
-.nexustank-gem {
-  width: 13px;
-  height: 13px;
-  background: #38d8f0;
-  border: 2px solid #0e1c2e;
-  box-shadow: inset 2px 2px 0 #e6feff, inset -2px -2px 0 #166a88, 2px 2px 0 #120d1a;
-  transform: rotate(45deg);
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.rt-bulwark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #f4c46a;
-  text-shadow: 2px 2px 0 #963b56, 4px 4px 0 #07060f, 0 0 18px rgba(232, 166, 78, 0.6);
-}
-
-/* little orange core with a teal shield arc hugging its top-right */
-.bulwark-core {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  background: #e8a64e;
-  border: 2px solid #07060f;
-  box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #d2703d, 0 0 10px rgba(232, 166, 78, 0.7);
-  display: inline-block;
-  flex-shrink: 0;
-  margin-right: 6px;
-}
-.bulwark-core::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  top: -9px;
-  width: 14px;
-  height: 18px;
-  border: 3px solid #55b096;
-  border-left-color: transparent;
-  border-bottom-color: transparent;
-  border-radius: 0 10px 0 0;
-  transform: translateX(4px);
-  filter: drop-shadow(1px 1px 0 #07060f);
-}
-
-.rt-scrapbook-wrap {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 0 4px;
-}
-
-.rt-scrapbook {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.rt-scrapbook-main {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 46px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  color: #2c241e;
-  text-shadow: 0 1px 10px rgba(250, 246, 239, 0.92);
-}
-
-.rt-scrapbook-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #a85c3a;
-  padding-top: 6px;
-  border-top: 1px solid rgba(168, 92, 58, 0.34);
-  line-height: 1;
-}
-
-.scrapbook-plate {
-  object-fit: cover;
-  background: #fcf9f3;
-  padding: 3px;
-  border: 1px solid rgba(118, 94, 72, 0.24);
-  border-radius: 2px;
-  box-shadow: 0 5px 14px rgba(44, 34, 24, 0.17), 0 1px 2px rgba(44, 34, 24, 0.08);
-  flex-shrink: 0;
-  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
-}
-
-.scrapbook-plate.is-left {
-  width: 98px;
-  height: 84px;
-  transform: rotate(-4deg);
-}
-
-.scrapbook-plate.is-right {
-  width: 78px;
-  height: 92px;
-  transform: rotate(3.8deg);
-}
-
-.rift-card:hover .scrapbook-plate.is-left,
-.rift-card:focus-visible .scrapbook-plate.is-left {
-  transform: rotate(-6deg) translateY(-2px);
-}
-
-.rift-card:hover .scrapbook-plate.is-right,
-.rift-card:focus-visible .scrapbook-plate.is-right {
-  transform: rotate(5.8deg) translateY(-2px);
-}
-
-/* SAT Desmos: Desmos Forest Green parabola badge + crisp Bluebook title */
-.rt-satdesmos {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 7px 18px 7px 10px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.90);
-  border: 1px solid rgba(21, 128, 61, 0.22);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.10);
-}
-
-.sat-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 5px rgba(21, 128, 61, 0.28));
-}
-
-.sat-word {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: #0f172a;
-  line-height: 1;
-}
-
-/* Maggie TCG: Holographic gold & rose-gold collector cards flanking MAGGIE TCG */
-.rt-maggietcg-wrap {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 6px;
-}
-
-.rt-maggietcg {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.rt-maggietcg-main {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 31px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: #fef3c7;
-  text-shadow: 0 0 18px rgba(245, 158, 11, 0.72), 0 3px 10px rgba(0, 0, 0, 0.9);
-}
-
-.rt-maggietcg-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  color: #fbbf24;
-  line-height: 1;
-}
-
-.tcg-mini {
-  position: relative;
-  width: 68px;
-  height: 92px;
-  padding: 3px;
-  border-radius: 7px;
-  flex-shrink: 0;
-  overflow: hidden;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-  transition: transform 0.28s var(--ease);
-}
-
-.tcg-mini.is-left {
-  background: linear-gradient(135deg, #fde047 0%, #f59e0b 45%, #fef08a 75%, #d97706 100%);
-  transform: rotate(-7deg);
-}
-
-.tcg-mini.is-right {
-  background: linear-gradient(135deg, #fb7185 0%, #f59e0b 50%, #c084fc 100%);
-  transform: rotate(7deg);
-}
-
-.tcg-mini img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 4px;
-  display: block;
-}
-
-.tcg-stars {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  font-size: 7.5px;
-  letter-spacing: 1px;
-  color: #fef08a;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-  text-align: center;
-  line-height: 1;
-}
-
-.rift-card:hover .tcg-mini.is-left,
-.rift-card:focus-visible .tcg-mini.is-left {
-  transform: rotate(-10deg) translateY(-3px) scale(1.04);
-}
-
-.rift-card:hover .tcg-mini.is-right,
-.rift-card:focus-visible .tcg-mini.is-right {
-  transform: rotate(10deg) translateY(-3px) scale(1.04);
-}
-
-/* Mega Maggie: Warm sunlit editorial serif floating over 3D untinted photo cloud */
-.rt-megamaggie {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 8px 20px;
-  border-radius: 14px;
-  background: rgba(244, 237, 228, 0.78);
-  backdrop-filter: blur(3px);
-  box-shadow: 0 2px 14px rgba(244, 237, 228, 0.85);
-}
-
-.rt-megamaggie-main {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 0.96;
-  color: #241e1a;
-}
-
-.rt-megamaggie-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: #9c582a;
-  line-height: 1;
-}
-
-/* Side by Side: Two eye-aligned Maggie portraits flanking Fuseki-teal editorial serif */
-.rt-sbs-wrap {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 6px;
-}
-
-.rt-sbs {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: rgba(252, 252, 251, 0.88);
-  flex-shrink: 0;
-}
-
-.rt-sbs-main {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 38px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 0.96;
-  color: #1b1f22;
-}
-
-.rt-sbs-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: #00796b;
-  padding-top: 5px;
-  border-top: 1px solid rgba(0, 121, 107, 0.34);
-  line-height: 1;
-}
-
-.sbs-thumb {
-  width: 86px;
-  height: 86px;
-  object-fit: cover;
-  border-radius: 4px;
-  background: #ffffff;
-  padding: 3px;
-  border: 1px solid rgba(0, 121, 107, 0.35);
-  box-shadow: 0 4px 12px rgba(27, 31, 34, 0.14);
-  flex-shrink: 0;
-  transition: transform 0.26s var(--ease);
-}
-
-.rift-card:hover .sbs-thumb.is-left,
-.rift-card:focus-visible .sbs-thumb.is-left {
-  transform: translateX(-2px);
-}
-
-.rift-card:hover .sbs-thumb.is-right,
-.rift-card:focus-visible .sbs-thumb.is-right {
-  transform: translateX(2px);
-}
-
-.rt-battle {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #18181b;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(24, 24, 27, 0.12);
-  box-shadow: 0 4px 16px rgba(72, 56, 36, 0.16);
-}
-
-.battle-pill-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.battle-pill-dot.is-blue {
-  background: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-}
-
-.battle-pill-dot.is-red {
-  background: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
-}
-
-/* liep.io: Iconic Diep.io Ubuntu white-stroked flagship logo + vector cyan tank emblem */
+/* 4. liep.io Flagship Tank + Stroked Wordmark */
 .rt-liep {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
+  max-width: 100%;
 }
 
 .liep-tank-badge {
@@ -1250,7 +672,7 @@ html[data-theme="dark"] .rift-shard.is-dark {
 }
 
 .rt-liep-word {
-  font-family: 'Ubuntu', 'Inter', -apple-system, sans-serif;
+  font-family: 'Ubuntu', 'Inter', sans-serif;
   font-size: 74px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -1261,194 +683,40 @@ html[data-theme="dark"] .rift-shard.is-dark {
   filter: drop-shadow(0 6px 0 rgba(34, 34, 34, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.24));
 }
 
-/* ORIGAMI: Warm cream studio card with vermilion diamond fold mark & Cormorant Garamond serif */
-.rt-origami {
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  padding: 9px 22px 9px 16px;
-  border-radius: 12px;
-  background: rgba(250, 246, 238, 0.88);
-  border: 1px solid rgba(36, 31, 26, 0.14);
-  box-shadow: 0 4px 16px rgba(48, 36, 22, 0.12);
-}
+/* Shared Font Tokens for Plaques & Wordmarks */
+.font-sans { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+.font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+.font-pixel { font-family: 'Silkscreen', monospace; }
+.font-crest { font-family: 'Cinzel Decorative', Georgia, serif; }
+.font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
 
-.origami-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 5px rgba(200, 75, 49, 0.28));
-  transition: transform 0.28s var(--ease);
-}
-
-.rift-card:hover .origami-mark,
-.rift-card:focus-visible .origami-mark {
-  transform: rotate(15deg) scale(1.06);
-}
-
-.rt-origami-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-}
-
-.rt-origami-main {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 36px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 0.95;
-  color: #241f1a;
-}
-
-.rt-origami-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  color: #c84b31;
-  line-height: 1;
-}
-
-/* Isometric Broward: Crisp frosted paper map HUD badge + orthographic blue isometric cube */
-.rt-broward {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 18px 8px 13px;
-  border-radius: 12px;
-  background: rgba(252, 250, 245, 0.92);
-  border: 1px solid rgba(27, 34, 40, 0.18);
-  box-shadow: 0 5px 16px rgba(20, 28, 36, 0.18);
-}
-
-.broward-cube {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.rt-broward-main {
-  font-family: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: #1b2228;
-}
-
-/* The CA Sorter: Enchanted Dark Academia antique gold Cinzel Decorative crest */
-.rt-casorter {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.casorter-star {
-  font-size: 18px;
-  color: #d8b36a;
-  text-shadow: 0 0 12px rgba(240, 211, 148, 0.85);
-}
-
-.rt-casorter-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.rt-casorter-main {
-  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
-  font-size: 31px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  background: linear-gradient(180deg, #fff2cc 0%, #e4c27a 52%, #b98e40 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 #140d18) drop-shadow(0 0 14px rgba(216, 179, 106, 0.45));
-}
-
-.rt-casorter-sub {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  color: #cbbda9;
-  line-height: 1;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
-}
-
-/* Finlandia Minigames: Minecraft Alpine Sakura Sky-Hub pixel badge + chunky blocky title */
-.rt-finlandia {
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  padding: 8px 18px 8px 13px;
-  border-radius: 6px;
-  background: rgba(16, 18, 36, 0.62);
-  border: 2px solid rgba(244, 114, 182, 0.45);
-  box-shadow: 0 5px 0 rgba(8, 10, 22, 0.62), 0 8px 20px rgba(0, 0, 0, 0.42);
-}
-
-.finlandia-emblem {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 3px 0 rgba(10, 12, 24, 0.72));
-  transition: transform 0.28s var(--spring);
-}
-
-.rift-card:hover .finlandia-emblem,
-.rift-card:focus-visible .finlandia-emblem {
-  transform: translateY(-3px) scale(1.08);
-}
-
-.rt-finlandia-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-}
-
-.rt-finlandia-main {
-  font-family: 'Silkscreen', 'Pixelify Sans', monospace;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 0.95;
-  color: #ffffff;
-  text-shadow: 0 3px 0 #2a1838, 0 0 14px rgba(244, 114, 182, 0.55);
-}
-
-.rt-finlandia-sub {
-  font-family: 'Pixelify Sans', 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #fbcfe8;
-  line-height: 1;
-  text-shadow: 0 2px 0 rgba(12, 12, 24, 0.9);
-}
-
-/* AMH 2010 Exam 3: Archival parchment card with crimson seal & Newsreader/Cormorant serif */
-.rt-amh2010 {
+/* 5. Structured Emblem Plaques (Light / Dark) */
+.rt-plaque {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 20px 9px 13px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(139, 38, 53, 0.24);
-  box-shadow: 0 5px 18px rgba(26, 34, 48, 0.12);
+  max-width: 100%;
+  padding: 10px 18px 10px 14px;
+  border-radius: 14px;
+  text-align: left;
+  backdrop-filter: blur(5px);
 }
 
-.amh-seal {
+.rt-plaque.is-light {
+  background: rgba(255, 255, 255, 0.90);
+  color: #16181d;
+  border: 1px solid rgba(17, 24, 39, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+.rt-plaque.is-dark {
+  background: rgba(11, 14, 22, 0.76);
+  color: #f4f6fa;
+  border: 1px solid color-mix(in srgb, var(--glow) 36%, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.44);
+}
+
+.plaque-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1456,163 +724,263 @@ html[data-theme="dark"] .rift-shard.is-dark {
   transition: transform 0.28s var(--spring);
 }
 
-.rift-card:hover .amh-seal,
-.rift-card:focus-visible .amh-seal {
-  transform: scale(1.08) rotate(-6deg);
+.rift-card:hover .plaque-icon,
+.rift-card:focus-visible .plaque-icon {
+  transform: scale(1.08) rotate(-4deg);
 }
 
-.rt-amh-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-}
-
-.rt-amh-main {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 31px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 0.96;
-  color: #1a2230;
-}
-
-.rt-amh-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #8b2635;
-  line-height: 1;
-}
-
-/* Algebra Final & Algebra Unit 4: Sleek dark-slate KaTeX math review plaques */
-.rt-algebrafinal,
-.rt-unit4algebra {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 19px 9px 13px;
-  border-radius: 10px;
-  background: rgba(18, 21, 29, 0.88);
-  border: 1px solid rgba(96, 165, 250, 0.34);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
-}
-
-.rt-unit4algebra {
-  border-color: rgba(245, 158, 11, 0.38);
-}
-
-.alg-badge {
+.plaque-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 34px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 7px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 16px;
-  font-style: italic;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-family: var(--ui);
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1;
-  transition: transform 0.26s var(--spring);
+  letter-spacing: -0.02em;
 }
 
-.alg-badge.is-final {
-  background: rgba(96, 165, 250, 0.18);
-  color: #93c5fd;
-  border: 1px solid rgba(96, 165, 250, 0.42);
+.plaque-gem {
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border-radius: 2px;
 }
 
-.alg-badge.is-unit4 {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.42);
+.plaque-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
 }
 
-.rift-card:hover .alg-badge,
-.rift-card:focus-visible .alg-badge {
-  transform: scale(1.07);
+.plaque-vs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.rt-alg-stack {
+.plaque-vs i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.plaque-stack {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
   gap: 3px;
 }
 
-.rt-alg-main {
-  font-family: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
-  font-size: 25px;
+.plaque-main {
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  white-space: nowrap;
+}
+
+.rt-plaque.font-serif .plaque-main {
+  font-size: clamp(24px, 2.5vw, 31px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.rt-plaque.font-pixel .plaque-main {
+  font-size: clamp(18px, 2vw, 23px);
+  letter-spacing: 0.04em;
+}
+
+.plaque-sub {
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.rt-plaque.is-dark .plaque-sub {
+  color: color-mix(in srgb, var(--glow) 60%, #ffffff);
+  opacity: 0.92;
+}
+
+/* 6. Clean Display Wordmarks */
+.rt-word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  line-height: 1;
+}
+
+.word-main {
+  font-size: clamp(28px, 3.2vw, 42px);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
-  color: #f3f5f8;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.36);
 }
 
-.rt-alg-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 8.5px;
+.rift-card.is-light .word-main {
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.rt-word.font-serif .word-main {
+  font-size: clamp(32px, 3.6vw, 48px);
   font-weight: 600;
-  letter-spacing: 0.18em;
-  color: #98a2b3;
-  line-height: 1;
+  letter-spacing: 0.01em;
 }
 
-/* School To-Do: Ultra-minimalist calm crisp white plaque with ink + emerald check */
-.rt-todo {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 9px 20px 9px 13px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(24, 24, 27, 0.16);
-  box-shadow: 0 5px 16px rgba(24, 24, 27, 0.10);
+.rt-word.font-pixel .word-main {
+  font-size: clamp(24px, 2.8vw, 34px);
+  letter-spacing: 0.04em;
 }
 
-.todo-check {
+.rt-word.font-crest .word-main {
+  font-size: clamp(24px, 2.7vw, 34px);
+  letter-spacing: 0.03em;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.82);
+}
+
+.rt-word.is-stroked .word-main {
+  -webkit-text-stroke: 3px rgba(10, 20, 38, 0.72);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.55));
+}
+
+.word-sub {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.86;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.rift-card.is-light .word-sub {
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+}
+
+/* 7. Photo-Flanked Maggie & Editorial Cards */
+.rt-photo-pair {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 14px;
+}
+
+.rt-photo-pair.is-thumb {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+.pp-img {
+  display: block;
+  object-fit: cover;
   flex-shrink: 0;
-  transition: transform 0.26s var(--spring);
+  transition: transform 0.28s var(--ease);
 }
 
-.rift-card:hover .todo-check,
-.rift-card:focus-visible .todo-check {
-  transform: scale(1.09) rotate(-4deg);
+.rt-photo-pair.is-round .pp-img {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
-.rt-todo-stack {
+.rt-photo-pair.is-plate .pp-img {
+  width: 82px;
+  height: 78px;
+  padding: 3px;
+  background: #fcf9f3;
+  border: 1px solid rgba(118, 94, 72, 0.26);
+  border-radius: 3px;
+  box-shadow: 0 5px 14px rgba(44, 34, 24, 0.18);
+}
+
+.rt-photo-pair.is-tcg .pp-img {
+  width: 58px;
+  height: 82px;
+  padding: 2px;
+  background: linear-gradient(145deg, #f3d078, #8c6a22);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.rt-photo-pair.is-thumb .pp-img {
+  width: 68px;
+  height: 68px;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
+}
+
+.pp-img.is-left { transform: rotate(-4deg); }
+.pp-img.is-right { transform: rotate(4deg); }
+.rift-card:hover .pp-img.is-left { transform: rotate(-7deg) translateY(-2px); }
+.rift-card:hover .pp-img.is-right { transform: rotate(7deg) translateY(-2px); }
+
+.pp-copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
-.rt-todo-main {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1;
-  color: #18181b;
-}
-
-.rt-todo-sub {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 8.5px;
+.pp-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(28px, 3vw, 42px);
   font-weight: 600;
-  letter-spacing: 0.18em;
-  color: #16a34a;
   line-height: 1;
+  color: #241d17;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.rt-photo-pair.is-dark .pp-main {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f8e3a8;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+}
+
+.pp-sub {
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8c5234;
+  white-space: nowrap;
+}
+
+.rt-photo-pair.is-dark .pp-sub {
+  color: #d6b669;
 }
 
 /* ==========================================================================
-   Pop-Out Characters & Props (Spring Out Past the Rift on Hover)
+   Pop-Out Characters (Flagships)
    ========================================================================== */
 
 .pop-el {
@@ -1649,20 +1017,6 @@ html[data-theme="dark"] .rift-shard.is-dark {
   opacity: 1;
 }
 
-.pop-pix svg {
-  display: block;
-  width: 38px;
-  height: 38px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-.pop-vec svg {
-  display: block;
-  width: 36px;
-  height: 36px;
-}
-
 .pop-sprite {
   display: block;
   width: 48px;
@@ -1677,7 +1031,7 @@ html[data-theme="dark"] .rift-shard.is-dark {
    ========================================================================== */
 
 .site-footer {
-  margin-top: 68px;
+  margin-top: 64px;
   padding-top: 20px;
   border-top: 1px solid var(--rule);
   display: flex;
@@ -1741,7 +1095,7 @@ html[data-theme="dark"] .rift-shard.is-dark {
   border: 1px dashed var(--rule);
   border-radius: 6px;
   background: var(--surface);
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .vault-head {
@@ -1798,139 +1152,75 @@ html[data-theme="dark"] .rift-shard.is-dark {
   outline: none;
 }
 
-.vault-card-title {
-  font-family: var(--font);
-  font-size: 15.5px;
-}
-
-.vault-card-meta {
-  font-family: var(--font);
-  font-size: 12px;
-  font-style: italic;
-  color: var(--ink-3);
-}
+.vault-card-title { font-family: var(--font); font-size: 15.5px; }
+.vault-card-meta { font-family: var(--font); font-size: 12px; font-style: italic; color: var(--ink-3); }
 
 /* ==========================================================================
    Tablet & Mobile Responsive
    ========================================================================== */
 
 @media (max-width: 880px) {
-  .page {
-    padding: 44px 32px 64px;
-  }
-
-  .rift-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
-  .rift-card.is-featured {
-    height: 196px;
-  }
-
-  .rt-liep-word {
-    font-size: 58px;
-    -webkit-text-stroke: 6.5px #383838;
-  }
+  .page { padding: 44px 32px 64px; }
+  .rift-grid { grid-template-columns: 1fr; gap: 34px; }
+  .rift-card.is-featured { height: 196px; }
+  .rt-liep-word { font-size: 56px; -webkit-text-stroke: 6.5px #383838; }
 }
 
 @media (max-width: 540px) {
-  .page {
-    padding: 34px 26px 56px;
-  }
-
+  .page { padding: 34px 22px 56px; }
   .site-header { padding-bottom: 18px; }
-  .theme-toggle {
-    top: 2px;
-    padding: 7px;
-  }
+  .theme-toggle { top: 2px; padding: 7px; }
   .theme-toggle-label { display: none; }
   .site-nav { margin-top: 14px; gap: 6px 16px; font-size: 15.5px; }
-  .directory { margin-top: 34px; gap: 44px; }
 
+  .hub-filter-bar { margin-top: 18px; gap: 10px; }
+  .jump-pill { padding: 4px 8px; font-size: 11.5px; }
+  .hub-search-wrap { flex: 1 1 100%; }
+
+  .directory { margin-top: 26px; gap: 42px; }
   .rift-card { height: 142px; }
   .rift-card.is-featured { height: 162px; }
-  .rift-title-layer { padding: 12px 26px; }
+  .rift-title-layer { padding: 10px 22px; }
+
   .rift-title-img { max-height: 62px; }
-  .rift-title-img.tall,
-  .void-logo-img,
-  .rift-card[data-site-id="binding-of-ashaad"] .rift-title-img { max-height: 92px; }
-  .rift-card[data-site-id="pixel-museum"] .rift-title-img { max-height: 44px; }
-  .rift-card[data-site-id="sea-of-thought"] .rift-title-img { height: 64px; }
-  .rift-card[data-site-id="mine"] .rift-title-img { height: 68px; }
-  .title-wam-svg { height: 42px; }
+  .rift-title-img.tall, .void-logo-img { max-height: 90px; }
+  .rift-title-img.is-sm { max-height: 46px; }
+  .rift-title-img.is-lg { height: 64px; max-height: 70px; }
+  .title-wam-svg { height: 40px; }
 
-  .tboi-word { font-size: 21px; }
-  .sts-word { font-size: 28px; }
-  .sts-two { font-size: 31px; }
-  .quiz-amp, .quiz-word { font-size: 16px; }
-  .rt-llccards { font-size: 30px; }
-  .rt-ddom { font-size: 38px; }
-  .ddom-maggie { width: 64px; height: 64px; border-width: 3px; }
-  .rt-aiquiz { font-size: 40px; }
-  .rt-gallery { font-size: 28px; padding: 4px 14px; }
-  .rt-typefall { font-size: 46px; }
-  .rt-shaders { font-size: 34px; }
-  .rt-atlas { font-size: 36px; }
-  .rt-terrain { font-size: 22px; padding: 4px 14px; }
-  .rt-recommend { font-size: 38px; }
-  .rt-channels { font-size: 20px; }
-  .rt-mimic { font-size: 34px; }
-  .rt-aivillage { font-size: 34px; }
-  .rt-perspective { font-size: 34px; }
-  .rt-planetlab { font-size: 36px; }
-  .rt-sandbox { font-size: 22px; gap: 8px; }
-  .rt-nexustank { font-size: 22px; gap: 8px; }
-  .rt-bulwark { font-size: 24px; gap: 8px; }
-  .rt-battle { font-size: 20px; padding: 5px 14px; gap: 7px; }
-  .rt-liep { gap: 9px; }
-  .liep-tank-badge svg { width: 32px; height: 32px; }
+  .rt-liep { gap: 10px; }
+  .liep-tank-badge svg { width: 34px; height: 34px; }
   .rt-liep-word { font-size: 40px; -webkit-text-stroke: 4.5px #383838; }
-  .rt-origami { padding: 6px 14px 6px 11px; gap: 9px; }
-  .origami-mark svg { width: 22px; height: 22px; }
-  .rt-origami-main { font-size: 26px; }
-  .rt-origami-sub { font-size: 7.5px; letter-spacing: 0.18em; }
-  .rt-broward { padding: 6px 13px 6px 10px; gap: 8px; }
-  .broward-cube svg { width: 20px; height: 20px; }
-  .rt-broward-main { font-size: 19px; }
-  .rt-casorter { gap: 9px; }
-  .casorter-star { font-size: 14px; }
-  .rt-casorter-main { font-size: 22px; }
-  .rt-casorter-sub { font-size: 7.5px; letter-spacing: 0.2em; }
-  .rt-finlandia { padding: 6px 13px 6px 10px; gap: 9px; }
-  .finlandia-emblem svg { width: 26px; height: 26px; }
-  .rt-finlandia-main { font-size: 21px; }
-  .rt-finlandia-sub { font-size: 8.5px; letter-spacing: 0.13em; }
-  .rt-amh2010, .rt-algebrafinal, .rt-unit4algebra, .rt-todo { padding: 6px 13px 6px 10px; gap: 8px; }
-  .amh-seal svg { width: 24px; height: 24px; }
-  .rt-amh-main { font-size: 23px; }
-  .rt-amh-sub, .rt-alg-sub, .rt-todo-sub { font-size: 7.5px; letter-spacing: 0.14em; }
-  .alg-badge { min-width: 28px; height: 26px; font-size: 13px; }
-  .rt-alg-main, .rt-todo-main { font-size: 19px; }
-  .todo-check svg { width: 22px; height: 22px; }
-  .rt-scrapbook-main { font-size: 34px; }
-  .rt-scrapbook-sub { font-size: 8.5px; letter-spacing: 0.2em; }
-  .scrapbook-plate.is-left { width: 68px; height: 58px; }
-  .scrapbook-plate.is-right { width: 56px; height: 66px; }
-  .rt-satdesmos { padding: 5px 14px 5px 8px; gap: 8px; }
-  .sat-badge svg { width: 24px; height: 24px; }
-  .sat-word { font-size: 22px; }
-  .rt-maggietcg-main { font-size: 21px; }
-  .rt-maggietcg-sub { font-size: 7.5px; letter-spacing: 0.18em; }
-  .tcg-mini { width: 48px; height: 66px; padding: 2px; }
-  .tcg-stars { font-size: 6px; }
-  .rt-megamaggie-main { font-size: 30px; }
-  .rt-megamaggie-sub { font-size: 8px; }
-  .rt-sbs { padding: 5px 10px; gap: 5px; }
-  .rt-sbs-main { font-size: 26px; }
-  .rt-sbs-sub { font-size: 7.5px; letter-spacing: 0.16em; }
-  .sbs-thumb { width: 60px; height: 60px; padding: 2px; }
 
-  .pop-pix svg, .pop-vec svg { width: 30px; height: 30px; }
-  .pop-sprite { width: 38px; height: 38px; }
+  .rt-plaque { padding: 7px 13px 7px 10px; gap: 9px; border-radius: 12px; }
+  .plaque-icon svg { width: 22px; height: 22px; }
+  .plaque-main { font-size: 18px; }
+  .rt-plaque.font-serif .plaque-main { font-size: 21px; }
+  .rt-plaque.font-pixel .plaque-main { font-size: 16px; }
+  .plaque-sub { font-size: 8px; letter-spacing: 0.13em; }
+
+  .word-main { font-size: 28px; }
+  .rt-word.font-serif .word-main { font-size: 32px; }
+  .rt-word.font-pixel .word-main { font-size: 22px; }
+  .rt-word.font-crest .word-main { font-size: 22px; }
+  .word-sub { font-size: 8.5px; letter-spacing: 0.16em; }
+
+  .rt-photo-pair { gap: 10px; padding: 5px 9px; }
+  .rt-photo-pair.is-round .pp-img { width: 54px; height: 54px; border-width: 2.5px; }
+  .rt-photo-pair.is-plate .pp-img { width: 56px; height: 54px; }
+  .rt-photo-pair.is-tcg .pp-img { width: 42px; height: 60px; }
+  .rt-photo-pair.is-thumb .pp-img { width: 48px; height: 48px; }
+  .pp-main { font-size: 26px; }
+  .rt-photo-pair.is-dark .pp-main { font-size: 19px; }
+  .pp-sub { font-size: 7.5px; letter-spacing: 0.14em; }
+
+  .pop-sprite { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html, body, .site-header, .theme-toggle, .nav-item, .hidden-vault-trigger, .vault-card, .rift-card, .pop-el, .rift-title-layer, .rift-shard { transition: none !important; }
+  html, body, .site-header, .theme-toggle, .nav-item, .hidden-vault-trigger,
+  .vault-card, .rift-card, .rift-shadow-svg, .pop-el, .rift-title-layer, .rift-shard {
+    transition: none !important;
+  }
   .void-title-anim, .void-title-aura { animation: none !important; }
 }

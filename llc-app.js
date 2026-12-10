@@ -1,7 +1,7 @@
 /* ==========================================================================
-   llc-app.js — LLC Blocky Rift Directory Renderer + Secret Bottom Vault
-   Filters hidden sites out of main categories & /newest/, and unlocks them
-   as a minimal dimmed list via a tiny faint "···" trigger at the bottom.
+   llc-app.js — LLC Blocky Rift Directory Renderer, Quick Filter & Vault
+   Renders All & Newest views, mounts the quiet category-jump + search bar,
+   syncs theme + single-source version label, and reveals the hidden vault.
    ========================================================================== */
 
 (() => {
@@ -15,13 +15,13 @@
   function formatDate(iso) {
     if (!iso) return '';
     const [y, m, d] = iso.split('-').map(Number);
-    const dt = new Date(y, (m || 1) - 1, d || 1);
-    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
   function buildRiftCell(site, showMeta, assetBase) {
     const li = document.createElement('li');
     li.className = 'rift-cell' + (site.featured ? ' is-featured' : '');
+    li.dataset.search = `${site.title} ${site.id} ${site.category} ${catTitles[site.category] || ''}`.toLowerCase();
 
     if (showMeta) {
       const strip = document.createElement('div');
@@ -30,15 +30,13 @@
       li.appendChild(strip);
     }
 
-    const isLight = !!site.light;
     const geom = Rifts.buildCrackGeometry(site);
-
     const a = document.createElement('a');
     a.className =
       'rift-card' +
       (site.featured ? ' is-featured' : '') +
       (site.pixel ? ' is-pixel' : ' is-smooth') +
-      (isLight ? ' is-light' : '');
+      (site.light ? ' is-light' : '');
     a.href = site.url;
     a.dataset.siteId = site.id;
     a.setAttribute('aria-label', site.title);
@@ -47,9 +45,10 @@
     a.style.setProperty('--rift-bg', site.bg || '#18181c');
 
     a.innerHTML = `
+      ${geom.shadowMarkup}
       <div class="rift-shell">
         <div class="rift-portal" style="clip-path:${geom.clipPolygon}">
-          <canvas class="rift-bg-canvas" aria-hidden="true"></canvas>
+          <canvas class="rift-bg-canvas" width="1" height="1" aria-hidden="true"></canvas>
           <div class="rift-depth" aria-hidden="true"></div>
           <div class="rift-title-layer">${Rifts.buildTitleHTML(site, assetBase)}</div>
         </div>
@@ -58,32 +57,108 @@
       ${Rifts.buildPopoutsHTML(site, assetBase)}
     `;
 
-    const canvas = a.querySelector('.rift-bg-canvas');
-    Rifts.register(a, canvas, site, assetBase);
-
+    Rifts.register(a, a.querySelector('.rift-bg-canvas'), site, assetBase);
     li.appendChild(a);
     return li;
+  }
+
+  function removeFilterBar() {
+    const existing = document.getElementById('hub-filter-bar');
+    if (existing) existing.remove();
+  }
+
+  function mountFilterBar(dir, sections) {
+    removeFilterBar();
+    const bar = document.createElement('div');
+    bar.id = 'hub-filter-bar';
+    bar.className = 'hub-filter-bar';
+
+    const jumps = document.createElement('div');
+    jumps.className = 'jump-links';
+    jumps.setAttribute('aria-label', 'Jump to category');
+    for (const s of sections) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jump-pill';
+      btn.innerHTML = `${s.title} <span>${s.count}</span>`;
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('hub-search');
+        if (input && input.value) {
+          input.value = '';
+          applyFilter('');
+        }
+        s.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      jumps.appendChild(btn);
+    }
+
+    const searchWrap = document.createElement('div');
+    searchWrap.className = 'hub-search-wrap';
+    searchWrap.innerHTML = `
+      <svg class="hub-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="hub-search" class="hub-search-input" type="search" placeholder="Filter worlds…" autocomplete="off" spellcheck="false" aria-label="Filter worlds" />
+      <button type="button" class="hub-search-clear" id="hub-search-clear" aria-label="Clear filter" hidden>&times;</button>
+    `;
+
+    bar.appendChild(jumps);
+    bar.appendChild(searchWrap);
+    dir.parentNode.insertBefore(bar, dir);
+
+    const emptyMsg = document.createElement('p');
+    emptyMsg.className = 'hub-empty-msg';
+    emptyMsg.hidden = true;
+    dir.appendChild(emptyMsg);
+
+    const input = searchWrap.querySelector('#hub-search');
+    const clearBtn = searchWrap.querySelector('#hub-search-clear');
+
+    function applyFilter(raw) {
+      const q = (raw || '').trim().toLowerCase();
+      clearBtn.hidden = !q;
+      let totalVisible = 0;
+
+      for (const s of sections) {
+        let shown = 0;
+        for (const li of s.cells) {
+          const match = !q || (li.dataset.search || '').includes(q);
+          li.hidden = !match;
+          if (match) shown++;
+        }
+        s.el.hidden = shown === 0;
+        s.countEl.textContent = q ? `${shown} / ${s.count}` : String(s.count);
+        totalVisible += shown;
+      }
+
+      emptyMsg.hidden = totalVisible > 0;
+      if (totalVisible === 0) {
+        emptyMsg.textContent = `No worlds matching "${raw.trim()}".`;
+      }
+    }
+
+    input.addEventListener('input', () => applyFilter(input.value));
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      applyFilter('');
+      input.focus();
+    });
   }
 
   function renderCategorized(container, assetBase) {
     Rifts.reset();
     container.innerHTML = '';
+    const sections = [];
 
     for (const cat of CATEGORIES) {
       const items = VISIBLE_SITES
         .filter((s) => s.category === cat.id)
         .sort((a, b) => {
-          // Pin featured flagship rifts to the very top
           const fa = a.featured ? 0 : 1;
           const fb = b.featured ? 0 : 1;
           if (fa !== fb) return fa - fb;
-          // Pin quizzes to the bottom of Games
           const qa = a.quiz ? 1 : 0;
           const qb = b.quiz ? 1 : 0;
           if (qa !== qb) return qa - qb;
-          // Chronological order (oldest -> newest)
-          if (a.added !== b.added) return (a.added || '').localeCompare(b.added || '');
-          return 0;
+          return (a.added || '').localeCompare(b.added || '');
         });
       if (!items.length) continue;
 
@@ -95,27 +170,34 @@
       head.className = 'category-head';
       head.innerHTML = `<h2 class="category-title" id="cat-${cat.id}"></h2><span class="category-count"></span>`;
       head.querySelector('.category-title').textContent = cat.title;
-      head.querySelector('.category-count').textContent = String(items.length);
+      const countEl = head.querySelector('.category-count');
+      countEl.textContent = String(items.length);
       sec.appendChild(head);
 
       const ul = document.createElement('ul');
       ul.className = 'rift-grid';
-      for (const site of items) ul.appendChild(buildRiftCell(site, false, assetBase));
+      const cells = [];
+      for (const site of items) {
+        const li = buildRiftCell(site, false, assetBase);
+        ul.appendChild(li);
+        cells.push(li);
+      }
       sec.appendChild(ul);
       container.appendChild(sec);
+      sections.push({ id: cat.id, title: cat.title, count: items.length, el: sec, countEl, cells });
     }
+
+    mountFilterBar(container, sections);
   }
 
   function renderNewest(container, assetBase) {
     Rifts.reset();
+    removeFilterBar();
     container.innerHTML = '';
 
     const sorted = VISIBLE_SITES.slice().sort((a, b) => {
       if (a.added !== b.added) return (b.added || '').localeCompare(a.added || '');
-      const fa = a.featured ? 0 : 1;
-      const fb = b.featured ? 0 : 1;
-      if (fa !== fb) return fa - fb;
-      return 0;
+      return (a.featured ? 0 : 1) - (b.featured ? 0 : 1);
     });
 
     const sec = document.createElement('section');
@@ -171,10 +253,7 @@
       a.className = 'vault-card';
       a.href = site.url;
       a.dataset.siteId = site.id;
-      a.innerHTML = `
-        <span class="vault-card-title"></span>
-        <span class="vault-card-meta">${catTitles[site.category] || site.category}</span>
-      `;
+      a.innerHTML = `<span class="vault-card-title"></span><span class="vault-card-meta">${catTitles[site.category] || site.category}</span>`;
       a.querySelector('.vault-card-title').textContent = site.title;
       li.appendChild(a);
       list.appendChild(li);
@@ -186,9 +265,7 @@
       panel.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
       btn.classList.toggle('is-open', open);
-      if (open) {
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (open) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
     wrap.appendChild(btn);
@@ -222,16 +299,19 @@
     }
 
     if (persist) {
-      try { localStorage.setItem('llc-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      try { localStorage.setItem('llc-theme', isDark ? 'dark' : 'light'); } catch (_) {}
     }
   }
 
   window.initLLCTheme = function initLLCTheme() {
     let saved = 'light';
-    try {
-      if (localStorage.getItem('llc-theme') === 'dark') saved = 'dark';
-    } catch (e) {}
+    try { if (localStorage.getItem('llc-theme') === 'dark') saved = 'dark'; } catch (_) {}
     applyTheme(saved, false);
+
+    const countEl = document.getElementById('total-count');
+    if (countEl && window.LLC_VERSION) {
+      countEl.textContent = `V${window.LLC_VERSION}`;
+    }
 
     const btn = document.getElementById('theme-toggle');
     if (btn && !btn.dataset.themeBound) {
@@ -251,10 +331,7 @@
     const dir = document.getElementById('directory');
     const navAll = document.getElementById('nav-all');
     const navNewest = document.getElementById('nav-newest');
-    const countEl = document.getElementById('total-count');
     if (!dir) return;
-
-    if (countEl) countEl.textContent = `V${window.LLC_VERSION || 90}`;
 
     function setMode(mode, updateHash) {
       const isNewest = mode === 'newest';
@@ -274,29 +351,14 @@
       }
     }
 
-    const startMode =
-      defaultMode === 'newest' || window.location.hash === '#newest'
-        ? 'newest'
-        : 'all';
+    const startMode = defaultMode === 'newest' || window.location.hash === '#newest' ? 'newest' : 'all';
     setMode(startMode, false);
     mountSecretVault();
 
     if (defaultMode === 'all') {
-      if (navAll) {
-        navAll.addEventListener('click', (e) => {
-          e.preventDefault();
-          setMode('all', true);
-        });
-      }
-      if (navNewest) {
-        navNewest.addEventListener('click', (e) => {
-          e.preventDefault();
-          setMode('newest', true);
-        });
-      }
-      window.addEventListener('hashchange', () => {
-        setMode(window.location.hash === '#newest' ? 'newest' : 'all', false);
-      });
+      if (navAll) navAll.addEventListener('click', (e) => { e.preventDefault(); setMode('all', true); });
+      if (navNewest) navNewest.addEventListener('click', (e) => { e.preventDefault(); setMode('newest', true); });
+      window.addEventListener('hashchange', () => setMode(window.location.hash === '#newest' ? 'newest' : 'all', false));
     }
   };
 })();

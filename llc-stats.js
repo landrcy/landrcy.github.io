@@ -1,63 +1,34 @@
 /* ==========================================================================
-   llc-stats.js — Shared Click & Activity Tracker for LLC (landrcy.github.io)
-   Records every game/site launch instantaneously in localStorage (counts,
-   daily history, hour-of-day rhythm, recent log) and syncs live global click
-   totals via CountAPI (countapi.mileshilliard.com) with graceful offline fallback.
+   llc-stats.js — Lean Click & Activity Tracker for LLC (landrcy.github.io)
+   Records launches instantly in localStorage, caches last-known live snapshot
+   for zero-wait painting on /stats/, and syncs global totals in fast batches.
    ========================================================================== */
 
 (() => {
   const STORAGE_KEY = 'llc-stats-v1';
   const SESSION_VISIT_KEY = 'llc-visit-counted-v1';
-  const GLOBAL_CACHE_KEY = 'llc-global-counts-cache-v1';
+  const SNAPSHOT_KEY = 'llc-global-snapshot-v1';
   const CACHE_TTL_MS = 45 * 1000;
   const API_BASE = 'https://countapi.mileshilliard.com/api/v1';
   const KEY_PREFIX = 'landrcy-llc-v1-';
 
-  function todayKey(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
   function cleanKey(id) {
-    return String(id || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, '-')
-      .slice(0, 80);
+    return String(id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 80);
   }
 
   function defaultLocal() {
-    return {
-      clicks: {},
-      lastClick: {},
-      daily: {},
-      hours: new Array(24).fill(0),
-      recent: [],
-      hubVisits: 0,
-      firstVisit: Date.now(),
-      themeToggles: 0,
-    };
+    return { clicks: {}, hubVisits: 0, themeToggles: 0 };
   }
 
   function loadLocal() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultLocal();
-      const parsed = JSON.parse(raw);
-      const base = defaultLocal();
+      const p = JSON.parse(raw);
       return {
-        clicks: parsed && typeof parsed.clicks === 'object' && parsed.clicks ? parsed.clicks : {},
-        lastClick: parsed && typeof parsed.lastClick === 'object' && parsed.lastClick ? parsed.lastClick : {},
-        daily: parsed && typeof parsed.daily === 'object' && parsed.daily ? parsed.daily : {},
-        hours:
-          Array.isArray(parsed && parsed.hours) && parsed.hours.length === 24
-            ? parsed.hours.map((n) => Math.max(0, Number(n) || 0))
-            : base.hours,
-        recent: Array.isArray(parsed && parsed.recent) ? parsed.recent.slice(0, 30) : [],
-        hubVisits: Math.max(0, Number(parsed && parsed.hubVisits) || 0),
-        firstVisit: Number(parsed && parsed.firstVisit) || base.firstVisit,
-        themeToggles: Math.max(0, Number(parsed && parsed.themeToggles) || 0),
+        clicks: p && typeof p.clicks === 'object' && p.clicks ? p.clicks : {},
+        hubVisits: Math.max(0, Number(p && p.hubVisits) || 0),
+        themeToggles: Math.max(0, Number(p && p.themeToggles) || 0),
       };
     } catch (_) {
       return defaultLocal();
@@ -65,9 +36,22 @@
   }
 
   function saveLocal(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function getCachedGlobal() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (_) {}
+      const raw = localStorage.getItem(SNAPSHOT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.counts ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveCachedGlobal(payload) {
+    try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(payload)); } catch (_) {}
   }
 
   function pingGlobalHit(suffix) {
@@ -83,40 +67,21 @@
     } catch (_) {}
   }
 
-  function invalidateGlobalCache() {
-    try {
-      sessionStorage.removeItem(GLOBAL_CACHE_KEY);
-    } catch (_) {}
+  function markGlobalStale() {
+    const cached = getCachedGlobal();
+    if (!cached) return;
+    cached.stale = true;
+    saveCachedGlobal(cached);
   }
 
   function recordClick(siteId) {
     const id = cleanKey(siteId);
     if (!id) return;
-
-    const now = Date.now();
-    const d = new Date(now);
-    const day = todayKey(d);
-    const hour = d.getHours();
-
     const data = loadLocal();
     data.clicks[id] = (Number(data.clicks[id]) || 0) + 1;
-    data.lastClick[id] = now;
-    data.daily[day] = (Number(data.daily[day]) || 0) + 1;
-
-    // Keep last 60 days in daily map to keep storage lean
-    const days = Object.keys(data.daily).sort();
-    while (days.length > 60) {
-      delete data.daily[days.shift()];
-    }
-
-    data.hours[hour] = (Number(data.hours[hour]) || 0) + 1;
-    data.recent.unshift({ id, ts: now });
-    if (data.recent.length > 30) data.recent.length = 30;
-
     saveLocal(data);
-    invalidateGlobalCache();
+    markGlobalStale();
     pingGlobalHit(`site-${id}`);
-
     try {
       window.dispatchEvent(new CustomEvent('llc:stats-updated', { detail: { siteId: id } }));
     } catch (_) {}
@@ -127,7 +92,6 @@
       if (sessionStorage.getItem(SESSION_VISIT_KEY)) return;
       sessionStorage.setItem(SESSION_VISIT_KEY, '1');
     } catch (_) {}
-
     const data = loadLocal();
     data.hubVisits = (Number(data.hubVisits) || 0) + 1;
     saveLocal(data);
@@ -169,25 +133,22 @@
   function parseShieldValue(svgText) {
     const matches = svgText.match(/<text[^>]*>([^<]+)<\/text>/g);
     if (!matches || !matches.length) return 0;
-    const last = matches[matches.length - 1];
-    const numMatch = last.match(/>(\d+)</);
-    return numMatch ? Math.max(0, parseInt(numMatch[1], 10) || 0) : 0;
+    const m = matches[matches.length - 1].match(/>(\d+)</);
+    return m ? Math.max(0, parseInt(m[1], 10) || 0) : 0;
   }
 
   async function fetchKeyCount(suffix) {
     const key = `${KEY_PREFIX}${cleanKey(suffix)}`;
-    // Use /shield endpoint so uninitialized (0-click) keys return HTTP 200 instead of 404
     const url = `${API_BASE}/get/${encodeURIComponent(key)}/shield?text=c`;
     try {
-      const res = await fetchWithTimeout(url, 4000);
+      const res = await fetchWithTimeout(url, 3800);
       if (!res.ok) return null;
       const ctype = (res.headers.get('content-type') || '').toLowerCase();
       if (ctype.includes('application/json')) {
         const json = await res.json();
         return Math.max(0, Number(json && json.value) || 0);
       }
-      const text = await res.text();
-      return parseShieldValue(text);
+      return parseShieldValue(await res.text());
     } catch (_) {
       return null;
     }
@@ -195,21 +156,32 @@
 
   async function fetchGlobalCounts(sites, opts = {}) {
     const force = !!opts.force;
-    if (!force) {
+    const cached = getCachedGlobal();
+    if (!force && cached && !cached.stale && cached.fetchedAt && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+      return cached;
+    }
+
+    // Optional single-request worker endpoint override
+    if (window.LLC_STATS_ENDPOINT) {
       try {
-        const cachedRaw = sessionStorage.getItem(GLOBAL_CACHE_KEY);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && cached.fetchedAt && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
-            return cached;
-          }
+        const res = await fetchWithTimeout(window.LLC_STATS_ENDPOINT, 3500);
+        if (res.ok) {
+          const j = await res.json();
+          const payload = {
+            online: true,
+            counts: j.counts || {},
+            hubVisits: Number(j.hubVisits) || 0,
+            themeToggles: Number(j.themeToggles) || 0,
+            fetchedAt: Date.now(),
+          };
+          saveCachedGlobal(payload);
+          return payload;
         }
       } catch (_) {}
     }
 
-    // Fast status check first so offline/blocked environments fall back cleanly
     try {
-      const statusRes = await fetchWithTimeout(`${API_BASE}/status`, 2600);
+      const statusRes = await fetchWithTimeout(`${API_BASE}/status`, 2400);
       if (!statusRes.ok) {
         return { online: false, counts: {}, hubVisits: 0, themeToggles: 0, fetchedAt: Date.now() };
       }
@@ -221,15 +193,14 @@
     const counts = {};
     let successes = 0;
 
-    // Fetch in polite waves of 6 to stay well under any per-second burst limit
-    const BATCH = 6;
+    // Fetch in faster waves of 10
+    const BATCH = 10;
     for (let i = 0; i < ids.length; i += BATCH) {
       const slice = ids.slice(i, i + BATCH);
       const results = await Promise.all(slice.map((id) => fetchKeyCount(`site-${id}`)));
       slice.forEach((id, idx) => {
-        const val = results[idx];
-        if (val !== null) {
-          counts[id] = val;
+        if (results[idx] !== null) {
+          counts[id] = results[idx];
           successes++;
         }
       });
@@ -247,12 +218,7 @@
       themeToggles: themeToggles || 0,
       fetchedAt: Date.now(),
     };
-
-    if (payload.online) {
-      try {
-        sessionStorage.setItem(GLOBAL_CACHE_KEY, JSON.stringify(payload));
-      } catch (_) {}
-    }
+    if (payload.online) saveCachedGlobal(payload);
     return payload;
   }
 
@@ -276,15 +242,11 @@
   function bindDelegatedClickTracking() {
     if (delegated) return;
     delegated = true;
-
     const handleLaunch = (ev) => {
       if (ev.type === 'auxclick' && ev.button !== 1) return;
       const target = ev.target && ev.target.closest ? ev.target.closest('a[data-site-id]') : null;
-      if (!target) return;
-      const id = target.dataset.siteId;
-      if (id) recordClick(id);
+      if (target && target.dataset.siteId) recordClick(target.dataset.siteId);
     };
-
     document.addEventListener('click', handleLaunch, { capture: true });
     document.addEventListener('auxclick', handleLaunch, { capture: true });
   }
@@ -293,9 +255,9 @@
   recordHubVisit();
 
   window.LLCStats = {
-    todayKey,
     cleanKey,
     getLocal: loadLocal,
+    getCachedGlobal,
     recordClick,
     recordHubVisit,
     recordThemeToggle,
