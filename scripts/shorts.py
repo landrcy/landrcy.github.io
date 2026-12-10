@@ -184,22 +184,26 @@ def base24(k, cid):
     now = out['updated']; tgt = now - 86400*1000
     pts = [p for p in vh if cid in p.get(k, {})]
     if k == 'v' and any(p.get('xv') for p in vh):
-        # exact snapshots exist: a views delta may only compare exact with exact. If the newest
-        # snapshot isn't exact, report no views delta rather than a mixed (rounded vs exact) one.
-        if not vh[-1].get('xv'):
-            return None
+        # exact snapshots exist: a views delta may only compare exact with exact. A later scrape
+        # that missed some Short pages is not marked xv; skip it and use the newest exact snapshot
+        # as the current end, instead of dropping LAST 24H (which made the page fall back to the
+        # rounded listing history and show the rounding gap as views gained).
         pts = [p for p in pts if p.get('xv')]
+        if not pts: return None
+        now = pts[-1]['t']; tgt = now - 86400*1000
     if len(pts) < 2: return None
     lo = next((p for p in reversed(pts) if p['t'] <= tgt), None) or pts[0]
     span = now - lo['t']
     if span <= 0: return None
     return lo[k][cid], span, abs(span - 86400*1000) > 30*60*1000  # label real span if it isn't ~24h (shorter OR longer, e.g. after a scrape gap)
 out['d24'] = {}
+_xv_pts = [p for p in vh if p.get('xv')]
 for cid, cur in vh[-1]['v'].items():
     r = {}
     bv = base24('v', cid)
     if bv is not None:
-        r['v'] = round(cur - bv[0])
+        cur_v = _xv_pts[-1]['v'][cid] if _xv_pts and cid in _xv_pts[-1].get('v', {}) else cur
+        r['v'] = round(cur_v - bv[0])
         r['span'] = bv[1]  # views span is what LAST 24H should label
         if bv[2]: r['est'] = True
     sv = SUBS.get(cid)
@@ -214,7 +218,7 @@ for cid, cur in vh[-1]['v'].items():
             r['s'] = round(sv - bs[0])
             r['span'] = bs[1]
             if bs[2]: r['est'] = True
-    if vh[-1].get('xv'):
+    if _xv_pts:
         r['xv'] = 1  # views delta uses exact snapshots only; page must not fall back to rounded browser history
     out['d24'][cid] = r
 def comment_likes(toolbar):

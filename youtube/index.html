@@ -201,9 +201,15 @@ function hist(id){const p=VH.filter(x=>(x.v&&x.v[id]!=null)||(x.s&&x.s[id]!=null
  const c=ALL.find(c=>c.id===id),L=[...p].reverse().find(x=>x.v&&x.v[id]!=null),off=(c&&c.views!=null&&L)?c.views-L.v[id]:0;
  // 'xv' snapshots hold exact per-Short view counts; older ones hold YouTube's rounded listing counts.
  // Once exact snapshots exist, drop views from the older rounded ones (and browser-cached samples) so charts/deltas don't show the rounding gap as a jump.
- const xvOnly=!!(L&&L.xv);
- const a=p.map(x=>({t:x.t,subs:x.s&&x.s[id]!=null?x.s[id]:null,views:x.v&&x.v[id]!=null&&(!xvOnly||x.xv)?x.v[id]+off:null}));
- const old=xvOnly?[]:lhist(id).filter(x=>x.t<a[0].t-60e3);a.unshift(...old);if(c&&(c.subs!=null||c.views!=null)&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs??a[a.length-1].subs,views:c.views??a[a.length-1].views});return a}
+ // Use exact-only views whenever ANY exact snapshot exists, even if a later scrape missed some
+ // Short pages and the newest snapshot is not marked xv. Otherwise rounded listing history returns.
+ const xvOnly=p.some(x=>x.xv);
+ const a=p.map(x=>({t:x.t,subs:x.s&&x.s[id]!=null?x.s[id]:null,views:x.v&&x.v[id]!=null&&(!xvOnly||x.xv)?x.v[id]+(xvOnly?0:off):null}));
+ const old=xvOnly?[]:lhist(id).filter(x=>x.t<a[0].t-60e3);a.unshift(...old);
+ // Don't extend exact Shorts history to "now" with socialcounts channel views (a different total).
+ if(!xvOnly&&c&&(c.subs!=null||c.views!=null)&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs??a[a.length-1].subs,views:c.views??a[a.length-1].views});
+ else if(xvOnly&&c&&c.subs!=null&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs,views:null});
+ return a}
 function addSample(c){if(c.subs==null&&c.views==null)return;const a=lhist(c.id),t=Date.now(),l=a[a.length-1],p=a[a.length-2];
  // coalesce only if the previous anchor is <MINGAP old (old code slid the last point forward forever when polls were <60s apart, so history never aged)
  if(l&&p&&t-p.t<MINGAP){l.t=t;l.subs=c.subs;l.views=c.views}else a.push({t,subs:c.subs,views:c.views});
