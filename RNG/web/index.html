@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Your Luck</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0c0c0e;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    background: #141414;
+    flex: 0 0 auto;
+  }
+</style>
+</head>
+<body>
+<canvas id="view" width="300" height="198"></canvas>
+<script>
+["money", "rolls", "found", "megaLeft", "potionUntil", "speedUntil", "cloverTier", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "nextRolls"].forEach((key) => {
+  Object.defineProperty(window, key, {
+    configurable: false,
+    get() { return undefined; },
+    set() { throw new TypeError("can't set " + key); },
+  });
+});
+(() => {
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+let viewW = 300;
+let viewH = 198;
+
+function fitCanvas() {
+  const ratio = viewW / viewH;
+  let cssW = window.innerWidth;
+  let cssH = cssW / ratio;
+  if (cssH > window.innerHeight) {
+    cssH = window.innerHeight;
+    cssW = cssH * ratio;
+  }
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  const bitmapW = Math.max(1, Math.round(cssW * dpr));
+  const bitmapH = Math.max(1, Math.round(cssH * dpr));
+  if (canvas.width !== bitmapW || canvas.height !== bitmapH) {
+    canvas.width = bitmapW;
+    canvas.height = bitmapH;
+  }
+  ctx.setTransform(canvas.width / viewW, 0, 0, canvas.height / viewH, 0, 0);
+}
+
+const RARITIES = [
+  { id: "oblivion", name: "oblivion", oneIn: 1000000000, odds: "1 in 1000000000", color: [90, 0, 20] },
+  { id: "eschaton", name: "eschaton", oneIn: 500000000, odds: "1 in 500000000", color: [255, 40, 20] },
+  { id: "9", name: "9", oneIn: 999999999, rarity: 999999999, odds: "999,999,999", color: [255, 40, 180] },
+  { id: "apocalypse", name: "apocalypse", oneIn: 250000000, odds: "1 in 250000000", color: [180, 20, 10] },
+  { id: "rapture", name: "rapture", oneIn: 200000000, odds: "1 in 200000000", color: [255, 220, 140] },
+  { id: "limbo", name: "limbo", oneIn: 100000000, odds: "1 in 100000000", color: [80, 80, 90] },
+  { id: "doom", name: "doom", oneIn: 75000000, odds: "1 in 75000000", color: [120, 20, 20] },
+  { id: "entropy", name: "entropy", oneIn: 50000000, odds: "1 in 50000000", color: [140, 120, 160] },
+  { id: "divinity", name: "divinity", oneIn: 25000000, odds: "1 in 25000000", color: [255, 230, 150] },
+  { id: "8", name: "8", oneIn: 88888888, rarity: 88888888, odds: "88,888,888", color: [80, 220, 255] },
+  { id: "omniscience", name: "omniscience", oneIn: 15000000, odds: "1 in 15000000", color: [200, 180, 255] },
+  { id: "absolute", name: "absolute", oneIn: 12000000, odds: "1 in 12000000", color: [240, 240, 255] },
+  { id: "primordial", name: "primordial", oneIn: 11000000, odds: "1 in 11000000", color: [140, 80, 90] },
+  { id: "cataclysm", name: "cataclysm", oneIn: 10500000, odds: "1 in 10500000", color: [255, 60, 20] },
+  { id: "paradox", name: "paradox", oneIn: 10000000, odds: "1 in 10000000", color: [4, 2, 12] },
+  { id: "abyss", name: "abyss", oneIn: 8000000, odds: "1 in 8000000", color: [2, 0, 8] },
+  { id: "genesis", name: "genesis", oneIn: 7000000, odds: "1 in 7000000", color: [255, 240, 200] },
+  { id: "continuum", name: "continuum", oneIn: 6000000, odds: "1 in 6000000", color: [80, 90, 160] },
+  { id: "aeon", name: "aeon", oneIn: 5500000, odds: "1 in 5500000", color: [70, 80, 140] },
+  { id: "eternity", name: "eternity", oneIn: 5000000, odds: "1 in 5000000", color: [6, 8, 22] },
+  { id: "firmament", name: "firmament", oneIn: 4000000, odds: "1 in 4000000", color: [40, 70, 150] },
+  { id: "origin", name: "origin", oneIn: 3000000, odds: "1 in 3000000", color: [255, 220, 160] },
+  { id: "nexus", name: "nexus", oneIn: 2500000, odds: "1 in 2500000", color: [160, 80, 220] },
+  { id: "omniverse", name: "omniverse", oneIn: 2000000, odds: "1 in 2000000", color: [120, 60, 220] },
+  { id: "7", name: "7", oneIn: 7777777, rarity: 7777777, odds: "7,777,777", color: [180, 80, 255] },
+  { id: "expanse", name: "expanse", oneIn: 1800000, odds: "1 in 1800000", color: [50, 80, 180] },
+  { id: "multiverse", name: "multiverse", oneIn: 1500000, odds: "1 in 1500000", color: [90, 40, 200] },
+  { id: "veil", name: "veil", oneIn: 1200000, odds: "1 in 1200000", color: [100, 70, 140] },
+  { id: "threshold", name: "threshold", oneIn: 1100000, odds: "1 in 1100000", color: [160, 140, 200] },
+  { id: "singularity", name: "singularity", oneIn: 1000000, odds: "1 in 1000000", color: [8, 4, 16] },
+  { id: "aether", name: "aether", oneIn: 850000, odds: "1 in 850000", color: [180, 220, 255] },
+  { id: "cosmos", name: "cosmos", oneIn: 750000, odds: "1 in 750000", color: [30, 60, 160] },
+  { id: "meridian", name: "meridian", oneIn: 680000, odds: "1 in 680000", color: [255, 180, 90] },
+  { id: "horizon", name: "horizon", oneIn: 600000, odds: "1 in 600000", color: [255, 140, 80] },
+  { id: "infinity", name: "infinity", oneIn: 500000, odds: "1 in 500000", color: [220, 220, 255] },
+  { id: "fissure", name: "fissure", oneIn: 450000, odds: "1 in 450000", color: [160, 50, 40] },
+  { id: "rift", name: "rift", oneIn: 400000, odds: "1 in 400000", color: [140, 40, 180] },
+  { id: "portal", name: "portal", oneIn: 380000, odds: "1 in 380000", color: [120, 40, 200] },
+  { id: "wormhole", name: "wormhole", oneIn: 350000, odds: "1 in 350000", color: [80, 40, 140] },
+  { id: "eventide", name: "eventide", oneIn: 300000, odds: "1 in 300000", color: [40, 30, 80] },
+  { id: "twilight", name: "twilight", oneIn: 270000, odds: "1 in 270000", color: [90, 60, 140] },
+  { id: "nebula", name: "nebula", oneIn: 250000, odds: "1 in 250000", color: [180, 60, 200] },
+  { id: "nova", name: "nova", oneIn: 200000, odds: "1 in 200000", color: [255, 160, 60] },
+  { id: "zenith", name: "zenith", oneIn: 180000, odds: "1 in 180000", color: [255, 210, 120] },
+  { id: "6", name: "6", oneIn: 666666, rarity: 666666, odds: "666,666", color: [255, 70, 90] },
+  { id: "apex", name: "apex", oneIn: 160000, odds: "1 in 160000", color: [255, 200, 80] },
+  { id: "constellation", name: "constellation", oneIn: 150000, odds: "1 in 150000", color: [230, 230, 255] },
+  { id: "cluster", name: "cluster", oneIn: 120000, odds: "1 in 120000", color: [160, 120, 230] },
+  { id: "void", name: "void", oneIn: 100000, odds: "1 in 100000", color: [12, 6, 24] },
+  { id: "orbit", name: "orbit", oneIn: 90000, odds: "1 in 90000", color: [80, 160, 220] },
+  { id: "apogee", name: "apogee", oneIn: 85000, odds: "1 in 85000", color: [120, 180, 230] },
+  { id: "satellite", name: "satellite", oneIn: 80000, odds: "1 in 80000", color: [180, 190, 200] },
+  { id: "quasar", name: "quasar", oneIn: 75000, odds: "1 in 75000", color: [255, 236, 160] },
+  { id: "titan", name: "titan", oneIn: 70000, odds: "1 in 70000", color: [190, 170, 130] },
+  { id: "halo", name: "halo", oneIn: 65000, odds: "1 in 65000", color: [230, 230, 180] },
+  { id: "moon", name: "moon", oneIn: 60000, odds: "1 in 60000", color: [210, 210, 200] },
+  { id: "vortex", name: "vortex", oneIn: 55000, odds: "1 in 55000", color: [60, 80, 180] },
+  { id: "universe", name: "universe", oneIn: 50000, odds: "1 in 50000", color: [36, 48, 140] },
+  { id: "ring", name: "ring", oneIn: 45000, odds: "1 in 45000", color: [220, 190, 120] },
+  { id: "band", name: "band", oneIn: 42000, odds: "1 in 42000", color: [210, 180, 90] },
+  { id: "pulsar", name: "pulsar", oneIn: 40000, odds: "1 in 40000", color: [80, 220, 255] },
+  { id: "meteor", name: "meteor", oneIn: 35000, odds: "1 in 35000", color: [255, 120, 40] },
+  { id: "solar", name: "solar", oneIn: 32000, odds: "1 in 32000", color: [255, 200, 60] },
+  { id: "planet", name: "planet", oneIn: 30000, odds: "1 in 30000", color: [70, 140, 210] },
+  { id: "echo", name: "echo", oneIn: 28000, odds: "1 in 28000", color: [140, 180, 220] },
+  { id: "black hole", name: "black hole", oneIn: 25000, odds: "1 in 25000", color: [28, 28, 40] },
+  { id: "flare", name: "flare", oneIn: 24000, odds: "1 in 24000", color: [255, 90, 40] },
+  { id: "prominence", name: "prominence", oneIn: 23000, odds: "1 in 23000", color: [255, 120, 40] },
+  { id: "sun", name: "sun", oneIn: 22000, odds: "1 in 22000", color: [255, 180, 40] },
+  { id: "corona", name: "corona", oneIn: 21000, odds: "1 in 21000", color: [255, 150, 50] },
+  { id: "asteroid", name: "asteroid", oneIn: 20000, odds: "1 in 20000", color: [120, 110, 100] },
+  { id: "aurora", name: "aurora", oneIn: 18000, odds: "1 in 18000", color: [40, 220, 140] },
+  { id: "borealis", name: "borealis", oneIn: 17500, odds: "1 in 17500", color: [40, 200, 160] },
+  { id: "cyclone", name: "cyclone", oneIn: 17000, odds: "1 in 17000", color: [90, 110, 150] },
+  { id: "tempest", name: "tempest", oneIn: 16500, odds: "1 in 16500", color: [70, 90, 130] },
+  { id: "storm", name: "storm", oneIn: 16000, odds: "1 in 16000", color: [70, 80, 110] },
+  { id: "maelstrom", name: "maelstrom", oneIn: 15500, odds: "1 in 15500", color: [40, 60, 110] },
+  { id: "galaxy", name: "galaxy", oneIn: 15000, odds: "1 in 15000", color: [110, 80, 200] },
+  { id: "ion", name: "ion", oneIn: 14500, odds: "1 in 14500", color: [140, 200, 255] },
+  { id: "bolt", name: "bolt", oneIn: 14000, odds: "1 in 14000", color: [255, 230, 80] },
+  { id: "5", name: "5", oneIn: 55555, rarity: 55555, odds: "55,555", color: [255, 140, 40] },
+  { id: "thunder", name: "thunder", oneIn: 13000, odds: "1 in 13000", color: [230, 230, 80] },
+  { id: "spectrum", name: "spectrum", oneIn: 12500, odds: "1 in 12500", color: [200, 80, 180] },
+  { id: "supernova", name: "supernova", oneIn: 12000, odds: "1 in 12000", color: [255, 130, 50] },
+  { id: "collapse", name: "collapse", oneIn: 11500, odds: "1 in 11500", color: [30, 20, 40] },
+  { id: "eclipse", name: "eclipse", oneIn: 11000, odds: "1 in 11000", color: [70, 70, 120] },
+  { id: "chroma", name: "chroma", oneIn: 10500, odds: "1 in 10500", color: [255, 120, 160] },
+  { id: "rainbow", name: "rainbow", oneIn: 10000, odds: "1 in 10000", color: [255, 90, 140] },
+  { id: "prism", name: "prism", oneIn: 9500, odds: "1 in 9500", color: [180, 220, 255] },
+  { id: "nimbus", name: "nimbus", oneIn: 9200, odds: "1 in 9200", color: [200, 210, 230] },
+  { id: "comet", name: "comet", oneIn: 9000, odds: "1 in 9000", color: [170, 215, 255] },
+  { id: "centaur", name: "centaur", oneIn: 8800, odds: "1 in 8800", color: [170, 130, 70] },
+  { id: "pegasus", name: "pegasus", oneIn: 8500, odds: "1 in 8500", color: [230, 230, 240] },
+  { id: "chimera", name: "chimera", oneIn: 8200, odds: "1 in 8200", color: [180, 90, 50] },
+  { id: "griffin", name: "griffin", oneIn: 8000, odds: "1 in 8000", color: [196, 150, 70] },
+  { id: "thunderbird", name: "thunderbird", oneIn: 7700, odds: "1 in 7700", color: [40, 80, 180] },
+  { id: "phoenix", name: "phoenix", oneIn: 7500, odds: "1 in 7500", color: [255, 80, 20] },
+  { id: "roc", name: "roc", oneIn: 7300, odds: "1 in 7300", color: [160, 80, 40] },
+  { id: "wyvern", name: "wyvern", oneIn: 7200, odds: "1 in 7200", color: [80, 140, 70] },
+  { id: "lightning", name: "lightning", oneIn: 7000, odds: "1 in 7000", color: [255, 240, 120] },
+  { id: "manticore", name: "manticore", oneIn: 6800, odds: "1 in 6800", color: [190, 70, 40] },
+  { id: "67", name: "67", oneIn: 6700, rarity: 676767, odds: "676,767", color: [255, 70, 170] },
+  { id: "cerberus", name: "cerberus", oneIn: 6600, odds: "1 in 6600", color: [50, 40, 40] },
+  { id: "hydra", name: "hydra", oneIn: 6500, odds: "1 in 6500", color: [30, 140, 80] },
+  { id: "basilisk", name: "basilisk", oneIn: 6300, odds: "1 in 6300", color: [50, 140, 60] },
+  { id: "serpent", name: "serpent", oneIn: 6200, odds: "1 in 6200", color: [40, 120, 70] },
+  { id: "kraken", name: "kraken", oneIn: 6000, odds: "1 in 6000", color: [20, 90, 120] },
+  { id: "leviathan", name: "leviathan", oneIn: 5700, odds: "1 in 5700", color: [20, 70, 110] },
+  { id: "talisman", name: "talisman", oneIn: 5600, odds: "1 in 5600", color: [180, 140, 50] },
+  { id: "relic", name: "relic", oneIn: 5500, odds: "1 in 5500", color: [180, 140, 70] },
+  { id: "idol", name: "idol", oneIn: 5200, odds: "1 in 5200", color: [200, 160, 80] },
+  { id: "totem", name: "totem", oneIn: 5100, odds: "1 in 5100", color: [160, 90, 40] },
+  { id: "dragon", name: "dragon", oneIn: 5000, odds: "1 in 5000", color: [170, 28, 36] },
+  { id: "salamander", name: "salamander", oneIn: 4900, odds: "1 in 4900", color: [220, 80, 30] },
+  { id: "sphinx", name: "sphinx", oneIn: 4800, odds: "1 in 4800", color: [196, 160, 90] },
+  { id: "ankh", name: "ankh", oneIn: 4700, odds: "1 in 4700", color: [212, 175, 55] },
+  { id: "scepter", name: "scepter", oneIn: 4600, odds: "1 in 4600", color: [230, 190, 70] },
+  { id: "crown", name: "crown", oneIn: 4500, odds: "1 in 4500", color: [255, 196, 48] },
+  { id: "tiara", name: "tiara", oneIn: 4300, odds: "1 in 4300", color: [230, 210, 140] },
+  { id: "chalice", name: "chalice", oneIn: 4200, odds: "1 in 4200", color: [220, 190, 80] },
+  { id: "alicorn", name: "alicorn", oneIn: 4100, odds: "1 in 4100", color: [255, 180, 220] },
+  { id: "unicorn", name: "unicorn", oneIn: 4000, odds: "1 in 4000", color: [255, 150, 210] },
+  { id: "harp", name: "harp", oneIn: 3900, odds: "1 in 3900", color: [220, 180, 80] },
+  { id: "compass", name: "compass", oneIn: 3800, odds: "1 in 3800", color: [180, 60, 50] },
+  { id: "goblet", name: "goblet", oneIn: 3600, odds: "1 in 3600", color: [210, 180, 90] },
+  { id: "urn", name: "urn", oneIn: 3550, odds: "1 in 3550", color: [190, 150, 70] },
+  { id: "trumpet", name: "trumpet", oneIn: 3500, odds: "1 in 3500", color: [212, 150, 45] },
+  { id: "flute", name: "flute", oneIn: 3400, odds: "1 in 3400", color: [200, 170, 90] },
+  { id: "key", name: "key", oneIn: 3200, odds: "1 in 3200", color: [212, 175, 55] },
+  { id: "locket", name: "locket", oneIn: 3100, odds: "1 in 3100", color: [200, 160, 70] },
+  { id: "treasure", name: "treasure", oneIn: 3000, odds: "1 in 3000", color: [255, 196, 40] },
+  { id: "coin", name: "coin", oneIn: 2800, odds: "1 in 2800", color: [230, 190, 60] },
+  { id: "ingot", name: "ingot", oneIn: 2700, odds: "1 in 2700", color: [190, 160, 50] },
+  { id: "medallion", name: "medallion", oneIn: 2600, odds: "1 in 2600", color: [210, 170, 60] },
+  { id: "emerald", name: "emerald", oneIn: 2500, odds: "1 in 2500", color: [16, 170, 90] },
+  { id: "turquoise", name: "turquoise", oneIn: 2400, odds: "1 in 2400", color: [40, 190, 180] },
+  { id: "jade", name: "jade", oneIn: 2200, odds: "1 in 2200", color: [30, 160, 110] },
+  { id: "beryl", name: "beryl", oneIn: 2150, odds: "1 in 2150", color: [80, 200, 170] },
+  { id: "spinel", name: "spinel", oneIn: 2100, odds: "1 in 2100", color: [220, 60, 90] },
+  { id: "sapphire", name: "sapphire", oneIn: 2000, odds: "1 in 2000", color: [24, 90, 220] },
+  { id: "peridot", name: "peridot", oneIn: 1900, odds: "1 in 1900", color: [140, 210, 60] },
+  { id: "garnet", name: "garnet", oneIn: 1800, odds: "1 in 1800", color: [160, 30, 50] },
+  { id: "citrine", name: "citrine", oneIn: 1700, odds: "1 in 1700", color: [240, 180, 50] },
+  { id: "amethyst", name: "amethyst", oneIn: 1600, odds: "1 in 1600", color: [150, 70, 210] },
+  { id: "tanzanite", name: "tanzanite", oneIn: 1550, odds: "1 in 1550", color: [80, 70, 180] },
+  { id: "amber", name: "amber", oneIn: 1500, odds: "1 in 1500", color: [230, 150, 30] },
+  { id: "pearl", name: "pearl", oneIn: 1400, odds: "1 in 1400", color: [236, 226, 214] },
+  { id: "geode", name: "geode", oneIn: 1300, odds: "1 in 1300", color: [140, 90, 180] },
+  { id: "crystal", name: "crystal", oneIn: 1200, odds: "1 in 1200", color: [180, 235, 255] },
+  { id: "4", name: "4", oneIn: 4444, rarity: 4444, odds: "4,444", color: [255, 210, 60] },
+  { id: "moonstone", name: "moonstone", oneIn: 1100, odds: "1 in 1100", color: [200, 210, 230] },
+  { id: "la peace", name: "la peace", oneIn: 1000, odds: "1 in 1000", color: [18, 42, 150] },
+  { id: "topaz", name: "topaz", oneIn: 1000, odds: "1 in 1000", color: [255, 164, 40] },
+  { id: "onyx", name: "onyx", oneIn: 900, odds: "1 in 900", color: [30, 30, 34] },
+  { id: "opal", name: "opal", oneIn: 800, odds: "1 in 800", color: [190, 170, 255] },
+  { id: "granite", name: "granite", oneIn: 750, odds: "1 in 750", color: [140, 130, 125] },
+  { id: "slate", name: "slate", oneIn: 720, odds: "1 in 720", color: [90, 100, 110] },
+  { id: "titanium", name: "titanium", oneIn: 700, odds: "1 in 700", color: [150, 158, 166] },
+  { id: "flint", name: "flint", oneIn: 650, odds: "1 in 650", color: [80, 80, 85] },
+  { id: "marble", name: "marble", oneIn: 600, odds: "1 in 600", color: [230, 230, 235] },
+  { id: "shale", name: "shale", oneIn: 580, odds: "1 in 580", color: [110, 100, 90] },
+  { id: "basalt", name: "basalt", oneIn: 550, odds: "1 in 550", color: [50, 50, 55] },
+  { id: "ruby", name: "ruby", oneIn: 500, odds: "1 in 500", color: [230, 48, 72] },
+  { id: "coral", name: "coral", oneIn: 450, odds: "1 in 450", color: [255, 110, 120] },
+  { id: "magma", name: "magma", oneIn: 420, odds: "1 in 420", color: [200, 40, 20] },
+  { id: "mythic", name: "mythic", oneIn: 400, odds: "1 in 400", color: [255, 45, 150] },
+  { id: "cinder", name: "cinder", oneIn: 380, odds: "1 in 380", color: [80, 70, 68] },
+  { id: "lava", name: "lava", oneIn: 350, odds: "1 in 350", color: [255, 70, 20] },
+  { id: "ember", name: "ember", oneIn: 320, odds: "1 in 320", color: [255, 90, 30] },
+  { id: "obsidian", name: "obsidian", oneIn: 300, odds: "1 in 300", color: [48, 46, 54] },
+  { id: "frost", name: "frost", oneIn: 275, odds: "1 in 275", color: [190, 220, 255] },
+  { id: "legendary", name: "legendary", oneIn: 250, odds: "1 in 250", color: [255, 196, 64] },
+  { id: "ice", name: "ice", oneIn: 225, odds: "1 in 225", color: [180, 230, 255] },
+  { id: "snow", name: "snow", oneIn: 210, odds: "1 in 210", color: [245, 248, 255] },
+  { id: "platinum", name: "platinum", oneIn: 200, odds: "1 in 200", color: [206, 212, 218] },
+  { id: "hail", name: "hail", oneIn: 190, odds: "1 in 190", color: [200, 220, 230] },
+  { id: "star", name: "star", oneIn: 175, odds: "1 in 175", color: [255, 230, 80] },
+  { id: "diamond", name: "diamond", oneIn: 150, odds: "1 in 150", color: [120, 230, 255] },
+  { id: "gem", name: "gem", oneIn: 130, odds: "1 in 130", color: [80, 220, 200] },
+  { id: "feather", name: "feather", oneIn: 125, odds: "1 in 125", color: [230, 220, 200] },
+  { id: "quartz", name: "quartz", oneIn: 120, odds: "1 in 120", color: [196, 206, 214] },
+  { id: "spark", name: "spark", oneIn: 110, odds: "1 in 110", color: [255, 200, 60] },
+  { id: "bronze", name: "bronze", oneIn: 100, odds: "1 in 100", color: [176, 120, 50] },
+  { id: "clay", name: "clay", oneIn: 90, odds: "1 in 90", color: [176, 110, 80] },
+  { id: "3", name: "3", oneIn: 333, rarity: 333, odds: "333", color: [80, 220, 120] },
+  { id: "epic", name: "epic", oneIn: 75, odds: "1 in 75", color: [186, 78, 255] },
+  { id: "pebble", name: "pebble", oneIn: 70, odds: "1 in 70", color: [160, 155, 148] },
+  { id: "silver", name: "silver", oneIn: 60, odds: "1 in 60", color: [186, 190, 198] },
+  { id: "brass", name: "brass", oneIn: 55, odds: "1 in 55", color: [190, 160, 70] },
+  { id: "gold", name: "gold", oneIn: 50, odds: "1 in 50", color: [230, 180, 40] },
+  { id: "pyrite", name: "pyrite", oneIn: 45, odds: "1 in 45", color: [180, 160, 50] },
+  { id: "tin", name: "tin", oneIn: 42, odds: "1 in 42", color: [170, 175, 180] },
+  { id: "ash", name: "ash", oneIn: 40, odds: "1 in 40", color: [110, 108, 106] },
+  { id: "cloth", name: "cloth", oneIn: 38, odds: "1 in 38", color: [180, 170, 190] },
+  { id: "string", name: "string", oneIn: 36, odds: "1 in 36", color: [220, 210, 180] },
+  { id: "dust", name: "dust", oneIn: 35, odds: "1 in 35", color: [170, 155, 130] },
+  { id: "chalk", name: "chalk", oneIn: 33, odds: "1 in 33", color: [235, 235, 230] },
+  { id: "soot", name: "soot", oneIn: 32, odds: "1 in 32", color: [90, 88, 86] },
+  { id: "brick", name: "brick", oneIn: 31, odds: "1 in 31", color: [170, 70, 50] },
+  { id: "gravel", name: "gravel", oneIn: 30, odds: "1 in 30", color: [140, 136, 128] },
+  { id: "pinecone", name: "pinecone", oneIn: 29, odds: "1 in 29", color: [130, 90, 50] },
+  { id: "shard", name: "shard", oneIn: 28, odds: "1 in 28", color: [190, 200, 210] },
+  { id: "acorn", name: "acorn", oneIn: 27, odds: "1 in 27", color: [120, 80, 40] },
+  { id: "weed", name: "weed", oneIn: 26, odds: "1 in 26", color: [90, 140, 50] },
+  { id: "rare", name: "rare", oneIn: 25, odds: "1 in 25", color: [72, 156, 255] },
+  { id: "seed", name: "seed", oneIn: 24, odds: "1 in 24", color: [160, 130, 70] },
+  { id: "bark", name: "bark", oneIn: 23, odds: "1 in 23", color: [110, 75, 45] },
+  { id: "twig", name: "twig", oneIn: 22, odds: "1 in 22", color: [140, 100, 60] },
+  { id: "coal", name: "coal", oneIn: 21, odds: "1 in 21", color: [45, 45, 48] },
+  { id: "copper", name: "copper", oneIn: 20, odds: "1 in 20", color: [184, 112, 48] },
+  { id: "rust", name: "rust", oneIn: 19, odds: "1 in 19", color: [166, 82, 42] },
+  { id: "bone", name: "bone", oneIn: 18, odds: "1 in 18", color: [226, 214, 186] },
+  { id: "moss", name: "moss", oneIn: 17, odds: "1 in 17", color: [70, 120, 55] },
+  { id: "dog", name: "dog", oneIn: 16, odds: "1 in 16", color: [150, 100, 55] },
+  { id: "leaf", name: "leaf", oneIn: 15, odds: "1 in 15", color: [58, 156, 48] },
+  { id: "sand", name: "sand", oneIn: 14, odds: "1 in 14", color: [206, 184, 130] },
+  { id: "shell", name: "shell", oneIn: 13, odds: "1 in 13", color: [224, 176, 156] },
+  { id: "cat", name: "cat", oneIn: 12, odds: "1 in 12", color: [230, 140, 70] },
+  { id: "glass", name: "glass", oneIn: 11, odds: "1 in 11", color: [176, 206, 214] },
+  { id: "iron", name: "iron", oneIn: 10, odds: "1 in 10", color: [192, 198, 206] },
+  { id: "paper", name: "paper", oneIn: 9, odds: "1 in 9", color: [235, 230, 210] },
+  { id: "trash", name: "trash", oneIn: 8, odds: "1 in 8", color: [120, 125, 100] },
+  { id: "2", name: "2", oneIn: 22, rarity: 22, odds: "22", color: [80, 160, 255] },
+  { id: "wood", name: "wood", oneIn: 7, odds: "1 in 7", color: [130, 85, 45] },
+  { id: "sticks", name: "sticks", oneIn: 6, odds: "1 in 6", color: [176, 130, 72] },
+  { id: "uncommon", name: "uncommon", oneIn: 5, odds: "1 in 5", color: [45, 210, 95] },
+  { id: "mud", name: "mud", oneIn: 4, odds: "1 in 4", color: [90, 64, 40] },
+  { id: "dirt", name: "dirt", oneIn: 4, odds: "1 in 4", color: [130, 96, 58] },
+  { id: "stone", name: "stone", oneIn: 3, odds: "1 in 3", color: [150, 146, 140] },
+  { id: "tiny", name: "tiny", oneIn: 2, rarity: 2, odds: "2", color: [186, 196, 210] },
+  { id: "medium", name: "medium", oneIn: 3, rarity: 3, odds: "3", color: [90, 150, 210] },
+  { id: "splash", name: "splash", oneIn: 4, rarity: 4, odds: "4", color: [70, 190, 230] },
+  { id: "fire", name: "fire", oneIn: 6, rarity: 6, odds: "6", color: [255, 110, 30] },
+  { id: "lucky", name: "lucky", oneIn: 25, rarity: 25, odds: "25", color: [48, 180, 72] },
+  { id: "super lucky", name: "super lucky", oneIn: 252, rarity: 252, odds: "252", color: [36, 200, 96] },
+  { id: "ultra lucky", name: "ultra lucky", oneIn: 777, rarity: 777, odds: "777", color: [255, 206, 48] },
+  { id: "mega lucky", name: "mega lucky", oneIn: 2777, rarity: 2777, odds: "2,777", color: [64, 220, 90] },
+  { id: "hyper lucky", name: "hyper lucky", oneIn: 7777, rarity: 7777, odds: "7,777", color: [90, 230, 160] },
+  { id: "insane lucky", name: "insane lucky", oneIn: 17777, rarity: 17777, odds: "17,777", color: [255, 196, 48] },
+  { id: "godly lucky", name: "godly lucky", oneIn: 37777, rarity: 37777, odds: "37,777", color: [255, 140, 40] },
+  { id: "max lucky", name: "max lucky", oneIn: 77777, rarity: 77777, odds: "77,777", color: [255, 230, 120] },
+  { id: "double roll", name: "double roll", oneIn: 25, rarity: 25, odds: "25", color: [90, 170, 255] },
+  { id: "triple roll", name: "triple roll", oneIn: 350, rarity: 350, odds: "350", color: [186, 120, 255] },
+  { id: "quad roll", name: "quad roll", oneIn: 500, rarity: 500, odds: "500", color: [255, 176, 64] },
+  { id: "payday", name: "payday", oneIn: 100, rarity: 100, odds: "100", color: [48, 200, 80] },
+  { id: "unlucky", name: "unlucky", oneIn: 100, rarity: 100, odds: "100", color: [140, 90, 160] },
+  { id: "super unlucky", name: "super unlucky", oneIn: 1000, rarity: 1000, odds: "1,000", color: [190, 48, 58] },
+  { id: "1", name: "1", oneIn: 1, rarity: 1, odds: "1", color: [210, 220, 235] },
+  { id: "normal", name: "normal", oneIn: 2, odds: "1 in 2", color: [226, 226, 226] },
+  { id: "🐉", name: "🐉", oneIn: 1600, rarity: 1600, odds: "1,600", color: [233, 193, 143] },
+  { id: "🦄", name: "🦄", oneIn: 1949, rarity: 1949, odds: "1,949", color: [124, 54, 234] },
+  { id: "🌈", name: "🌈", oneIn: 2373, rarity: 2373, odds: "2,373", color: [84, 74, 204] },
+  { id: "🔥", name: "🔥", oneIn: 2890, rarity: 2890, odds: "2,890", color: [121, 141, 151] },
+  { id: "💎", name: "💎", oneIn: 3519, rarity: 3519, odds: "3,519", color: [114, 104, 124] },
+  { id: "👑", name: "👑", oneIn: 4286, rarity: 4286, odds: "4,286", color: [197, 157, 157] },
+  { id: "⚡", name: "⚡", oneIn: 5220, rarity: 5220, odds: "5,220", color: [193, 213, 163] },
+  { id: "🌟", name: "🌟", oneIn: 6357, rarity: 6357, odds: "6,357", color: [215, 175, 225] },
+  { id: "🌙", name: "🌙", oneIn: 7742, rarity: 7742, odds: "7,742", color: [173, 133, 153] },
+  { id: "🍀", name: "🍀", oneIn: 9428, rarity: 9428, odds: "9,428", color: [176, 226, 196] },
+  { id: "💰", name: "💰", oneIn: 11482, rarity: 11482, odds: "11,482", color: [112, 222, 192] },
+  { id: "🎲", name: "🎲", oneIn: 13983, rarity: 13983, odds: "13,983", color: [74, 124, 204] },
+  { id: "🏆", name: "🏆", oneIn: 17029, rarity: 17029, odds: "17,029", color: [94, 204, 104] },
+  { id: "💀", name: "💀", oneIn: 20738, rarity: 20738, odds: "20,738", color: [136, 66, 126] },
+  { id: "👻", name: "👻", oneIn: 25255, rarity: 25255, odds: "25,255", color: [131, 91, 151] },
+  { id: "🎃", name: "🎃", oneIn: 30757, rarity: 30757, odds: "30,757", color: [135, 215, 235] },
+  { id: "🌸", name: "🌸", oneIn: 37457, rarity: 37457, odds: "37,457", color: [60, 50, 100] },
+  { id: "🌺", name: "🌺", oneIn: 45616, rarity: 45616, odds: "45,616", color: [134, 184, 124] },
+  { id: "🍄", name: "🍄", oneIn: 55553, rarity: 55553, odds: "55,553", color: [144, 134, 74] },
+  { id: "🦋", name: "🦋", oneIn: 67654, rarity: 67654, odds: "67,654", color: [203, 163, 233] },
+  { id: "🐝", name: "🐝", oneIn: 82392, rarity: 82392, odds: "82,392", color: [73, 93, 213] },
+  { id: "🦊", name: "🦊", oneIn: 100339, rarity: 100339, odds: "100,339", color: [166, 96, 136] },
+  { id: "🐼", name: "🐼", oneIn: 122197, rarity: 122197, odds: "122,197", color: [140, 190, 160] },
+  { id: "🐨", name: "🐨", oneIn: 148815, rarity: 148815, odds: "148,815", color: [120, 110, 90] },
+  { id: "🦁", name: "🦁", oneIn: 181232, rarity: 181232, odds: "181,232", color: [193, 213, 113] },
+  { id: "🐯", name: "🐯", oneIn: 220711, rarity: 220711, odds: "220,711", color: [199, 219, 89] },
+  { id: "🐸", name: "🐸", oneIn: 268789, rarity: 268789, odds: "268,789", color: [172, 102, 112] },
+  { id: "🐙", name: "🐙", oneIn: 327341, rarity: 327341, odds: "327,341", color: [105, 185, 165] },
+  { id: "🦈", name: "🦈", oneIn: 398647, rarity: 398647, odds: "398,647", color: [92, 142, 112] },
+  { id: "🐳", name: "🐳", oneIn: 485486, rarity: 485486, odds: "485,486", color: [167, 127, 137] },
+  { id: "🦅", name: "🦅", oneIn: 591241, rarity: 591241, odds: "591,241", color: [161, 121, 161] },
+  { id: "🦉", name: "🦉", oneIn: 720034, rarity: 720034, odds: "720,034", color: [129, 209, 209] },
+  { id: "🌵", name: "🌵", oneIn: 876882, rarity: 876882, odds: "876,882", color: [129, 209, 149] },
+  { id: "🌋", name: "🌋", oneIn: 1067897, rarity: 1067897, odds: "1,067,897", color: [195, 95, 155] },
+  { id: "🌊", name: "🌊", oneIn: 1300522, rarity: 1300522, odds: "1,300,522", color: [158, 208, 228] },
+  { id: "🍎", name: "🍎", oneIn: 1583820, rarity: 1583820, odds: "1,583,820", color: [154, 84, 194] },
+  { id: "🍒", name: "🍒", oneIn: 1928830, rarity: 1928830, odds: "1,928,830", color: [122, 172, 72] },
+  { id: "🍇", name: "🍇", oneIn: 2348995, rarity: 2348995, odds: "2,348,995", color: [75, 155, 195] },
+  { id: "🍓", name: "🍓", oneIn: 2860686, rarity: 2860686, odds: "2,860,686", color: [159, 59, 169] },
+  { id: "🍕", name: "🍕", oneIn: 3483841, rarity: 3483841, odds: "3,483,841", color: [233, 193, 193] },
+  { id: "🍩", name: "🍩", oneIn: 4242741, rarity: 4242741, odds: "4,242,741", color: [73, 93, 93] },
+  { id: "🎂", name: "🎂", oneIn: 5166955, rarity: 5166955, odds: "5,166,955", color: [98, 148, 138] },
+  { id: "⚽", name: "⚽", oneIn: 6292495, rarity: 6292495, odds: "6,292,495", color: [149, 109, 159] },
+  { id: "🏀", name: "🏀", oneIn: 7663215, rarity: 7663215, odds: "7,663,215", color: [232, 162, 202] },
+  { id: "🎮", name: "🎮", oneIn: 9332526, rarity: 9332526, odds: "9,332,526", color: [106, 216, 156] },
+  { id: "🚀", name: "🚀", oneIn: 11365469, rarity: 11365469, odds: "11,365,469", color: [180, 170, 150] },
+  { id: "🪐", name: "🪐", oneIn: 13841257, rarity: 13841257, odds: "13,841,257", color: [140, 190, 220] },
+  { id: "💫", name: "💫", oneIn: 16856355, rarity: 16856355, odds: "16,856,355", color: [107, 67, 217] },
+  { id: "🔮", name: "🔮", oneIn: 20528246, rarity: 20528246, odds: "20,528,246", color: [94, 204, 174] },
+  { id: "💍", name: "💍", oneIn: 25000000, rarity: 25000000, odds: "25,000,000", color: [77, 217, 197] },
+  { id: "yin yang", name: "yin yang", oneIn: 5000005, rarity: 5000005, odds: "5,000,005", color: [230, 230, 230] },
+  { id: "fulgurite", name: "fulgurite", oneIn: 30000000, rarity: 30000000, odds: "30,000,000", color: [210, 180, 120] },
+  { id: "kintsugi", name: "kintsugi", oneIn: 36653550, rarity: 36653550, odds: "36,653,550", color: [212, 175, 55] },
+  { id: "orrery", name: "orrery", oneIn: 44782760, rarity: 44782760, odds: "44,782,760", color: [180, 160, 110] },
+  { id: "antikythera", name: "antikythera", oneIn: 54715000, rarity: 54715000, odds: "54,715,000", color: [150, 140, 100] },
+  { id: "astrolabe", name: "astrolabe", oneIn: 66850000, rarity: 66850000, odds: "66,850,000", color: [196, 160, 70] },
+  { id: "fluorite", name: "fluorite", oneIn: 81680000, rarity: 81680000, odds: "81,680,000", color: [120, 90, 200] },
+  { id: "nautilus", name: "nautilus", oneIn: 99800000, rarity: 99800000, odds: "99,800,000", color: [230, 200, 160] },
+  { id: "lodestone", name: "lodestone", oneIn: 121930000, rarity: 121930000, odds: "121,930,000", color: [90, 90, 100] },
+  { id: "mycelium", name: "mycelium", oneIn: 148970000, rarity: 148970000, odds: "148,970,000", color: [170, 150, 110] },
+  { id: "bioluminescence", name: "bioluminescence", oneIn: 182010000, rarity: 182010000, odds: "182,010,000", color: [40, 220, 180] },
+  { id: "kaleidoscope", name: "kaleidoscope", oneIn: 222370000, rarity: 222370000, odds: "222,370,000", color: [220, 80, 160] },
+  { id: "sundial", name: "sundial", oneIn: 271690000, rarity: 271690000, odds: "271,690,000", color: [190, 160, 90] },
+  { id: "copal", name: "copal", oneIn: 331950000, rarity: 331950000, odds: "331,950,000", color: [210, 140, 40] },
+  { id: "tesla", name: "tesla", oneIn: 405570000, rarity: 405570000, odds: "405,570,000", color: [120, 180, 255] },
+  { id: "dichroic", name: "dichroic", oneIn: 495520000, rarity: 495520000, odds: "495,520,000", color: [80, 200, 220] },
+  { id: "jet", name: "jet", oneIn: 605420000, rarity: 605420000, odds: "605,420,000", color: [40, 40, 48] },
+  { id: "brinicle", name: "brinicle", oneIn: 739690000, rarity: 739690000, odds: "739,690,000", color: [140, 200, 230] },
+  { id: "lenticular", name: "lenticular", oneIn: 903740000, rarity: 903740000, odds: "903,740,000", color: [180, 190, 210] },
+  { id: "mammatus", name: "mammatus", oneIn: 1104200000, rarity: 1104200000, odds: "1,104,200,000", color: [120, 110, 140] },
+  { id: "catatumbo", name: "catatumbo", oneIn: 1349100000, rarity: 1349100000, odds: "1,349,100,000", color: [180, 170, 80] },
+  { id: "sailing stone", name: "sailing stone", oneIn: 1648300000, rarity: 1648300000, odds: "1,648,300,000", color: [160, 140, 110] },
+  { id: "blood falls", name: "blood falls", oneIn: 2013900000, rarity: 2013900000, odds: "2,013,900,000", color: [180, 40, 40] },
+  { id: "darvaza", name: "darvaza", oneIn: 2460500000, rarity: 2460500000, odds: "2,460,500,000", color: [255, 80, 20] },
+  { id: "richat", name: "richat", oneIn: 3006200000, rarity: 3006200000, odds: "3,006,200,000", color: [190, 150, 80] },
+  { id: "socotra", name: "socotra", oneIn: 3672900000, rarity: 3672900000, odds: "3,672,900,000", color: [80, 140, 70] },
+  { id: "hoag", name: "hoag", oneIn: 4487500000, rarity: 4487500000, odds: "4,487,500,000", color: [160, 180, 230] },
+  { id: "crab nebula", name: "crab nebula", oneIn: 5482800000, rarity: 5482800000, odds: "5,482,800,000", color: [180, 140, 200] },
+  { id: "pillars", name: "pillars", oneIn: 6698800000, rarity: 6698800000, odds: "6,698,800,000", color: [140, 120, 160] },
+  { id: "cartwheel", name: "cartwheel", oneIn: 8184700000, rarity: 8184700000, odds: "8,184,700,000", color: [200, 180, 140] },
+  { id: "heat death", name: "heat death", oneIn: 10000000000, rarity: 10000000000, odds: "10,000,000,000", color: [80, 40, 50] },
+  { id: "honey", name: "honey", oneIn: 18, rarity: 18, odds: "18", color: [212, 150, 40] },
+  { id: "candle", name: "candle", oneIn: 21, rarity: 21, odds: "21", color: [255, 190, 80] },
+  { id: "pillow", name: "pillow", oneIn: 24, rarity: 24, odds: "24", color: [230, 220, 210] },
+  { id: "kettle", name: "kettle", oneIn: 28, rarity: 28, odds: "28", color: [180, 190, 200] },
+  { id: "spoon", name: "spoon", oneIn: 32, rarity: 32, odds: "32", color: [200, 200, 205] },
+  { id: "blanket", name: "blanket", oneIn: 37, rarity: 37, odds: "37", color: [180, 140, 120] },
+  { id: "button", name: "button", oneIn: 43, rarity: 43, odds: "43", color: [220, 220, 230] },
+  { id: "ladder", name: "ladder", oneIn: 49, rarity: 49, odds: "49", color: [170, 120, 70] },
+  { id: "bucket", name: "bucket", oneIn: 57, rarity: 57, odds: "57", color: [160, 165, 170] },
+  { id: "ribbon", name: "ribbon", oneIn: 66, rarity: 66, odds: "66", color: [200, 40, 50] },
+  { id: "yarn", name: "yarn", oneIn: 76, rarity: 76, odds: "76", color: [200, 80, 90] },
+  { id: "cookie", name: "cookie", oneIn: 88, rarity: 88, odds: "88", color: [190, 130, 70] },
+  { id: "mitten", name: "mitten", oneIn: 102, rarity: 102, odds: "102", color: [180, 50, 60] },
+  { id: "lantern", name: "lantern", oneIn: 118, rarity: 118, odds: "118", color: [255, 170, 60] },
+  { id: "mug", name: "mug", oneIn: 136, rarity: 136, odds: "136", color: [210, 200, 190] },
+  { id: "basket", name: "basket", oneIn: 157, rarity: 157, odds: "157", color: [170, 120, 60] },
+  { id: "soap", name: "soap", oneIn: 182, rarity: 182, odds: "182", color: [230, 230, 220] },
+  { id: "towel", name: "towel", oneIn: 210, rarity: 210, odds: "210", color: [200, 210, 220] },
+  { id: "hammer", name: "hammer", oneIn: 242, rarity: 242, odds: "242", color: [140, 140, 145] },
+  { id: "scarf", name: "scarf", oneIn: 280, rarity: 280, odds: "280", color: [180, 50, 70] },
+  { id: "doge", name: "doge", oneIn: 700, rarity: 700, odds: "700", color: [210, 170, 90] },
+  { id: "grumpy", name: "grumpy", oneIn: 850, rarity: 850, odds: "850", color: [80, 80, 90] },
+  { id: "harambe", name: "harambe", oneIn: 1032, rarity: 1032, odds: "1,032", color: [60, 60, 60] },
+  { id: "stonks", name: "stonks", oneIn: 1253, rarity: 1253, odds: "1,253", color: [40, 180, 80] },
+  { id: "nyan", name: "nyan", oneIn: 1522, rarity: 1522, odds: "1,522", color: [255, 120, 180] },
+  { id: "coffin dance", name: "coffin dance", oneIn: 1848, rarity: 1848, odds: "1,848", color: [40, 40, 50] },
+  { id: "skibidi", name: "skibidi", oneIn: 2244, rarity: 2244, odds: "2,244", color: [230, 230, 235] },
+  { id: "sigma", name: "sigma", oneIn: 2725, rarity: 2725, odds: "2,725", color: [90, 100, 120] },
+  { id: "ohio", name: "ohio", oneIn: 3309, rarity: 3309, odds: "3,309", color: [180, 30, 40] },
+  { id: "gigachad", name: "gigachad", oneIn: 4018, rarity: 4018, odds: "4,018", color: [180, 180, 190] },
+  { id: "npc", name: "npc", oneIn: 4879, rarity: 4879, odds: "4,879", color: [210, 190, 170] },
+  { id: "copium", name: "copium", oneIn: 5924, rarity: 5924, odds: "5,924", color: [80, 160, 200] },
+  { id: "rizz", name: "rizz", oneIn: 7193, rarity: 7193, odds: "7,193", color: [200, 30, 50] },
+  { id: "cheems", name: "cheems", oneIn: 8735, rarity: 8735, odds: "8,735", color: [190, 160, 110] },
+  { id: "bonk", name: "bonk", oneIn: 10606, rarity: 10606, odds: "10,606", color: [160, 110, 60] },
+  { id: "yeet", name: "yeet", oneIn: 12879, rarity: 12879, odds: "12,879", color: [70, 140, 220] },
+  { id: "bussin", name: "bussin", oneIn: 15639, rarity: 15639, odds: "15,639", color: [200, 120, 50] },
+  { id: "monke", name: "monke", oneIn: 18990, rarity: 18990, odds: "18,990", color: [140, 100, 60] },
+  { id: "bingus", name: "bingus", oneIn: 23059, rarity: 23059, odds: "23,059", color: [200, 170, 150] },
+  { id: "sus", name: "sus", oneIn: 28000, rarity: 28000, odds: "28,000", color: [220, 40, 40] },
+  { id: "mario", name: "mario", oneIn: 50000, rarity: 50000, odds: "50,000", color: [220, 30, 40] },
+  { id: "pikachu", name: "pikachu", oneIn: 58215, rarity: 58215, odds: "58,215", color: [240, 200, 40] },
+  { id: "lightsaber", name: "lightsaber", oneIn: 67780, rarity: 67780, odds: "67,780", color: [80, 220, 255] },
+  { id: "grogu", name: "grogu", oneIn: 78917, rarity: 78917, odds: "78,917", color: [120, 160, 90] },
+  { id: "shrek", name: "shrek", oneIn: 91884, rarity: 91884, odds: "91,884", color: [90, 160, 50] },
+  { id: "spongebob", name: "spongebob", oneIn: 106981, rarity: 106981, odds: "106,981", color: [240, 210, 60] },
+  { id: "barbie", name: "barbie", oneIn: 124558, rarity: 124558, odds: "124,558", color: [230, 80, 140] },
+  { id: "goku", name: "goku", oneIn: 145024, rarity: 145024, odds: "145,024", color: [240, 140, 30] },
+  { id: "naruto", name: "naruto", oneIn: 168852, rarity: 168852, odds: "168,852", color: [240, 140, 40] },
+  { id: "luffy", name: "luffy", oneIn: 196595, rarity: 196595, odds: "196,595", color: [220, 50, 40] },
+  { id: "gauntlet", name: "gauntlet", oneIn: 228897, rarity: 228897, odds: "228,897", color: [190, 150, 50] },
+  { id: "joker", name: "joker", oneIn: 266506, rarity: 266506, odds: "266,506", color: [80, 160, 60] },
+  { id: "elsa", name: "elsa", oneIn: 310294, rarity: 310294, odds: "310,294", color: [140, 200, 240] },
+  { id: "kirby", name: "kirby", oneIn: 361277, rarity: 361277, odds: "361,277", color: [240, 140, 180] },
+  { id: "yoda", name: "yoda", oneIn: 420637, rarity: 420637, odds: "420,637", color: [120, 150, 80] },
+  { id: "heisenberg", name: "heisenberg", oneIn: 489750, rarity: 489750, odds: "489,750", color: [40, 50, 40] },
+  { id: "squid game", name: "squid game", oneIn: 570219, rarity: 570219, odds: "570,219", color: [220, 40, 80] },
+  { id: "matrix", name: "matrix", oneIn: 663909, rarity: 663909, odds: "663,909", color: [40, 220, 70] },
+  { id: "tron", name: "tron", oneIn: 772993, rarity: 772993, odds: "772,993", color: [40, 180, 255] },
+  { id: "totoro", name: "totoro", oneIn: 900000, rarity: 900000, odds: "900,000", color: [140, 140, 150] },
+  { id: "tardigrade", name: "tardigrade", oneIn: 1500000, rarity: 1500000, odds: "1,500,000", color: [180, 140, 100] },
+  { id: "stromatolite", name: "stromatolite", oneIn: 1770476, rarity: 1770476, odds: "1,770,476", color: [140, 120, 90] },
+  { id: "quasicrystal", name: "quasicrystal", oneIn: 2089723, rarity: 2089723, odds: "2,089,723", color: [180, 190, 210] },
+  { id: "tokamak", name: "tokamak", oneIn: 2466537, rarity: 2466537, odds: "2,466,537", color: [80, 140, 200] },
+  { id: "mobius", name: "mobius", oneIn: 2911296, rarity: 2911296, odds: "2,911,296", color: [200, 200, 210] },
+  { id: "klein bottle", name: "klein bottle", oneIn: 3436253, rarity: 3436253, odds: "3,436,253", color: [180, 200, 220] },
+  { id: "mandelbrot", name: "mandelbrot", oneIn: 4055869, rarity: 4055869, odds: "4,055,869", color: [20, 20, 80] },
+  { id: "cenote", name: "cenote", oneIn: 4787213, rarity: 4787213, odds: "4,787,213", color: [40, 160, 170] },
+  { id: "inselberg", name: "inselberg", oneIn: 5650430, rarity: 5650430, odds: "5,650,430", color: [170, 130, 90] },
+  { id: "yardang", name: "yardang", oneIn: 6669300, rarity: 6669300, odds: "6,669,300", color: [190, 160, 110] },
+  { id: "penitentes", name: "penitentes", oneIn: 7871890, rarity: 7871890, odds: "7,871,890", color: [200, 220, 230] },
+  { id: "sastrugi", name: "sastrugi", oneIn: 9291329, rarity: 9291329, odds: "9,291,329", color: [210, 220, 230] },
+  { id: "frost flower", name: "frost flower", oneIn: 10966716, rarity: 10966716, odds: "10,966,716", color: [220, 230, 240] },
+  { id: "brocken", name: "brocken", oneIn: 12944205, rarity: 12944205, odds: "12,944,205", color: [160, 160, 170] },
+  { id: "moonbow", name: "moonbow", oneIn: 15278269, rarity: 15278269, odds: "15,278,269", color: [180, 180, 210] },
+  { id: "parhelion", name: "parhelion", oneIn: 18033205, rarity: 18033205, odds: "18,033,205", color: [230, 200, 140] },
+  { id: "asperitas", name: "asperitas", oneIn: 21284905, rarity: 21284905, odds: "21,284,905", color: [90, 100, 120] },
+  { id: "noctilucent", name: "noctilucent", oneIn: 25122942, rarity: 25122942, odds: "25,122,942", color: [80, 140, 200] },
+  { id: "haboob", name: "haboob", oneIn: 29653043, rarity: 29653043, odds: "29,653,043", color: [180, 140, 80] },
+  { id: "supercell", name: "supercell", oneIn: 35000000, rarity: 35000000, odds: "35,000,000", color: [70, 80, 110] },
+  { id: "finally", name: "finally", oneIn: 100000000000, rarity: 100000000000, odds: "100,000,000,000", color: [255, 230, 160] },
+  { id: "aftermath", name: "aftermath", oneIn: 1000000000000, rarity: 1000000000000, odds: "1,000,000,000,000", color: [90, 90, 95] },
+  { id: "ending", name: "ending", oneIn: 1000000000000000000, rarity: 1000000000000000000, odds: "1,000,000,000,000,000,000", color: [20, 10, 30] },
+  { id: "regan", name: "regan", oneIn: 2500, rarity: 2500, odds: "2,500", color: [120, 100, 70] },
+  { id: "pencil", name: "pencil", oneIn: 36, rarity: 36, odds: "36", color: [240, 200, 40] },
+  { id: "pen", name: "pen", oneIn: 44, rarity: 44, odds: "44", color: [30, 70, 160] },
+  { id: "eraser", name: "eraser", oneIn: 52, rarity: 52, odds: "52", color: [230, 140, 160] },
+  { id: "notebook", name: "notebook", oneIn: 68, rarity: 68, odds: "68", color: [40, 90, 160] },
+  { id: "ruler", name: "ruler", oneIn: 84, rarity: 84, odds: "84", color: [210, 180, 80] },
+  { id: "crayon", name: "crayon", oneIn: 108, rarity: 108, odds: "108", color: [220, 60, 50] },
+  { id: "marker", name: "marker", oneIn: 132, rarity: 132, odds: "132", color: [20, 20, 20] },
+  { id: "stapler", name: "stapler", oneIn: 168, rarity: 168, odds: "168", color: [40, 40, 45] },
+  { id: "scissors", name: "scissors", oneIn: 210, rarity: 210, odds: "210", color: [170, 175, 180] },
+  { id: "glue", name: "glue", oneIn: 260, rarity: 260, odds: "260", color: [230, 230, 220] },
+  { id: "fork", name: "fork", oneIn: 24, rarity: 24, odds: "24", color: [190, 190, 195] },
+  { id: "plate", name: "plate", oneIn: 30, rarity: 30, odds: "30", color: [230, 230, 225] },
+  { id: "bowl", name: "bowl", oneIn: 38, rarity: 38, odds: "38", color: [210, 200, 185] },
+  { id: "cup", name: "cup", oneIn: 48, rarity: 48, odds: "48", color: [230, 230, 230] },
+  { id: "straw", name: "straw", oneIn: 60, rarity: 60, odds: "60", color: [220, 180, 60] },
+  { id: "napkin", name: "napkin", oneIn: 76, rarity: 76, odds: "76", color: [235, 230, 220] },
+  { id: "sponge", name: "sponge", oneIn: 96, rarity: 96, odds: "96", color: [220, 190, 50] },
+  { id: "toothbrush", name: "toothbrush", oneIn: 120, rarity: 120, odds: "120", color: [80, 160, 220] },
+  { id: "toothpaste", name: "toothpaste", oneIn: 150, rarity: 150, odds: "150", color: [40, 140, 200] },
+  { id: "comb", name: "comb", oneIn: 190, rarity: 190, odds: "190", color: [40, 40, 45] },
+  { id: "brush", name: "brush", oneIn: 240, rarity: 240, odds: "240", color: [160, 90, 50] },
+  { id: "mirror", name: "mirror", oneIn: 300, rarity: 300, odds: "300", color: [180, 190, 200] },
+  { id: "clock", name: "clock", oneIn: 380, rarity: 380, odds: "380", color: [40, 40, 50] },
+  { id: "lamp", name: "lamp", oneIn: 480, rarity: 480, odds: "480", color: [230, 190, 80] },
+  { id: "chair", name: "chair", oneIn: 600, rarity: 600, odds: "600", color: [140, 90, 50] },
+  { id: "table", name: "table", oneIn: 760, rarity: 760, odds: "760", color: [150, 100, 55] },
+  { id: "door", name: "door", oneIn: 960, rarity: 960, odds: "960", color: [120, 75, 40] },
+  { id: "window", name: "window", oneIn: 1200, rarity: 1200, odds: "1,200", color: [160, 190, 210] },
+  { id: "shoe", name: "shoe", oneIn: 1500, rarity: 1500, odds: "1,500", color: [40, 40, 50] },
+  { id: "sock", name: "sock", oneIn: 1900, rarity: 1900, odds: "1,900", color: [180, 180, 190] },
+  { id: "banana", name: "banana", oneIn: 2400, rarity: 2400, odds: "2,400", color: [240, 200, 40] },
+  { id: "bread", name: "bread", oneIn: 3000, rarity: 3000, odds: "3,000", color: [190, 140, 70] },
+  { id: "sandwich", name: "sandwich", oneIn: 3800, rarity: 3800, odds: "3,800", color: [200, 160, 80] },
+  { id: "cheese", name: "cheese", oneIn: 4800, rarity: 4800, odds: "4,800", color: [240, 190, 40] },
+  { id: "egg", name: "egg", oneIn: 6000, rarity: 6000, odds: "6,000", color: [235, 225, 200] },
+  { id: "milk", name: "milk", oneIn: 7600, rarity: 7600, odds: "7,600", color: [240, 240, 240] },
+  { id: "cereal", name: "cereal", oneIn: 9600, rarity: 9600, odds: "9,600", color: [200, 150, 60] },
+  { id: "waffle", name: "waffle", oneIn: 12000, rarity: 12000, odds: "12,000", color: [190, 130, 50] },
+  { id: "pancake", name: "pancake", oneIn: 15000, rarity: 15000, odds: "15,000", color: [210, 160, 70] },
+  { id: "pretzel", name: "pretzel", oneIn: 19000, rarity: 19000, odds: "19,000", color: [170, 110, 50] },
+  { id: "bagel", name: "bagel", oneIn: 24000, rarity: 24000, odds: "24,000", color: [190, 140, 70] },
+  { id: "taco", name: "taco", oneIn: 30000, rarity: 30000, odds: "30,000", color: [210, 150, 40] },
+  { id: "burger", name: "burger", oneIn: 38000, rarity: 38000, odds: "38,000", color: [140, 80, 40] },
+  { id: "fries", name: "fries", oneIn: 48000, rarity: 48000, odds: "48,000", color: [230, 180, 50] },
+  { id: "sushi", name: "sushi", oneIn: 60000, rarity: 60000, odds: "60,000", color: [220, 80, 70] },
+  { id: "rabbit", name: "rabbit", oneIn: 76000, rarity: 76000, odds: "76,000", color: [180, 170, 160] },
+  { id: "horse", name: "horse", oneIn: 96000, rarity: 96000, odds: "96,000", color: [140, 90, 50] },
+  { id: "cow", name: "cow", oneIn: 120000, rarity: 120000, odds: "120,000", color: [40, 40, 40] },
+  { id: "pig", name: "pig", oneIn: 150000, rarity: 150000, odds: "150,000", color: [230, 160, 160] },
+  { id: "sheep", name: "sheep", oneIn: 190000, rarity: 190000, odds: "190,000", color: [220, 220, 220] },
+  { id: "duck", name: "duck", oneIn: 240000, rarity: 240000, odds: "240,000", color: [40, 120, 70] },
+  { id: "penguin", name: "penguin", oneIn: 300000, rarity: 300000, odds: "300,000", color: [20, 20, 30] },
+  { id: "bear", name: "bear", oneIn: 380000, rarity: 380000, odds: "380,000", color: [110, 70, 40] },
+  { id: "wolf", name: "wolf", oneIn: 480000, rarity: 480000, odds: "480,000", color: [90, 90, 95] },
+  { id: "deer", name: "deer", oneIn: 600000, rarity: 600000, odds: "600,000", color: [140, 100, 60] },
+  { id: "turtle", name: "turtle", oneIn: 760000, rarity: 760000, odds: "760,000", color: [40, 120, 70] },
+  { id: "snake", name: "snake", oneIn: 960000, rarity: 960000, odds: "960,000", color: [50, 110, 50] },
+  { id: "parrot", name: "parrot", oneIn: 1200000, rarity: 1200000, odds: "1,200,000", color: [40, 160, 80] },
+  { id: "hamster", name: "hamster", oneIn: 1500000, rarity: 1500000, odds: "1,500,000", color: [190, 140, 80] },
+  { id: "otter", name: "otter", oneIn: 1900000, rarity: 1900000, odds: "1,900,000", color: [110, 80, 50] },
+  { id: "kermit", name: "kermit", oneIn: 2400000, rarity: 2400000, odds: "2,400,000", color: [60, 170, 60] },
+  { id: "elmo", name: "elmo", oneIn: 3000000, rarity: 3000000, odds: "3,000,000", color: [220, 40, 40] },
+  { id: "minion", name: "minion", oneIn: 3800000, rarity: 3800000, odds: "3,800,000", color: [230, 190, 30] },
+  { id: "sonic", name: "sonic", oneIn: 4800000, rarity: 4800000, odds: "4,800,000", color: [30, 90, 210] },
+  { id: "vader", name: "vader", oneIn: 6000000, rarity: 6000000, odds: "6,000,000", color: [20, 20, 25] },
+  { id: "homer", name: "homer", oneIn: 7600000, rarity: 7600000, odds: "7,600,000", color: [240, 200, 60] },
+  { id: "squidward", name: "squidward", oneIn: 9600000, rarity: 9600000, odds: "9,600,000", color: [120, 170, 140] },
+  { id: "patrick", name: "patrick", oneIn: 12000000, rarity: 12000000, odds: "12,000,000", color: [230, 140, 150] },
+  { id: "lighthouse", name: "lighthouse", oneIn: 15000000, rarity: 15000000, odds: "15,000,000", color: [230, 230, 230] },
+  { id: "shaggy", name: "shaggy", oneIn: 19000000, rarity: 19000000, odds: "19,000,000", color: [80, 140, 60] },
+  { id: "everest", name: "everest", oneIn: 24000000, rarity: 24000000, odds: "24,000,000", color: [200, 210, 220] },
+  { id: "fuji", name: "fuji", oneIn: 30000000, rarity: 30000000, odds: "30,000,000", color: [180, 190, 200] },
+  { id: "niagara", name: "niagara", oneIn: 38000000, rarity: 38000000, odds: "38,000,000", color: [80, 160, 200] },
+  { id: "sahara", name: "sahara", oneIn: 48000000, rarity: 48000000, odds: "48,000,000", color: [210, 170, 90] },
+  { id: "glacier", name: "glacier", oneIn: 60000000, rarity: 60000000, odds: "60,000,000", color: [180, 210, 220] },
+  { id: "geyser", name: "geyser", oneIn: 76000000, rarity: 76000000, odds: "76,000,000", color: [180, 200, 210] },
+  { id: "fjord", name: "fjord", oneIn: 96000000, rarity: 96000000, odds: "96,000,000", color: [70, 120, 150] },
+  { id: "canyon", name: "canyon", oneIn: 120000000, rarity: 120000000, odds: "120,000,000", color: [180, 90, 50] },
+  { id: "reef", name: "reef", oneIn: 150000000, rarity: 150000000, odds: "150,000,000", color: [40, 140, 160] },
+  { id: "iceberg", name: "iceberg", oneIn: 190000000, rarity: 190000000, odds: "190,000,000", color: [200, 220, 230] },
+  { id: "waterfall", name: "waterfall", oneIn: 19198, rarity: 19198, odds: "19,198", color: [80, 160, 200] },
+  { id: "volcano", name: "volcano", oneIn: 20936, rarity: 20936, odds: "20,936", color: [180, 60, 30] },
+  { id: "pyramid", name: "pyramid", oneIn: 22830, rarity: 22830, odds: "22,830", color: [210, 180, 120] },
+  { id: "castle", name: "castle", oneIn: 24897, rarity: 24897, odds: "24,897", color: [120, 120, 130] },
+  { id: "colosseum", name: "colosseum", oneIn: 27150, rarity: 27150, odds: "27,150", color: [180, 150, 110] },
+  { id: "rainforest", name: "rainforest", oneIn: 29607, rarity: 29607, odds: "29,607", color: [30, 120, 50] },
+  { id: "redwood", name: "redwood", oneIn: 32287, rarity: 32287, odds: "32,287", color: [90, 50, 30] },
+  { id: "baobab", name: "baobab", oneIn: 35209, rarity: 35209, odds: "35,209", color: [160, 120, 70] },
+  { id: "mangrove", name: "mangrove", oneIn: 38396, rarity: 38396, odds: "38,396", color: [40, 110, 80] },
+  { id: "sequoia", name: "sequoia", oneIn: 41871, rarity: 41871, odds: "41,871", color: [80, 50, 30] },
+  { id: "axolotl", name: "axolotl", oneIn: 45661, rarity: 45661, odds: "45,661", color: [220, 140, 160] },
+  { id: "pangolin", name: "pangolin", oneIn: 49793, rarity: 49793, odds: "49,793", color: [140, 100, 60] },
+  { id: "okapi", name: "okapi", oneIn: 54300, rarity: 54300, odds: "54,300", color: [120, 70, 40] },
+  { id: "narwhal", name: "narwhal", oneIn: 59215, rarity: 59215, odds: "59,215", color: [170, 190, 200] },
+  { id: "quokka", name: "quokka", oneIn: 64574, rarity: 64574, odds: "64,574", color: [140, 100, 60] },
+  { id: "platypus", name: "platypus", oneIn: 70419, rarity: 70419, odds: "70,419", color: [110, 80, 50] },
+  { id: "kakapo", name: "kakapo", oneIn: 76792, rarity: 76792, odds: "76,792", color: [70, 120, 60] },
+  { id: "chameleon", name: "chameleon", oneIn: 83742, rarity: 83742, odds: "83,742", color: [40, 140, 60] },
+  { id: "jaguar", name: "jaguar", oneIn: 91322, rarity: 91322, odds: "91,322", color: [180, 130, 50] },
+  { id: "leopard", name: "leopard", oneIn: 99587, rarity: 99587, odds: "99,587", color: [190, 150, 70] },
+  { id: "gorilla", name: "gorilla", oneIn: 108600, rarity: 108600, odds: "108,600", color: [50, 50, 50] },
+  { id: "elephant", name: "elephant", oneIn: 118429, rarity: 118429, odds: "118,429", color: [140, 140, 145] },
+  { id: "whale", name: "whale", oneIn: 129148, rarity: 129148, odds: "129,148", color: [40, 80, 120] },
+  { id: "dolphin", name: "dolphin", oneIn: 140837, rarity: 140837, odds: "140,837", color: [80, 150, 190] },
+  { id: "flamingo", name: "flamingo", oneIn: 153584, rarity: 153584, odds: "153,584", color: [230, 120, 150] },
+  { id: "magnetar", name: "magnetar", oneIn: 191980, rarity: 191980, odds: "191,980", color: [40, 40, 80] },
+  { id: "andromeda", name: "andromeda", oneIn: 209356, rarity: 209356, odds: "209,356", color: [80, 90, 160] },
+  { id: "milkyway", name: "milkyway", oneIn: 228304, rarity: 228304, odds: "228,304", color: [20, 20, 50] },
+  { id: "meteorite", name: "meteorite", oneIn: 248967, rarity: 248967, odds: "248,967", color: [80, 70, 65] },
+  { id: "fossil", name: "fossil", oneIn: 271501, rarity: 271501, odds: "271,501", color: [150, 130, 90] },
+  { id: "trilobite", name: "trilobite", oneIn: 296074, rarity: 296074, odds: "296,074", color: [120, 100, 70] },
+  { id: "ammonite", name: "ammonite", oneIn: 322871, rarity: 322871, odds: "322,871", color: [140, 120, 80] },
+  { id: "coelacanth", name: "coelacanth", oneIn: 352093, rarity: 352093, odds: "352,093", color: [60, 80, 100] },
+  { id: "komodo", name: "komodo", oneIn: 383960, rarity: 383960, odds: "383,960", color: [90, 100, 50] },
+  { id: "anaconda", name: "anaconda", oneIn: 418711, rarity: 418711, odds: "418,711", color: [40, 90, 40] },
+  { id: "condor", name: "condor", oneIn: 456608, rarity: 456608, odds: "456,608", color: [40, 40, 45] },
+  { id: "albatross", name: "albatross", oneIn: 497934, rarity: 497934, odds: "497,934", color: [200, 200, 205] },
+  { id: "peacock", name: "peacock", oneIn: 543001, rarity: 543001, odds: "543,001", color: [20, 120, 80] },
+  { id: "macaw", name: "macaw", oneIn: 592147, rarity: 592147, odds: "592,147", color: [220, 60, 40] },
+  { id: "petra", name: "petra", oneIn: 645741, rarity: 645741, odds: "645,741", color: [180, 90, 60] },
+  { id: "stonehenge", name: "stonehenge", oneIn: 704186, rarity: 704186, odds: "704,186", color: [140, 140, 130] },
+  { id: "easter island", name: "easter island", oneIn: 767920, rarity: 767920, odds: "767,920", color: [120, 110, 90] },
+  { id: "machu picchu", name: "machu picchu", oneIn: 837423, rarity: 837423, odds: "837,423", color: [80, 140, 70] },
+  { id: "taj mahal", name: "taj mahal", oneIn: 913216, rarity: 913216, odds: "913,216", color: [230, 230, 235] },
+  { id: "angkor", name: "angkor", oneIn: 995869, rarity: 995869, odds: "995,869", color: [160, 120, 70] },
+  { id: "hubble", name: "hubble", oneIn: 1086003, rarity: 1086003, odds: "1,086,003", color: [180, 180, 190] },
+  { id: "apollo", name: "apollo", oneIn: 1184294, rarity: 1184294, odds: "1,184,294", color: [200, 200, 205] },
+  { id: "observatory", name: "observatory", oneIn: 1291482, rarity: 1291482, odds: "1,291,482", color: [40, 50, 80] },
+  { id: "telescope", name: "telescope", oneIn: 1408371, rarity: 1408371, odds: "1,408,371", color: [160, 160, 170] },
+  { id: "blue whale", name: "blue whale", oneIn: 1535840, rarity: 1535840, odds: "1,535,840", color: [50, 90, 140] },
+  { id: "apron", name: "apron", oneIn: 42, rarity: 42, odds: "42", color: [40, 207, 66] },
+  { id: "backpack", name: "backpack", oneIn: 46, rarity: 46, odds: "46", color: [216, 179, 44] },
+  { id: "bandage", name: "bandage", oneIn: 47, rarity: 47, odds: "47", color: [170, 214, 54] },
+  { id: "battery", name: "battery", oneIn: 50, rarity: 50, odds: "50", color: [67, 66, 172] },
+  { id: "beanie", name: "beanie", oneIn: 51, rarity: 51, odds: "51", color: [76, 115, 94] },
+  { id: "belt", name: "belt", oneIn: 54, rarity: 54, odds: "54", color: [79, 161, 95] },
+  { id: "bicycle", name: "bicycle", oneIn: 55, rarity: 55, odds: "55", color: [67, 155, 102] },
+  { id: "blender", name: "blender", oneIn: 56, rarity: 56, odds: "56", color: [100, 65, 66] },
+  { id: "bookmark", name: "bookmark", oneIn: 58, rarity: 58, odds: "58", color: [190, 74, 150] },
+  { id: "bottle", name: "bottle", oneIn: 59, rarity: 59, odds: "59", color: [114, 47, 219] },
+  { id: "broom", name: "broom", oneIn: 62, rarity: 62, odds: "62", color: [167, 53, 85] },
+  { id: "calculator", name: "calculator", oneIn: 63, rarity: 63, odds: "63", color: [210, 123, 181] },
+  { id: "calendar", name: "calendar", oneIn: 64, rarity: 64, odds: "64", color: [100, 86, 189] },
+  { id: "camera", name: "camera", oneIn: 67, rarity: 67, odds: "67", color: [81, 169, 47] },
+  { id: "cardboard", name: "cardboard", oneIn: 70, rarity: 70, odds: "70", color: [202, 92, 90] },
+  { id: "cassette", name: "cassette", oneIn: 71, rarity: 71, odds: "71", color: [164, 99, 75] },
+  { id: "charger", name: "charger", oneIn: 72, rarity: 72, odds: "72", color: [228, 183, 161] },
+  { id: "chopsticks", name: "chopsticks", oneIn: 74, rarity: 74, odds: "74", color: [67, 180, 129] },
+  { id: "clipboard", name: "clipboard", oneIn: 75, rarity: 75, odds: "75", color: [56, 71, 96] },
+  { id: "clothespin", name: "clothespin", oneIn: 78, rarity: 78, odds: "78", color: [161, 49, 169] },
+  { id: "coaster", name: "coaster", oneIn: 79, rarity: 79, odds: "79", color: [59, 151, 56] },
+  { id: "coffee", name: "coffee", oneIn: 80, rarity: 80, odds: "80", color: [80, 44, 41] },
+  { id: "colander", name: "colander", oneIn: 82, rarity: 82, odds: "82", color: [48, 72, 102] },
+  { id: "cork", name: "cork", oneIn: 83, rarity: 83, odds: "83", color: [57, 88, 96] },
+  { id: "couch", name: "couch", oneIn: 86, rarity: 86, odds: "86", color: [60, 126, 102] },
+  { id: "dustpan", name: "dustpan", oneIn: 87, rarity: 87, odds: "87", color: [103, 62, 53] },
+  { id: "earbuds", name: "earbuds", oneIn: 90, rarity: 90, odds: "90", color: [48, 42, 109] },
+  { id: "envelope", name: "envelope", oneIn: 91, rarity: 91, odds: "91", color: [40, 196, 72] },
+  { id: "faucet", name: "faucet", oneIn: 92, rarity: 92, odds: "92", color: [98, 123, 51] },
+  { id: "flashlight", name: "flashlight", oneIn: 94, rarity: 94, odds: "94", color: [78, 203, 174] },
+  { id: "folder", name: "folder", oneIn: 95, rarity: 95, odds: "95", color: [70, 41, 43] },
+  { id: "fridge", name: "fridge", oneIn: 98, rarity: 98, odds: "98", color: [153, 140, 96] },
+  { id: "gloves", name: "gloves", oneIn: 99, rarity: 99, odds: "99", color: [216, 184, 76] },
+  { id: "hanger", name: "hanger", oneIn: 103, rarity: 103, odds: "103", color: [189, 73, 217] },
+  { id: "headphones", name: "headphones", oneIn: 104, rarity: 104, odds: "104", color: [41, 145, 89] },
+  { id: "helmet", name: "helmet", oneIn: 107, rarity: 107, odds: "107", color: [135, 106, 99] },
+  { id: "hose", name: "hose", oneIn: 110, rarity: 110, odds: "110", color: [57, 88, 98] },
+  { id: "jar", name: "jar", oneIn: 114, rarity: 114, odds: "114", color: [71, 57, 41] },
+  { id: "jeans", name: "jeans", oneIn: 116, rarity: 116, odds: "116", color: [91, 90, 223] },
+  { id: "keyboard", name: "keyboard", oneIn: 119, rarity: 119, odds: "119", color: [153, 57, 210] },
+  { id: "kite", name: "kite", oneIn: 122, rarity: 122, odds: "122", color: [181, 162, 100] },
+  { id: "knife", name: "knife", oneIn: 126, rarity: 126, odds: "126", color: [55, 131, 56] },
+  { id: "ladle", name: "ladle", oneIn: 129, rarity: 129, odds: "129", color: [76, 102, 67] },
+  { id: "laptop", name: "laptop", oneIn: 134, rarity: 134, odds: "134", color: [152, 61, 47] },
+  { id: "lemon", name: "lemon", oneIn: 138, rarity: 138, odds: "138", color: [67, 191, 69] },
+  { id: "lightbulb", name: "lightbulb", oneIn: 140, rarity: 140, odds: "140", color: [133, 49, 89] },
+  { id: "lipstick", name: "lipstick", oneIn: 143, rarity: 143, odds: "143", color: [107, 84, 52] },
+  { id: "lotion", name: "lotion", oneIn: 147, rarity: 147, odds: "147", color: [93, 85, 47] },
+  { id: "mailbox", name: "mailbox", oneIn: 151, rarity: 151, odds: "151", color: [212, 96, 161] },
+  { id: "matches", name: "matches", oneIn: 155, rarity: 155, odds: "155", color: [45, 151, 99] },
+  { id: "mattress", name: "mattress", oneIn: 159, rarity: 159, odds: "159", color: [155, 148, 76] },
+  { id: "microwave", name: "microwave", oneIn: 164, rarity: 164, odds: "164", color: [117, 185, 51] },
+  { id: "mop", name: "mop", oneIn: 169, rarity: 169, odds: "169", color: [148, 72, 41] },
+  { id: "nail", name: "nail", oneIn: 174, rarity: 174, odds: "174", color: [108, 102, 101] },
+  { id: "needle", name: "needle", oneIn: 177, rarity: 177, odds: "177", color: [53, 98, 94] },
+  { id: "oven", name: "oven", oneIn: 183, rarity: 183, odds: "183", color: [160, 75, 102] },
+  { id: "paintbrush", name: "paintbrush", oneIn: 187, rarity: 187, odds: "187", color: [168, 49, 57] },
+  { id: "pan", name: "pan", oneIn: 192, rarity: 192, odds: "192", color: [135, 83, 41] },
+  { id: "paperclip", name: "paperclip", oneIn: 197, rarity: 197, odds: "197", color: [40, 44, 229] },
+  { id: "peanut", name: "peanut", oneIn: 203, rarity: 203, odds: "203", color: [181, 173, 196] },
+  { id: "phone", name: "phone", oneIn: 208, rarity: 208, odds: "208", color: [194, 206, 77] },
+  { id: "pillowcase", name: "pillowcase", oneIn: 214, rarity: 214, odds: "214", color: [123, 103, 183] },
+  { id: "pitcher", name: "pitcher", oneIn: 220, rarity: 220, odds: "220", color: [119, 146, 61] },
+  { id: "pliers", name: "pliers", oneIn: 226, rarity: 226, odds: "226", color: [151, 149, 71] },
+  { id: "plug", name: "plug", oneIn: 232, rarity: 232, odds: "232", color: [128, 109, 103] },
+  { id: "popcorn", name: "popcorn", oneIn: 238, rarity: 238, odds: "238", color: [169, 67, 178] },
+  { id: "postcard", name: "postcard", oneIn: 244, rarity: 244, odds: "244", color: [72, 52, 99] },
+  { id: "pot", name: "pot", oneIn: 251, rarity: 251, odds: "251", color: [91, 85, 41] },
+  { id: "purse", name: "purse", oneIn: 258, rarity: 258, odds: "258", color: [89, 62, 84] },
+  { id: "radio", name: "radio", oneIn: 265, rarity: 265, odds: "265", color: [183, 59, 109] },
+  { id: "raincoat", name: "raincoat", oneIn: 272, rarity: 272, odds: "272", color: [153, 89, 54] },
+  { id: "rake", name: "rake", oneIn: 279, rarity: 279, odds: "279", color: [43, 86, 104] },
+  { id: "remote", name: "remote", oneIn: 287, rarity: 287, odds: "287", color: [148, 151, 117] },
+  { id: "rope", name: "rope", oneIn: 295, rarity: 295, odds: "295", color: [94, 146, 104] },
+  { id: "rug", name: "rug", oneIn: 303, rarity: 303, odds: "303", color: [150, 94, 41] },
+  { id: "sandals", name: "sandals", oneIn: 311, rarity: 311, odds: "311", color: [46, 224, 212] },
+  { id: "saucepan", name: "saucepan", oneIn: 319, rarity: 319, odds: "319", color: [120, 103, 175] },
+  { id: "saw", name: "saw", oneIn: 328, rarity: 328, odds: "328", color: [83, 96, 41] },
+  { id: "screwdriver", name: "screwdriver", oneIn: 337, rarity: 337, odds: "337", color: [152, 160, 105] },
+  { id: "shampoo", name: "shampoo", oneIn: 346, rarity: 346, odds: "346", color: [159, 47, 66] },
+  { id: "shelf", name: "shelf", oneIn: 355, rarity: 355, odds: "355", color: [122, 47, 131] },
+  { id: "shovel", name: "shovel", oneIn: 365, rarity: 365, odds: "365", color: [89, 62, 68] },
+  { id: "skillet", name: "skillet", oneIn: 375, rarity: 375, odds: "375", color: [224, 140, 210] },
+  { id: "slippers", name: "slippers", oneIn: 385, rarity: 385, odds: "385", color: [90, 54, 99] },
+  { id: "spatula", name: "spatula", oneIn: 395, rarity: 395, odds: "395", color: [100, 95, 49] },
+  { id: "speaker", name: "speaker", oneIn: 406, rarity: 406, odds: "406", color: [147, 43, 45] },
+  { id: "suitcase", name: "suitcase", oneIn: 417, rarity: 417, odds: "417", color: [73, 71, 113] },
+  { id: "sunglasses", name: "sunglasses", oneIn: 428, rarity: 428, odds: "428", color: [208, 92, 200] },
+  { id: "sweater", name: "sweater", oneIn: 440, rarity: 440, odds: "440", color: [67, 44, 130] },
+  { id: "tape", name: "tape", oneIn: 451, rarity: 451, odds: "451", color: [146, 111, 105] },
+  { id: "teapot", name: "teapot", oneIn: 464, rarity: 464, odds: "464", color: [55, 87, 91] },
+  { id: "television", name: "television", oneIn: 476, rarity: 476, odds: "476", color: [170, 45, 119] },
+  { id: "thermometer", name: "thermometer", oneIn: 489, rarity: 489, odds: "489", color: [180, 42, 68] },
+  { id: "thermos", name: "thermos", oneIn: 502, rarity: 502, odds: "502", color: [138, 61, 136] },
+  { id: "thread", name: "thread", oneIn: 516, rarity: 516, odds: "516", color: [64, 195, 88] },
+  { id: "thumbtack", name: "thumbtack", oneIn: 530, rarity: 530, odds: "530", color: [45, 143, 90] },
+  { id: "ticket", name: "ticket", oneIn: 544, rarity: 544, odds: "544", color: [44, 188, 98] },
+  { id: "tie", name: "tie", oneIn: 559, rarity: 559, odds: "559", color: [138, 101, 41] },
+  { id: "toaster", name: "toaster", oneIn: 574, rarity: 574, odds: "574", color: [202, 160, 148] },
+  { id: "toilet", name: "toilet", oneIn: 590, rarity: 590, odds: "590", color: [185, 157, 210] },
+  { id: "tongs", name: "tongs", oneIn: 606, rarity: 606, odds: "606", color: [83, 68, 153] },
+  { id: "tray", name: "tray", oneIn: 622, rarity: 622, odds: "622", color: [74, 181, 105] },
+  { id: "umbrella", name: "umbrella", oneIn: 639, rarity: 639, odds: "639", color: [60, 70, 171] },
+  { id: "vacuum", name: "vacuum", oneIn: 656, rarity: 656, odds: "656", color: [59, 117, 124] },
+  { id: "vase", name: "vase", oneIn: 674, rarity: 674, odds: "674", color: [183, 136, 106] },
+  { id: "vest", name: "vest", oneIn: 692, rarity: 692, odds: "692", color: [202, 153, 106] },
+  { id: "wallet", name: "wallet", oneIn: 711, rarity: 711, odds: "711", color: [177, 101, 214] },
+  { id: "watch", name: "watch", oneIn: 730, rarity: 730, odds: "730", color: [127, 183, 200] },
+  { id: "whisk", name: "whisk", oneIn: 750, rarity: 750, odds: "750", color: [110, 97, 204] },
+  { id: "whistle", name: "whistle", oneIn: 770, rarity: 770, odds: "770", color: [136, 65, 191] },
+  { id: "wrench", name: "wrench", oneIn: 791, rarity: 791, odds: "791", color: [207, 55, 72] },
+  { id: "yogurt", name: "yogurt", oneIn: 812, rarity: 812, odds: "812", color: [84, 119, 123] },
+  { id: "zipper", name: "zipper", oneIn: 834, rarity: 834, odds: "834", color: [100, 229, 104] },
+  { id: "armchair", name: "armchair", oneIn: 857, rarity: 857, odds: "857", color: [207, 87, 71] },
+  { id: "avocado", name: "avocado", oneIn: 880, rarity: 880, odds: "880", color: [229, 122, 74] },
+  { id: "ball", name: "ball", oneIn: 904, rarity: 904, odds: "904", color: [67, 144, 95] },
+  { id: "bell", name: "bell", oneIn: 928, rarity: 928, odds: "928", color: [71, 161, 95] },
+  { id: "binder", name: "binder", oneIn: 953, rarity: 953, odds: "953", color: [60, 203, 107] },
+  { id: "binoculars", name: "binoculars", oneIn: 979, rarity: 979, odds: "979", color: [122, 174, 120] },
+  { id: "blouse", name: "blouse", oneIn: 1005, rarity: 1005, odds: "1,005", color: [50, 45, 162] },
+  { id: "boots", name: "boots", oneIn: 1033, rarity: 1033, odds: "1,033", color: [47, 79, 84] },
+  { id: "bow", name: "bow", oneIn: 1060, rarity: 1060, odds: "1,060", color: [208, 215, 41] },
+  { id: "box", name: "box", oneIn: 1089, rarity: 1089, odds: "1,089", color: [209, 215, 41] },
+  { id: "bracelet", name: "bracelet", oneIn: 1119, rarity: 1119, odds: "1,119", color: [74, 206, 71] },
+  { id: "brownie", name: "brownie", oneIn: 1149, rarity: 1149, odds: "1,149", color: [158, 68, 61] },
+  { id: "bubble", name: "bubble", oneIn: 1180, rarity: 1180, odds: "1,180", color: [86, 84, 62] },
+  { id: "cabbage", name: "cabbage", oneIn: 1212, rarity: 1212, odds: "1,212", color: [157, 212, 86] },
+  { id: "cake", name: "cake", oneIn: 1245, rarity: 1245, odds: "1,245", color: [124, 94, 95] },
+  { id: "candy", name: "candy", oneIn: 1278, rarity: 1278, odds: "1,278", color: [89, 179, 94] },
+  { id: "cap", name: "cap", oneIn: 1313, rarity: 1313, odds: "1,313", color: [60, 218, 41] },
+  { id: "car", name: "car", oneIn: 1348, rarity: 1348, odds: "1,348", color: [62, 218, 41] },
+  { id: "carrot", name: "carrot", oneIn: 1385, rarity: 1385, odds: "1,385", color: [51, 158, 50] },
+  { id: "carton", name: "carton", oneIn: 1422, rarity: 1422, odds: "1,422", color: [175, 166, 50] },
+  { id: "celery", name: "celery", oneIn: 1461, rarity: 1461, odds: "1,461", color: [78, 126, 119] },
+  { id: "chip", name: "chip", oneIn: 1501, rarity: 1501, odds: "1,501", color: [78, 57, 96] },
+  { id: "chocolate", name: "chocolate", oneIn: 1541, rarity: 1541, odds: "1,541", color: [186, 43, 138] },
+  { id: "coat", name: "coat", oneIn: 1582, rarity: 1582, odds: "1,582", color: [207, 86, 96] },
+  { id: "cooler", name: "cooler", oneIn: 1625, rarity: 1625, odds: "1,625", color: [76, 53, 46] },
+  { id: "corn", name: "corn", oneIn: 1669, rarity: 1669, odds: "1,669", color: [60, 88, 96] },
+  { id: "cracker", name: "cracker", oneIn: 1714, rarity: 1714, odds: "1,714", color: [131, 103, 46] },
+  { id: "crate", name: "crate", oneIn: 1761, rarity: 1761, odds: "1,761", color: [55, 209, 103] },
+  { id: "crib", name: "crib", oneIn: 1808, rarity: 1808, odds: "1,808", color: [136, 100, 96] },
+  { id: "cucumber", name: "cucumber", oneIn: 1857, rarity: 1857, odds: "1,857", color: [62, 156, 108] },
+  { id: "curtain", name: "curtain", oneIn: 1907, rarity: 1907, odds: "1,907", color: [94, 104, 41] },
+  { id: "cushion", name: "cushion", oneIn: 1959, rarity: 1959, odds: "1,959", color: [99, 80, 52] },
+  { id: "desk", name: "desk", oneIn: 2012, rarity: 2012, odds: "2,012", color: [49, 186, 96] },
+  { id: "detergent", name: "detergent", oneIn: 2066, rarity: 2066, odds: "2,066", color: [76, 58, 68] },
+  { id: "dice", name: "dice", oneIn: 2122, rarity: 2122, odds: "2,122", color: [221, 201, 96] },
+  { id: "dish", name: "dish", oneIn: 2180, rarity: 2180, odds: "2,180", color: [50, 203, 96] },
+  { id: "doll", name: "doll", oneIn: 2239, rarity: 2239, odds: "2,239", color: [147, 228, 96] },
+  { id: "donut", name: "donut", oneIn: 2299, rarity: 2299, odds: "2,299", color: [84, 123, 120] },
+  { id: "drawer", name: "drawer", oneIn: 2361, rarity: 2361, odds: "2,361", color: [47, 40, 178] },
+  { id: "dress", name: "dress", oneIn: 2425, rarity: 2425, odds: "2,425", color: [169, 60, 121] },
+  { id: "drill", name: "drill", oneIn: 2491, rarity: 2491, odds: "2,491", color: [191, 76, 121] },
+  { id: "drum", name: "drum", oneIn: 2558, rarity: 2558, odds: "2,558", color: [128, 52, 96] },
+  { id: "dryer", name: "dryer", oneIn: 2627, rarity: 2627, odds: "2,627", color: [48, 77, 122] },
+  { id: "earring", name: "earring", oneIn: 2698, rarity: 2698, odds: "2,698", color: [48, 191, 117] },
+  { id: "fan", name: "fan", oneIn: 2771, rarity: 2771, odds: "2,771", color: [63, 40, 41] },
+  { id: "fence", name: "fence", oneIn: 2846, rarity: 2846, odds: "2,846", color: [43, 46, 151] },
+  { id: "fig", name: "fig", oneIn: 2923, rarity: 2923, odds: "2,923", color: [64, 41, 41] },
+  { id: "file", name: "file", oneIn: 3002, rarity: 3002, odds: "3,002", color: [200, 227, 97] },
+  { id: "fish", name: "fish", oneIn: 3084, rarity: 3084, odds: "3,084", color: [178, 228, 97] },
+  { id: "flag", name: "flag", oneIn: 3167, rarity: 3167, odds: "3,167", color: [100, 48, 97] },
+  { id: "flask", name: "flask", oneIn: 3253, rarity: 3253, odds: "3,253", color: [89, 208, 154] },
+  { id: "flower", name: "flower", oneIn: 3340, rarity: 3340, odds: "3,340", color: [119, 148, 57] },
+  { id: "frame", name: "frame", oneIn: 3431, rarity: 3431, odds: "3,431", color: [211, 91, 157] },
+  { id: "freezer", name: "freezer", oneIn: 3524, rarity: 3524, odds: "3,524", color: [91, 150, 103] },
+  { id: "garlic", name: "garlic", oneIn: 3619, rarity: 3619, odds: "3,619", color: [90, 104, 134] },
+  { id: "gate", name: "gate", oneIn: 3717, rarity: 3717, odds: "3,717", color: [41, 79, 98] },
+  { id: "glasses", name: "glasses", oneIn: 3817, rarity: 3817, odds: "3,817", color: [218, 78, 223] },
+  { id: "grape", name: "grape", oneIn: 3921, rarity: 3921, odds: "3,921", color: [183, 50, 176] },
+  { id: "grater", name: "grater", oneIn: 4027, rarity: 4027, odds: "4,027", color: [79, 149, 177] },
+  { id: "grill", name: "grill", oneIn: 4135, rarity: 4135, odds: "4,135", color: [66, 84, 176] },
+  { id: "guitar", name: "guitar", oneIn: 4247, rarity: 4247, odds: "4,247", color: [86, 65, 46] },
+  { id: "gum", name: "gum", oneIn: 4362, rarity: 4362, odds: "4,362", color: [209, 47, 41] },
+  { id: "hamper", name: "hamper", oneIn: 4480, rarity: 4480, odds: "4,480", color: [165, 161, 217] },
+  { id: "hat", name: "hat", oneIn: 4601, rarity: 4601, odds: "4,601", color: [133, 49, 41] },
+  { id: "highlighter", name: "highlighter", oneIn: 4726, rarity: 4726, odds: "4,726", color: [151, 109, 59] },
+  { id: "hoe", name: "hoe", oneIn: 4853, rarity: 4853, odds: "4,853", color: [68, 51, 41] },
+  { id: "hook", name: "hook", oneIn: 4985, rarity: 4985, odds: "4,985", color: [121, 88, 98] },
+  { id: "horn", name: "horn", oneIn: 5120, rarity: 5120, odds: "5,120", color: [223, 88, 98] },
+  { id: "jacket", name: "jacket", oneIn: 5258, rarity: 5258, odds: "5,258", color: [218, 97, 126] },
+  { id: "jam", name: "jam", oneIn: 5400, rarity: 5400, odds: "5,400", color: [66, 57, 41] },
+  { id: "jug", name: "jug", oneIn: 5546, rarity: 5546, odds: "5,546", color: [142, 60, 41] },
+  { id: "juicer", name: "juicer", oneIn: 5696, rarity: 5696, odds: "5,696", color: [42, 116, 45] },
+  { id: "ketchup", name: "ketchup", oneIn: 5850, rarity: 5850, odds: "5,850", color: [60, 194, 195] },
+  { id: "laundry", name: "laundry", oneIn: 6008, rarity: 6008, odds: "6,008", color: [199, 107, 129] },
+  { id: "lettuce", name: "lettuce", oneIn: 6171, rarity: 6171, odds: "6,171", color: [94, 134, 199] },
+  { id: "lid", name: "lid", oneIn: 6338, rarity: 6338, odds: "6,338", color: [129, 67, 41] },
+  { id: "lighter", name: "lighter", oneIn: 6509, rarity: 6509, odds: "6,509", color: [215, 81, 42] },
+  { id: "lock", name: "lock", oneIn: 6685, rarity: 6685, odds: "6,685", color: [113, 70, 101] },
+  { id: "lollipop", name: "lollipop", oneIn: 6866, rarity: 6866, odds: "6,866", color: [85, 71, 57] },
+  { id: "lunchbox", name: "lunchbox", oneIn: 7052, rarity: 7052, odds: "7,052", color: [107, 97, 95] },
+  { id: "magnet", name: "magnet", oneIn: 7242, rarity: 7242, odds: "7,242", color: [70, 91, 127] },
+  { id: "magnifier", name: "magnifier", oneIn: 7438, rarity: 7438, odds: "7,438", color: [90, 157, 67] },
+  { id: "mango", name: "mango", oneIn: 7639, rarity: 7639, odds: "7,639", color: [122, 169, 85] },
+  { id: "mask", name: "mask", oneIn: 7846, rarity: 7846, odds: "7,846", color: [84, 153, 101] },
+  { id: "mat", name: "mat", oneIn: 8058, rarity: 8058, odds: "8,058", color: [202, 70, 41] },
+  { id: "melon", name: "melon", oneIn: 8276, rarity: 8276, odds: "8,276", color: [131, 211, 87] },
+  { id: "mixer", name: "mixer", oneIn: 8500, rarity: 8500, odds: "8,500", color: [205, 54, 90] },
+  { id: "algorithm", name: "algorithm", oneIn: 12001, rarity: 12001, odds: "12,001", color: [111, 80, 60] },
+  { id: "alloy", name: "alloy", oneIn: 12324, rarity: 12324, odds: "12,324", color: [41, 132, 64] },
+  { id: "antibody", name: "antibody", oneIn: 12656, rarity: 12656, odds: "12,656", color: [226, 70, 217] },
+  { id: "aquifer", name: "aquifer", oneIn: 12998, rarity: 12998, odds: "12,998", color: [117, 162, 82] },
+  { id: "archipelago", name: "archipelago", oneIn: 13349, rarity: 13349, odds: "13,349", color: [73, 228, 98] },
+  { id: "atmosphere", name: "atmosphere", oneIn: 13709, rarity: 13709, odds: "13,709", color: [128, 84, 122] },
+  { id: "atom", name: "atom", oneIn: 14079, rarity: 14079, odds: "14,079", color: [91, 84, 95] },
+  { id: "axon", name: "axon", oneIn: 14458, rarity: 14458, odds: "14,458", color: [96, 101, 95] },
+  { id: "bacterium", name: "bacterium", oneIn: 14849, rarity: 14849, odds: "14,849", color: [164, 57, 124] },
+  { id: "barcode", name: "barcode", oneIn: 15249, rarity: 15249, odds: "15,249", color: [120, 41, 126] },
+  { id: "biome", name: "biome", oneIn: 15661, rarity: 15661, odds: "15,661", color: [54, 69, 80] },
+  { id: "biosphere", name: "biosphere", oneIn: 16083, rarity: 16083, odds: "16,083", color: [105, 207, 178] },
+  { id: "caldera", name: "caldera", oneIn: 16517, rarity: 16517, odds: "16,517", color: [212, 54, 78] },
+  { id: "capacitor", name: "capacitor", oneIn: 16963, rarity: 16963, odds: "16,963", color: [96, 135, 51] },
+  { id: "cartilage", name: "cartilage", oneIn: 17421, rarity: 17421, odds: "17,421", color: [212, 45, 41] },
+  { id: "catalyst", name: "catalyst", oneIn: 17891, rarity: 17891, odds: "17,891", color: [79, 124, 95] },
+  { id: "chromosome", name: "chromosome", oneIn: 18373, rarity: 18373, odds: "18,373", color: [228, 54, 59] },
+  { id: "circuit", name: "circuit", oneIn: 18869, rarity: 18869, odds: "18,869", color: [123, 131, 100] },
+  { id: "climate", name: "climate", oneIn: 19378, rarity: 19378, odds: "19,378", color: [41, 72, 132] },
+  { id: "conductor", name: "conductor", oneIn: 19901, rarity: 19901, odds: "19,901", color: [153, 155, 92] },
+  { id: "continent", name: "continent", oneIn: 20438, rarity: 20438, odds: "20,438", color: [218, 199, 153] },
+  { id: "cortex", name: "cortex", oneIn: 20990, rarity: 20990, odds: "20,990", color: [125, 62, 47] },
+  { id: "crater", name: "crater", oneIn: 21556, rarity: 21556, odds: "21,556", color: [137, 53, 92] },
+  { id: "dendrite", name: "dendrite", oneIn: 22138, rarity: 22138, odds: "22,138", color: [57, 160, 130] },
+  { id: "earthquake", name: "earthquake", oneIn: 22735, rarity: 22735, odds: "22,735", color: [179, 180, 71] },
+  { id: "ecosystem", name: "ecosystem", oneIn: 23348, rarity: 23348, odds: "23,348", color: [70, 71, 70] },
+  { id: "electrode", name: "electrode", oneIn: 23978, rarity: 23978, odds: "23,978", color: [65, 189, 100] },
+  { id: "electron", name: "electron", oneIn: 24625, rarity: 24625, odds: "24,625", color: [100, 215, 140] },
+  { id: "enzyme", name: "enzyme", oneIn: 25290, rarity: 25290, odds: "25,290", color: [128, 174, 204] },
+  { id: "equator", name: "equator", oneIn: 25972, rarity: 25972, odds: "25,972", color: [73, 111, 55] },
+  { id: "erosion", name: "erosion", oneIn: 26673, rarity: 26673, odds: "26,673", color: [41, 180, 41] },
+  { id: "estuary", name: "estuary", oneIn: 27393, rarity: 27393, odds: "27,393", color: [53, 79, 152] },
+  { id: "fungus", name: "fungus", oneIn: 28132, rarity: 28132, odds: "28,132", color: [160, 162, 153] },
+  { id: "genome", name: "genome", oneIn: 28891, rarity: 28891, odds: "28,891", color: [101, 99, 205] },
+  { id: "gravity", name: "gravity", oneIn: 29670, rarity: 29670, odds: "29,670", color: [46, 125, 224] },
+  { id: "greenhouse", name: "greenhouse", oneIn: 30471, rarity: 30471, odds: "30,471", color: [93, 94, 181] },
+  { id: "gyroscope", name: "gyroscope", oneIn: 31293, rarity: 31293, odds: "31,293", color: [101, 93, 77] },
+  { id: "helix", name: "helix", oneIn: 32137, rarity: 32137, odds: "32,137", color: [66, 88, 187] },
+  { id: "hormone", name: "hormone", oneIn: 33005, rarity: 33005, odds: "33,005", color: [224, 75, 75] },
+  { id: "hurricane", name: "hurricane", oneIn: 33895, rarity: 33895, odds: "33,895", color: [169, 130, 203] },
+  { id: "hydraulic", name: "hydraulic", oneIn: 34810, rarity: 34810, odds: "34,810", color: [141, 204, 156] },
+  { id: "hypothesis", name: "hypothesis", oneIn: 35749, rarity: 35749, odds: "35,749", color: [58, 183, 187] },
+  { id: "isotope", name: "isotope", oneIn: 36713, rarity: 36713, odds: "36,713", color: [139, 118, 104] },
+  { id: "lagoon", name: "lagoon", oneIn: 37704, rarity: 37704, odds: "37,704", color: [42, 56, 42] },
+  { id: "laser", name: "laser", oneIn: 38721, rarity: 38721, odds: "38,721", color: [65, 165, 67] },
+  { id: "latitude", name: "latitude", oneIn: 39766, rarity: 39766, odds: "39,766", color: [70, 78, 68] },
+  { id: "lichen", name: "lichen", oneIn: 40839, rarity: 40839, odds: "40,839", color: [91, 106, 185] },
+  { id: "limestone", name: "limestone", oneIn: 41941, rarity: 41941, odds: "41,941", color: [56, 143, 47] },
+  { id: "magnetosphere", name: "magnetosphere", oneIn: 43073, rarity: 43073, odds: "43,073", color: [92, 64, 128] },
+  { id: "mantle", name: "mantle", oneIn: 44235, rarity: 44235, odds: "44,235", color: [75, 76, 131] },
+  { id: "membrane", name: "membrane", oneIn: 45429, rarity: 45429, odds: "45,429", color: [111, 160, 89] },
+  { id: "mineral", name: "mineral", oneIn: 46654, rarity: 46654, odds: "46,654", color: [50, 139, 161] },
+  { id: "molecule", name: "molecule", oneIn: 47913, rarity: 47913, odds: "47,913", color: [64, 59, 59] },
+  { id: "monsoon", name: "monsoon", oneIn: 49206, rarity: 49206, odds: "49,206", color: [83, 99, 167] },
+  { id: "neuron", name: "neuron", oneIn: 50534, rarity: 50534, odds: "50,534", color: [63, 100, 103] },
+  { id: "neutron", name: "neutron", oneIn: 51897, rarity: 51897, odds: "51,897", color: [51, 79, 205] },
+  { id: "nucleus", name: "nucleus", oneIn: 53298, rarity: 53298, odds: "53,298", color: [167, 68, 214] },
+  { id: "ore", name: "ore", oneIn: 54736, rarity: 54736, odds: "54,736", color: [110, 81, 41] },
+  { id: "organelle", name: "organelle", oneIn: 56213, rarity: 56213, odds: "56,213", color: [225, 141, 96] },
+  { id: "oxygen", name: "oxygen", oneIn: 57729, rarity: 57729, odds: "57,729", color: [226, 95, 212] },
+  { id: "ozone", name: "ozone", oneIn: 59287, rarity: 59287, odds: "59,287", color: [85, 148, 69] },
+  { id: "pendulum", name: "pendulum", oneIn: 60887, rarity: 60887, odds: "60,887", color: [146, 77, 154] },
+  { id: "photon", name: "photon", oneIn: 62530, rarity: 62530, odds: "62,530", color: [64, 189, 68] },
+  { id: "plasma", name: "plasma", oneIn: 64217, rarity: 64217, odds: "64,217", color: [102, 109, 67] },
+  { id: "polymer", name: "polymer", oneIn: 65949, rarity: 65949, odds: "65,949", color: [208, 41, 117] },
+  { id: "protein", name: "protein", oneIn: 67729, rarity: 67729, odds: "67,729", color: [201, 203, 168] },
+  { id: "radar", name: "radar", oneIn: 69556, rarity: 69556, odds: "69,556", color: [178, 58, 109] },
+  { id: "radiation", name: "radiation", oneIn: 71433, rarity: 71433, odds: "71,433", color: [131, 59, 78] },
+  { id: "reactor", name: "reactor", oneIn: 73361, rarity: 73361, odds: "73,361", color: [56, 204, 67] },
+  { id: "resin", name: "resin", oneIn: 75340, rarity: 75340, odds: "75,340", color: [75, 106, 112] },
+  { id: "seismograph", name: "seismograph", oneIn: 77373, rarity: 77373, odds: "77,373", color: [106, 87, 150] },
+  { id: "skeleton", name: "skeleton", oneIn: 79461, rarity: 79461, odds: "79,461", color: [77, 44, 198] },
+  { id: "spore", name: "spore", oneIn: 81605, rarity: 81605, odds: "81,605", color: [209, 123, 136] },
+  { id: "stalactite", name: "stalactite", oneIn: 83806, rarity: 83806, odds: "83,806", color: [56, 99, 82] },
+  { id: "stratum", name: "stratum", oneIn: 86068, rarity: 86068, odds: "86,068", color: [58, 52, 109] },
+  { id: "synapse", name: "synapse", oneIn: 88390, rarity: 88390, odds: "88,390", color: [203, 74, 207] },
+  { id: "tectonic", name: "tectonic", oneIn: 90775, rarity: 90775, odds: "90,775", color: [225, 104, 88] },
+  { id: "tendon", name: "tendon", oneIn: 93224, rarity: 93224, odds: "93,224", color: [208, 69, 98] },
+  { id: "tornado", name: "tornado", oneIn: 95740, rarity: 95740, odds: "95,740", color: [127, 50, 197] },
+  { id: "transistor", name: "transistor", oneIn: 98323, rarity: 98323, odds: "98,323", color: [193, 90, 194] },
+  { id: "trench", name: "trench", oneIn: 100976, rarity: 100976, odds: "100,976", color: [46, 189, 72] },
+  { id: "turbine", name: "turbine", oneIn: 103701, rarity: 103701, odds: "103,701", color: [67, 180, 189] },
+  { id: "ultrasound", name: "ultrasound", oneIn: 106499, rarity: 106499, odds: "106,499", color: [217, 51, 99] },
+  { id: "wavelength", name: "wavelength", oneIn: 109372, rarity: 109372, odds: "109,372", color: [189, 109, 153] },
+  { id: "wetland", name: "wetland", oneIn: 112323, rarity: 112323, odds: "112,323", color: [57, 107, 131] },
+  { id: "xray", name: "xray", oneIn: 115354, rarity: 115354, odds: "115,354", color: [140, 41, 107] },
+  { id: "zeolite", name: "zeolite", oneIn: 118467, rarity: 118467, odds: "118,467", color: [132, 202, 89] },
+  { id: "zircon", name: "zircon", oneIn: 121663, rarity: 121663, odds: "121,663", color: [221, 200, 105] },
+  { id: "abacus", name: "abacus", oneIn: 124946, rarity: 124946, odds: "124,946", color: [57, 211, 144] },
+  { id: "accumulator", name: "accumulator", oneIn: 128317, rarity: 128317, odds: "128,317", color: [42, 40, 229] },
+  { id: "acid", name: "acid", oneIn: 131780, rarity: 131780, odds: "131,780", color: [59, 77, 94] },
+  { id: "aerogel", name: "aerogel", oneIn: 135335, rarity: 135335, odds: "135,335", color: [41, 191, 223] },
+  { id: "algae", name: "algae", oneIn: 138987, rarity: 138987, odds: "138,987", color: [68, 108, 64] },
+  { id: "alkali", name: "alkali", oneIn: 142737, rarity: 142737, odds: "142,737", color: [88, 58, 75] },
+  { id: "alluvium", name: "alluvium", oneIn: 146589, rarity: 146589, odds: "146,589", color: [151, 76, 98] },
+  { id: "amino", name: "amino", oneIn: 150544, rarity: 150544, odds: "150,544", color: [156, 69, 64] },
+  { id: "amplifier", name: "amplifier", oneIn: 154606, rarity: 154606, odds: "154,606", color: [97, 95, 99] },
+  { id: "anemometer", name: "anemometer", oneIn: 158777, rarity: 158777, odds: "158,777", color: [55, 58, 66] },
+  { id: "antenna", name: "antenna", oneIn: 163062, rarity: 163062, odds: "163,062", color: [173, 67, 62] },
+  { id: "anticline", name: "anticline", oneIn: 167461, rarity: 167461, odds: "167,461", color: [191, 101, 103] },
+  { id: "antigen", name: "antigen", oneIn: 171980, rarity: 171980, odds: "171,980", color: [78, 86, 64] },
+  { id: "anvil", name: "anvil", oneIn: 176620, rarity: 176620, odds: "176,620", color: [162, 198, 65] },
+  { id: "aperture", name: "aperture", oneIn: 181386, rarity: 181386, odds: "181,386", color: [144, 53, 125] },
+  { id: "arch", name: "arch", oneIn: 186280, rarity: 186280, odds: "186,280", color: [72, 74, 95] },
+  { id: "armature", name: "armature", oneIn: 191306, rarity: 191306, odds: "191,306", color: [137, 83, 41] },
+  { id: "artery", name: "artery", oneIn: 196468, rarity: 196468, odds: "196,468", color: [95, 207, 188] },
+  { id: "atoll", name: "atoll", oneIn: 201769, rarity: 201769, odds: "201,769", color: [132, 53, 68] },
+  { id: "autoclave", name: "autoclave", oneIn: 207214, rarity: 207214, odds: "207,214", color: [172, 200, 51] },
+  { id: "avalanche", name: "avalanche", oneIn: 212805, rarity: 212805, odds: "212,805", color: [203, 143, 126] },
+  { id: "barometer", name: "barometer", oneIn: 218547, rarity: 218547, odds: "218,547", color: [169, 139, 72] },
+  { id: "bedrock", name: "bedrock", oneIn: 224444, rarity: 224444, odds: "224,444", color: [130, 108, 222] },
+  { id: "benthic", name: "benthic", oneIn: 230500, rarity: 230500, odds: "230,500", color: [69, 93, 148] },
+  { id: "binomial", name: "binomial", oneIn: 236719, rarity: 236719, odds: "236,719", color: [115, 55, 172] },
+  { id: "borehole", name: "borehole", oneIn: 243106, rarity: 243106, odds: "243,106", color: [120, 174, 104] },
+  { id: "boulder", name: "boulder", oneIn: 249666, rarity: 249666, odds: "249,666", color: [149, 42, 98] },
+  { id: "brachiopod", name: "brachiopod", oneIn: 256402, rarity: 256402, odds: "256,402", color: [163, 136, 152] },
+  { id: "brine", name: "brine", oneIn: 263321, rarity: 263321, odds: "263,321", color: [58, 217, 85] },
+  { id: "calcite", name: "calcite", oneIn: 270426, rarity: 270426, odds: "270,426", color: [189, 121, 78] },
+  { id: "calcium", name: "calcium", oneIn: 277723, rarity: 277723, odds: "277,723", color: [40, 121, 78] },
+  { id: "capillary", name: "capillary", oneIn: 285216, rarity: 285216, odds: "285,216", color: [105, 64, 128] },
+  { id: "carbohydrate", name: "carbohydrate", oneIn: 292912, rarity: 292912, odds: "292,912", color: [66, 198, 131] },
+  { id: "carcinogen", name: "carcinogen", oneIn: 300815, rarity: 300815, odds: "300,815", color: [65, 55, 110] },
+  { id: "cascade", name: "cascade", oneIn: 308932, rarity: 308932, odds: "308,932", color: [44, 67, 138] },
+  { id: "cathode", name: "cathode", oneIn: 317268, rarity: 317268, odds: "317,268", color: [98, 84, 159] },
+  { id: "cave", name: "cave", oneIn: 325828, rarity: 325828, odds: "325,828", color: [41, 95, 95] },
+  { id: "cellulose", name: "cellulose", oneIn: 334620, rarity: 334620, odds: "334,620", color: [50, 50, 65] },
+  { id: "cement", name: "cement", oneIn: 343649, rarity: 343649, odds: "343,649", color: [228, 76, 119] },
+  { id: "centrifuge", name: "centrifuge", oneIn: 352921, rarity: 352921, odds: "352,921", color: [86, 49, 149] },
+  { id: "ceramic", name: "ceramic", oneIn: 362444, rarity: 362444, odds: "362,444", color: [94, 165, 204] },
+  { id: "chert", name: "chert", oneIn: 372223, rarity: 372223, odds: "372,223", color: [62, 102, 98] },
+  { id: "chlorophyll", name: "chlorophyll", oneIn: 382267, rarity: 382267, odds: "382,267", color: [88, 172, 217] },
+  { id: "cinder cone", name: "cinder cone", oneIn: 392581, rarity: 392581, odds: "392,581", color: [98, 205, 168] },
+  { id: "cirrus", name: "cirrus", oneIn: 403174, rarity: 403174, odds: "403,174", color: [66, 98, 195] },
+  { id: "cleavage", name: "cleavage", oneIn: 414053, rarity: 414053, odds: "414,053", color: [66, 203, 229] },
+  { id: "cloud chamber", name: "cloud chamber", oneIn: 425225, rarity: 425225, odds: "425,225", color: [81, 162, 42] },
+  { id: "cobalt", name: "cobalt", oneIn: 436698, rarity: 436698, odds: "436,698", color: [125, 40, 104] },
+  { id: "cochlea", name: "cochlea", oneIn: 448481, rarity: 448481, odds: "448,481", color: [183, 158, 86] },
+  { id: "compressor", name: "compressor", oneIn: 460582, rarity: 460582, odds: "460,582", color: [181, 73, 72] },
+  { id: "condenser", name: "condenser", oneIn: 473010, rarity: 473010, odds: "473,010", color: [41, 88, 64] },
+  { id: "conifer", name: "conifer", oneIn: 485773, rarity: 485773, odds: "485,773", color: [46, 97, 219] },
+  { id: "convection", name: "convection", oneIn: 498880, rarity: 498880, odds: "498,880", color: [192, 171, 174] },
+  { id: "core sample", name: "core sample", oneIn: 512341, rarity: 512341, odds: "512,341", color: [51, 78, 156] },
+  { id: "crevasse", name: "crevasse", oneIn: 526165, rarity: 526165, odds: "526,165", color: [68, 71, 51] },
+  { id: "crust", name: "crust", oneIn: 540363, rarity: 540363, odds: "540,363", color: [57, 104, 103] },
+  { id: "cytoplasm", name: "cytoplasm", oneIn: 554943, rarity: 554943, odds: "554,943", color: [100, 60, 221] },
+  { id: "debris", name: "debris", oneIn: 569916, rarity: 569916, odds: "569,916", color: [67, 97, 199] },
+  { id: "densitometer", name: "densitometer", oneIn: 585294, rarity: 585294, odds: "585,294", color: [61, 133, 123] },
+  { id: "deposition", name: "deposition", oneIn: 601087, rarity: 601087, odds: "601,087", color: [104, 158, 157] },
+  { id: "detector", name: "detector", oneIn: 617305, rarity: 617305, odds: "617,305", color: [194, 161, 139] },
+  { id: "diatom", name: "diatom", oneIn: 633962, rarity: 633962, odds: "633,962", color: [40, 64, 81] },
+  { id: "dike", name: "dike", oneIn: 651067, rarity: 651067, odds: "651,067", color: [229, 202, 96] },
+  { id: "diode", name: "diode", oneIn: 668635, rarity: 668635, odds: "668,635", color: [205, 51, 117] },
+  { id: "dipole", name: "dipole", oneIn: 686676, rarity: 686676, odds: "686,676", color: [229, 100, 89] },
+  { id: "discharge", name: "discharge", oneIn: 705204, rarity: 705204, odds: "705,204", color: [146, 181, 173] },
+  { id: "dislocation", name: "dislocation", oneIn: 724232, rarity: 724232, odds: "724,232", color: [161, 206, 46] },
+  { id: "distillate", name: "distillate", oneIn: 743774, rarity: 743774, odds: "743,774", color: [87, 64, 88] },
+  { id: "doldrums", name: "doldrums", oneIn: 763842, rarity: 763842, odds: "763,842", color: [114, 225, 158] },
+  { id: "dolomite", name: "dolomite", oneIn: 784453, rarity: 784453, odds: "784,453", color: [229, 64, 98] },
+  { id: "drainage", name: "drainage", oneIn: 805619, rarity: 805619, odds: "805,619", color: [227, 203, 60] },
+  { id: "drift", name: "drift", oneIn: 827356, rarity: 827356, odds: "827,356", color: [67, 75, 121] },
+  { id: "drought", name: "drought", oneIn: 849680, rarity: 849680, odds: "849,680", color: [133, 135, 48] },
+  { id: "drumlin", name: "drumlin", oneIn: 872607, rarity: 872607, odds: "872,607", color: [227, 204, 86] },
+  { id: "dune", name: "dune", oneIn: 896152, rarity: 896152, odds: "896,152", color: [84, 64, 96] },
+  { id: "dynamo", name: "dynamo", oneIn: 920332, rarity: 920332, odds: "920,332", color: [208, 152, 55] },
+  { id: "eddy", name: "eddy", oneIn: 945165, rarity: 945165, odds: "945,165", color: [46, 65, 97] },
+  { id: "effluent", name: "effluent", oneIn: 970667, rarity: 970667, odds: "970,667", color: [67, 196, 167] },
+  { id: "electrolysis", name: "electrolysis", oneIn: 996858, rarity: 996858, odds: "996,858", color: [106, 53, 170] },
+  { id: "embryo", name: "embryo", oneIn: 1023756, rarity: 1023756, odds: "1,023,756", color: [182, 80, 173] },
+  { id: "endemic", name: "endemic", oneIn: 1051379, rarity: 1051379, odds: "1,051,379", color: [189, 103, 196] },
+  { id: "epicenter", name: "epicenter", oneIn: 1079748, rarity: 1079748, odds: "1,079,748", color: [41, 120, 67] },
+  { id: "esker", name: "esker", oneIn: 1108882, rarity: 1108882, odds: "1,108,882", color: [66, 183, 140] },
+  { id: "eutrophication", name: "eutrophication", oneIn: 1138802, rarity: 1138802, odds: "1,138,802", color: [86, 112, 50] },
+  { id: "evaporation", name: "evaporation", oneIn: 1169530, rarity: 1169530, odds: "1,169,530", color: [112, 165, 89] },
+  { id: "exoskeleton", name: "exoskeleton", oneIn: 1201086, rarity: 1201086, odds: "1,201,086", color: [217, 115, 67] },
+  { id: "fault", name: "fault", oneIn: 1233494, rarity: 1233494, odds: "1,233,494", color: [100, 94, 148] },
+  { id: "feldspar", name: "feldspar", oneIn: 1266777, rarity: 1266777, odds: "1,266,777", color: [57, 161, 92] },
+  { id: "fermentation", name: "fermentation", oneIn: 1300957, rarity: 1300957, odds: "1,300,957", color: [116, 208, 149] },
+  { id: "filament", name: "filament", oneIn: 1336060, rarity: 1336060, odds: "1,336,060", color: [88, 211, 77] },
+  { id: "firn", name: "firn", oneIn: 1372110, rarity: 1372110, odds: "1,372,110", color: [151, 228, 97] },
+  { id: "floodplain", name: "floodplain", oneIn: 1409133, rarity: 1409133, odds: "1,409,133", color: [208, 199, 84] },
+  { id: "flora", name: "flora", oneIn: 1447155, rarity: 1447155, odds: "1,447,155", color: [188, 77, 154] },
+  { id: "fluorescence", name: "fluorescence", oneIn: 1486202, rarity: 1486202, odds: "1,486,202", color: [166, 43, 137] },
+  { id: "fog", name: "fog", oneIn: 1526303, rarity: 1526303, odds: "1,526,303", color: [196, 42, 41] },
+  { id: "foraminifera", name: "foraminifera", oneIn: 1567486, rarity: 1567486, odds: "1,567,486", color: [123, 100, 86] },
+  { id: "fracture", name: "fracture", oneIn: 1609781, rarity: 1609781, odds: "1,609,781", color: [100, 131, 87] },
+  { id: "frequency", name: "frequency", oneIn: 1653217, rarity: 1653217, odds: "1,653,217", color: [90, 88, 221] },
+  { id: "frost line", name: "frost line", oneIn: 1697824, rarity: 1697824, odds: "1,697,824", color: [62, 101, 211] },
+  { id: "fulcrum", name: "fulcrum", oneIn: 1743635, rarity: 1743635, odds: "1,743,635", color: [72, 130, 162] },
+  { id: "fusion", name: "fusion", oneIn: 1790683, rarity: 1790683, odds: "1,790,683", color: [60, 104, 156] },
+  { id: "galvanometer", name: "galvanometer", oneIn: 1838999, rarity: 1838999, odds: "1,838,999", color: [77, 40, 86] },
+  { id: "generator", name: "generator", oneIn: 1888620, rarity: 1888620, odds: "1,888,620", color: [47, 213, 151] },
+  { id: "gene", name: "gene", oneIn: 1939579, rarity: 1939579, odds: "1,939,579", color: [103, 95, 98] },
+  { id: "geode crystal", name: "geode crystal", oneIn: 1991914, rarity: 1991914, odds: "1,991,914", color: [46, 129, 143] },
+  { id: "geyser vent", name: "geyser vent", oneIn: 2045660, rarity: 2045660, odds: "2,045,660", color: [212, 52, 47] },
+  { id: "ginkgo", name: "ginkgo", oneIn: 2100857, rarity: 2100857, odds: "2,100,857", color: [103, 180, 87] },
+  { id: "gneiss", name: "gneiss", oneIn: 2157543, rarity: 2157543, odds: "2,157,543", color: [145, 56, 107] },
+  { id: "graphite", name: "graphite", oneIn: 2215758, rarity: 2215758, odds: "2,215,758", color: [124, 207, 125] },
+  { id: "groundwater", name: "groundwater", oneIn: 2275544, rarity: 2275544, odds: "2,275,544", color: [186, 137, 159] },
+  { id: "gypsum", name: "gypsum", oneIn: 2336944, rarity: 2336944, odds: "2,336,944", color: [79, 120, 56] },
+  { id: "habitat", name: "habitat", oneIn: 2400001, rarity: 2400001, odds: "2,400,001", color: [103, 42, 62] },
+  { id: "buff", name: "buff", oneIn: 1000, rarity: 1000, odds: "1,000", color: [139, 228, 95] },
+  { id: "super buff", name: "super buff", oneIn: 10000, rarity: 10000, odds: "10,000", color: [58, 64, 180] },
+  { id: "ordinary", name: "ordinary", oneIn: 12, rarity: 12, odds: "12", color: [211, 197, 209] },
+  { id: "plain", name: "plain", oneIn: 14, rarity: 14, odds: "14", color: [135, 127, 222] },
+  { id: "basic", name: "basic", oneIn: 16, rarity: 16, odds: "16", color: [221, 210, 149] },
+  { id: "simple", name: "simple", oneIn: 19, rarity: 19, odds: "19", color: [223, 64, 150] },
+  { id: "standard", name: "standard", oneIn: 23, rarity: 23, odds: "23", color: [104, 215, 137] },
+  { id: "typical", name: "typical", oneIn: 26, rarity: 26, odds: "26", color: [163, 166, 77] },
+  { id: "average", name: "average", oneIn: 31, rarity: 31, odds: "31", color: [120, 66, 222] },
+  { id: "regular", name: "regular", oneIn: 34, rarity: 34, odds: "34", color: [87, 167, 168] },
+  { id: "modest", name: "modest", oneIn: 39, rarity: 39, odds: "39", color: [181, 161, 90] },
+  { id: "humble", name: "humble", oneIn: 100, rarity: 100, odds: "100", color: [142, 205, 141] },
+  { id: "mundane", name: "mundane", oneIn: 106, rarity: 106, odds: "106", color: [129, 181, 218] },
+  { id: "generic", name: "generic", oneIn: 111, rarity: 111, odds: "111", color: [154, 143, 220] },
+  { id: "stock", name: "stock", oneIn: 112, rarity: 112, odds: "112", color: [117, 179, 92] },
+  { id: "usual", name: "usual", oneIn: 115, rarity: 115, odds: "115", color: [73, 72, 182] },
+  { id: "familiar", name: "familiar", oneIn: 123, rarity: 123, odds: "123", color: [190, 194, 136] },
+  { id: "frequent", name: "frequent", oneIn: 124, rarity: 124, odds: "124", color: [131, 119, 174] },
+  { id: "abundant", name: "abundant", oneIn: 127, rarity: 127, odds: "127", color: [160, 73, 105] },
+  { id: "plentiful", name: "plentiful", oneIn: 130, rarity: 130, odds: "130", color: [184, 124, 213] },
+  { id: "surplus", name: "surplus", oneIn: 148, rarity: 148, odds: "148", color: [197, 191, 84] },
+  { id: "spare", name: "spare", oneIn: 170, rarity: 170, odds: "170", color: [64, 91, 143] },
+  { id: "common", name: "common", oneIn: 196, rarity: 196, odds: "196", color: [148, 116, 139] },
+  { id: "fine", name: "fine", oneIn: 225, rarity: 225, odds: "225", color: [189, 214, 176] },
+  { id: "decent", name: "decent", oneIn: 259, rarity: 259, odds: "259", color: [160, 115, 92] },
+  { id: "solid", name: "solid", oneIn: 297, rarity: 297, odds: "297", color: [84, 74, 192] },
+  { id: "fair", name: "fair", oneIn: 342, rarity: 342, odds: "342", color: [131, 88, 131] },
+  { id: "sturdy", name: "sturdy", oneIn: 394, rarity: 394, odds: "394", color: [190, 127, 94] },
+  { id: "polished", name: "polished", oneIn: 452, rarity: 452, odds: "452", color: [221, 221, 89] },
+  { id: "refined", name: "refined", oneIn: 519, rarity: 519, odds: "519", color: [52, 160, 213] },
+  { id: "quality", name: "quality", oneIn: 597, rarity: 597, odds: "597", color: [54, 96, 85] },
+  { id: "choice", name: "choice", oneIn: 687, rarity: 687, odds: "687", color: [86, 186, 163] },
+  { id: "select", name: "select", oneIn: 790, rarity: 790, odds: "790", color: [173, 214, 194] },
+  { id: "notable", name: "notable", oneIn: 908, rarity: 908, odds: "908", color: [78, 191, 207] },
+  { id: "marked", name: "marked", oneIn: 1044, rarity: 1044, odds: "1,044", color: [97, 183, 216] },
+  { id: "distinct", name: "distinct", oneIn: 1201, rarity: 1201, odds: "1,201", color: [221, 220, 112] },
+  { id: "standout", name: "standout", oneIn: 1380, rarity: 1380, odds: "1,380", color: [181, 86, 56] },
+  { id: "scarce", name: "scarce", oneIn: 1586, rarity: 1586, odds: "1,586", color: [216, 172, 97] },
+  { id: "unusual", name: "unusual", oneIn: 1824, rarity: 1824, odds: "1,824", color: [184, 177, 65] },
+  { id: "peculiar", name: "peculiar", oneIn: 2097, rarity: 2097, odds: "2,097", color: [154, 197, 95] },
+  { id: "curious", name: "curious", oneIn: 2411, rarity: 2411, odds: "2,411", color: [109, 49, 146] },
+  { id: "striking", name: "striking", oneIn: 2772, rarity: 2772, odds: "2,772", color: [216, 186, 191] },
+  { id: "vivid", name: "vivid", oneIn: 3187, rarity: 3187, odds: "3,187", color: [143, 207, 206] },
+  { id: "brilliant", name: "brilliant", oneIn: 3665, rarity: 3665, odds: "3,665", color: [88, 92, 162] },
+  { id: "superb", name: "superb", oneIn: 4213, rarity: 4213, odds: "4,213", color: [50, 97, 108] },
+  { id: "exquisite", name: "exquisite", oneIn: 4844, rarity: 4844, odds: "4,844", color: [130, 165, 91] },
+  { id: "magnificent", name: "magnificent", oneIn: 5570, rarity: 5570, odds: "5,570", color: [222, 151, 220] },
+  { id: "glorious", name: "glorious", oneIn: 6404, rarity: 6404, odds: "6,404", color: [211, 223, 217] },
+  { id: "fabled", name: "fabled", oneIn: 7363, rarity: 7363, odds: "7,363", color: [55, 105, 222] },
+  { id: "heroic", name: "heroic", oneIn: 8466, rarity: 8466, odds: "8,466", color: [217, 187, 216] },
+  { id: "champion", name: "champion", oneIn: 9734, rarity: 9734, odds: "9,734", color: [118, 60, 201] },
+  { id: "elite", name: "elite", oneIn: 11191, rarity: 11191, odds: "11,191", color: [132, 48, 88] },
+  { id: "master", name: "master", oneIn: 12867, rarity: 12867, odds: "12,867", color: [179, 159, 157] },
+  { id: "grand", name: "grand", oneIn: 14794, rarity: 14794, odds: "14,794", color: [109, 158, 165] },
+  { id: "unique", name: "unique", oneIn: 17010, rarity: 17010, odds: "17,010", color: [166, 203, 190] },
+  { id: "exotic", name: "exotic", oneIn: 19557, rarity: 19557, odds: "19,557", color: [71, 109, 90] },
+  { id: "ancient", name: "ancient", oneIn: 22486, rarity: 22486, odds: "22,486", color: [191, 128, 167] },
+  { id: "arcane", name: "arcane", oneIn: 25853, rarity: 25853, odds: "25,853", color: [127, 116, 139] },
+  { id: "mystic", name: "mystic", oneIn: 29725, rarity: 29725, odds: "29,725", color: [84, 85, 193] },
+  { id: "enchanted", name: "enchanted", oneIn: 34176, rarity: 34176, odds: "34,176", color: [67, 106, 142] },
+  { id: "sacred", name: "sacred", oneIn: 39295, rarity: 39295, odds: "39,295", color: [197, 223, 150] },
+  { id: "forbidden", name: "forbidden", oneIn: 45179, rarity: 45179, odds: "45,179", color: [98, 121, 163] },
+  { id: "cursed", name: "cursed", oneIn: 51945, rarity: 51945, odds: "51,945", color: [67, 87, 215] },
+  { id: "blessed", name: "blessed", oneIn: 59724, rarity: 59724, odds: "59,724", color: [153, 123, 55] },
+  { id: "radiant", name: "radiant", oneIn: 68668, rarity: 68668, odds: "68,668", color: [196, 121, 138] },
+  { id: "shadow", name: "shadow", oneIn: 78952, rarity: 78952, odds: "78,952", color: [177, 165, 179] },
+  { id: "ethereal", name: "ethereal", oneIn: 90776, rarity: 90776, odds: "90,776", color: [103, 143, 159] },
+  { id: "astral", name: "astral", oneIn: 104370, rarity: 104370, odds: "104,370", color: [86, 136, 128] },
+  { id: "celestial", name: "celestial", oneIn: 120001, rarity: 120001, odds: "120,001", color: [145, 77, 136] },
+  { id: "stellar", name: "stellar", oneIn: 137971, rarity: 137971, odds: "137,971", color: [138, 189, 205] },
+  { id: "lunar", name: "lunar", oneIn: 158633, rarity: 158633, odds: "158,633", color: [223, 136, 186] },
+  { id: "galactic", name: "galactic", oneIn: 182389, rarity: 182389, odds: "182,389", color: [89, 142, 131] },
+  { id: "cosmic", name: "cosmic", oneIn: 209703, rarity: 209703, odds: "209,703", color: [199, 113, 137] },
+  { id: "quantum", name: "quantum", oneIn: 241108, rarity: 241108, odds: "241,108", color: [66, 95, 68] },
+  { id: "prismatic", name: "prismatic", oneIn: 277216, rarity: 277216, odds: "277,216", color: [187, 86, 83] },
+  { id: "holographic", name: "holographic", oneIn: 318731, rarity: 318731, odds: "318,731", color: [63, 116, 123] },
+  { id: "chromatic", name: "chromatic", oneIn: 366463, rarity: 366463, odds: "366,463", color: [129, 51, 137] },
+  { id: "iridescent", name: "iridescent", oneIn: 421343, rarity: 421343, odds: "421,343", color: [49, 219, 213] },
+  { id: "divine", name: "divine", oneIn: 484442, rarity: 484442, odds: "484,442", color: [214, 144, 209] },
+  { id: "hallowed", name: "hallowed", oneIn: 556991, rarity: 556991, odds: "556,991", color: [193, 146, 51] },
+  { id: "angelic", name: "angelic", oneIn: 640404, rarity: 640404, odds: "640,404", color: [62, 68, 116] },
+  { id: "demonic", name: "demonic", oneIn: 736309, rarity: 736309, odds: "736,309", color: [208, 212, 199] },
+  { id: "godly", name: "godly", oneIn: 846576, rarity: 846576, odds: "846,576", color: [110, 149, 71] },
+  { id: "deity", name: "deity", oneIn: 973357, rarity: 973357, odds: "973,357", color: [98, 210, 201] },
+  { id: "immortal", name: "immortal", oneIn: 1119124, rarity: 1119124, odds: "1,119,124", color: [100, 123, 68] },
+  { id: "ascended", name: "ascended", oneIn: 1286721, rarity: 1286721, odds: "1,286,721", color: [150, 142, 76] },
+  { id: "transcendent", name: "transcendent", oneIn: 1479416, rarity: 1479416, odds: "1,479,416", color: [208, 218, 100] },
+  { id: "supreme", name: "supreme", oneIn: 1700969, rarity: 1700969, odds: "1,700,969", color: [60, 136, 161] },
+  { id: "ultimate", name: "ultimate", oneIn: 1955701, rarity: 1955701, odds: "1,955,701", color: [118, 210, 59] },
+  { id: "omnipotent", name: "omnipotent", oneIn: 2248581, rarity: 2248581, odds: "2,248,581", color: [52, 149, 102] },
+  { id: "eternal", name: "eternal", oneIn: 2585322, rarity: 2585322, odds: "2,585,322", color: [66, 206, 100] },
+  { id: "infinite", name: "infinite", oneIn: 2972492, rarity: 2972492, odds: "2,972,492", color: [221, 209, 77] },
+  { id: "limited", name: "limited", oneIn: 3417643, rarity: 3417643, odds: "3,417,643", color: [213, 169, 198] },
+  { id: "exclusive", name: "exclusive", oneIn: 3929459, rarity: 3929459, odds: "3,929,459", color: [219, 65, 175] },
+  { id: "secret", name: "secret", oneIn: 4517923, rarity: 4517923, odds: "4,517,923", color: [81, 57, 60] },
+  { id: "classified", name: "classified", oneIn: 5194514, rarity: 5194514, odds: "5,194,514", color: [174, 89, 61] },
+  { id: "glitched", name: "glitched", oneIn: 5972428, rarity: 5972428, odds: "5,972,428", color: [121, 202, 204] },
+  { id: "corrupted", name: "corrupted", oneIn: 6866841, rarity: 6866841, odds: "6,866,841", color: [147, 169, 122] },
+  { id: "anomalous", name: "anomalous", oneIn: 7895199, rarity: 7895199, odds: "7,895,199", color: [196, 133, 188] },
+  { id: "impossible", name: "impossible", oneIn: 9077560, rarity: 9077560, odds: "9,077,560", color: [136, 196, 155] },
+  { id: "unreal", name: "unreal", oneIn: 10436988, rarity: 10436988, odds: "10,436,988", color: [202, 192, 98] },
+  { id: "mythical", name: "mythical", oneIn: 12000001, rarity: 12000001, odds: "12,000,001", color: [198, 101, 117] },
+  { id: "glossy", name: "glossy", oneIn: 20, rarity: 20, odds: "20", color: [128, 211, 215] },
+  { id: "rusty", name: "rusty", oneIn: 27, rarity: 27, odds: "27", color: [186, 175, 103] },
+  { id: "fluffy", name: "fluffy", oneIn: 35, rarity: 35, odds: "35", color: [169, 132, 55] },
+  { id: "crispy", name: "crispy", oneIn: 40, rarity: 40, odds: "40", color: [67, 70, 75] },
+  { id: "soggy", name: "soggy", oneIn: 128, rarity: 128, odds: "128", color: [164, 193, 168] },
+  { id: "bitter", name: "bitter", oneIn: 131, rarity: 131, odds: "131", color: [123, 161, 84] },
+  { id: "sweet", name: "sweet", oneIn: 135, rarity: 135, odds: "135", color: [207, 89, 116] },
+  { id: "sour", name: "sour", oneIn: 139, rarity: 139, odds: "139", color: [220, 131, 68] },
+  { id: "salty", name: "salty", oneIn: 141, rarity: 141, odds: "141", color: [168, 123, 198] },
+  { id: "spicy", name: "spicy", oneIn: 142, rarity: 142, odds: "142", color: [185, 104, 202] },
+  { id: "molten", name: "molten", oneIn: 171, rarity: 171, odds: "171", color: [114, 223, 183] },
+  { id: "shiny", name: "shiny", oneIn: 215, rarity: 215, odds: "215", color: [152, 118, 117] },
+  { id: "smooth", name: "smooth", oneIn: 268, rarity: 268, odds: "268", color: [63, 134, 68] },
+  { id: "rough", name: "rough", oneIn: 336, rarity: 336, odds: "336", color: [110, 156, 102] },
+  { id: "fuzzy", name: "fuzzy", oneIn: 421, rarity: 421, odds: "421", color: [139, 64, 211] },
+  { id: "silky", name: "silky", oneIn: 527, rarity: 527, odds: "527", color: [71, 63, 178] },
+  { id: "greasy", name: "greasy", oneIn: 660, rarity: 660, odds: "660", color: [186, 123, 216] },
+  { id: "sticky", name: "sticky", oneIn: 827, rarity: 827, odds: "827", color: [170, 184, 157] },
+  { id: "juicy", name: "juicy", oneIn: 1036, rarity: 1036, odds: "1,036", color: [123, 175, 215] },
+  { id: "burnt", name: "burnt", oneIn: 1298, rarity: 1298, odds: "1,298", color: [212, 99, 117] },
+  { id: "fresh", name: "fresh", oneIn: 1626, rarity: 1626, odds: "1,626", color: [63, 85, 200] },
+  { id: "broken", name: "broken", oneIn: 2036, rarity: 2036, odds: "2,036", color: [160, 120, 77] },
+  { id: "cracked", name: "cracked", oneIn: 2550, rarity: 2550, odds: "2,550", color: [104, 204, 149] },
+  { id: "glowing", name: "glowing", oneIn: 3194, rarity: 3194, odds: "3,194", color: [108, 149, 201] },
+  { id: "sparkling", name: "sparkling", oneIn: 4000, rarity: 4000, odds: "4,000", color: [126, 115, 67] },
+  { id: "bauxite", name: "bauxite", oneIn: 144, rarity: 144, odds: "144", color: [219, 223, 208] },
+  { id: "hematite", name: "hematite", oneIn: 146, rarity: 146, odds: "146", color: [172, 188, 173] },
+  { id: "magnetite", name: "magnetite", oneIn: 149, rarity: 149, odds: "149", color: [101, 176, 152] },
+  { id: "galena", name: "galena", oneIn: 186, rarity: 186, odds: "186", color: [215, 80, 209] },
+  { id: "chalcopyrite", name: "chalcopyrite", oneIn: 237, rarity: 237, odds: "237", color: [160, 95, 112] },
+  { id: "cassiterite", name: "cassiterite", oneIn: 302, rarity: 302, odds: "302", color: [71, 164, 205] },
+  { id: "ilmenite", name: "ilmenite", oneIn: 386, rarity: 386, odds: "386", color: [88, 56, 81] },
+  { id: "chromite", name: "chromite", oneIn: 490, rarity: 490, odds: "490", color: [84, 129, 220] },
+  { id: "wolframite", name: "wolframite", oneIn: 624, rarity: 624, odds: "624", color: [141, 155, 200] },
+  { id: "sphalerite", name: "sphalerite", oneIn: 795, rarity: 795, odds: "795", color: [220, 65, 207] },
+  { id: "bornite", name: "bornite", oneIn: 1013, rarity: 1013, odds: "1,013", color: [98, 102, 189] },
+  { id: "pentlandite", name: "pentlandite", oneIn: 1290, rarity: 1290, odds: "1,290", color: [123, 57, 65] },
+  { id: "laterite", name: "laterite", oneIn: 1643, rarity: 1643, odds: "1,643", color: [75, 151, 135] },
+  { id: "taconite", name: "taconite", oneIn: 2093, rarity: 2093, odds: "2,093", color: [134, 222, 83] },
+  { id: "siderite", name: "siderite", oneIn: 2666, rarity: 2666, odds: "2,666", color: [116, 183, 98] },
+  { id: "goethite", name: "goethite", oneIn: 3397, rarity: 3397, odds: "3,397", color: [218, 107, 99] },
+  { id: "limonite", name: "limonite", oneIn: 4327, rarity: 4327, odds: "4,327", color: [204, 112, 172] },
+  { id: "uraninite", name: "uraninite", oneIn: 5512, rarity: 5512, odds: "5,512", color: [110, 163, 92] },
+  { id: "cinnabar", name: "cinnabar", oneIn: 7021, rarity: 7021, odds: "7,021", color: [173, 53, 100] },
+  { id: "stibnite", name: "stibnite", oneIn: 8944, rarity: 8944, odds: "8,944", color: [175, 49, 208] },
+  { id: "molybdenite", name: "molybdenite", oneIn: 11393, rarity: 11393, odds: "11,393", color: [153, 163, 202] },
+  { id: "vanadinite", name: "vanadinite", oneIn: 14513, rarity: 14513, odds: "14,513", color: [220, 124, 82] },
+  { id: "carnotite", name: "carnotite", oneIn: 18488, rarity: 18488, odds: "18,488", color: [74, 209, 87] },
+  { id: "spodumene", name: "spodumene", oneIn: 23551, rarity: 23551, odds: "23,551", color: [223, 91, 169] },
+  { id: "lepidolite", name: "lepidolite", oneIn: 30001, rarity: 30001, odds: "30,001", color: [208, 168, 51] },
+  { id: "malachite", name: "malachite", oneIn: 500, rarity: 500, odds: "500", color: [69, 162, 111] },
+  { id: "azurite", name: "azurite", oneIn: 640, rarity: 640, odds: "640", color: [111, 68, 182] },
+  { id: "mica", name: "mica", oneIn: 817, rarity: 817, odds: "817", color: [131, 139, 169] },
+  { id: "biotite", name: "biotite", oneIn: 1045, rarity: 1045, odds: "1,045", color: [53, 166, 129] },
+  { id: "muscovite", name: "muscovite", oneIn: 1334, rarity: 1334, odds: "1,334", color: [152, 201, 201] },
+  { id: "talc", name: "talc", oneIn: 1704, rarity: 1704, odds: "1,704", color: [215, 144, 220] },
+  { id: "halite", name: "halite", oneIn: 2178, rarity: 2178, odds: "2,178", color: [118, 50, 109] },
+  { id: "aragonite", name: "aragonite", oneIn: 2783, rarity: 2783, odds: "2,783", color: [57, 145, 135] },
+  { id: "barite", name: "barite", oneIn: 3557, rarity: 3557, odds: "3,557", color: [150, 135, 138] },
+  { id: "celestine", name: "celestine", oneIn: 4546, rarity: 4546, odds: "4,546", color: [73, 118, 172] },
+  { id: "apatite", name: "apatite", oneIn: 5809, rarity: 5809, odds: "5,809", color: [83, 109, 133] },
+  { id: "olivine", name: "olivine", oneIn: 7423, rarity: 7423, odds: "7,423", color: [85, 171, 109] },
+  { id: "kyanite", name: "kyanite", oneIn: 9487, rarity: 9487, odds: "9,487", color: [78, 167, 60] },
+  { id: "staurolite", name: "staurolite", oneIn: 12124, rarity: 12124, odds: "12,124", color: [115, 84, 150] },
+  { id: "epidote", name: "epidote", oneIn: 15493, rarity: 15493, odds: "15,493", color: [89, 187, 218] },
+  { id: "prehnite", name: "prehnite", oneIn: 19800, rarity: 19800, odds: "19,800", color: [108, 53, 143] },
+  { id: "wulfenite", name: "wulfenite", oneIn: 25303, rarity: 25303, odds: "25,303", color: [204, 70, 198] },
+  { id: "crocoite", name: "crocoite", oneIn: 32336, rarity: 32336, odds: "32,336", color: [213, 83, 152] },
+  { id: "rhodochrosite", name: "rhodochrosite", oneIn: 41323, rarity: 41323, odds: "41,323", color: [62, 103, 143] },
+  { id: "rhodonite", name: "rhodonite", oneIn: 52809, rarity: 52809, odds: "52,809", color: [119, 187, 139] },
+  { id: "serpentine", name: "serpentine", oneIn: 67487, rarity: 67487, odds: "67,487", color: [66, 69, 210] },
+  { id: "chrysocolla", name: "chrysocolla", oneIn: 86245, rarity: 86245, odds: "86,245", color: [118, 179, 214] },
+  { id: "sodalite", name: "sodalite", oneIn: 110217, rarity: 110217, odds: "110,217", color: [60, 127, 95] },
+  { id: "labradorite", name: "labradorite", oneIn: 140851, rarity: 140851, odds: "140,851", color: [50, 129, 145] },
+  { id: "sunstone", name: "sunstone", oneIn: 180000, rarity: 180000, odds: "180,000", color: [126, 110, 146] },
+  { id: "aquamarine", name: "aquamarine", oneIn: 3001, rarity: 3001, odds: "3,001", color: [71, 133, 122] },
+  { id: "alexandrite", name: "alexandrite", oneIn: 4049, rarity: 4049, odds: "4,049", color: [60, 210, 177] },
+  { id: "tourmaline", name: "tourmaline", oneIn: 5464, rarity: 5464, odds: "5,464", color: [123, 129, 108] },
+  { id: "morganite", name: "morganite", oneIn: 7375, rarity: 7375, odds: "7,375", color: [195, 185, 124] },
+  { id: "kunzite", name: "kunzite", oneIn: 9953, rarity: 9953, odds: "9,953", color: [171, 104, 132] },
+  { id: "iolite", name: "iolite", oneIn: 13432, rarity: 13432, odds: "13,432", color: [109, 189, 210] },
+  { id: "chrysoberyl", name: "chrysoberyl", oneIn: 18128, rarity: 18128, odds: "18,128", color: [175, 87, 62] },
+  { id: "tsavorite", name: "tsavorite", oneIn: 24466, rarity: 24466, odds: "24,466", color: [106, 199, 54] },
+  { id: "demantoid", name: "demantoid", oneIn: 33019, rarity: 33019, odds: "33,019", color: [142, 207, 184] },
+  { id: "rhodolite", name: "rhodolite", oneIn: 44563, rarity: 44563, odds: "44,563", color: [77, 123, 145] },
+  { id: "hessonite", name: "hessonite", oneIn: 60142, rarity: 60142, odds: "60,142", color: [119, 130, 169] },
+  { id: "almandine", name: "almandine", oneIn: 81168, rarity: 81168, odds: "81,168", color: [94, 107, 149] },
+  { id: "pyrope", name: "pyrope", oneIn: 109545, rarity: 109545, odds: "109,545", color: [86, 184, 61] },
+  { id: "larimar", name: "larimar", oneIn: 147842, rarity: 147842, odds: "147,842", color: [221, 184, 69] },
+  { id: "charoite", name: "charoite", oneIn: 199527, rarity: 199527, odds: "199,527", color: [106, 160, 133] },
+  { id: "sugilite", name: "sugilite", oneIn: 269282, rarity: 269282, odds: "269,282", color: [209, 206, 177] },
+  { id: "moldavite", name: "moldavite", oneIn: 363424, rarity: 363424, odds: "363,424", color: [74, 177, 109] },
+  { id: "agate", name: "agate", oneIn: 490478, rarity: 490478, odds: "490,478", color: [187, 143, 75] },
+  { id: "jasper", name: "jasper", oneIn: 661950, rarity: 661950, odds: "661,950", color: [68, 161, 128] },
+  { id: "carnelian", name: "carnelian", oneIn: 893369, rarity: 893369, odds: "893,369", color: [76, 93, 59] },
+  { id: "chrysoprase", name: "chrysoprase", oneIn: 1205693, rarity: 1205693, odds: "1,205,693", color: [118, 66, 65] },
+  { id: "bloodstone", name: "bloodstone", oneIn: 1627206, rarity: 1627206, odds: "1,627,206", color: [220, 205, 137] },
+  { id: "aventurine", name: "aventurine", oneIn: 2196081, rarity: 2196081, odds: "2,196,081", color: [214, 183, 65] },
+  { id: "chalcedony", name: "chalcedony", oneIn: 2963836, rarity: 2963836, odds: "2,963,836", color: [63, 147, 205] },
+  { id: "rose quartz", name: "rose quartz", oneIn: 4000000, rarity: 4000000, odds: "4,000,000", color: [57, 56, 213] },
+];
+RARITIES.forEach((rarity) => {
+  if (rarity.rarity == null) rarity.rarity = 1 + (rarity.oneIn - 2) * 4;
+  rarity.odds = rarity.rarity.toLocaleString("en-US");
+});
+RARITIES.sort((a, b) => b.rarity - a.rarity);
+const DIAMOND = RARITIES.find((rarity) => rarity.id === "diamond");
+
+const BEATS = [150, 810, 1465, 2115, 2795, 3445, 4130, 4345, 4980, 5195, 5400, 5615];
+const WORDS = [
+  { text: "Test", color: "#f4f4f4", size: 20, angle: -14, x: 68, y: 34, drop: 16, ms: 110, big: false, bold: false },
+  { text: "Your", color: "#f4f4f4", size: 20, angle: 12, x: 222, y: 50, drop: 16, ms: 110, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 22, angle: -11, x: 74, y: 78, drop: 14, ms: 110, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 22, angle: 10, x: 214, y: 96, drop: 14, ms: 110, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 24, angle: -8, x: 118, y: 46, drop: 14, ms: 110, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 26, angle: 9, x: 186, y: 108, drop: 14, ms: 110, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 24, angle: -12, x: 58, y: 100, drop: 12, ms: 100, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 28, angle: 7, x: 230, y: 72, drop: 12, ms: 100, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 34, angle: -5, x: 150, y: 80, drop: 16, ms: 120, big: true, bold: true },
+  { text: "Luck", color: "#2de65f", size: 26, angle: 11, x: 96, y: 62, drop: 10, ms: 90, big: false, bold: false },
+  { text: "Luck", color: "#2de65f", size: 30, angle: -9, x: 206, y: 88, drop: 10, ms: 90, big: false, bold: false },
+  { text: "LUCK", color: "#2de65f", size: 46, angle: -2, x: 150, y: 74, drop: 64, ms: 200, big: true, bold: true, scale: 1.4 },
+];
+
+const INTRO_W = 300;
+const INTRO_H = 198;
+const STAGE_H = 160;
+const GAME_W = 640;
+const GAME_H = 420;
+const START_BOX = { x: INTRO_W / 2 - 46, y: STAGE_H - 36, w: 92, h: 26 };
+const ROLL_BOX = { x: GAME_W / 2 - 74, y: 196, w: 148, h: 34 };
+const DEX_BOX = { x: GAME_W / 2 - 74, y: 242, w: 148, h: 30 };
+const SHOP_BOX = { x: GAME_W / 2 - 74, y: 284, w: 148, h: 30 };
+const BOARD_BOX = { x: GAME_W / 2 - 74, y: 326, w: 148, h: 30 };
+const NAME_BOX = { x: 12, y: 44, w: 150, h: 24 };
+const RESET_BOX = { x: 12, y: GAME_H - 34, w: 64, h: 22 };
+const MUTE_BOX = { x: 12, y: GAME_H - 62, w: 64, h: 22 };
+const BUY_LUCK = { x: GAME_W / 2 - 220, y: 148, w: 140, h: 28 };
+const BUY_SPEED = { x: GAME_W / 2 + 80, y: 148, w: 140, h: 28 };
+const BUY_MEGA = { x: GAME_W / 2 - 220, y: 244, w: 140, h: 28 };
+const BUY_CLOVER = { x: GAME_W / 2 + 80, y: 244, w: 140, h: 28 };
+const BUY_AUTO = { x: GAME_W / 2 - 220, y: 324, w: 140, h: 28 };
+const BUY_ROLL2 = { x: GAME_W / 2 + 80, y: 324, w: 140, h: 28 };
+const BACK_BOX = { x: GAME_W / 2 - 52, y: 368, w: 104, h: 28 };
+const POTION_COST = 375;
+const SPEED_COST = 450;
+const MEGA_COST = 12000;
+const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000];
+const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7];
+const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover"];
+const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase"];
+const AUTO_COST = 3000;
+const ROLL2_COST = 50000;
+const POTION_MS = 5 * 60 * 1000;
+
+const saveKey = "test-your-luck-bestiary";
+let rolls = 0;
+let found = {};
+let money = 0;
+let potionUntil = 0;
+let speedUntil = 0;
+let megaLeft = 0;
+let cloverTier = 0;
+let buffCount = 0;
+let superBuffCount = 0;
+let autoclickerOwned = false;
+let autoclickerOn = false;
+let rollPad = 0.06;
+let rollOver = 0.26;
+let rollBack = 0.42;
+let rollReady = 0;
+let stripCanvas = null;
+let nextMulti = 1;
+let rollBoost = 1;
+let pairResult = null;
+let freshIds = new Set();
+let nextRolls = 1;
+let roll2x = false;
+let pendingFan = null;
+const NEXT_MULTI = { lucky: 2, "super lucky": 3, "ultra lucky": 5, "mega lucky": 10, "hyper lucky": 25, "insane lucky": 100, "godly lucky": 250, "max lucky": 1000, unlucky: 0.5, "super unlucky": 0.2 };
+const ROLL_NEXT = { "double roll": 2, "triple roll": 3, "quad roll": 4 };
+const STRIP_TILE = 188;
+let payoutShown = 0;
+let payoutUntil = 0;
+let shopOpen = false;
+let boardOpen = false;
+let boardScroll = 0;
+let boardRows = [];
+let boardNote = "";
+let username = "";
+let playerId = "";
+let bestId = "";
+let bestRarity = 0;
+let resetTaps = 0;
+
+let mode = "intro";
+let introStart = 0;
+let introBegun = false;
+let landed = WORDS.map(() => false);
+let flash = 0;
+let startAlpha = 0;
+let introDone = true;
+let musicStarted = false;
+let musicMuted = false;
+let heldStart = false;
+let heldName = null;
+let bestiaryOpen = false;
+let bestiaryScroll = 0;
+let spinning = false;
+let rollItems = [];
+let rollStrips = null;
+let showItems = null;
+let rollTimes = [];
+let rollStarted = 0;
+let rollIndex = -1;
+let showItem = null;
+let showZoom = 1;
+let showAlpha = 255;
+let landZoom = 1;
+let landZoomTarget = 1;
+let peaceReveal = 1;
+let peaceBurst = false;
+let lastResult = null;
+let particles = [];
+let loudness = 0;
+let starImages = [];
+let pointer = { x: 0, y: 0, down: false };
+
+const combo = new Audio("../audio/combo.mp3");
+const tick = new Audio("../audio/tick.wav");
+tick.volume = 0.65;
+const songs = ["../audio/song1.mp3", "../audio/song2.mp3", "../audio/song3.mp3"].map((src) => new Audio(src));
+let songIndex = -1;
+let currentAudio = null;
+let audioCtx = null;
+let analyser = null;
+let freq = null;
+
+function css(color, alpha = 1) {
+  return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+}
+
+function sealText(payload) {
+  let mix = 2166136261;
+  const text = payload + "test-your-luck-seal-v1";
+  for (let index = 0; index < text.length; index += 1) {
+    mix ^= text.charCodeAt(index);
+    mix = Math.imul(mix, 16777619);
+  }
+  return (mix >>> 0).toString(16).padStart(8, "0");
+}
+
+function progressBody() {
+  return JSON.stringify({
+    autoclickerOn,
+    autoclickerOwned,
+    bestId,
+    bestRarity,
+    buffCount,
+    clover67: true,
+    cloverTier,
+    found,
+    megaLeft,
+    money,
+    nextRolls,
+    playerId,
+    potionUntil,
+    roll2x,
+    rolls,
+    speedUntil,
+    superBuffCount,
+    username,
+  });
+}
+
+function applyProgress(saved) {
+  rolls = Math.max(0, saved.rolls || 0);
+  found = saved.found && typeof saved.found === "object" ? saved.found : {};
+  money = Math.max(0, saved.money || 0);
+  potionUntil = saved.potionUntil || 0;
+  speedUntil = saved.speedUntil || 0;
+  megaLeft = Math.max(0, saved.megaLeft || 0);
+  cloverTier = Math.max(0, saved.cloverTier || 0);
+  if (saved.clover67 == null && cloverTier >= 4) cloverTier += 1;
+  cloverTier = Math.min(CLOVER_NAME.length, cloverTier);
+  autoclickerOwned = !!saved.autoclickerOwned;
+  autoclickerOn = !!saved.autoclickerOn && autoclickerOwned;
+  username = cleanName(saved.username || "");
+  playerId = String(saved.playerId || "");
+  bestId = String(saved.bestId || "");
+  bestRarity = Math.max(0, saved.bestRarity || 0);
+  buffCount = Math.max(0, saved.buffCount || 0);
+  superBuffCount = Math.max(0, saved.superBuffCount || 0);
+  nextRolls = Math.max(1, saved.nextRolls || 1);
+  roll2x = !!saved.roll2x;
+  syncBestFromFound();
+}
+
+function store() {
+  const body = progressBody();
+  localStorage.setItem(saveKey, JSON.stringify({ body, seal: sealText(body) }));
+  localStorage.setItem(saveKey + "-lock", "1");
+}
+
+function load() {
+  const raw = localStorage.getItem(saveKey);
+  if (!raw) return;
+  let wrapped;
+  try {
+    wrapped = JSON.parse(raw);
+  } catch (error) {
+    return;
+  }
+  if (!wrapped || typeof wrapped !== "object") return;
+  if (typeof wrapped.body === "string") {
+    if (wrapped.seal !== sealText(wrapped.body)) return;
+    try {
+      const saved = JSON.parse(wrapped.body);
+      if (saved && typeof saved === "object") {
+        applyProgress(saved);
+        if (saved.clover67 == null) store();
+      }
+    } catch (error) {
+      return;
+    }
+    localStorage.setItem(saveKey + "-lock", "1");
+    return;
+  }
+  if (localStorage.getItem(saveKey + "-lock")) return;
+  applyProgress(wrapped);
+  store();
+}
+
+load();
+
+function cleanName(raw) {
+  return String(raw || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 16);
+}
+
+function knownItem(id) {
+  return RARITIES.find((row) => row.id === id) || null;
+}
+
+function syncBestFromFound() {
+  Object.entries(found).forEach(([id, slot]) => {
+    if (!slot || slot.count <= 0) return;
+    const item = knownItem(id);
+    if (item && item.rarity > bestRarity) {
+      bestRarity = item.rarity;
+      bestId = item.id;
+    }
+  });
+}
+
+function ensurePlayer() {
+  if (playerId) return;
+  const made = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}${Math.random().toString(16).slice(2)}`;
+  playerId = made.replace(/-/g, "");
+}
+
+const BOARD_ROOT = "https://crudcrud.com/api/044d8f62f6434394856c5a1b8d82a897/players";
+
+function boardFetch(url, options) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  return fetch(url, { ...(options || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
+async function pushBest() {
+  if (!playerId && !username && !bestId) return;
+  const created = !playerId;
+  ensurePlayer();
+  if (created) store();
+  const body = { player: playerId, name: username, item: bestId };
+  try {
+    const listed = await (await boardFetch(BOARD_ROOT)).json();
+    const mine = (Array.isArray(listed) ? listed : []).find((row) => row.player === playerId);
+    if (mine && mine._id) {
+      await boardFetch(`${BOARD_ROOT}/${mine._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } else {
+      await boardFetch(BOARD_ROOT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+  } catch (error) {}
+}
+
+async function pullBoard() {
+  boardNote = "loading";
+  boardRows = [];
+  try {
+    const listed = await (await boardFetch(BOARD_ROOT)).json();
+    const rows = [];
+    for (const data of Array.isArray(listed) ? listed : []) {
+      const item = knownItem(data.item);
+      const name = cleanName(data.name);
+      if (!item || !name) continue;
+      rows.push({
+        name,
+        item: item.name,
+        rarity: item.rarity,
+        id: item.id,
+        color: item.color,
+        odds: item.odds,
+        chance: item.chance,
+        player: data.player,
+      });
+    }
+    rows.sort((a, b) => b.rarity - a.rarity);
+    boardRows = rows;
+    boardNote = rows.length ? "" : "nobody yet";
+  } catch (error) {
+    boardNote = "offline";
+  }
+}
+
+function sameName(left, right) {
+  return cleanName(left).toLowerCase() === cleanName(right).toLowerCase();
+}
+
+async function nameTaken(wanted) {
+  ensurePlayer();
+  const listed = await (await boardFetch(BOARD_ROOT)).json();
+  for (const data of Array.isArray(listed) ? listed : []) {
+    if (data.player === playerId) continue;
+    if (sameName(data.name, wanted)) return true;
+  }
+  return false;
+}
+
+async function askName() {
+  const picked = prompt("username", username);
+  if (picked === null) return;
+  const cleaned = cleanName(picked);
+  if (!cleaned) return;
+  if (sameName(username, cleaned)) {
+    username = cleaned;
+    store();
+    pushBest();
+    return;
+  }
+  try {
+    if (await nameTaken(cleaned)) {
+      alert("that name is taken");
+      return;
+    }
+  } catch (error) {
+    alert("offline");
+    return;
+  }
+  username = cleaned;
+  store();
+  pushBest();
+}
+
+if (username && bestId) pushBest();
+
+function luckNow() {
+  return Date.now() < potionUntil ? 2 : 1;
+}
+
+function speedNow() {
+  return Date.now() < speedUntil ? 2 : 1;
+}
+
+const wheelWeights = RARITIES.map((rarity) => 1 / rarity.rarity);
+const wheelTotal = wheelWeights.reduce((sum, weight) => sum + weight, 0);
+RARITIES.forEach((rarity) => {
+  rarity.chance = `1 in ${Math.max(1, Math.round(wheelTotal * rarity.rarity)).toLocaleString("en-US")}`;
+});
+
+function spinWheel() {
+  let mark = Math.random() * wheelTotal;
+  for (let index = 0; index < RARITIES.length; index += 1) {
+    mark -= wheelWeights[index];
+    if (mark <= 0) return RARITIES[index];
+  }
+  return RARITIES[RARITIES.length - 1];
+}
+
+function luckSpins(boost) {
+  const clover = CLOVER_LUCK[Math.min(CLOVER_LUCK.length - 1, Math.max(0, cloverTier))];
+  const scaled = (boost + buffCount) * clover * (1 + 0.05 * superBuffCount);
+  if (scaled < 1) return scaled > 0 ? -Math.max(2, Math.round(1 / scaled)) : -5;
+  let spins = Math.floor(scaled);
+  if (Math.random() < scaled - spins) spins += 1;
+  return Math.max(1, spins);
+}
+
+function gamblerPace() {
+  if (rolls >= 10000) return 1.8;
+  if (rolls >= 4000) return 1.7;
+  if (rolls >= 2000) return 1.6;
+  if (rolls >= 1600) return 1.55;
+  if (rolls >= 800) return 1.5;
+  if (rolls >= 400) return 1.4;
+  if (rolls >= 200) return 1.3;
+  if (rolls >= 100) return 1.2;
+  return 1;
+}
+
+function gamblerName() {
+  if (rolls >= 10000) return "apex gambler +80%";
+  if (rolls >= 4000) return "turbo gambler +70%";
+  if (rolls >= 2000) return "hyper gambler +60%";
+  if (rolls >= 1600) return "max gambler +55%";
+  if (rolls >= 800) return "ultra gambler +50%";
+  if (rolls >= 400) return "rapid fire +40%";
+  if (rolls >= 200) return "spam clicker +30%";
+  if (rolls >= 100) return "speedy gambler +20%";
+  return "";
+}
+
+function pickRarity(boost = luckNow()) {
+  const spins = luckSpins(boost);
+  if (spins < 0) {
+    let worst = spinWheel();
+    for (let spin = 1; spin < -spins; spin += 1) {
+      const rolled = spinWheel();
+      if (rolled.rarity < worst.rarity) worst = rolled;
+    }
+    return worst;
+  }
+  let best = spinWheel();
+  for (let spin = 1; spin < spins; spin += 1) {
+    const rolled = spinWheel();
+    if (rolled.rarity > best.rarity) best = rolled;
+  }
+  return best;
+}
+
+function moneyText(amount) {
+  return `$${amount.toLocaleString("en-US")}`;
+}
+
+function potionClock(ms) {
+  const whole = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+function buyLuck() {
+  if (money < POTION_COST) return;
+  money -= POTION_COST;
+  potionUntil = Math.max(Date.now(), potionUntil) + POTION_MS;
+  store();
+}
+
+function buySpeed() {
+  if (money < SPEED_COST) return;
+  money -= SPEED_COST;
+  speedUntil = Math.max(Date.now(), speedUntil) + POTION_MS;
+  store();
+}
+
+function buyMega() {
+  if (money < MEGA_COST) return;
+  money -= MEGA_COST;
+  megaLeft += 1;
+  store();
+}
+
+function buyClover() {
+  if (cloverTier >= CLOVER_NAME.length) return;
+  const cost = CLOVER_COST[cloverTier];
+  if (money < cost) return;
+  money -= cost;
+  cloverTier += 1;
+  store();
+}
+
+function buyAutoclicker() {
+  if (!autoclickerOwned) {
+    if (money < AUTO_COST) return;
+    money -= AUTO_COST;
+    autoclickerOwned = true;
+    autoclickerOn = true;
+  } else {
+    autoclickerOn = !autoclickerOn;
+  }
+  store();
+}
+
+function buyRoll2() {
+  if (roll2x || money < ROLL2_COST) return;
+  money -= ROLL2_COST;
+  roll2x = true;
+  store();
+}
+
+function inBox(box, x, y) {
+  return x >= box.x && y >= box.y && x < box.x + box.w && y < box.y + box.h;
+}
+
+function pointerPos(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (viewW / rect.width),
+    y: (event.clientY - rect.top) * (viewH / rect.height),
+  };
+}
+
+function ensureAudio() {
+  if (audioCtx || location.protocol === "file:") return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new Ctx();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 256;
+  freq = new Uint8Array(analyser.frequencyBinCount);
+  analyser.connect(audioCtx.destination);
+  [combo, ...songs].forEach((audio) => {
+    const source = audioCtx.createMediaElementSource(audio);
+    source.connect(analyser);
+  });
+}
+
+function resumeAudio() {
+  ensureAudio();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function level() {
+  if (!analyser) return 0;
+  analyser.getByteFrequencyData(freq);
+  let sum = 0;
+  for (let index = 0; index < freq.length; index += 1) sum += freq[index];
+  return Math.min(1, (sum / freq.length) / 150);
+}
+
+function playTick() {
+  try { tick.currentTime = 0; } catch (error) { /* not loaded yet */ }
+  tick.play().catch(() => {});
+}
+
+function playCombo() {
+  resumeAudio();
+  try { combo.currentTime = 0; } catch (error) { /* not loaded yet */ }
+  combo.volume = musicMuted ? 0 : 1;
+  currentAudio = combo;
+  combo.play().catch(() => { /* browser blocked autoplay */ });
+}
+
+function musicLevel() {
+  if (musicMuted) return 0;
+  return mode === "game" ? 0.12 : 0.4;
+}
+
+function applyMusicVolume() {
+  const level = musicLevel();
+  songs.forEach((audio) => { audio.volume = level; });
+  combo.volume = musicMuted ? 0 : combo.volume;
+}
+
+function toggleMute() {
+  musicMuted = !musicMuted;
+  applyMusicVolume();
+}
+
+function playNextSong() {
+  const next = songIndex + 1 >= songs.length ? 0 : songIndex + 1;
+  const audio = songs[next];
+  resumeAudio();
+  try { audio.currentTime = 0; } catch (error) { /* not loaded yet */ }
+  audio.volume = musicLevel();
+  audio.onended = playNextSong;
+  currentAudio = audio;
+  audio.play().then(() => {
+    songIndex = next;
+    applyMusicVolume();
+  }).catch(() => {
+    musicStarted = false;
+  });
+}
+
+function startPlaylist() {
+  if (musicStarted) return;
+  musicStarted = true;
+  combo.pause();
+  playNextSong();
+}
+
+function duckMusic() {
+  applyMusicVolume();
+}
+
+function loadStars() {
+  const files = [
+    ["../stars/hand-drawn-star.png", 0.53],
+    ["../stars/egyptian.png", 1],
+    ["../stars/spiral.png", 1],
+  ];
+  files.forEach(([src, crop]) => {
+    const image = new Image();
+    image.onload = () => {
+      const height = Math.max(1, Math.floor(image.height * crop));
+      const board = document.createElement("canvas");
+      board.width = image.width;
+      board.height = height;
+      const pen = board.getContext("2d");
+      pen.drawImage(image, 0, 0);
+      pen.globalCompositeOperation = "source-in";
+      pen.fillStyle = "rgb(255, 210, 42)";
+      pen.fillRect(0, 0, board.width, board.height);
+      starImages.push(board);
+    };
+    image.src = src;
+  });
+}
+
+function burst(rarity) {
+  const color = rarity.color;
+  const dots = rarity.id === "epic" ? 34 : 18;
+  for (let index = 0; index < dots; index += 1) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3.2;
+    particles.push({
+      kind: "dot",
+      x: GAME_W / 2,
+      y: 130,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.3,
+      life: 0.65 + Math.random() * 0.45,
+      color: color.map((channel) => Math.max(0, Math.min(255, channel + (Math.random() * 64 - 24)))),
+      r: 2 + Math.random() * 3,
+    });
+  }
+  if (rarity.id === "epic") {
+    for (let index = 0; index < 10; index += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.8 + Math.random() * 2.4;
+      particles.push({
+        kind: "star",
+        x: GAME_W / 2,
+        y: 130,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.1,
+        life: 0.8 + Math.random() * 0.45,
+        color: Math.random() < 0.7 ? color : [236, 214, 255],
+        r: 7 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.24,
+      });
+    }
+  }
+  if (rarity.id === "legendary" && starImages.length) {
+    for (let index = 0; index < 18; index += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 3.8;
+      particles.push({
+        kind: "doodle",
+        x: GAME_W / 2,
+        y: 130,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.6,
+        life: 1 + Math.random() * 0.45,
+        which: Math.floor(Math.random() * starImages.length),
+        scrib: performance.now(),
+        frame: Math.floor(Math.random() * 6),
+        size: 34 + Math.random() * 34,
+        rot: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+}
+
+function beginIntro() {
+  if (introBegun) return;
+  introBegun = true;
+  introStart = performance.now();
+  playCombo();
+}
+
+function beginRoll(auto = false) {
+  if (spinning || bestiaryOpen || shopOpen || mode !== "game" || performance.now() < rollReady) return;
+  if (auto) {
+    if (money < 3) return;
+    money -= 3;
+  }
+  let boost = luckNow();
+  if (megaLeft > 0) {
+    megaLeft -= 1;
+    boost = 100;
+    store();
+  }
+  boost *= nextMulti;
+  rollBoost = boost;
+  nextMulti = 1;
+  pairResult = null;
+  const fanCount = Math.max(roll2x ? 2 : 1, nextRolls);
+  nextRolls = 1;
+  const fan = Array.from({ length: fanCount }, () => pickRarity(boost));
+  pendingFan = fan;
+  const result = fan[0];
+  const count = 40;
+  if (fanCount > 1) {
+    rollStrips = fan.map((finalItem) => {
+      const strip = Array.from({ length: count - 2 }, () => pickRarity(boost));
+      strip.push(finalItem);
+      return strip;
+    });
+    rollItems = rollStrips[0];
+  } else {
+    rollStrips = null;
+    rollItems = Array.from({ length: count - 2 }, () => pickRarity(boost));
+    rollItems.push(result);
+  }
+  showItems = null;
+  rollTimes = [];
+  const pace = speedNow() * 1.25 * gamblerPace();
+  rollPad = 0.06 / pace;
+  let moment = 0.14 / pace;
+  for (let index = 0; index < count; index += 1) {
+    const along = index / (count - 1);
+    moment += (0.022 + (0.5 - 0.022) * (along ** 2.8)) / pace;
+    rollTimes.push(moment);
+  }
+  rollStarted = performance.now();
+  rollIndex = -1;
+  showItem = null;
+  showZoom = 1;
+  showAlpha = 255;
+  landZoom = 1;
+  landZoomTarget = 1;
+  peaceReveal = 1;
+  particles = [];
+  spinning = true;
+}
+
+function takeResult(result) {
+  const pay = result.id === "payday" ? 5000 : result.rarity;
+  money += pay;
+  if (!found[result.id]) found[result.id] = { count: 0, first: rolls };
+  found[result.id].count += 1;
+  if (result.id === "buff") buffCount += 1;
+  else if (result.id === "super buff") superBuffCount += 1;
+  if (result.rarity > bestRarity) {
+    bestRarity = result.rarity;
+    bestId = result.id;
+  }
+  nextMulti *= NEXT_MULTI[result.id] || 1;
+  const queued = ROLL_NEXT[result.id];
+  if (queued) nextRolls = Math.max(nextRolls, queued);
+  return pay;
+}
+
+function finishRoll() {
+  spinning = false;
+  rollReady = performance.now() + 500;
+  const result = rollItems[rollItems.length - 1];
+  const fan = pendingFan && pendingFan.length ? pendingFan : [result];
+  lastResult = fan[0];
+  rolls += fan.length;
+  const paidBest = bestRarity;
+  pairResult = fan.length > 1 ? fan : null;
+  freshIds = new Set();
+  fan.forEach((item) => {
+    if (!found[item.id] || found[item.id].count <= 0) freshIds.add(item.id);
+  });
+  let pay = 0;
+  fan.forEach((item) => { pay += takeResult(item); });
+  payoutShown = pay;
+  payoutUntil = performance.now() + 1400;
+  const bestChanged = bestRarity > paidBest;
+  store();
+  if (bestChanged) pushBest();
+  if (!pairResult && result.id === "la peace") {
+    peaceReveal = 0;
+    peaceBurst = false;
+  } else if (!pairResult) {
+    burst(result);
+  }
+  landZoomTarget = !pairResult && result.id === "epic" ? 1.18 : !pairResult && result.id === "legendary" ? 1.36 : 1;
+}
+
+function enterGame() {
+  if (mode === "game" || !introDone) return;
+  mode = "game";
+  viewW = GAME_W;
+  viewH = GAME_H;
+  fitCanvas();
+  if (!musicStarted) startPlaylist();
+  duckMusic();
+}
+
+function tapReset() {
+  resetTaps += 1;
+  if (resetTaps < 10) return;
+  money = 0;
+  rolls = 0;
+  found = {};
+  potionUntil = 0;
+  speedUntil = 0;
+  megaLeft = 0;
+  cloverTier = 0;
+  autoclickerOwned = false;
+  autoclickerOn = false;
+  nextMulti = 1;
+  nextRolls = 1;
+  roll2x = false;
+  pendingFan = null;
+  freshIds = new Set();
+  spinning = false;
+  rollItems = [];
+  rollStrips = null;
+  showItems = null;
+  lastResult = null;
+  pairResult = null;
+  showItem = null;
+  payoutUntil = 0;
+  rollReady = 0;
+  landZoom = 1;
+  landZoomTarget = 1;
+  peaceReveal = 1;
+  particles = [];
+  resetTaps = 0;
+  username = "";
+  bestId = "";
+  bestRarity = 0;
+  buffCount = 0;
+  superBuffCount = 0;
+  store();
+  pushBest();
+}
+
+function buttonAt(x, y) {
+  if (mode === "intro") return inBox(START_BOX, x, y) && introDone ? "start" : null;
+  if (bestiaryOpen || shopOpen || boardOpen) {
+    if (shopOpen && inBox(BUY_LUCK, x, y)) return "buy";
+    if (shopOpen && inBox(BUY_SPEED, x, y)) return "buy-speed";
+    if (shopOpen && inBox(BUY_MEGA, x, y)) return "buy-mega";
+    if (shopOpen && inBox(BUY_CLOVER, x, y)) return "buy-clover";
+    if (shopOpen && inBox(BUY_AUTO, x, y)) return "buy-auto";
+    if (shopOpen && inBox(BUY_ROLL2, x, y)) return "buy-roll2";
+    return inBox(BACK_BOX, x, y) ? "back" : null;
+  }
+  if (inBox(ROLL_BOX, x, y)) return "roll";
+  if (inBox(DEX_BOX, x, y)) return "bestiary";
+  if (inBox(SHOP_BOX, x, y)) return "shop";
+  if (inBox(BOARD_BOX, x, y)) return "board";
+  if (inBox(NAME_BOX, x, y)) return "name";
+  if (inBox(MUTE_BOX, x, y)) return "mute";
+  if (inBox(RESET_BOX, x, y)) return "reset";
+  return null;
+}
+
+function roundButton(box, label, held, font) {
+  ctx.beginPath();
+  ctx.roundRect(box.x, box.y, box.w, box.h, 6);
+  ctx.fillStyle = held ? "#969696" : "#ffffff";
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 2;
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#000";
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, box.x + box.w / 2, box.y + box.h / 2);
+}
+
+const PHOTO_SETS = 5;
+function photoSet(id) {
+  let total = 0;
+  for (const char of id) total += char.codePointAt(0);
+  return `set-${(total % PHOTO_SETS) + 1}`;
+}
+
+const photos = {};
+RARITIES.forEach((rarity) => {
+  const image = new Image();
+  image.src = `../photos/${photoSet(rarity.id)}/${encodeURIComponent(rarity.id)}.jpg`;
+  photos[rarity.id] = image;
+});
+
+function paintPhoto(rarity, x, y, size) {
+  const photo = photos[rarity.id];
+  if (!photo || !photo.complete || !photo.naturalWidth) return false;
+  const side = Math.min(photo.naturalWidth, photo.naturalHeight);
+  const sx = (photo.naturalWidth - side) / 2;
+  const sy = (photo.naturalHeight - side) / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, size * 0.1);
+  ctx.clip();
+  ctx.drawImage(photo, sx, sy, side, side, x, y, size, size);
+  ctx.restore();
+  return true;
+}
+
+function paintNamed(rarity, scale, alpha) {
+  ctx.save();
+  ctx.translate(GAME_W / 2, 118);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  const hasPhoto = paintPhoto(rarity, -48, -106, 96);
+  const nameY = hasPhoto ? 14 : 0;
+  ctx.fillStyle = css(rarity.color);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "46px Arial";
+  ctx.fillText(rarity.name, 0, nameY);
+  ctx.font = "22px Arial";
+  const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width) * scale;
+  const oddsY = 118 + (nameY + 44) * scale;
+  const oddsOver = Math.abs(pointer.x - GAME_W / 2) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 16 * scale;
+  ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 44);
+  ctx.restore();
+}
+
+function starPath(x, y, radius, rot) {
+  ctx.beginPath();
+  for (let index = 0; index < 10; index += 1) {
+    const angle = rot + index * Math.PI / 5 - Math.PI / 2;
+    const arm = index % 2 === 0 ? radius : radius * 0.42;
+    const px = x + Math.cos(angle) * arm;
+    const py = y + Math.sin(angle) * arm;
+    if (index === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawDoodle(bit) {
+  const image = starImages[bit.which];
+  if (!image) return;
+  const slices = 8;
+  const sliceH = image.height / slices;
+  const drawH = bit.size / slices;
+  ctx.save();
+  ctx.translate(bit.x, bit.y);
+  ctx.rotate(bit.rot);
+  ctx.globalAlpha = Math.max(0, bit.life);
+  for (let index = 0; index < slices; index += 1) {
+    const wobble = Math.sin(index * 1.4 + bit.frame) * 3.2;
+    ctx.drawImage(
+      image,
+      0, sliceH * index, image.width, sliceH + 1,
+      -bit.size / 2 + wobble, -bit.size / 2 + index * drawH, bit.size, drawH + 1,
+    );
+  }
+  ctx.restore();
+}
+
+const barHistory = Array.from({ length: 60 }, () => 0.04);
+let barClock = 0;
+
+function paintBars() {
+  const count = 60;
+  const slot = canvas.width / count;
+  const bottom = canvas.height - 1;
+  const maxH = 86;
+  for (let index = 0; index < count; index += 1) {
+    const sample = barHistory[index];
+    const height = Math.max(4, maxH * (0.05 + 0.95 * sample));
+    const x = index * slot;
+    const y = bottom - height;
+    const alpha = (32 + 36 * sample) / 255;
+    const barW = Math.max(2, slot - 1);
+    ctx.fillStyle = `rgba(206, 142, 36, ${alpha})`;
+    ctx.fillRect(x, y, barW, height);
+    ctx.fillStyle = `rgba(238, 198, 96, ${Math.min(1, alpha + 18 / 255)})`;
+    ctx.fillRect(x, y, barW, 2);
+  }
+}
+
+function paintWords(now) {
+  const zoom = 1 + 0.2 * loudness;
+  ctx.save();
+  ctx.translate(INTRO_W / 2, STAGE_H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-INTRO_W / 2, -STAGE_H / 2);
+  WORDS.forEach((word, index) => {
+    const start = Math.max(0, BEATS[index] - word.ms);
+    if (now < start) return;
+    const t = Math.min(1, (now - start) / word.ms);
+    const eased = 1 - (1 - t) ** 3;
+    const y = (word.y - word.drop) + word.drop * eased;
+    const from = word.scale || 1;
+    const scale = from + (1 - from) * eased;
+    if (t === 1 && !landed[index]) {
+      landed[index] = true;
+      flash = Math.max(flash, word.big ? 220 : 96);
+    }
+    ctx.save();
+    ctx.translate(word.x, y);
+    ctx.rotate(word.angle * Math.PI / 180);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = word.color;
+    ctx.font = `${word.bold ? "bold " : ""}${word.size}px "Comic Sans MS", "Comic Sans", cursive`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(word.text, 0, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function paintIntro() {
+  ctx.fillStyle = "#141414";
+  ctx.fillRect(0, 0, INTRO_W, INTRO_H);
+  ctx.fillStyle = "#f4f4f4";
+  ctx.font = "28px \"Comic Sans MS\", \"Comic Sans\", cursive";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("test ur luck", INTRO_W / 2, STAGE_H / 2 - 24);
+  paintBars();
+  roundButton(START_BOX, "start", heldStart, "14px \"Comic Sans MS\", \"Comic Sans\", cursive");
+}
+
+function stripPos(elapsed) {
+  const target = Math.max(0, rollItems.length - 2);
+  if (!rollTimes.length) return target;
+  const last = rollTimes[rollTimes.length - 1];
+  if (elapsed < last) {
+    const t = Math.max(0, elapsed / last);
+    return target * (1 - (1 - t) ** 2.6);
+  }
+  if (elapsed < last + rollOver) {
+    let t = (elapsed - last) / (rollOver || 1);
+    t = 1 - (1 - t) ** 2;
+    return target + 0.88 * t;
+  }
+  if (elapsed < last + rollOver + rollBack) {
+    let t = (elapsed - last - rollOver) / (rollBack || 1);
+    t = t * t * (3 - 2 * t);
+    return target + 0.88 * (1 - t);
+  }
+  return target;
+}
+
+function paintRoll() {
+  const elapsed = spinning ? (performance.now() - rollStarted) / 1000 : 0;
+  const scale = showZoom * (spinning ? 1 : landZoom);
+  const alpha = (spinning ? showAlpha : 255) / 255;
+  if (spinning && rollIndex < 0 && lastResult) {
+    if (pairResult) paintPair(1, Math.max(0, 1 - elapsed / 0.14));
+    else paintNamed(lastResult, 1, Math.max(0, 1 - elapsed / 0.14), GAME_W / 2, true);
+    return;
+  }
+  if (spinning && rollStrips && showItems) {
+    const spots = fanSpots(rollStrips.length);
+    showItems.forEach((item, index) => {
+      const [center, fit] = spots[index];
+      paintNamed(item, scale * fit, alpha, center, false);
+    });
+    return;
+  }
+  const shown = spinning && showItem ? showItem : lastResult;
+  if (!shown) {
+    ctx.fillStyle = "#dcdcdc";
+    ctx.font = "46px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("roll", GAME_W / 2, 136);
+    return;
+  }
+  if (!spinning && pairResult) {
+    paintPair(scale, alpha);
+    return;
+  }
+  if (shown.id === "la peace" && spinning) {
+    paintNamed(DIAMOND, scale, alpha);
+    return;
+  }
+  if (shown.id === "la peace") {
+    paintNamed(DIAMOND, scale, alpha * (1 - peaceReveal));
+    paintNamed(shown, scale, alpha * peaceReveal, GAME_W / 2, true);
+    return;
+  }
+  paintNamed(shown, scale, alpha, GAME_W / 2, !spinning);
+}
+
+function fanSpots(count) {
+  if (count === 2) return [[GAME_W / 2 - 105, 1], [GAME_W / 2 + 105, 1]];
+  if (count === 3) return [[GAME_W / 2 - 200, 0.46], [GAME_W / 2, 0.46], [GAME_W / 2 + 200, 0.46]];
+  const gap = 150;
+  const start = GAME_W / 2 - gap * (count - 1) / 2;
+  return Array.from({ length: count }, (_, index) => [start + gap * index, 0.38]);
+}
+
+function paintPair(scale, alpha) {
+  if (!pairResult) return;
+  const spots = fanSpots(pairResult.length);
+  pairResult.forEach((item, index) => {
+    const [center, fit] = spots[index];
+    paintNamed(item, scale * fit, alpha, center, true);
+  });
+}
+
+function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false) {
+  ctx.save();
+  ctx.translate(centerX, 118);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  const hasPhoto = paintPhoto(rarity, -48, -106, 96);
+  const nameY = hasPhoto ? 14 : 0;
+  ctx.fillStyle = css(rarity.color);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "46px Arial";
+  ctx.fillText(rarity.name, 0, nameY);
+  ctx.font = "22px Arial";
+  const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width) * scale;
+  const oddsY = 118 + (nameY + 44) * scale;
+  const oddsOver = Math.abs(pointer.x - centerX) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 16 * scale;
+  ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 44);
+  if (showNew && freshIds.has(rarity.id)) {
+    const bob = 1 + 0.1 * Math.sin(performance.now() / 160);
+    ctx.save();
+    ctx.translate(hasPhoto ? -16 : -72, hasPhoto ? -78 : nameY - 34);
+    ctx.rotate(-0.32);
+    ctx.scale(bob, bob);
+    ctx.font = "bold 13px Arial";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#000";
+    ctx.fillStyle = "#ffe132";
+    ctx.strokeText("New", 0, 0);
+    ctx.fillText("New", 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function paintParticles() {
+  particles.forEach((bit) => {
+    ctx.globalAlpha = Math.max(0, bit.life);
+    if (bit.kind === "dot") {
+      ctx.fillStyle = css(bit.color);
+      ctx.beginPath();
+      ctx.arc(bit.x, bit.y, bit.r, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (bit.kind === "star") {
+      ctx.fillStyle = css(bit.color);
+      starPath(bit.x, bit.y, bit.r, bit.rot);
+      ctx.fill();
+    } else {
+      drawDoodle(bit);
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+
+function paintBestiary() {
+  ctx.fillStyle = "rgba(8, 8, 12, 0.92)";
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.fillStyle = "#fff";
+  ctx.font = "28px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("bestiary", GAME_W / 2, 36);
+  const rows = RARITIES.filter((rarity) => found[rarity.id] && found[rarity.id].count > 0);
+  if (!rows.length) {
+    ctx.fillStyle = "#b4b4b4";
+    ctx.font = "16px Arial";
+    ctx.fillText("nothing yet", GAME_W / 2, 150);
+  }
+  const viewTop = 68;
+  const viewH = GAME_H - 132;
+  const rowH = 48;
+  const maxScroll = Math.max(0, rows.length * rowH - viewH);
+  bestiaryScroll = Math.max(0, Math.min(bestiaryScroll, maxScroll));
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, viewTop, GAME_W, viewH);
+  ctx.clip();
+  rows.forEach((rarity, index) => {
+    const y = viewTop + index * rowH - bestiaryScroll;
+    const slot = found[rarity.id];
+    paintPhoto(rarity, 40, y + 6, 34);
+    ctx.textAlign = "left";
+    ctx.font = "16px Arial";
+    ctx.fillStyle = css(rarity.color);
+    ctx.fillText(rarity.name, 88, y + 14);
+    ctx.textAlign = "right";
+    ctx.font = "14px Arial";
+    ctx.fillStyle = "#d2d2d2";
+    const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width);
+    const oddsOver = pointer.x >= GAME_W - 88 - oddsWidth && pointer.x <= GAME_W - 82 && Math.abs(pointer.y - (y + 14)) <= 12;
+    ctx.fillText(oddsOver ? rarity.chance : rarity.odds, GAME_W - 88, y + 14);
+    ctx.textAlign = "left";
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#c8c8c8";
+    ctx.fillText(`earliest roll ${slot.first}`, 88, y + 34);
+    ctx.textAlign = "right";
+    ctx.fillText(`got ${slot.count}`, GAME_W - 88, y + 34);
+  });
+  ctx.restore();
+  roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
+}
+
+function paintShop() {
+  ctx.fillStyle = "#101012";
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "28px Arial";
+  ctx.fillText("shop", GAME_W / 2, 36);
+  ctx.fillStyle = "#2de65f";
+  ctx.font = "22px Arial";
+  ctx.fillText(moneyText(money), GAME_W / 2, 68);
+  const luckX = GAME_W / 2 - 150;
+  const speedX = GAME_W / 2 + 150;
+  ctx.font = "22px Arial";
+  ctx.fillStyle = "#ffc440";
+  ctx.fillText("2x luck", luckX, 100);
+  ctx.fillStyle = "#78d2ff";
+  ctx.fillText("2x speed", speedX, 100);
+  ctx.font = "16px Arial";
+  ctx.fillStyle = "#dcdcdc";
+  ctx.fillText("5 min", luckX, 118);
+  ctx.fillText("5 min", speedX, 118);
+  ctx.fillStyle = "#2de65f";
+  ctx.fillText("$375", luckX, 134);
+  ctx.fillStyle = "#78d2ff";
+  ctx.fillText("$450", speedX, 134);
+  ctx.font = "22px Arial";
+  ctx.fillStyle = "#ffc440";
+  ctx.fillText("100x luck", luckX, 196);
+  ctx.font = "16px Arial";
+  ctx.fillStyle = "#dcdcdc";
+  ctx.fillText("next roll", luckX, 214);
+  ctx.fillStyle = "#ffc440";
+  ctx.fillText("$12,000", luckX, 230);
+  const owned = cloverTier >= CLOVER_NAME.length;
+  const leaf = owned ? CLOVER_NAME.length - 1 : cloverTier;
+  ctx.font = "22px Arial";
+  ctx.fillStyle = "#30b448";
+  ctx.fillText(CLOVER_NAME[leaf], speedX, 196);
+  ctx.font = "16px Arial";
+  ctx.fillStyle = "#dcdcdc";
+  ctx.fillText(CLOVER_NOTE[leaf], speedX, 214);
+  ctx.fillStyle = "#30b448";
+  ctx.fillText(owned ? "owned" : moneyText(CLOVER_COST[cloverTier]), speedX, 230);
+  ctx.font = "22px Arial";
+  ctx.fillStyle = "#ff8c50";
+  ctx.fillText("autoclicker", luckX, 292);
+  ctx.font = "16px Arial";
+  ctx.fillStyle = "#dcdcdc";
+  ctx.fillText(`${moneyText(AUTO_COST)} · $3 a roll`, luckX, 310);
+  ctx.font = "22px Arial";
+  ctx.fillStyle = "#5aaaff";
+  ctx.fillText("roll 2x", speedX, 292);
+  ctx.font = "16px Arial";
+  ctx.fillStyle = "#5aaaff";
+  ctx.fillText(roll2x ? "2 at once" : moneyText(ROLL2_COST), speedX, 310);
+  roundButton(BUY_LUCK, "buy", heldName === "buy" || money < POTION_COST, "16px Arial");
+  roundButton(BUY_SPEED, "buy", heldName === "buy-speed" || money < SPEED_COST, "16px Arial");
+  roundButton(BUY_MEGA, "buy", heldName === "buy-mega" || money < MEGA_COST, "16px Arial");
+  const cloverHeld = owned || heldName === "buy-clover" || money < (owned ? 0 : CLOVER_COST[cloverTier]);
+  roundButton(BUY_CLOVER, owned ? "owned" : "buy", cloverHeld, "16px Arial");
+  const autoLabel = autoclickerOwned ? (autoclickerOn ? "on" : "off") : "buy";
+  const autoHeld = heldName === "buy-auto" || (!autoclickerOwned && money < AUTO_COST);
+  roundButton(BUY_AUTO, autoLabel, autoHeld, "16px Arial");
+  const roll2Held = roll2x || heldName === "buy-roll2" || money < ROLL2_COST;
+  roundButton(BUY_ROLL2, roll2x ? "owned" : "buy", roll2Held, "16px Arial");
+  roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
+}
+
+function paintLuckTimer() {
+  const now = Date.now();
+  const chips = [];
+  if (speedUntil > now) chips.push({ label: `2x  ${potionClock(speedUntil - now)}`, color: "#78d2ff" });
+  if (potionUntil > now) chips.push({ label: `2x  ${potionClock(potionUntil - now)}`, color: "#2de65f" });
+  if (megaLeft > 0) {
+    const label = nextMulti > 1 ? `mega x${megaLeft}` : (megaLeft === 1 ? "100x next" : `100x x${megaLeft}`);
+    chips.push({ label, color: "#ffc440" });
+  }
+  if (nextMulti > 1) {
+    const stacked = (megaLeft ? 100 : luckNow()) * nextMulti;
+    chips.push({ label: `${stacked}x next`, color: "#30dc60" });
+  } else if (nextMulti < 1) {
+    const parts = Math.round(1 / nextMulti);
+    chips.push({ label: parts > 1 ? `1/${parts} next` : `${nextMulti}x next`, color: "#c85070" });
+  }
+  if (cloverTier > 0) chips.push({ label: `${CLOVER_NAME[cloverTier - 1]} ${CLOVER_NOTE[cloverTier - 1]}`, color: "#30b448" });
+  if (buffCount) chips.push({ label: `buff +${buffCount}`, color: "#ffc440" });
+  if (superBuffCount) chips.push({ label: `super buff +${superBuffCount * 5}%`, color: "#ba78ff" });
+  const gambler = gamblerName();
+  if (gambler) chips.push({ label: gambler, color: "#78d2ff" });
+  if (autoclickerOn) chips.push({ label: "auto", color: "#ff8c50" });
+  if (nextRolls >= 4) chips.push({ label: "quad next", color: "#ffb040" });
+  else if (nextRolls === 3) chips.push({ label: "triple next", color: "#ba78ff" });
+  else if (nextRolls === 2 && !roll2x) chips.push({ label: "double next", color: "#5aaaff" });
+  if (roll2x) chips.push({ label: "roll 2x", color: "#5aaaff" });
+  ctx.font = "16px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const height = 26;
+  chips.forEach((chip, index) => {
+    const width = ctx.measureText(chip.label).width + 16;
+    const x = GAME_W - 12 - width;
+    const y = GAME_H - 14 - height - index * (height + 6);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 6);
+    ctx.fill();
+    ctx.fillStyle = chip.color;
+    ctx.fillText(chip.label, x + width / 2, y + height / 2);
+  });
+}
+
+function paintBoard() {
+  ctx.fillStyle = "#101012";
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.fillStyle = "#fff";
+  ctx.font = "28px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("leaderboard", GAME_W / 2, 36);
+  if (boardNote) {
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#b4b4b4";
+    ctx.fillText(boardNote, GAME_W / 2, 150);
+  }
+  const viewTop = 68;
+  const viewH = GAME_H - 132;
+  const rowH = 36;
+  const contentH = Math.max(viewH, boardRows.length * rowH);
+  boardScroll = Math.max(0, Math.min(boardScroll, contentH - viewH));
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, viewTop, GAME_W, viewH);
+  ctx.clip();
+  boardRows.forEach((row, index) => {
+    const y = viewTop + index * rowH + 16 - boardScroll;
+    const mine = row.player === playerId;
+    ctx.fillStyle = mine ? "#ffd650" : "#e6e6e6";
+    ctx.font = "14px Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(index + 1), 16, y);
+    ctx.font = "16px Arial";
+    ctx.fillText(row.name, 48, y);
+    ctx.fillStyle = css(row.color);
+    ctx.fillText(row.item, 250, y);
+    ctx.font = "14px Arial";
+    const width = Math.max(ctx.measureText(row.odds).width, ctx.measureText(row.chance).width);
+    const over = pointer.x >= GAME_W - 16 - width && pointer.x <= GAME_W - 10 && Math.abs(pointer.y - y) <= 12;
+    ctx.fillStyle = "#d2d2d2";
+    ctx.textAlign = "right";
+    ctx.fillText(over ? row.chance : row.odds, GAME_W - 16, y);
+  });
+  ctx.restore();
+  roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
+}
+
+function paintGame() {
+  ctx.fillStyle = "#101012";
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.fillStyle = "#dcdcdc";
+  ctx.font = "14px Arial";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`rolls ${rolls}`, 24, 22);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#2de65f";
+  ctx.fillText(moneyText(money), GAME_W - 24, 22);
+  if (performance.now() < payoutUntil) {
+    ctx.font = "12px Arial";
+    ctx.fillText(`+${moneyText(payoutShown)}`, GAME_W - 24, 42);
+  }
+  paintRoll();
+  paintBars();
+  paintParticles();
+  if (boardOpen) {
+    paintBoard();
+  } else if (!bestiaryOpen && !shopOpen) {
+    const wait = rollReady - performance.now();
+    const rollLabel = spinning ? "rolling" : wait > 0 ? (wait / 1000).toFixed(1) : "roll";
+    roundButton(ROLL_BOX, rollLabel, heldName === "roll" || spinning || wait > 0, "16px Arial");
+    roundButton(DEX_BOX, "bestiary", heldName === "bestiary", "14px Arial");
+    roundButton(SHOP_BOX, "shop", heldName === "shop", "14px Arial");
+    roundButton(BOARD_BOX, "board", heldName === "board", "14px Arial");
+    roundButton(NAME_BOX, username || "set name", heldName === "name", "12px Arial");
+    roundButton(MUTE_BOX, musicMuted ? "muted" : "mute", heldName === "mute", "12px Arial");
+    roundButton(RESET_BOX, resetTaps === 0 ? "reset" : `${resetTaps}/10`, heldName === "reset", "12px Arial");
+  } else if (bestiaryOpen) {
+    paintBestiary();
+  } else {
+    paintShop();
+  }
+  paintLuckTimer();
+}
+
+let last = performance.now();
+let wordsDoneAt = 0;
+let prevHeard = 0;
+let flashCool = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const heard = level();
+  loudness += (heard > loudness ? 0.5 : 0.14) * (heard - loudness);
+  barClock += dt * 1000;
+  if (barClock >= 28) {
+    barClock = 0;
+    barHistory.shift();
+    barHistory.push(Math.max(0.04, heard));
+  }
+  if (mode === "intro" && heard > 0.62 && heard - prevHeard > 0.16 && flashCool <= 0) {
+    flash = Math.max(flash, 70);
+    flashCool = 8;
+  }
+  flashCool = Math.max(0, flashCool - dt * 60);
+  prevHeard = heard;
+
+  if (mode === "intro") {
+    const elapsed = introBegun ? now - introStart : 0;
+    if (introBegun && landed.every(Boolean)) {
+      if (!wordsDoneAt) wordsDoneAt = now + 280;
+      if (now >= wordsDoneAt) {
+        startAlpha = Math.min(255, startAlpha + dt * 875);
+        if (startAlpha >= 255) {
+          introDone = true;
+          if (!musicStarted) startPlaylist();
+        }
+      }
+    }
+    flash = Math.max(0, flash - dt * 1100);
+    paintIntro();
+  } else {
+    if (spinning && rollTimes.length) {
+      const elapsed = (now - rollStarted) / 1000;
+      while (rollIndex + 1 < rollItems.length && elapsed >= rollTimes[rollIndex + 1]) {
+        rollIndex += 1;
+        showItem = rollItems[rollIndex];
+        if (rollStrips) showItems = rollStrips.map((strip) => strip[rollIndex]);
+        showZoom = 1.07;
+        showAlpha = 60;
+        playTick();
+      }
+      if (rollIndex >= rollItems.length - 1 && elapsed >= rollTimes[rollItems.length - 1] + rollPad) finishRoll();
+    }
+    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && performance.now() >= rollReady + 1500 && money >= 3) beginRoll(true);
+    showZoom += (1 - showZoom) * Math.min(1, dt * 26);
+    showAlpha = Math.min(255, showAlpha + dt * 3000);
+    landZoom += (landZoomTarget - landZoom) * Math.min(1, dt * 9);
+    if (!spinning && lastResult && lastResult.id === "la peace" && peaceReveal < 1) {
+      peaceReveal = Math.min(1, peaceReveal + dt * 1.1);
+      if (peaceReveal > 0.45 && !peaceBurst) {
+        peaceBurst = true;
+        burst(lastResult);
+      }
+    }
+    particles.forEach((bit) => {
+      bit.x += bit.vx;
+      bit.y += bit.vy;
+      bit.vy += 0.035;
+      bit.life -= dt;
+      if (bit.kind === "star") bit.rot += bit.spin;
+      if (bit.kind === "doodle" && now - bit.scrib >= 100) {
+        bit.frame += 1;
+        bit.scrib = now;
+      }
+    });
+    particles = particles.filter((bit) => bit.life > 0);
+    paintGame();
+  }
+  requestAnimationFrame(frame);
+}
+
+canvas.addEventListener("pointermove", (event) => {
+  const pos = pointerPos(event);
+  pointer.x = pos.x;
+  pointer.y = pos.y;
+});
+
+canvas.addEventListener("pointerdown", (event) => {
+  resumeAudio();
+  if (!musicStarted && introDone && mode === "game") startPlaylist();
+  const pos = pointerPos(event);
+  pointer = { ...pos, down: true };
+  const name = buttonAt(pos.x, pos.y);
+  if (name === "start") heldStart = true;
+  else heldName = name;
+});
+
+canvas.addEventListener("pointerup", (event) => {
+  const pos = pointerPos(event);
+  const name = buttonAt(pos.x, pos.y);
+  if (heldStart && name === "start") enterGame();
+  if (heldName && name === heldName) {
+    if (name === "roll") beginRoll();
+    if (name === "bestiary") {
+      bestiaryOpen = true;
+      shopOpen = false;
+      boardOpen = false;
+      bestiaryScroll = 0;
+    }
+    if (name === "shop") {
+      shopOpen = true;
+      bestiaryOpen = false;
+      boardOpen = false;
+    }
+    if (name === "board") {
+      boardOpen = true;
+      bestiaryOpen = false;
+      shopOpen = false;
+      boardScroll = 0;
+      pullBoard();
+    }
+    if (name === "name") askName();
+    if (name === "mute") toggleMute();
+    if (name === "reset") tapReset();
+    if (name === "buy") buyLuck();
+    if (name === "buy-speed") buySpeed();
+    if (name === "buy-mega") buyMega();
+    if (name === "buy-clover") buyClover();
+    if (name === "buy-auto") buyAutoclicker();
+    if (name === "buy-roll2") buyRoll2();
+    if (name === "back") {
+      bestiaryOpen = false;
+      shopOpen = false;
+      boardOpen = false;
+    }
+  }
+  heldStart = false;
+  heldName = null;
+  pointer.down = false;
+});
+
+canvas.addEventListener("wheel", (event) => {
+  if (mode === "game" && (bestiaryOpen || boardOpen)) {
+    if (boardOpen) boardScroll = Math.max(0, boardScroll + event.deltaY * 0.4);
+    else bestiaryScroll = Math.max(0, bestiaryScroll + event.deltaY * 0.4);
+    event.preventDefault();
+  }
+}, { passive: false });
+
+loadStars();
+fitCanvas();
+window.addEventListener("resize", fitCanvas);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
