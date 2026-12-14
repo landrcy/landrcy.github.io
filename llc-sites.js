@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 92;
+window.LLC_VERSION = 93;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -16,6 +16,22 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'nexus-maze',
+    title: 'Nexus Maze',
+    url: 'https://landrcy.github.io/nexus-maze/',
+    category: 'games',
+    added: '2026-12-14',
+    pixel: true,
+    seed: 5252,
+    scene: 'pixel-world',
+    motif: 'tank',
+    rim: '#f2be5c',
+    glow: '#38d8f0',
+    bg: '#141019',
+    accent2: '#46c864',
+    card: { kind: 'plaque', main: 'NEXUS MAZE', sub: 'INFINITE LABYRINTH', icon: 'gem', font: 'pixel', surface: 'dark' },
+  },
   {
     id: 'landry-phone',
     title: 'Landry Phone',
