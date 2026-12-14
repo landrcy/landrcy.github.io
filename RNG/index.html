@@ -79,6 +79,7 @@
 <canvas id="view" width="300" height="198"></canvas>
 <script>
 var debug = 0;
+const DEBUG_CODE = 392;
 const VERSION = "v1.3";
 {
   const label = document.createElement("div");
@@ -2849,8 +2850,8 @@ let wordsDoneAt = 0;
 let prevHeard = 0;
 let flashCool = 0;
 function frame(now) {
-  if (!debugUsed && Number(window.debug) === 1) flagDebug();
-  if (Number(window.debug) !== 1 && debugOpen) setDebugOpen(false);
+  if (!debugUsed && window.debug !== 0 && window.debug !== undefined && window.debug !== null) flagDebug();
+  if (window.debug !== DEBUG_CODE && debugOpen) setDebugOpen(false);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const heard = level();
@@ -3044,8 +3045,8 @@ function paintDebugStatus() {
 }
 
 function setDebugOpen(open) {
-  if (open && Number(window.debug) === 1) flagDebug();
-  debugOpen = open && Number(window.debug) === 1;
+  if (open && window.debug === DEBUG_CODE) flagDebug();
+  debugOpen = open && window.debug === DEBUG_CODE;
   debugMenu.classList.toggle("open", debugOpen);
   if (debugOpen) {
     fillDebugItems();
@@ -3086,7 +3087,7 @@ window.addEventListener("keydown", (event) => {
   if (event.key !== "`") return;
   const tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if (Number(window.debug) !== 1) return;
+  if (window.debug !== DEBUG_CODE) return;
   event.preventDefault();
   setDebugOpen(!debugOpen);
 });
