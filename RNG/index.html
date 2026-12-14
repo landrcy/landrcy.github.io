@@ -18,11 +18,48 @@
     background: #141414;
     flex: 0 0 auto;
   }
+  #debug-menu {
+    display: none;
+    position: fixed;
+    z-index: 5;
+    top: 16px;
+    left: 16px;
+    width: 280px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 12px;
+    background: #16161a;
+    color: #eee;
+    font: 14px Arial, sans-serif;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  #debug-menu.open { display: block; }
+  #debug-menu h2 { margin: 0 0 8px; font-size: 16px; }
+  #debug-menu p { margin: 0 0 8px; color: #aaa; }
+  #debug-menu label { display: block; margin: 10px 0 4px; color: #ccc; }
+  #debug-menu input, #debug-menu select, #debug-menu button {
+    font: 14px Arial, sans-serif;
+    box-sizing: border-box;
+  }
+  #debug-menu input, #debug-menu select { width: 100%; }
+  #debug-menu select { height: 132px; }
+  #debug-menu .row { display: flex; gap: 8px; margin-top: 6px; }
+  #debug-menu button {
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    background: #2a2a32;
+    color: #fff;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
 <canvas id="view" width="300" height="198"></canvas>
 <script>
+var debug = 0;
 ["money", "rolls", "found", "megaLeft", "potionUntil", "speedUntil", "cloverTier", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "nextRolls"].forEach((key) => {
   Object.defineProperty(window, key, {
     configurable: false,
@@ -1203,6 +1240,37 @@ const RARITIES = [
   { id: "aventurine", name: "aventurine", oneIn: 2196081, rarity: 2196081, odds: "2,196,081", color: [214, 183, 65] },
   { id: "chalcedony", name: "chalcedony", oneIn: 2963836, rarity: 2963836, odds: "2,963,836", color: [63, 147, 205] },
   { id: "rose quartz", name: "rose quartz", oneIn: 4000000, rarity: 4000000, odds: "4,000,000", color: [57, 56, 213] },
+  { id: "crumb", name: "crumb", oneIn: 7, rarity: 7, odds: "7", color: [186, 140, 88] },
+  { id: "lint", name: "lint", oneIn: 8, rarity: 8, odds: "8", color: [214, 206, 196] },
+  { id: "penny", name: "penny", oneIn: 10, rarity: 10, odds: "10", color: [184, 112, 48] },
+  { id: "toothpick", name: "toothpick", oneIn: 11, rarity: 11, odds: "11", color: [214, 186, 122] },
+  { id: "bottlecap", name: "bottlecap", oneIn: 15, rarity: 15, odds: "15", color: [196, 48, 42] },
+  { id: "rubber band", name: "rubber band", oneIn: 152, rarity: 152, odds: "152", color: [196, 154, 64] },
+  { id: "receipt", name: "receipt", oneIn: 154, rarity: 154, odds: "154", color: [236, 230, 210] },
+  { id: "wrapper", name: "wrapper", oneIn: 156, rarity: 156, odds: "156", color: [176, 176, 196] },
+  { id: "staple", name: "staple", oneIn: 158, rarity: 158, odds: "158", color: [168, 172, 176] },
+  { id: "twine", name: "twine", oneIn: 160, rarity: 160, odds: "160", color: [196, 164, 104] },
+  { id: "speck", name: "speck", oneIn: 162, rarity: 162, odds: "162", color: [148, 148, 152] },
+  { id: "fleck", name: "fleck", oneIn: 163, rarity: 163, odds: "163", color: [176, 174, 160] },
+  { id: "mote", name: "mote", oneIn: 165, rarity: 165, odds: "165", color: [204, 202, 190] },
+  { id: "nub", name: "nub", oneIn: 166, rarity: 166, odds: "166", color: [168, 124, 84] },
+  { id: "scrap", name: "scrap", oneIn: 167, rarity: 167, odds: "167", color: [154, 148, 132] },
+  { id: "confetti", name: "confetti", oneIn: 172, rarity: 172, odds: "172", color: [232, 84, 128] },
+  { id: "token", name: "token", oneIn: 175, rarity: 175, odds: "175", color: [206, 174, 64] },
+  { id: "nickel", name: "nickel", oneIn: 176, rarity: 176, odds: "176", color: [192, 192, 198] },
+  { id: "dime", name: "dime", oneIn: 178, rarity: 178, odds: "178", color: [204, 204, 210] },
+  { id: "quarter", name: "quarter", oneIn: 179, rarity: 179, odds: "179", color: [184, 188, 194] },
+  { id: "hair tie", name: "hair tie", oneIn: 180, rarity: 180, odds: "180", color: [206, 64, 96] },
+  { id: "bobby pin", name: "bobby pin", oneIn: 181, rarity: 181, odds: "181", color: [42, 42, 48] },
+  { id: "safety pin", name: "safety pin", oneIn: 184, rarity: 184, odds: "184", color: [196, 196, 204] },
+  { id: "paper straw", name: "paper straw", oneIn: 185, rarity: 185, odds: "185", color: [224, 184, 140] },
+  { id: "gumball", name: "gumball", oneIn: 188, rarity: 188, odds: "188", color: [220, 48, 86] },
+  { id: "jellybean", name: "jellybean", oneIn: 189, rarity: 189, odds: "189", color: [84, 184, 96] },
+  { id: "raisin", name: "raisin", oneIn: 191, rarity: 191, odds: "191", color: [96, 52, 42] },
+  { id: "crouton", name: "crouton", oneIn: 194, rarity: 194, odds: "194", color: [196, 146, 74] },
+  { id: "breadcrumb", name: "breadcrumb", oneIn: 195, rarity: 195, odds: "195", color: [214, 176, 112] },
+  { id: "dustball", name: "dustball", oneIn: 198, rarity: 198, odds: "198", color: [164, 154, 144] },
+  { id: "8 roll", name: "8 roll", oneIn: 2000, rarity: 2000, odds: "2,000", color: [255, 120, 48] },
 ];
 RARITIES.forEach((rarity) => {
   if (rarity.rarity == null) rarity.rarity = 1 + (rarity.oneIn - 2) * 4;
@@ -1240,22 +1308,24 @@ const BOARD_BOX = { x: GAME_W / 2 - 74, y: 326, w: 148, h: 30 };
 const NAME_BOX = { x: 12, y: 44, w: 150, h: 24 };
 const RESET_BOX = { x: 12, y: GAME_H - 34, w: 64, h: 22 };
 const MUTE_BOX = { x: 12, y: GAME_H - 62, w: 64, h: 22 };
-const BUY_LUCK = { x: GAME_W / 2 - 220, y: 148, w: 140, h: 28 };
-const BUY_SPEED = { x: GAME_W / 2 + 80, y: 148, w: 140, h: 28 };
-const BUY_MEGA = { x: GAME_W / 2 - 220, y: 244, w: 140, h: 28 };
-const BUY_CLOVER = { x: GAME_W / 2 + 80, y: 244, w: 140, h: 28 };
-const BUY_AUTO = { x: GAME_W / 2 - 220, y: 324, w: 140, h: 28 };
-const BUY_ROLL2 = { x: GAME_W / 2 + 80, y: 324, w: 140, h: 28 };
-const BACK_BOX = { x: GAME_W / 2 - 52, y: 368, w: 104, h: 28 };
+const BUY_LUCK = { x: GAME_W / 2 - 220, y: 114, w: 140, h: 26 };
+const BUY_SPEED = { x: GAME_W / 2 + 80, y: 114, w: 140, h: 26 };
+const BUY_MEGA = { x: GAME_W / 2 - 220, y: 192, w: 140, h: 26 };
+const BUY_CLOVER = { x: GAME_W / 2 + 80, y: 192, w: 140, h: 26 };
+const BUY_AUTO = { x: GAME_W / 2 - 220, y: 270, w: 140, h: 26 };
+const BUY_ROLL2 = { x: GAME_W / 2 + 80, y: 270, w: 140, h: 26 };
+const BUY_ROLL3 = { x: GAME_W / 2 + 80, y: 348, w: 140, h: 26 };
+const BACK_BOX = { x: GAME_W / 2 - 52, y: 382, w: 104, h: 26 };
 const POTION_COST = 375;
 const SPEED_COST = 450;
 const MEGA_COST = 12000;
-const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000];
-const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7];
-const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover"];
-const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase"];
+const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000, 2000000, 4000000, 8000000, 16000000];
+const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7];
+const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover", "11 leaf clover", "12 leaf clover", "13 leaf clover", "14 leaf clover"];
+const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase", "220% increase", "270% increase", "320% increase", "370% increase"];
 const AUTO_COST = 3000;
 const ROLL2_COST = 50000;
+const ROLL3_COST = 3000000;
 const POTION_MS = 5 * 60 * 1000;
 
 const saveKey = "test-your-luck-bestiary";
@@ -1281,9 +1351,13 @@ let pairResult = null;
 let freshIds = new Set();
 let nextRolls = 1;
 let roll2x = false;
+let roll3x = false;
+let debugLuck = null;
+let debugForceId = "";
+let debugOpen = false;
 let pendingFan = null;
 const NEXT_MULTI = { lucky: 2, "super lucky": 3, "ultra lucky": 5, "mega lucky": 10, "hyper lucky": 25, "insane lucky": 100, "godly lucky": 250, "max lucky": 1000, unlucky: 0.5, "super unlucky": 0.2 };
-const ROLL_NEXT = { "double roll": 2, "triple roll": 3, "quad roll": 4 };
+const ROLL_NEXT = { "double roll": 2, "triple roll": 3, "quad roll": 4, "8 roll": 8 };
 const STRIP_TILE = 188;
 let payoutShown = 0;
 let payoutUntil = 0;
@@ -1371,6 +1445,7 @@ function progressBody() {
     playerId,
     potionUntil,
     roll2x,
+    roll3x,
     rolls,
     speedUntil,
     superBuffCount,
@@ -1398,6 +1473,7 @@ function applyProgress(saved) {
   superBuffCount = Math.max(0, saved.superBuffCount || 0);
   nextRolls = Math.max(1, saved.nextRolls || 1);
   roll2x = !!saved.roll2x;
+  roll3x = !!saved.roll3x;
   syncBestFromFound();
 }
 
@@ -1698,6 +1774,13 @@ function buyRoll2() {
   store();
 }
 
+function buyRoll3() {
+  if (!roll2x || roll3x || money < ROLL3_COST) return;
+  money -= ROLL3_COST;
+  roll3x = true;
+  store();
+}
+
 function inBox(box, x, y) {
   return x >= box.x && y >= box.y && x < box.x + box.w && y < box.y + box.h;
 }
@@ -1886,19 +1969,30 @@ function beginRoll(auto = false) {
     if (money < 3) return;
     money -= 3;
   }
-  let boost = luckNow();
-  if (megaLeft > 0) {
-    megaLeft -= 1;
-    boost = 100;
-    store();
+  let boost;
+  if (debugLuck != null) {
+    boost = debugLuck;
+  } else {
+    boost = luckNow();
+    if (megaLeft > 0) {
+      megaLeft -= 1;
+      boost = 100;
+      store();
+    }
   }
   boost *= nextMulti;
   rollBoost = boost;
   nextMulti = 1;
   pairResult = null;
-  const fanCount = Math.max(roll2x ? 2 : 1, nextRolls);
+  const fanCount = Math.max(roll3x ? 3 : roll2x ? 2 : 1, nextRolls);
   nextRolls = 1;
-  const fan = Array.from({ length: fanCount }, () => pickRarity(boost));
+  let fan = Array.from({ length: fanCount }, () => pickRarity(boost));
+  if (debugForceId) {
+    const forced = RARITIES.find((row) => row.id === debugForceId);
+    if (forced) fan = Array.from({ length: fanCount }, () => forced);
+    debugForceId = "";
+    paintDebugStatus();
+  }
   pendingFan = fan;
   const result = fan[0];
   const count = 40;
@@ -2007,6 +2101,9 @@ function tapReset() {
   nextMulti = 1;
   nextRolls = 1;
   roll2x = false;
+  roll3x = false;
+  debugLuck = null;
+  debugForceId = "";
   pendingFan = null;
   freshIds = new Set();
   spinning = false;
@@ -2041,6 +2138,7 @@ function buttonAt(x, y) {
     if (shopOpen && inBox(BUY_CLOVER, x, y)) return "buy-clover";
     if (shopOpen && inBox(BUY_AUTO, x, y)) return "buy-auto";
     if (shopOpen && inBox(BUY_ROLL2, x, y)) return "buy-roll2";
+    if (shopOpen && inBox(BUY_ROLL3, x, y)) return "buy-roll3";
     return inBox(BACK_BOX, x, y) ? "back" : null;
   }
   if (inBox(ROLL_BOX, x, y)) return "roll";
@@ -2283,9 +2381,11 @@ function paintRoll() {
 function fanSpots(count) {
   if (count === 2) return [[GAME_W / 2 - 105, 1], [GAME_W / 2 + 105, 1]];
   if (count === 3) return [[GAME_W / 2 - 200, 0.46], [GAME_W / 2, 0.46], [GAME_W / 2 + 200, 0.46]];
-  const gap = 150;
+  const fit = count >= 8 ? 0.22 : 0.38;
+  const margin = count >= 8 ? 56 : 24;
+  const gap = Math.min(150, (GAME_W - margin * 2) / Math.max(1, count - 1));
   const start = GAME_W / 2 - gap * (count - 1) / 2;
-  return Array.from({ length: count }, (_, index) => [start + gap * index, 0.38]);
+  return Array.from({ length: count }, (_, index) => [start + gap * index, fit]);
 }
 
 function paintPair(scale, alpha) {
@@ -2406,55 +2506,62 @@ function paintShop() {
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
   ctx.font = "28px Arial";
-  ctx.fillText("shop", GAME_W / 2, 36);
+  ctx.fillText("shop", GAME_W / 2, 26);
   ctx.fillStyle = "#2de65f";
   ctx.font = "22px Arial";
-  ctx.fillText(moneyText(money), GAME_W / 2, 68);
+  ctx.fillText(moneyText(money), GAME_W / 2, 48);
   const luckX = GAME_W / 2 - 150;
   const speedX = GAME_W / 2 + 150;
-  ctx.font = "22px Arial";
+  ctx.font = "18px Arial";
   ctx.fillStyle = "#ffc440";
-  ctx.fillText("2x luck", luckX, 100);
+  ctx.fillText("2x luck", luckX, 74);
   ctx.fillStyle = "#78d2ff";
-  ctx.fillText("2x speed", speedX, 100);
-  ctx.font = "16px Arial";
+  ctx.fillText("2x speed", speedX, 74);
+  ctx.font = "14px Arial";
   ctx.fillStyle = "#dcdcdc";
-  ctx.fillText("5 min", luckX, 118);
-  ctx.fillText("5 min", speedX, 118);
+  ctx.fillText("5 min", luckX, 88);
+  ctx.fillText("5 min", speedX, 88);
   ctx.fillStyle = "#2de65f";
-  ctx.fillText("$375", luckX, 134);
+  ctx.fillText("$375", luckX, 102);
   ctx.fillStyle = "#78d2ff";
-  ctx.fillText("$450", speedX, 134);
-  ctx.font = "22px Arial";
+  ctx.fillText("$450", speedX, 102);
+  ctx.font = "18px Arial";
   ctx.fillStyle = "#ffc440";
-  ctx.fillText("100x luck", luckX, 196);
-  ctx.font = "16px Arial";
+  ctx.fillText("100x luck", luckX, 152);
+  ctx.font = "14px Arial";
   ctx.fillStyle = "#dcdcdc";
-  ctx.fillText("next roll", luckX, 214);
+  ctx.fillText("next roll", luckX, 166);
   ctx.fillStyle = "#ffc440";
-  ctx.fillText("$12,000", luckX, 230);
+  ctx.fillText("$12,000", luckX, 180);
   const owned = cloverTier >= CLOVER_NAME.length;
   const leaf = owned ? CLOVER_NAME.length - 1 : cloverTier;
-  ctx.font = "22px Arial";
+  ctx.font = "18px Arial";
   ctx.fillStyle = "#30b448";
-  ctx.fillText(CLOVER_NAME[leaf], speedX, 196);
-  ctx.font = "16px Arial";
+  ctx.fillText(CLOVER_NAME[leaf], speedX, 152);
+  ctx.font = "14px Arial";
   ctx.fillStyle = "#dcdcdc";
-  ctx.fillText(CLOVER_NOTE[leaf], speedX, 214);
+  ctx.fillText(CLOVER_NOTE[leaf], speedX, 166);
   ctx.fillStyle = "#30b448";
-  ctx.fillText(owned ? "owned" : moneyText(CLOVER_COST[cloverTier]), speedX, 230);
-  ctx.font = "22px Arial";
+  ctx.fillText(owned ? "owned" : moneyText(CLOVER_COST[cloverTier]), speedX, 180);
+  ctx.font = "18px Arial";
   ctx.fillStyle = "#ff8c50";
-  ctx.fillText("autoclicker", luckX, 292);
-  ctx.font = "16px Arial";
+  ctx.fillText("autoclicker", luckX, 230);
+  ctx.font = "14px Arial";
   ctx.fillStyle = "#dcdcdc";
-  ctx.fillText(`${moneyText(AUTO_COST)} · $3 a roll`, luckX, 310);
-  ctx.font = "22px Arial";
+  ctx.fillText(`${moneyText(AUTO_COST)} · $3 a roll`, luckX, 244);
+  ctx.font = "18px Arial";
   ctx.fillStyle = "#5aaaff";
-  ctx.fillText("roll 2x", speedX, 292);
-  ctx.font = "16px Arial";
+  ctx.fillText("roll 2x", speedX, 230);
+  ctx.font = "14px Arial";
   ctx.fillStyle = "#5aaaff";
-  ctx.fillText(roll2x ? "2 at once" : moneyText(ROLL2_COST), speedX, 310);
+  ctx.fillText(roll2x ? "2 at once" : moneyText(ROLL2_COST), speedX, 244);
+  ctx.font = "18px Arial";
+  ctx.fillStyle = "#c090ff";
+  ctx.fillText("roll 3x", speedX, 308);
+  ctx.font = "14px Arial";
+  ctx.fillStyle = "#c090ff";
+  const roll3Note = roll3x ? "3 at once" : roll2x ? moneyText(ROLL3_COST) : "needs roll 2x";
+  ctx.fillText(roll3Note, speedX, 322);
   roundButton(BUY_LUCK, "buy", heldName === "buy" || money < POTION_COST, "16px Arial");
   roundButton(BUY_SPEED, "buy", heldName === "buy-speed" || money < SPEED_COST, "16px Arial");
   roundButton(BUY_MEGA, "buy", heldName === "buy-mega" || money < MEGA_COST, "16px Arial");
@@ -2465,6 +2572,8 @@ function paintShop() {
   roundButton(BUY_AUTO, autoLabel, autoHeld, "16px Arial");
   const roll2Held = roll2x || heldName === "buy-roll2" || money < ROLL2_COST;
   roundButton(BUY_ROLL2, roll2x ? "owned" : "buy", roll2Held, "16px Arial");
+  const roll3Held = roll3x || !roll2x || heldName === "buy-roll3" || money < ROLL3_COST;
+  roundButton(BUY_ROLL3, roll3x ? "owned" : roll2x ? "buy" : "locked", roll3Held, "16px Arial");
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
 }
 
@@ -2490,10 +2599,12 @@ function paintLuckTimer() {
   const gambler = gamblerName();
   if (gambler) chips.push({ label: gambler, color: "#78d2ff" });
   if (autoclickerOn) chips.push({ label: "auto", color: "#ff8c50" });
-  if (nextRolls >= 4) chips.push({ label: "quad next", color: "#ffb040" });
-  else if (nextRolls === 3) chips.push({ label: "triple next", color: "#ba78ff" });
+  if (nextRolls >= 8) chips.push({ label: "8 next", color: "#ff7830" });
+  else if (nextRolls >= 4) chips.push({ label: "quad next", color: "#ffb040" });
+  else if (nextRolls === 3 && !roll3x) chips.push({ label: "triple next", color: "#ba78ff" });
   else if (nextRolls === 2 && !roll2x) chips.push({ label: "double next", color: "#5aaaff" });
-  if (roll2x) chips.push({ label: "roll 2x", color: "#5aaaff" });
+  if (roll3x) chips.push({ label: "roll 3x", color: "#c090ff" });
+  else if (roll2x) chips.push({ label: "roll 2x", color: "#5aaaff" });
   ctx.font = "16px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -2599,6 +2710,7 @@ let wordsDoneAt = 0;
 let prevHeard = 0;
 let flashCool = 0;
 function frame(now) {
+  if (Number(window.debug) !== 1 && debugOpen) setDebugOpen(false);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const heard = level();
@@ -2720,6 +2832,7 @@ canvas.addEventListener("pointerup", (event) => {
     if (name === "buy-clover") buyClover();
     if (name === "buy-auto") buyAutoclicker();
     if (name === "buy-roll2") buyRoll2();
+    if (name === "buy-roll3") buyRoll3();
     if (name === "back") {
       bestiaryOpen = false;
       shopOpen = false;
@@ -2738,6 +2851,103 @@ canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
   }
 }, { passive: false });
+
+const debugMenu = document.createElement("aside");
+debugMenu.id = "debug-menu";
+debugMenu.innerHTML = `
+  <h2>debug</h2>
+  <p id="debug-status"></p>
+  <label for="debug-luck">luck</label>
+  <div class="row">
+    <input id="debug-luck" type="number" step="any" placeholder="base luck">
+    <button type="button" id="debug-luck-set">set</button>
+    <button type="button" id="debug-luck-clear">clear</button>
+  </div>
+  <label for="debug-money">money</label>
+  <div class="row">
+    <input id="debug-money" type="number" min="0" step="1" placeholder="amount">
+    <button type="button" id="debug-money-give">give</button>
+  </div>
+  <label for="debug-search">next roll</label>
+  <input id="debug-search" type="text" placeholder="search items">
+  <select id="debug-items" size="8"></select>
+  <div class="row">
+    <button type="button" id="debug-force">force next</button>
+    <button type="button" id="debug-force-clear">clear</button>
+  </div>
+`;
+document.body.appendChild(debugMenu);
+const debugLuckInput = debugMenu.querySelector("#debug-luck");
+const debugMoneyInput = debugMenu.querySelector("#debug-money");
+const debugSearch = debugMenu.querySelector("#debug-search");
+const debugItems = debugMenu.querySelector("#debug-items");
+const debugStatus = debugMenu.querySelector("#debug-status");
+
+function fillDebugItems() {
+  const query = debugSearch.value.trim().toLowerCase();
+  const chosen = debugItems.value;
+  debugItems.replaceChildren();
+  RARITIES.forEach((row) => {
+    if (query && !row.name.toLowerCase().includes(query) && !row.id.toLowerCase().includes(query)) return;
+    const option = document.createElement("option");
+    option.value = row.id;
+    option.textContent = `${row.name}  ${row.odds}`;
+    debugItems.appendChild(option);
+  });
+  if (chosen && [...debugItems.options].some((option) => option.value === chosen)) debugItems.value = chosen;
+}
+
+function paintDebugStatus() {
+  const forced = debugForceId ? (RARITIES.find((row) => row.id === debugForceId)?.name || debugForceId) : "off";
+  const luck = debugLuck == null ? "normal" : String(debugLuck);
+  debugStatus.textContent = `luck ${luck} · next ${forced}`;
+}
+
+function setDebugOpen(open) {
+  debugOpen = open && Number(window.debug) === 1;
+  debugMenu.classList.toggle("open", debugOpen);
+  if (debugOpen) {
+    fillDebugItems();
+    paintDebugStatus();
+  }
+}
+
+debugSearch.addEventListener("input", fillDebugItems);
+debugMenu.querySelector("#debug-luck-set").addEventListener("click", () => {
+  const value = Number(debugLuckInput.value);
+  if (!Number.isFinite(value)) return;
+  debugLuck = value;
+  paintDebugStatus();
+});
+debugMenu.querySelector("#debug-luck-clear").addEventListener("click", () => {
+  debugLuck = null;
+  debugLuckInput.value = "";
+  paintDebugStatus();
+});
+debugMenu.querySelector("#debug-money-give").addEventListener("click", () => {
+  const value = Math.floor(Number(debugMoneyInput.value));
+  if (!Number.isFinite(value) || value === 0) return;
+  money = Math.max(0, money + value);
+  store();
+});
+debugMenu.querySelector("#debug-force").addEventListener("click", () => {
+  const id = debugItems.value;
+  if (!id || !RARITIES.some((row) => row.id === id)) return;
+  debugForceId = id;
+  paintDebugStatus();
+});
+debugMenu.querySelector("#debug-force-clear").addEventListener("click", () => {
+  debugForceId = "";
+  paintDebugStatus();
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key !== "`") return;
+  const tag = event.target && event.target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (Number(window.debug) !== 1) return;
+  event.preventDefault();
+  setDebugOpen(!debugOpen);
+});
 
 loadStars();
 fitCanvas();

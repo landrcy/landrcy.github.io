@@ -1182,6 +1182,37 @@ RARITIES = (
     {"id": "aventurine", "name": "aventurine", "one_in": 2196081, "rarity": 2196081, "odds": "2,196,081", "color": (214, 183, 65)},
     {"id": "chalcedony", "name": "chalcedony", "one_in": 2963836, "rarity": 2963836, "odds": "2,963,836", "color": (63, 147, 205)},
     {"id": "rose quartz", "name": "rose quartz", "one_in": 4000000, "rarity": 4000000, "odds": "4,000,000", "color": (57, 56, 213)},
+    {"id": "crumb", "name": "crumb", "one_in": 7, "rarity": 7, "odds": "7", "color": (186, 140, 88)},
+    {"id": "lint", "name": "lint", "one_in": 8, "rarity": 8, "odds": "8", "color": (214, 206, 196)},
+    {"id": "penny", "name": "penny", "one_in": 10, "rarity": 10, "odds": "10", "color": (184, 112, 48)},
+    {"id": "toothpick", "name": "toothpick", "one_in": 11, "rarity": 11, "odds": "11", "color": (214, 186, 122)},
+    {"id": "bottlecap", "name": "bottlecap", "one_in": 15, "rarity": 15, "odds": "15", "color": (196, 48, 42)},
+    {"id": "rubber band", "name": "rubber band", "one_in": 152, "rarity": 152, "odds": "152", "color": (196, 154, 64)},
+    {"id": "receipt", "name": "receipt", "one_in": 154, "rarity": 154, "odds": "154", "color": (236, 230, 210)},
+    {"id": "wrapper", "name": "wrapper", "one_in": 156, "rarity": 156, "odds": "156", "color": (176, 176, 196)},
+    {"id": "staple", "name": "staple", "one_in": 158, "rarity": 158, "odds": "158", "color": (168, 172, 176)},
+    {"id": "twine", "name": "twine", "one_in": 160, "rarity": 160, "odds": "160", "color": (196, 164, 104)},
+    {"id": "speck", "name": "speck", "one_in": 162, "rarity": 162, "odds": "162", "color": (148, 148, 152)},
+    {"id": "fleck", "name": "fleck", "one_in": 163, "rarity": 163, "odds": "163", "color": (176, 174, 160)},
+    {"id": "mote", "name": "mote", "one_in": 165, "rarity": 165, "odds": "165", "color": (204, 202, 190)},
+    {"id": "nub", "name": "nub", "one_in": 166, "rarity": 166, "odds": "166", "color": (168, 124, 84)},
+    {"id": "scrap", "name": "scrap", "one_in": 167, "rarity": 167, "odds": "167", "color": (154, 148, 132)},
+    {"id": "confetti", "name": "confetti", "one_in": 172, "rarity": 172, "odds": "172", "color": (232, 84, 128)},
+    {"id": "token", "name": "token", "one_in": 175, "rarity": 175, "odds": "175", "color": (206, 174, 64)},
+    {"id": "nickel", "name": "nickel", "one_in": 176, "rarity": 176, "odds": "176", "color": (192, 192, 198)},
+    {"id": "dime", "name": "dime", "one_in": 178, "rarity": 178, "odds": "178", "color": (204, 204, 210)},
+    {"id": "quarter", "name": "quarter", "one_in": 179, "rarity": 179, "odds": "179", "color": (184, 188, 194)},
+    {"id": "hair tie", "name": "hair tie", "one_in": 180, "rarity": 180, "odds": "180", "color": (206, 64, 96)},
+    {"id": "bobby pin", "name": "bobby pin", "one_in": 181, "rarity": 181, "odds": "181", "color": (42, 42, 48)},
+    {"id": "safety pin", "name": "safety pin", "one_in": 184, "rarity": 184, "odds": "184", "color": (196, 196, 204)},
+    {"id": "paper straw", "name": "paper straw", "one_in": 185, "rarity": 185, "odds": "185", "color": (224, 184, 140)},
+    {"id": "gumball", "name": "gumball", "one_in": 188, "rarity": 188, "odds": "188", "color": (220, 48, 86)},
+    {"id": "jellybean", "name": "jellybean", "one_in": 189, "rarity": 189, "odds": "189", "color": (84, 184, 96)},
+    {"id": "raisin", "name": "raisin", "one_in": 191, "rarity": 191, "odds": "191", "color": (96, 52, 42)},
+    {"id": "crouton", "name": "crouton", "one_in": 194, "rarity": 194, "odds": "194", "color": (196, 146, 74)},
+    {"id": "breadcrumb", "name": "breadcrumb", "one_in": 195, "rarity": 195, "odds": "195", "color": (214, 176, 112)},
+    {"id": "dustball", "name": "dustball", "one_in": 198, "rarity": 198, "odds": "198", "color": (164, 154, 144)},
+    {"id": "8 roll", "name": "8 roll", "one_in": 2000, "rarity": 2000, "odds": "2,000", "color": (255, 120, 48)},
 )
 for rarity in RARITIES:
     number = rarity.get("rarity", 1 + (rarity["one_in"] - 2) * 4)
@@ -1295,9 +1326,10 @@ pair_result = None
 fresh_ids: set[str] = set()
 next_rolls = 1
 roll_2x = False
+roll_3x = False
 pending_fan = None
 NEXT_MULTI = {"lucky": 2, "super lucky": 3, "ultra lucky": 5, "mega lucky": 10, "hyper lucky": 25, "insane lucky": 100, "godly lucky": 250, "max lucky": 1000, "unlucky": 0.5, "super unlucky": 0.2}
-ROLL_NEXT = {"double roll": 2, "triple roll": 3, "quad roll": 4}
+ROLL_NEXT = {"double roll": 2, "triple roll": 3, "quad roll": 4, "8 roll": 8}
 STRIP_TILE = 188
 payout_shown = 0
 payout_until = 0.0
@@ -1314,12 +1346,13 @@ reset_taps = 0
 POTION_COST = 375
 SPEED_COST = 450
 MEGA_COST = 12000
-CLOVER_COST = (1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000)
-CLOVER_LUCK = (1.0, 1.10, 1.25, 1.50, 1.70, 2.00, 2.10, 2.20, 2.70)
-CLOVER_NAME = ("4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover")
-CLOVER_NOTE = ("10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase")
+CLOVER_COST = (1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000, 2000000, 4000000, 8000000, 16000000)
+CLOVER_LUCK = (1.0, 1.10, 1.25, 1.50, 1.70, 2.00, 2.10, 2.20, 2.70, 3.2, 3.7, 4.2, 4.7)
+CLOVER_NAME = ("4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover", "11 leaf clover", "12 leaf clover", "13 leaf clover", "14 leaf clover")
+CLOVER_NOTE = ("10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase", "220% increase", "270% increase", "320% increase", "370% increase")
 AUTO_COST = 3000
 ROLL2_COST = 50000
+ROLL3_COST = 3000000
 POTION_SECONDS = 300
 ROLL_BOX = (GAME_W // 2 - 74, 196, 148, 34)
 DEX_BOX = (GAME_W // 2 - 74, 242, 148, 30)
@@ -1328,13 +1361,14 @@ BOARD_BOX = (GAME_W // 2 - 74, 326, 148, 30)
 NAME_BOX = (12, 44, 150, 24)
 RESET_BOX = (12, GAME_H - 34, 64, 22)
 MUTE_BOX = (12, GAME_H - 62, 64, 22)
-BUY_LUCK_BOX = (GAME_W // 2 - 220, 148, 140, 28)
-BUY_SPEED_BOX = (GAME_W // 2 + 80, 148, 140, 28)
-BUY_MEGA_BOX = (GAME_W // 2 - 220, 244, 140, 28)
-BUY_CLOVER_BOX = (GAME_W // 2 + 80, 244, 140, 28)
-BUY_AUTO_BOX = (GAME_W // 2 - 220, 324, 140, 28)
-BUY_ROLL2_BOX = (GAME_W // 2 + 80, 324, 140, 28)
-BACK_BOX = (GAME_W // 2 - 52, 368, 104, 28)
+BUY_LUCK_BOX = (GAME_W // 2 - 220, 114, 140, 26)
+BUY_SPEED_BOX = (GAME_W // 2 + 80, 114, 140, 26)
+BUY_MEGA_BOX = (GAME_W // 2 - 220, 192, 140, 26)
+BUY_CLOVER_BOX = (GAME_W // 2 + 80, 192, 140, 26)
+BUY_AUTO_BOX = (GAME_W // 2 - 220, 270, 140, 26)
+BUY_ROLL2_BOX = (GAME_W // 2 + 80, 270, 140, 26)
+BUY_ROLL3_BOX = (GAME_W // 2 + 80, 348, 140, 26)
+BACK_BOX = (GAME_W // 2 - 52, 382, 104, 26)
 
 
 def mci_cmd(command: str) -> int:
@@ -1710,6 +1744,7 @@ def progress_body() -> dict:
         "player_id": player_id,
         "potion_until": potion_until,
         "roll_2x": roll_2x,
+        "roll_3x": roll_3x,
         "rolls": roll_count,
         "speed_until": speed_until,
         "super_buff_count": super_buff_count,
@@ -1727,7 +1762,7 @@ def seal_text(payload: str) -> str:
 
 def apply_progress(data: dict) -> None:
     global roll_count, found, money, potion_until, speed_until, mega_left, clover_tier, autoclicker_owned, autoclicker_on
-    global username, player_id, best_id, best_rarity, buff_count, super_buff_count, next_rolls, roll_2x
+    global username, player_id, best_id, best_rarity, buff_count, super_buff_count, next_rolls, roll_2x, roll_3x
     roll_count = max(0, int(data.get("rolls", 0)))
     money = max(0, int(data.get("money", 0)))
     potion_until = float(data.get("potion_until", 0))
@@ -1749,6 +1784,7 @@ def apply_progress(data: dict) -> None:
     super_buff_count = max(0, int(data.get("super_buff_count", 0) or 0))
     next_rolls = max(1, int(data.get("next_rolls", 1) or 1))
     roll_2x = bool(data.get("roll_2x", False))
+    roll_3x = bool(data.get("roll_3x", False))
     sync_best_from_found()
 
 
@@ -1945,7 +1981,7 @@ def tap_reset() -> None:
     global reset_taps, money, roll_count, found, potion_until, speed_until, mega_left
     global clover_tier, autoclicker_owned, autoclicker_on, next_multi, spinning, pending_result
     global last_result, show_item, payout_until, roll_ready, land_zoom, land_zoom_target, peace_reveal
-    global username, best_id, best_rarity, buff_count, super_buff_count, pair_result, next_rolls, roll_2x, pending_fan, fresh_ids, roll_strips, show_items
+    global username, best_id, best_rarity, buff_count, super_buff_count, pair_result, next_rolls, roll_2x, roll_3x, pending_fan, fresh_ids, roll_strips, show_items
     reset_taps += 1
     if reset_taps < 10:
         return
@@ -1961,6 +1997,7 @@ def tap_reset() -> None:
     next_multi = 1
     next_rolls = 1
     roll_2x = False
+    roll_3x = False
     pending_fan = None
     fresh_ids = set()
     roll_strips = None
@@ -2053,6 +2090,15 @@ def buy_roll2() -> None:
         return
     money -= ROLL2_COST
     roll_2x = True
+    store_progress()
+
+
+def buy_roll3() -> None:
+    global money, roll_3x
+    if not roll_2x or roll_3x or money < ROLL3_COST:
+        return
+    money -= ROLL3_COST
+    roll_3x = True
     store_progress()
 
 
@@ -2182,7 +2228,7 @@ def begin_roll(auto: bool = False) -> None:
     roll_boost = boost
     next_multi = 1
     pair_result = None
-    count = max(2 if roll_2x else 1, next_rolls)
+    count = max(3 if roll_3x else 2 if roll_2x else 1, next_rolls)
     next_rolls = 1
     pending_fan = [pick_rarity(boost) for _ in range(count)]
     pending_result = pending_fan[0]
@@ -2401,6 +2447,8 @@ def game_button_at(x: int, y: int) -> str | None:
             return "buy-auto"
         if shop_open and point_in(BUY_ROLL2_BOX, x, y):
             return "buy-roll2"
+        if shop_open and point_in(BUY_ROLL3_BOX, x, y):
+            return "buy-roll3"
         return "back" if point_in(BACK_BOX, x, y) else None
     if point_in(ROLL_BOX, x, y):
         return "roll"
@@ -2548,9 +2596,11 @@ def fan_spots(count: int) -> list[tuple[int, float]]:
         return [(GAME_W // 2 - 105, 1.0), (GAME_W // 2 + 105, 1.0)]
     if count == 3:
         return [(GAME_W // 2 - 200, 0.46), (GAME_W // 2, 0.46), (GAME_W // 2 + 200, 0.46)]
-    gap = 150
+    fit = 0.22 if count >= 8 else 0.38
+    margin = 56 if count >= 8 else 24
+    gap = min(150, (GAME_W - margin * 2) / max(1, count - 1))
     start = GAME_W / 2 - gap * (count - 1) / 2
-    return [(int(start + gap * index), 0.38) for index in range(count)]
+    return [(int(start + gap * index), fit) for index in range(count)]
 
 
 def paint_pair(frame: Image.Image, scale: float, alpha: int) -> None:
@@ -2664,28 +2714,36 @@ def paint_shop(frame: Image.Image) -> None:
     veil = Image.new("RGBA", (GAME_W, GAME_H), (16, 16, 18, 255))
     frame.alpha_composite(veil)
     pen = ImageDraw.Draw(frame)
-    pen.text((GAME_W / 2, 36), "shop", font=FONT_28, fill=(255, 255, 255, 255), anchor="mm")
-    pen.text((GAME_W / 2, 68), money_text(money), font=FONT_22, fill=(45, 230, 95, 255), anchor="mm")
+    pen.text((GAME_W / 2, 26), "shop", font=FONT_28, fill=(255, 255, 255, 255), anchor="mm")
+    pen.text((GAME_W / 2, 48), money_text(money), font=FONT_22, fill=(45, 230, 95, 255), anchor="mm")
     luck_x = GAME_W // 2 - 150
     speed_x = GAME_W // 2 + 150
-    pen.text((luck_x, 100), "2x luck", font=FONT_22, fill=(255, 196, 64, 255), anchor="mm")
-    pen.text((speed_x, 100), "2x speed", font=FONT_22, fill=(120, 210, 255, 255), anchor="mm")
-    pen.text((luck_x, 118), "5 min", font=FONT_16, fill=(220, 220, 220, 255), anchor="mm")
-    pen.text((speed_x, 118), "5 min", font=FONT_16, fill=(220, 220, 220, 255), anchor="mm")
-    pen.text((luck_x, 134), "$375", font=FONT_16, fill=(45, 230, 95, 255), anchor="mm")
-    pen.text((speed_x, 134), "$450", font=FONT_16, fill=(120, 210, 255, 255), anchor="mm")
-    pen.text((luck_x, 196), "100x luck", font=FONT_22, fill=(255, 196, 64, 255), anchor="mm")
-    pen.text((luck_x, 214), "next roll", font=FONT_16, fill=(220, 220, 220, 255), anchor="mm")
-    pen.text((luck_x, 230), "$12,000", font=FONT_16, fill=(255, 196, 64, 255), anchor="mm")
+    pen.text((luck_x, 74), "2x luck", font=FONT_16, fill=(255, 196, 64, 255), anchor="mm")
+    pen.text((speed_x, 74), "2x speed", font=FONT_16, fill=(120, 210, 255, 255), anchor="mm")
+    pen.text((luck_x, 88), "5 min", font=FONT_14, fill=(220, 220, 220, 255), anchor="mm")
+    pen.text((speed_x, 88), "5 min", font=FONT_14, fill=(220, 220, 220, 255), anchor="mm")
+    pen.text((luck_x, 102), "$375", font=FONT_14, fill=(45, 230, 95, 255), anchor="mm")
+    pen.text((speed_x, 102), "$450", font=FONT_14, fill=(120, 210, 255, 255), anchor="mm")
+    pen.text((luck_x, 152), "100x luck", font=FONT_16, fill=(255, 196, 64, 255), anchor="mm")
+    pen.text((luck_x, 166), "next roll", font=FONT_14, fill=(220, 220, 220, 255), anchor="mm")
+    pen.text((luck_x, 180), "$12,000", font=FONT_14, fill=(255, 196, 64, 255), anchor="mm")
     owned = clover_tier >= len(CLOVER_NAME)
     leaf = len(CLOVER_NAME) - 1 if owned else clover_tier
-    pen.text((speed_x, 196), CLOVER_NAME[leaf], font=FONT_22, fill=(48, 180, 72, 255), anchor="mm")
-    pen.text((speed_x, 214), CLOVER_NOTE[leaf], font=FONT_16, fill=(220, 220, 220, 255), anchor="mm")
-    pen.text((speed_x, 230), "owned" if owned else money_text(CLOVER_COST[clover_tier]), font=FONT_16, fill=(48, 180, 72, 255), anchor="mm")
-    pen.text((luck_x, 292), "autoclicker", font=FONT_22, fill=(255, 140, 80, 255), anchor="mm")
-    pen.text((luck_x, 310), f"{money_text(AUTO_COST)} · $3 a roll", font=FONT_16, fill=(220, 220, 220, 255), anchor="mm")
-    pen.text((speed_x, 292), "roll 2x", font=FONT_22, fill=(90, 170, 255, 255), anchor="mm")
-    pen.text((speed_x, 310), "2 at once" if roll_2x else money_text(ROLL2_COST), font=FONT_16, fill=(90, 170, 255, 255), anchor="mm")
+    pen.text((speed_x, 152), CLOVER_NAME[leaf], font=FONT_16, fill=(48, 180, 72, 255), anchor="mm")
+    pen.text((speed_x, 166), CLOVER_NOTE[leaf], font=FONT_14, fill=(220, 220, 220, 255), anchor="mm")
+    pen.text((speed_x, 180), "owned" if owned else money_text(CLOVER_COST[clover_tier]), font=FONT_14, fill=(48, 180, 72, 255), anchor="mm")
+    pen.text((luck_x, 230), "autoclicker", font=FONT_16, fill=(255, 140, 80, 255), anchor="mm")
+    pen.text((luck_x, 244), f"{money_text(AUTO_COST)} · $3 a roll", font=FONT_14, fill=(220, 220, 220, 255), anchor="mm")
+    pen.text((speed_x, 230), "roll 2x", font=FONT_16, fill=(90, 170, 255, 255), anchor="mm")
+    pen.text((speed_x, 244), "2 at once" if roll_2x else money_text(ROLL2_COST), font=FONT_14, fill=(90, 170, 255, 255), anchor="mm")
+    pen.text((speed_x, 308), "roll 3x", font=FONT_16, fill=(192, 144, 255, 255), anchor="mm")
+    if roll_3x:
+        roll3_note = "3 at once"
+    elif roll_2x:
+        roll3_note = money_text(ROLL3_COST)
+    else:
+        roll3_note = "needs roll 2x"
+    pen.text((speed_x, 322), roll3_note, font=FONT_14, fill=(192, 144, 255, 255), anchor="mm")
     paint_ui_button(frame, BUY_LUCK_BOX, "buy", held_name == "buy" or money < POTION_COST, FONT_16)
     paint_ui_button(frame, BUY_SPEED_BOX, "buy", held_name == "buy-speed" or money < SPEED_COST, FONT_16)
     paint_ui_button(frame, BUY_MEGA_BOX, "buy", held_name == "buy-mega" or money < MEGA_COST, FONT_16)
@@ -2700,6 +2758,9 @@ def paint_shop(frame: Image.Image) -> None:
     paint_ui_button(frame, BUY_AUTO_BOX, auto_label, auto_held, FONT_16)
     roll2_held = roll_2x or held_name == "buy-roll2" or money < ROLL2_COST
     paint_ui_button(frame, BUY_ROLL2_BOX, "owned" if roll_2x else "buy", roll2_held, FONT_16)
+    roll3_held = roll_3x or not roll_2x or held_name == "buy-roll3" or money < ROLL3_COST
+    roll3_label = "owned" if roll_3x else "buy" if roll_2x else "locked"
+    paint_ui_button(frame, BUY_ROLL3_BOX, roll3_label, roll3_held, FONT_16)
     paint_ui_button(frame, BACK_BOX, "back", held_name == "back", FONT_14)
 
 
@@ -2734,13 +2795,17 @@ def paint_luck_timer(frame: Image.Image) -> None:
         chips.append((title, (120, 210, 255, 255)))
     if autoclicker_on:
         chips.append(("auto", (255, 140, 80, 255)))
-    if next_rolls >= 4:
+    if next_rolls >= 8:
+        chips.append(("8 next", (255, 120, 48, 255)))
+    elif next_rolls >= 4:
         chips.append(("quad next", (255, 176, 64, 255)))
-    elif next_rolls == 3:
+    elif next_rolls == 3 and not roll_3x:
         chips.append(("triple next", (186, 120, 255, 255)))
     elif next_rolls == 2 and not roll_2x:
         chips.append(("double next", (90, 170, 255, 255)))
-    if roll_2x:
+    if roll_3x:
+        chips.append(("roll 3x", (192, 144, 255, 255)))
+    elif roll_2x:
         chips.append(("roll 2x", (90, 170, 255, 255)))
     pen = ImageDraw.Draw(frame)
     height = 26
@@ -2902,6 +2967,8 @@ def on_release(event: tk.Event) -> None:
             buy_autoclicker()
         elif chosen == "buy-roll2":
             buy_roll2()
+        elif chosen == "buy-roll3":
+            buy_roll3()
         elif chosen == "back":
             bestiary_open = False
             shop_open = False
