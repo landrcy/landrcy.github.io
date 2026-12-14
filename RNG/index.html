@@ -17,7 +17,7 @@
     justify-content: center;
   }
   body.pixel-mode {
-    background: #07040c;
+    background: #0f0a14;
   }
   canvas {
     display: block;
@@ -25,10 +25,10 @@
     flex: 0 0 auto;
   }
   body.pixel-mode canvas {
-    background: #07040c;
+    background: #0f0a14;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    box-shadow: 0 0 0 3px #352c40, 0 0 0 6px #07040c, 0 0 42px rgba(224, 168, 56, 0.14);
+    box-shadow: 0 0 0 3px #4f291a, 0 0 0 5px #aa6a3e, 0 0 0 8px #0f0a14, 0 12px 48px rgba(0, 0, 0, 0.72);
   }
   #version-label {
     position: fixed;
@@ -145,57 +145,57 @@
   body.pixel-mode #luck-modal .sheet,
   body.pixel-mode #qty-modal .sheet,
   body.pixel-mode #debug-menu {
-    background: #0e0c1a;
-    border: 2px solid #a87020;
+    background: linear-gradient(180deg, #381c14 0%, #24120f 100%);
+    border: 2px solid #cc8b55;
     border-radius: 0;
-    box-shadow: 0 0 0 2px #07040c, 6px 6px 0 #07040c;
+    box-shadow: inset 0 2px 0 rgba(255, 243, 214, 0.22), inset 0 -2px 0 rgba(15, 10, 20, 0.78), 0 0 0 2px #0f0a14, 6px 6px 0 #0f0a14;
     font-family: "Silkscreen", monospace;
   }
   body.pixel-mode #name-modal h2,
   body.pixel-mode #luck-modal h2,
   body.pixel-mode #qty-modal h2,
   body.pixel-mode #debug-menu h2 {
-    color: #ffe08a;
+    color: #ffe46b;
     font-size: 15px;
-    text-shadow: 2px 2px 0 #07040c;
+    text-shadow: 2px 2px 0 #0f0a14;
   }
   body.pixel-mode #name-modal p,
   body.pixel-mode #luck-modal p,
-  body.pixel-mode #qty-modal p { color: #bcae96; font-size: 11px; }
-  body.pixel-mode #qty-modal .preview { color: #6ac09a; font-size: 11px; }
+  body.pixel-mode #qty-modal p { color: #f5d7a4; font-size: 11px; }
+  body.pixel-mode #qty-modal .preview { color: #8bf2e4; font-size: 11px; }
   body.pixel-mode #name-modal input,
   body.pixel-mode #luck-modal input,
   body.pixel-mode #qty-modal input,
   body.pixel-mode #debug-menu input,
   body.pixel-mode #debug-menu select {
     border-radius: 0;
-    border: 2px solid #463e64;
-    background: #07040c;
-    color: #ece0c4;
+    border: 2px solid #884e2d;
+    background: #140a0e;
+    color: #fff3d6;
     font-family: "Silkscreen", monospace;
     font-size: 12px;
   }
   body.pixel-mode #name-modal input:focus,
   body.pixel-mode #luck-modal input:focus,
-  body.pixel-mode #qty-modal input:focus { border-color: #e0a838; }
+  body.pixel-mode #qty-modal input:focus { border-color: #ffc947; }
   body.pixel-mode #name-modal button,
   body.pixel-mode #luck-modal button,
   body.pixel-mode #qty-modal button,
   body.pixel-mode #debug-menu button {
     border-radius: 0;
-    border: 2px solid #463e64;
-    background: #1e1a30;
-    color: #ece0c4;
+    border: 2px solid #aa6a3e;
+    background: linear-gradient(180deg, #6a3922 0%, #4f291a 100%);
+    color: #fff3d6;
     font-family: "Silkscreen", monospace;
     font-size: 11px;
-    box-shadow: 2px 2px 0 #07040c;
+    box-shadow: inset 0 1px 0 rgba(255, 243, 214, 0.25), 2px 2px 0 #0f0a14;
   }
   body.pixel-mode #name-modal button.save,
   body.pixel-mode #luck-modal button.save,
   body.pixel-mode #qty-modal button.save {
-    background: #a87020;
-    border-color: #ffe08a;
-    color: #07040c;
+    background: linear-gradient(180deg, #ffc947 0%, #d9821e 100%);
+    border-color: #fffad1;
+    color: #1a0b08;
   }
 </style>
 </head>
@@ -204,7 +204,7 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.9";
+const VERSION = "v2.0";
 {
   const label = document.createElement("div");
   label.id = "version-label";
@@ -1626,7 +1626,7 @@ const STAGE_H = 160;
 const GAME_W = 640;
 const GAME_H = 420;
 const START_BOX = { x: INTRO_W / 2 - 46, y: STAGE_H - 36, w: 92, h: 26 };
-const INTRO_PIXEL_BOX = { x: INTRO_W - 68, y: 8, w: 60, h: 18 };
+const INTRO_PIXEL_BOX = { x: 8, y: INTRO_H - 24, w: 54, h: 16 };
 const ROLL_BOX = { x: GAME_W / 2 - 74, y: 196, w: 148, h: 34 };
 const DEX_BOX = { x: GAME_W / 2 - 74, y: 242, w: 148, h: 30 };
 const SHOP_BOX = { x: GAME_W / 2 - 74, y: 284, w: 148, h: 30 };
@@ -3223,194 +3223,173 @@ function buttonAt(x, y) {
 }
 
 // ---------------------------------------------------------------------------
-// Signature 16-bit Obsidian & Gold Pixel Theme Engine
+// Hearth & Arcane 16-bit Pixel Art Engine (v2.0 — FORGE-grade Diegetic Craft)
 // ---------------------------------------------------------------------------
-const PX_BG_W = 320;
-const PX_BG_H = 210;
-const pxStars = Array.from({ length: 54 }, (_, i) => {
-  const s1 = Math.sin(i * 127.1 + 1.3) * 43758.5453;
-  const s2 = Math.sin(i * 269.5 + 4.7) * 43758.5453;
-  const s3 = Math.sin(i * 419.2 + 9.1) * 43758.5453;
-  return {
-    x: 20 + Math.floor((s1 - Math.floor(s1)) * (PX_BG_W - 40)),
-    y: 8 + Math.floor((s2 - Math.floor(s2)) * (PX_BG_H - 58)),
-    phase: (s3 - Math.floor(s3)) * Math.PI * 2,
-    big: i % 7 === 0,
-    color: i % 5 === 0 ? "#ffe08a" : i % 3 === 0 ? "#9ecbff" : "#d8d2f4",
-  };
-});
+const PIXEL_SCENES = {};
+const PIXEL_SCENE_FILES = {
+  title: "pixel/title.png",
+  sanctum: "pixel/sanctum.png",
+  shop: "pixel/shop.png",
+};
 
-let pixelBackdrop = null;
-function ensurePixelBackdrop() {
-  if (pixelBackdrop) return pixelBackdrop;
-  const c = document.createElement("canvas");
-  c.width = PX_BG_W;
-  c.height = PX_BG_H;
-  const p = c.getContext("2d");
-  // Deep cosmic-obsidian dithered sky gradient
-  const skyRamp = ["#07040c", "#0b0716", "#110c20", "#18122c", "#201838"];
-  for (let y = 0; y < PX_BG_H; y += 1) {
-    const t = y / PX_BG_H;
-    for (let x = 0; x < PX_BG_W; x += 1) {
-      const bayer = (((x & 1) << 1) | (y & 1)) * 0.04;
-      const neb = Math.sin(x * 0.032 + y * 0.025) * 0.14 + Math.cos(x * 0.018 - y * 0.04) * 0.12;
-      const v = Math.max(0, Math.min(0.99, t * 0.78 + neb * 0.45 + bayer));
-      const idx = Math.min(skyRamp.length - 1, Math.floor(v * skyRamp.length));
-      p.fillStyle = skyRamp[idx];
-      p.fillRect(x, y, 1, 1);
-    }
+function ensurePixelScene(kind) {
+  let img = PIXEL_SCENES[kind];
+  if (!img && PIXEL_SCENE_FILES[kind]) {
+    img = new Image();
+    img.src = PIXEL_SCENE_FILES[kind];
+    PIXEL_SCENES[kind] = img;
   }
-  // Stepped obsidian temple floor horizon
-  p.fillStyle = "#120e1e";
-  p.fillRect(0, PX_BG_H - 28, PX_BG_W, 28);
-  p.fillStyle = "#241e2e";
-  p.fillRect(0, PX_BG_H - 28, PX_BG_W, 2);
-  p.fillStyle = "#6a4210";
-  p.fillRect(0, PX_BG_H - 26, PX_BG_W, 1);
-  // Subtle stone tile lines on floor
-  for (let x = 0; x < PX_BG_W; x += 24) {
-    p.fillStyle = "#0a0810";
-    p.fillRect(x, PX_BG_H - 25, 1, 25);
-    p.fillStyle = "#1d182b";
-    p.fillRect(x + 1, PX_BG_H - 25, 1, 25);
-  }
-  // Twin carved fluted basalt columns framing left & right
-  const drawPillar = (x0) => {
-    const w = 14;
-    for (let y = 10; y < PX_BG_H - 28; y += 1) {
-      for (let dx = 0; dx < w; dx += 1) {
-        const flute = dx % 4 === 0 ? "#0a0810" : dx % 4 === 1 ? "#352c40" : dx % 4 === 2 ? "#241e2e" : "#16121e";
-        const drum = y % 22 === 0 ? "#0a0810" : y % 22 === 1 ? "#4e4258" : flute;
-        p.fillStyle = drum;
-        p.fillRect(x0 + dx, y, 1, 1);
-      }
-    }
-    // Capital & plinth
-    p.fillStyle = "#4e4258";
-    p.fillRect(x0 - 2, 4, w + 4, 3);
-    p.fillStyle = "#241e2e";
-    p.fillRect(x0 - 1, 7, w + 2, 4);
-    p.fillStyle = "#4e4258";
-    p.fillRect(x0 - 2, PX_BG_H - 32, w + 4, 4);
-    // Glowing carved 5x5 temple runes along the column
-    const runeCols = ["#e0a838", "#6ac09a", "#e0a838"];
-    [38, 76, 114].forEach((ry, ri) => {
-      p.fillStyle = runeCols[ri];
-      const cx = x0 + 5;
-      p.fillRect(cx + 1, ry, 2, 1);
-      p.fillRect(cx, ry + 1, 1, 3);
-      p.fillRect(cx + 3, ry + 1, 1, 3);
-      p.fillRect(cx + 1, ry + 2, 2, 1);
-      p.fillRect(cx + 1, ry + 4, 2, 1);
-    });
-  };
-  drawPillar(2);
-  drawPillar(PX_BG_W - 16);
-  // Subtle top carved cornice beam
-  p.fillStyle = "#16121e";
-  p.fillRect(0, 0, PX_BG_W, 4);
-  p.fillStyle = "#352c40";
-  p.fillRect(0, 4, PX_BG_W, 1);
-  p.fillStyle = "#a87020";
-  for (let x = 22; x < PX_BG_W - 22; x += 12) p.fillRect(x, 1, 4, 2);
-
-  pixelBackdrop = c;
-  return c;
+  return img;
 }
 
-function paintPixelBackdrop(w = GAME_W, h = GAME_H) {
-  const bg = ensurePixelBackdrop();
+function paintPixelBackdrop(kind = "sanctum", w = GAME_W, h = GAME_H, scrim = 0) {
+  const sceneKey = kind === "ledger" ? "sanctum" : kind;
+  const img = ensurePixelScene(sceneKey);
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(bg, 0, 0, w, h);
-  const t = performance.now() / 650;
-  const sx = w / PX_BG_W;
-  const sy = h / PX_BG_H;
-  pxStars.forEach((s) => {
-    const pulse = 0.45 + 0.55 * Math.sin(t + s.phase);
-    ctx.globalAlpha = pulse;
-    ctx.fillStyle = s.color;
-    const x = Math.round(s.x * sx);
-    const y = Math.round(s.y * sy);
-    const u = Math.max(1, Math.round(sx));
-    ctx.fillRect(x, y, u, u);
-    if (s.big && pulse > 0.72) {
-      ctx.globalAlpha = pulse * 0.65;
-      ctx.fillRect(x - u, y, u, u);
-      ctx.fillRect(x + u, y, u, u);
-      ctx.fillRect(x, y - u, u, u);
-      ctx.fillRect(x, y + u, u, u);
-    }
-  });
+  ctx.fillStyle = "#0f0a14";
+  ctx.fillRect(0, 0, w, h);
+  if (img && img.complete && img.naturalWidth) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, w, h);
+  }
+  const t = performance.now() / 1000;
+  // Subtle living ambient light (warm hearth/lantern breathing + arcane crystal pulse — ZERO particles!)
+  const breathe = 0.5 + 0.5 * Math.sin(t * 2.1);
+  const flicker = 0.5 + 0.5 * Math.sin(t * 5.7) * Math.cos(t * 3.1);
+  const glow = (cx, cy, r, col, a) => {
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r);
+    g.addColorStop(0, `rgba(${col}, ${a.toFixed(3)})`);
+    g.addColorStop(1, `rgba(${col}, 0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  };
+  if (sceneKey === "title") {
+    glow(w * 0.10, h * 0.57, w * 0.14, "255, 192, 68", 0.14 + 0.06 * flicker);
+    glow(w * 0.91, h * 0.57, w * 0.14, "255, 192, 68", 0.14 + 0.06 * breathe);
+    glow(w * 0.36, h * 0.68, w * 0.16, "255, 160, 56", 0.14 + 0.05 * flicker);
+    glow(w * 0.91, h * 0.84, w * 0.11, "107, 240, 200", 0.10 + 0.05 * breathe);
+  } else if (sceneKey === "sanctum") {
+    glow(w * 0.07, h * 0.81, w * 0.20, "255, 138, 42", 0.13 + 0.06 * flicker);
+    glow(w * 0.09, h * 0.37, w * 0.11, "255, 196, 72", 0.11 + 0.04 * breathe);
+    glow(w * 0.78, h * 0.45, w * 0.15, "74, 210, 214", 0.08 + 0.04 * breathe);
+    glow(w * 0.96, h * 0.73, w * 0.11, "255, 196, 72", 0.12 + 0.05 * flicker);
+  } else if (sceneKey === "shop") {
+    glow(w * 0.09, h * 0.14, w * 0.15, "255, 192, 68", 0.14 + 0.05 * flicker);
+    glow(w * 0.91, h * 0.14, w * 0.15, "255, 192, 68", 0.14 + 0.05 * breathe);
+  }
+  const effectiveScrim = scrim || (kind === "ledger" ? 0.56 : kind === "shop" ? 0.34 : 0);
+  if (effectiveScrim > 0) {
+    ctx.fillStyle = `rgba(15, 10, 20, ${effectiveScrim})`;
+    ctx.fillRect(0, 0, w, h);
+  }
   ctx.restore();
 }
 
-function paintPixelPanel(x, y, w, h, fill = "#141022", border = "#463e64", hi = "#6a6088", sh = "#07040c", gem = "#e0a838") {
+// Carved oak & hammered brass diegetic plaque (inspired by FORGE)
+function paintPixelPanel(x, y, w, h, style = "oak", accent = "#e6b377") {
   const rx = Math.round(x);
   const ry = Math.round(y);
   const rw = Math.round(w);
   const rh = Math.round(h);
-  ctx.fillStyle = sh;
-  ctx.fillRect(rx + 2, ry + 2, rw, rh);
-  ctx.fillStyle = border;
+  let topFill = "#422117";
+  let botFill = "#24120f";
+  let rim = "#884e2d";
+  let hi = "#cc8b55";
+  let rivet = accent || "#e6b377";
+  if (style === "gold") {
+    topFill = "#4f291a";
+    botFill = "#261310";
+    rim = "#cc8b55";
+    hi = "#ffe46b";
+    rivet = "#ffe46b";
+  } else if (style === "card") {
+    topFill = "rgba(38, 19, 16, 0.92)";
+    botFill = "rgba(22, 12, 14, 0.94)";
+    rim = "#6a3922";
+    hi = "#aa6a3e";
+    rivet = accent || "#cc8b55";
+  } else if (style === "mine") {
+    topFill = "rgba(74, 42, 18, 0.95)";
+    botFill = "rgba(40, 22, 12, 0.96)";
+    rim = "#ffb738";
+    hi = "#ffe46b";
+    rivet = "#ffe46b";
+  }
+  ctx.save();
+  // Hard dark ink shadow + outer 2px ink outline
+  ctx.fillStyle = "rgba(15, 10, 20, 0.85)";
+  ctx.fillRect(rx + 2, ry + 3, rw, rh);
+  ctx.fillStyle = "#0f0a14";
+  ctx.fillRect(rx - 2, ry - 2, rw + 4, rh + 4);
+  // Rim border
+  ctx.fillStyle = rim;
   ctx.fillRect(rx, ry, rw, rh);
-  ctx.fillStyle = fill;
+  // Warm carved timber interior gradient
+  const grad = ctx.createLinearGradient(0, ry + 2, 0, ry + rh - 2);
+  grad.addColorStop(0, topFill);
+  grad.addColorStop(1, botFill);
+  ctx.fillStyle = grad;
   ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+  // Top highlight lip + bottom dark bevel
   ctx.fillStyle = hi;
   ctx.fillRect(rx + 2, ry + 2, rw - 4, 2);
-  ctx.fillRect(rx + 2, ry + 2, 2, rh - 4);
-  ctx.fillStyle = "#0a0812";
+  ctx.fillStyle = "#14090a";
   ctx.fillRect(rx + 2, ry + rh - 4, rw - 4, 2);
-  ctx.fillRect(rx + rw - 4, ry + 2, 2, rh - 4);
-  if (gem) {
-    ctx.fillStyle = gem;
-    ctx.fillRect(rx + 2, ry + 2, 2, 2);
-    ctx.fillRect(rx + rw - 4, ry + 2, 2, 2);
-    ctx.fillRect(rx + 2, ry + rh - 4, 2, 2);
-    ctx.fillRect(rx + rw - 4, ry + rh - 4, 2, 2);
+  // Subtle woodgrain seam line on tall plaques
+  if (rh >= 36) {
+    ctx.fillStyle = "rgba(15, 10, 20, 0.24)";
+    ctx.fillRect(rx + 6, ry + Math.floor(rh * 0.48), rw - 12, 1);
   }
+  // 4 hammered corner rivets
+  if (rivet) {
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx + 3, ry + 3, 3, 3);
+    ctx.fillRect(rx + rw - 6, ry + 3, 3, 3);
+    ctx.fillRect(rx + 3, ry + rh - 6, 3, 3);
+    ctx.fillRect(rx + rw - 6, ry + rh - 6, 3, 3);
+    ctx.fillStyle = rivet;
+    ctx.fillRect(rx + 3, ry + 3, 2, 2);
+    ctx.fillRect(rx + rw - 6, ry + 3, 2, 2);
+    ctx.fillRect(rx + 3, ry + rh - 6, 2, 2);
+    ctx.fillRect(rx + rw - 6, ry + rh - 6, 2, 2);
+  }
+  ctx.restore();
 }
 
 function readableCss(color, alpha = 1) {
-  if (!color) return css([236, 224, 196], alpha);
+  if (!color) return css([255, 243, 214], alpha);
   const [r, g, b] = color;
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-  if (lum >= 96) return css(color, alpha);
-  const lift = Math.min(1, (112 - lum) / 112);
-  const nr = Math.round(r + (200 - r) * lift * 0.78);
-  const ng = Math.round(g + (194 - g) * lift * 0.78);
-  const nb = Math.round(b + (222 - b) * lift * 0.85);
+  if (lum >= 98) return css(color, alpha);
+  const lift = Math.min(1, (118 - lum) / 118);
+  const nr = Math.round(r + (235 - r) * lift * 0.78);
+  const ng = Math.round(g + (222 - g) * lift * 0.78);
+  const nb = Math.round(b + (210 - b) * lift * 0.76);
   return css([nr, ng, nb], alpha);
 }
 
 function paintPixelAltar(rarity) {
-  const col = rarity ? rarity.color : [168, 112, 32];
+  const col = rarity ? rarity.color : [255, 183, 56];
   const cx = GAME_W / 2;
-  const cy = 92;
+  const cy = 78;
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 420);
   ctx.save();
-  // Stepped pixel halo aura behind the relic card (no particles!)
-  const rings = rarity && rarity.rarity >= 1e9 ? 4 : rarity && rarity.rarity >= 1000 ? 3 : 2;
-  for (let i = rings; i >= 1; i -= 1) {
-    const rw = 100 + i * 24;
-    const rh = 104 + i * 16;
-    ctx.fillStyle = css(col, 0.055 * (rings + 1 - i));
-    ctx.fillRect(Math.round(cx - rw / 2), Math.round(cy - rh / 2), rw, rh);
-  }
-  // Ornate stepped pixel pedestal cleanly tucked right above the ROLL button
-  const pw = 212;
-  ctx.fillStyle = "#07040c";
-  ctx.fillRect(cx - pw / 2 - 2, 186, pw + 4, 8);
-  ctx.fillStyle = "#241e2e";
-  ctx.fillRect(cx - pw / 2, 187, pw, 6);
-  ctx.fillStyle = "#4e4258";
-  ctx.fillRect(cx - pw / 2 + 4, 187, pw - 8, 2);
-  ctx.fillStyle = readableCss(col, 0.9);
-  ctx.fillRect(cx - 46, 189, 92, 2);
+  // Soft arcane medallion glow on the Gothic archway velvet tapestry (NO particles!)
+  const rad = rarity && rarity.rarity >= 1e9 ? 116 : rarity && rarity.rarity >= 1000 ? 96 : 78;
+  const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+  g.addColorStop(0, readableCss(col, 0.24 + 0.08 * pulse));
+  g.addColorStop(0.55, readableCss(col, 0.09 + 0.03 * pulse));
+  g.addColorStop(1, readableCss(col, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  // Subtle dark velvet readability backing right behind item name & odds
+  ctx.fillStyle = "rgba(15, 10, 20, 0.42)";
+  ctx.fillRect(cx - 122, 102, 244, 62);
   ctx.restore();
 }
 
 function drawPixelCrown(x, y, fill, hi) {
-  ctx.fillStyle = "#07040c";
+  ctx.fillStyle = "#0f0a14";
   ctx.fillRect(x - 1, y - 1, 14, 10);
   ctx.fillStyle = fill;
   ctx.fillRect(x, y + 3, 12, 5);
@@ -3424,57 +3403,158 @@ function drawPixelCrown(x, y, fill, hi) {
   ctx.fillRect(x + 2, y + 5, 8, 1);
 }
 
+// Crisp handcrafted 9x9 pixel icons for Pixel Mode buttons
+function drawPixelIcon(kind, x, y) {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  ctx.save();
+  if (kind === "die") {
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx - 1, ry - 1, 11, 11);
+    ctx.fillStyle = "#fffad1";
+    ctx.fillRect(rx, ry, 9, 9);
+    ctx.fillStyle = "#e6b377";
+    ctx.fillRect(rx, ry + 7, 9, 2);
+    ctx.fillRect(rx + 7, ry, 2, 9);
+    ctx.fillStyle = "#24120f";
+    ctx.fillRect(rx + 2, ry + 2, 2, 2);
+    ctx.fillRect(rx + 5, ry + 5, 2, 2);
+    ctx.fillRect(rx + 5, ry + 2, 1, 1);
+    ctx.fillRect(rx + 2, ry + 5, 1, 1);
+  } else if (kind === "book") {
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx - 1, ry, 11, 10);
+    ctx.fillStyle = "#94231c";
+    ctx.fillRect(rx, ry + 1, 9, 8);
+    ctx.fillStyle = "#f5d7a4";
+    ctx.fillRect(rx + 2, ry + 2, 6, 6);
+    ctx.fillStyle = "#ffb738";
+    ctx.fillRect(rx + 1, ry + 1, 1, 8);
+    ctx.fillStyle = "#6a3922";
+    ctx.fillRect(rx + 3, ry + 4, 4, 1);
+    ctx.fillRect(rx + 3, ry + 6, 3, 1);
+  } else if (kind === "coin") {
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx, ry - 1, 9, 11);
+    ctx.fillRect(rx - 1, ry, 11, 9);
+    ctx.fillStyle = "#ffb738";
+    ctx.fillRect(rx + 1, ry, 7, 9);
+    ctx.fillRect(rx, ry + 1, 9, 7);
+    ctx.fillStyle = "#fffad1";
+    ctx.fillRect(rx + 2, ry + 1, 3, 2);
+    ctx.fillStyle = "#9e4c14";
+    ctx.fillRect(rx + 4, ry + 2, 1, 5);
+  } else if (kind === "crown") {
+    drawPixelCrown(rx - 1, ry + 1, "#ffc947", "#fffad1");
+  } else if (kind === "clover") {
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx + 1, ry, 7, 9);
+    ctx.fillRect(rx, ry + 1, 9, 7);
+    ctx.fillStyle = "#2eb87a";
+    ctx.fillRect(rx + 2, ry + 1, 2, 3);
+    ctx.fillRect(rx + 5, ry + 1, 2, 3);
+    ctx.fillRect(rx + 1, ry + 4, 3, 2);
+    ctx.fillRect(rx + 5, ry + 4, 3, 2);
+    ctx.fillStyle = "#6bf0a8";
+    ctx.fillRect(rx + 2, ry + 1, 1, 1);
+    ctx.fillRect(rx + 5, ry + 1, 1, 1);
+    ctx.fillStyle = "#1d7a58";
+    ctx.fillRect(rx + 4, ry + 5, 1, 4);
+  }
+  ctx.restore();
+}
+
 function uiFont(size, bold = false) {
   if (!pixelMode) return `${bold ? "bold " : ""}${size}px Arial`;
   const pxSize = Math.max(9, Math.round(size * 0.78));
   return `${bold ? "bold " : ""}${pxSize}px "Silkscreen", monospace`;
 }
 
-function roundButton(box, label, held, font, variant = "default") {
+function roundButton(box, label, held, font, variant = "default", icon = null) {
   if (pixelMode) {
     const x = Math.round(box.x);
     const y = Math.round(box.y) + (held ? 1 : 0);
     const w = Math.round(box.w);
     const h = Math.round(box.h);
-    let fill = "#241e36";
-    let hi = "#564c78";
-    let sh = "#120e1e";
-    let textCol = "#ece0c4";
-    let border = "#07040c";
+    let topC = "#6a3922";
+    let botC = "#3b1f15";
+    let hi = "#cc8b55";
+    let sh = "#1c0d0a";
+    let rivet = "#e6b377";
+    let textCol = "#fff3d6";
+    let textShadow = "#0f0a14";
     if (variant === "gold") {
-      fill = held ? "#7a5014" : "#b87c22";
-      hi = held ? "#a87020" : "#ffe08a";
-      sh = "#4a2c08";
-      textCol = "#07040c";
+      topC = held ? "#8a5218" : "#ffc947";
+      botC = held ? "#59320e" : "#cc7819";
+      hi = held ? "#b87a28" : "#fffad1";
+      sh = "#63300b";
+      rivet = held ? "#a87228" : "#fffad1";
+      textCol = "#1a0b08";
+      textShadow = null;
     } else if (variant === "jade") {
-      fill = held ? "#12382c" : "#1f6850";
-      hi = held ? "#286652" : "#6ac09a";
-      sh = "#082018";
-      textCol = "#e8fff4";
+      topC = held ? "#133f4d" : "#2b94a6";
+      botC = held ? "#0c2233" : "#154961";
+      hi = held ? "#2b6c7d" : "#8bf2e4";
+      sh = "#0a1c28";
+      rivet = "#8bf2e4";
+      textCol = "#e8fffc";
+      textShadow = "#0c2233";
     } else if (held) {
-      fill = "#161224";
-      hi = "#2a2440";
-      sh = "#090710";
-      textCol = "#8a82a4";
+      topC = "#2e1c18";
+      botC = "#1d110f";
+      hi = "#4f362e";
+      sh = "#100807";
+      rivet = "#5e433a";
+      textCol = "#968278";
+      textShadow = "#0f0a14";
     }
-    ctx.fillStyle = border;
+    ctx.save();
+    // Drop shadow + dark ink outline
+    ctx.fillStyle = "rgba(15, 10, 20, 0.8)";
+    ctx.fillRect(x, y + 3, w, h);
+    ctx.fillStyle = "#0f0a14";
     ctx.fillRect(x - 2, y, w + 4, h);
     ctx.fillRect(x, y - 2, w, h + 4);
-    ctx.fillStyle = fill;
+    // Gradient carved body
+    const grad = ctx.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, topC);
+    grad.addColorStop(1, botC);
+    ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
+    // Top highlight + bottom shadow bevels
     ctx.fillStyle = hi;
     ctx.fillRect(x, y, w, 2);
     ctx.fillRect(x, y, 2, h);
     ctx.fillStyle = sh;
     ctx.fillRect(x, y + h - 2, w, 2);
     ctx.fillRect(x + w - 2, y, 2, h);
+    // Corner rivets on wider buttons
+    if (w >= 62 && h >= 22) {
+      ctx.fillStyle = rivet;
+      ctx.fillRect(x + 3, y + 3, 2, 2);
+      ctx.fillRect(x + w - 5, y + 3, 2, 2);
+      ctx.fillRect(x + 3, y + h - 5, 2, 2);
+      ctx.fillRect(x + w - 5, y + h - 5, 2, 2);
+    }
     const szMatch = String(font).match(/(\d+)px/);
     const sz = szMatch ? Number(szMatch[1]) : 13;
-    ctx.fillStyle = textCol;
     ctx.font = uiFont(sz, variant === "gold");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x + w / 2, y + h / 2 + 1, w - 8);
+    let textX = x + w / 2;
+    let maxTW = w - 12;
+    if (icon && w >= 110) {
+      drawPixelIcon(icon, x + 12, y + Math.floor((h - 9) / 2));
+      textX = x + w / 2 + 6;
+      maxTW = w - 34;
+    }
+    if (textShadow) {
+      ctx.fillStyle = textShadow;
+      ctx.fillText(label, textX + 1, y + h / 2 + 2, maxTW);
+    }
+    ctx.fillStyle = textCol;
+    ctx.fillText(label, textX, y + h / 2 + 1, maxTW);
+    ctx.restore();
     return;
   }
   ctx.beginPath();
@@ -3515,8 +3595,8 @@ function ensurePhoto(rarity) {
 }
 
 const pxBuf = document.createElement("canvas");
-pxBuf.width = 40;
-pxBuf.height = 40;
+pxBuf.width = 48;
+pxBuf.height = 48;
 const pxBufCtx = pxBuf.getContext("2d");
 
 function paintPhoto(rarity, x, y, size) {
@@ -3530,25 +3610,43 @@ function paintPhoto(rarity, x, y, size) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     const rs = Math.round(size);
-    const res = rs >= 64 ? 40 : 20;
+    const res = rs >= 64 ? 48 : 24;
     if (pxBuf.width !== res) { pxBuf.width = res; pxBuf.height = res; }
     pxBufCtx.imageSmoothingEnabled = true;
     pxBufCtx.drawImage(photo, sx, sy, side, side, 0, 0, res, res);
-    // Double-beveled obsidian & rarity-gold pixel frame
-    const frameCol = rarity.rarity >= 1e9 ? "#ffe08a" : css(rarity.color);
-    ctx.fillStyle = "#07040c";
-    ctx.fillRect(rx - 4, ry - 4, rs + 8, rs + 8);
-    ctx.fillStyle = frameCol;
+    // Ornate carved oak & hammered gold relic medallion frame
+    const gemCol = rarity.rarity >= 1e9 ? "#ffe46b" : readableCss(rarity.color);
+    ctx.fillStyle = "rgba(15, 10, 20, 0.78)";
+    ctx.fillRect(rx - 3, ry - 2, rs + 10, rs + 10);
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx - 5, ry - 5, rs + 10, rs + 10);
+    ctx.fillStyle = "#6a3922";
+    ctx.fillRect(rx - 3, ry - 3, rs + 6, rs + 6);
+    ctx.fillStyle = "#cc8b55";
+    ctx.fillRect(rx - 3, ry - 3, rs + 6, 1);
+    ctx.fillStyle = gemCol;
     ctx.fillRect(rx - 2, ry - 2, rs + 4, rs + 4);
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(rx - 1, ry - 1, rs + 2, rs + 2);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pxBuf, 0, 0, res, res, rx, ry, rs, rs);
-    // Corner pixel rivets on large portraits
+    // Corner hammered gold jewels on large portraits
     if (rs >= 48) {
-      ctx.fillStyle = "#ffe08a";
-      ctx.fillRect(rx - 2, ry - 2, 4, 4);
-      ctx.fillRect(rx + rs - 2, ry - 2, 4, 4);
-      ctx.fillRect(rx - 2, ry + rs - 2, 4, 4);
-      ctx.fillRect(rx + rs - 2, ry + rs - 2, 4, 4);
+      ctx.fillStyle = "#0f0a14";
+      ctx.fillRect(rx - 4, ry - 4, 5, 5);
+      ctx.fillRect(rx + rs - 1, ry - 4, 5, 5);
+      ctx.fillRect(rx - 4, ry + rs - 1, 5, 5);
+      ctx.fillRect(rx + rs - 1, ry + rs - 1, 5, 5);
+      ctx.fillStyle = "#ffe46b";
+      ctx.fillRect(rx - 3, ry - 3, 3, 3);
+      ctx.fillRect(rx + rs, ry - 3, 3, 3);
+      ctx.fillRect(rx - 3, ry + rs, 3, 3);
+      ctx.fillRect(rx + rs, ry + rs, 3, 3);
+      ctx.fillStyle = gemCol;
+      ctx.fillRect(rx - 2, ry - 2, 1, 1);
+      ctx.fillRect(rx + rs + 1, ry - 2, 1, 1);
+      ctx.fillRect(rx - 2, ry + rs + 1, 1, 1);
+      ctx.fillRect(rx + rs + 1, ry + rs + 1, 1, 1);
     }
     ctx.restore();
     return true;
@@ -3566,19 +3664,19 @@ let barClock = 0;
 
 function paintBars() {
   if (pixelMode) {
-    const count = 40;
+    const count = 42;
     const slot = viewW / count;
     const bottom = viewH - 2;
-    const maxH = mode === "intro" ? 36 : 56;
+    const maxH = mode === "intro" ? 26 : 42;
     for (let index = 0; index < count; index += 1) {
       const sample = barHistory[Math.floor(index * (barHistory.length / count))];
-      const blocks = Math.max(1, Math.round((maxH * (0.06 + 0.94 * sample)) / 6));
+      const blocks = Math.max(1, Math.round((maxH * (0.05 + 0.95 * sample)) / 5));
       const x = Math.round(index * slot) + 1;
       const bw = Math.max(2, Math.floor(slot - 2));
       for (let b = 0; b < blocks; b += 1) {
-        const y = bottom - (b + 1) * 6;
-        ctx.fillStyle = b === blocks - 1 ? "rgba(255, 224, 138, 0.55)" : b > blocks * 0.5 ? "rgba(224, 168, 56, 0.34)" : "rgba(106, 66, 16, 0.32)";
-        ctx.fillRect(x, y, bw, 4);
+        const y = bottom - (b + 1) * 5;
+        ctx.fillStyle = b === blocks - 1 ? "rgba(255, 234, 122, 0.52)" : b > blocks * 0.5 ? "rgba(238, 110, 34, 0.36)" : "rgba(148, 35, 28, 0.34)";
+        ctx.fillRect(x, y, bw, 3);
       }
     }
     return;
@@ -3603,16 +3701,39 @@ function paintBars() {
 
 function paintIntro() {
   if (pixelMode) {
-    paintPixelBackdrop(INTRO_W, INTRO_H);
+    paintPixelBackdrop("title", INTRO_W, INTRO_H);
     paintBars();
-    paintPixelPanel(INTRO_W / 2 - 116, 36, 232, 48, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+    // FORGE-style fiery gold beveled pixel title floating cleanly in the starry night sky
+    ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = 'bold 17px "Silkscreen", monospace';
-    ctx.fillStyle = "#07040c";
-    ctx.fillText("TEST UR LUCK", INTRO_W / 2 + 2, 62);
-    ctx.fillStyle = "#ffe08a";
-    ctx.fillText("TEST UR LUCK", INTRO_W / 2, 60);
+    ctx.font = 'bold 19px "Silkscreen", monospace';
+    const ty = 24;
+    const title = "TEST UR LUCK";
+    ctx.fillStyle = "#0f0a14";
+    for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2], [0, 3]]) {
+      ctx.fillText(title, INTRO_W / 2 + ox, ty + oy);
+    }
+    const tGrad = ctx.createLinearGradient(0, ty - 10, 0, ty + 10);
+    tGrad.addColorStop(0, "#fffad1");
+    tGrad.addColorStop(0.45, "#ffc947");
+    tGrad.addColorStop(0.82, "#ee6e22");
+    tGrad.addColorStop(1, "#cc431d");
+    ctx.fillStyle = tGrad;
+    ctx.fillText(title, INTRO_W / 2, ty);
+    // Burnished gold divider line + glowing arcane teal center diamond gem
+    const dy = 38;
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(INTRO_W / 2 - 74, dy - 1, 148, 3);
+    ctx.fillStyle = "#cc8b55";
+    ctx.fillRect(INTRO_W / 2 - 72, dy, 144, 1);
+    ctx.fillStyle = "#0f0a14";
+    ctx.fillRect(INTRO_W / 2 - 4, dy - 3, 8, 7);
+    ctx.fillStyle = "#4ac7c9";
+    ctx.fillRect(INTRO_W / 2 - 3, dy - 2, 6, 5);
+    ctx.fillStyle = "#d9fff8";
+    ctx.fillRect(INTRO_W / 2 - 2, dy - 1, 3, 2);
+    ctx.restore();
     roundButton(START_BOX, "START", heldStart, '13px "Silkscreen", monospace', "gold");
     roundButton(INTRO_PIXEL_BOX, "classic", heldName === "pixel", '10px "Silkscreen", monospace');
     return;
@@ -3742,11 +3863,18 @@ function paintPair(scale, alpha) {
   if (!pairResult) return;
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.fillStyle = pixelMode ? "#ffe08a" : "#e6e6e6";
+  if (pixelMode) {
+    ctx.fillStyle = "rgba(15, 10, 20, 0.58)";
+    ctx.fillRect(14, 66, GAME_W - 28, 126);
+    ctx.fillStyle = "#884e2d";
+    ctx.fillRect(14, 66, GAME_W - 28, 2);
+    ctx.fillRect(14, 190, GAME_W - 28, 2);
+  }
+  ctx.fillStyle = pixelMode ? "#ffe46b" : "#e6e6e6";
   ctx.font = uiFont(14);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("together 1 in " + bigChanceText(combinedChance(pairResult)), GAME_W / 2, 184);
+  ctx.fillText("together 1 in " + bigChanceText(combinedChance(pairResult)), GAME_W / 2, 182);
   ctx.restore();
   const spots = fanSpots(pairResult.length, pairResult);
   pairResult.forEach((item, index) => {
@@ -3795,16 +3923,16 @@ function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false,
     ctx.font = uiFont(12);
     const noteY = nameY + 55;
     if (pixelMode) {
-      const nw = Math.min(GAME_W - 100, ctx.measureText(note).width + 18);
-      ctx.fillStyle = "#07040c";
-      ctx.fillRect(Math.round(-nw / 2) - 1, Math.round(noteY - 9), Math.round(nw) + 2, 18);
-      ctx.fillStyle = "#18132a";
+      const nw = Math.min(GAME_W - 100, ctx.measureText(note).width + 20);
+      ctx.fillStyle = "#0f0a14";
+      ctx.fillRect(Math.round(-nw / 2) - 2, Math.round(noteY - 10), Math.round(nw) + 4, 20);
+      ctx.fillStyle = "#381c14";
       ctx.fillRect(Math.round(-nw / 2), Math.round(noteY - 8), Math.round(nw), 16);
-      ctx.fillStyle = "#a87020";
+      ctx.fillStyle = "#ffb738";
       ctx.fillRect(Math.round(-nw / 2), Math.round(noteY - 8), Math.round(nw), 1);
       ctx.fillRect(Math.round(-nw / 2), Math.round(noteY + 7), Math.round(nw), 1);
     }
-    ctx.fillStyle = "#ffe08a";
+    ctx.fillStyle = "#ffe46b";
     ctx.fillText(note, 0, noteY + 1, GAME_W - 116);
   }
   if (showNew && freshIds.has(rarity.id)) {
@@ -3827,13 +3955,13 @@ function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false,
 
 function paintBestiary() {
   if (pixelMode) {
-    paintPixelBackdrop();
-    paintPixelPanel(26, 10, GAME_W - 52, 54, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+    paintPixelBackdrop("ledger");
+    paintPixelPanel(26, 10, GAME_W - 52, 54, "gold");
   } else {
     ctx.fillStyle = "rgba(8, 8, 12, 0.92)";
     ctx.fillRect(0, 0, GAME_W, GAME_H);
   }
-  ctx.fillStyle = pixelMode ? "#ffe08a" : "#fff";
+  ctx.fillStyle = pixelMode ? "#ffe46b" : "#fff";
   ctx.font = uiFont(26, pixelMode);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -3841,20 +3969,20 @@ function paintBestiary() {
   const rows = RARITIES.filter((rarity) => found[rarity.id] && found[rarity.id].count > 0);
   const ratio = rows.length / RARITIES.length;
   const pct = (ratio * 100).toFixed(1);
-  ctx.fillStyle = pixelMode ? "#bcae96" : "#9aa4b2";
+  ctx.fillStyle = pixelMode ? "#f5d7a4" : "#9aa4b2";
   ctx.font = uiFont(13);
   ctx.fillText(`found ${rows.length.toLocaleString("en-US")} / ${RARITIES.length.toLocaleString("en-US")} (${pct}%)`, GAME_W / 2, 46);
   if (pixelMode) {
-    // Crisp 16-bit progress bar inside header plaque
+    // Crisp 16-bit arcane-emerald progress bar inside oak header plaque
     const bx = GAME_W / 2 - 120;
     const by = 56;
-    ctx.fillStyle = "#07040c";
+    ctx.fillStyle = "#0f0a14";
     ctx.fillRect(bx, by, 240, 6);
-    ctx.fillStyle = "#6ac09a";
+    ctx.fillStyle = "#2eb87a";
     ctx.fillRect(bx + 1, by + 1, Math.max(ratio > 0 ? 3 : 0, Math.round(238 * ratio)), 4);
   }
   if (!rows.length) {
-    ctx.fillStyle = pixelMode ? "#bcae96" : "#b4b4b4";
+    ctx.fillStyle = pixelMode ? "#f5d7a4" : "#b4b4b4";
     ctx.font = uiFont(16);
     ctx.fillText("nothing yet", GAME_W / 2, 150);
   }
@@ -3871,7 +3999,7 @@ function paintBestiary() {
     const y = viewTop + index * rowH - bestiaryScroll;
     if (y + rowH < viewTop || y > viewTop + viewH) return;
     const slot = found[rarity.id];
-    if (pixelMode) paintPixelPanel(30, y + 2, GAME_W - 60, rowH - 4, "#141022", "#352c40", "#4e4258", "#07040c", null);
+    if (pixelMode) paintPixelPanel(30, y + 2, GAME_W - 60, rowH - 4, "card", null);
     paintPhoto(rarity, 42, y + 8, 34);
     ctx.textAlign = "left";
     ctx.font = uiFont(16);
@@ -3879,13 +4007,13 @@ function paintBestiary() {
     ctx.fillText(rarity.name, 88, y + 16);
     ctx.textAlign = "right";
     ctx.font = uiFont(14);
-    ctx.fillStyle = pixelMode ? "#ece0c4" : "#d2d2d2";
+    ctx.fillStyle = pixelMode ? "#fff3d6" : "#d2d2d2";
     const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width);
     const oddsOver = pointer.x >= GAME_W - 88 - oddsWidth && pointer.x <= GAME_W - 82 && Math.abs(pointer.y - (y + 16)) <= 12;
     ctx.fillText(oddsOver ? rarity.chance : rarity.odds, GAME_W - 88, y + 16);
     ctx.textAlign = "left";
     ctx.font = uiFont(12);
-    ctx.fillStyle = pixelMode ? "#9e94b8" : "#c8c8c8";
+    ctx.fillStyle = pixelMode ? "#e6b377" : "#c8c8c8";
     const subLeft = SPECIAL_NOTE[rarity.id] ? SPECIAL_NOTE[rarity.id] : `earliest roll ${slot.first}`;
     ctx.fillText(subLeft, 88, y + 36, 300);
     ctx.textAlign = "right";
@@ -3897,7 +4025,7 @@ function paintBestiary() {
 
 function paintShopSlot(cx, topY, title, color, sub, price, priceColor, box, label, held) {
   if (pixelMode) {
-    paintPixelPanel(cx - 124, topY - 12, 248, 74, "#141022", "#352c40", "#564c78", "#07040c", color);
+    paintPixelPanel(cx - 124, topY - 12, 248, 74, "card", color);
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -3905,7 +4033,7 @@ function paintShopSlot(cx, topY, title, color, sub, price, priceColor, box, labe
   ctx.fillStyle = color;
   ctx.fillText(title, cx, topY, 232);
   ctx.font = uiFont(13);
-  ctx.fillStyle = pixelMode ? "#bcae96" : "#dcdcdc";
+  ctx.fillStyle = pixelMode ? "#f5d7a4" : "#dcdcdc";
   ctx.fillText(sub, cx, topY + 14, 232);
   ctx.fillStyle = priceColor;
   ctx.fillText(price, cx, topY + 28, 232);
@@ -3917,7 +4045,7 @@ function paintBulkLuckSlot(cx, topY, key, color, sub, priceColor, slotBox) {
   const item = LUCK_SHOP[key];
   const [b1, b10, bSet] = bulkBoxes(slotBox);
   if (pixelMode) {
-    paintPixelPanel(cx - 124, topY - 12, 248, 74, "#141022", "#352c40", "#564c78", "#07040c", color);
+    paintPixelPanel(cx - 124, topY - 12, 248, 74, "card", color);
   }
   const hover10 = inBox(b10, pointer.x, pointer.y);
   const priceStr = hover10 ? `${moneyText(item.unitCost * 10)} (10x)` : moneyText(item.unitCost);
@@ -3927,7 +4055,7 @@ function paintBulkLuckSlot(cx, topY, key, color, sub, priceColor, slotBox) {
   ctx.fillStyle = color;
   ctx.fillText(item.title, cx, topY, 232);
   ctx.font = uiFont(13);
-  ctx.fillStyle = pixelMode ? "#bcae96" : "#dcdcdc";
+  ctx.fillStyle = pixelMode ? "#f5d7a4" : "#dcdcdc";
   ctx.fillText(sub, cx, topY + 14, 232);
   ctx.fillStyle = priceColor;
   ctx.fillText(priceStr, cx, topY + 28, 232);
@@ -3940,24 +4068,24 @@ function paintBulkLuckSlot(cx, topY, key, color, sub, priceColor, slotBox) {
 
 function paintShop() {
   if (pixelMode) {
-    paintPixelBackdrop();
-    paintPixelPanel(GAME_W / 2 - 140, 6, 280, 50, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+    paintPixelBackdrop("shop");
+    paintPixelPanel(GAME_W / 2 - 140, 6, 280, 50, "gold");
   } else {
     ctx.fillStyle = "#101012";
     ctx.fillRect(0, 0, GAME_W, GAME_H);
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = pixelMode ? "#ffe08a" : "#ffffff";
+  ctx.fillStyle = pixelMode ? "#ffe46b" : "#ffffff";
   ctx.font = uiFont(24, pixelMode);
   ctx.fillText(pixelMode ? "SHOP" : "shop", GAME_W / 2, 22);
-  ctx.fillStyle = pixelMode ? "#6ac09a" : "#2de65f";
+  ctx.fillStyle = pixelMode ? "#6bf0a8" : "#2de65f";
   ctx.font = uiFont(18, pixelMode);
   ctx.fillText(moneyText(money), GAME_W / 2, 44);
   ctx.textAlign = "right";
-  ctx.fillStyle = pixelMode ? "#bcae96" : "#9aa4b2";
+  ctx.fillStyle = pixelMode ? "#f5d7a4" : "#9aa4b2";
   ctx.font = uiFont(12);
-  ctx.fillText(shopPage === 0 ? "page 1/2 · basic" : "page 2/2 · endgame", pixelMode ? GAME_W - 36 : GAME_W - 24, 22);
+  ctx.fillText(shopPage === 0 ? "page 1/2 · basic" : "page 2/2 · endgame", pixelMode ? GAME_W - 22 : GAME_W - 24, 22);
 
   const luckX = GAME_W / 2 - 150;
   const speedX = GAME_W / 2 + 150;
@@ -4099,15 +4227,19 @@ function paintLuckTimer() {
       const rx = Math.round(x);
       const ry = Math.round(y);
       const rw = Math.round(width);
-      ctx.fillStyle = "#07040c";
-      ctx.fillRect(rx - 1, ry - 1, rw + 2, height + 2);
-      ctx.fillStyle = "#161224";
+      ctx.fillStyle = "#0f0a14";
+      ctx.fillRect(rx - 2, ry - 1, rw + 4, height + 2);
+      ctx.fillRect(rx - 1, ry - 2, rw + 2, height + 4);
+      ctx.fillStyle = "rgba(42, 21, 16, 0.94)";
       ctx.fillRect(rx, ry, rw, height);
-      ctx.fillStyle = "#352c40";
+      ctx.fillStyle = "#884e2d";
       ctx.fillRect(rx, ry, rw, 1);
       ctx.fillStyle = chip.color;
-      ctx.fillRect(rx, ry, 2, height);
-      ctx.fillText(chip.label, rx + rw / 2 + 1, ry + height / 2 + 1, rw - 8);
+      ctx.fillRect(rx, ry, 3, height);
+      ctx.fillStyle = "#0f0a14";
+      ctx.fillText(chip.label, rx + rw / 2 + 2, ry + height / 2 + 2, rw - 10);
+      ctx.fillStyle = chip.color;
+      ctx.fillText(chip.label, rx + rw / 2 + 1, ry + height / 2 + 1, rw - 10);
     } else {
       ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
       ctx.beginPath();
@@ -4121,31 +4253,31 @@ function paintLuckTimer() {
 
 function paintBoard() {
   if (pixelMode) {
-    paintPixelBackdrop();
-    paintPixelPanel(26, 8, GAME_W - 52, 52, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+    paintPixelBackdrop("ledger");
+    paintPixelPanel(26, 8, GAME_W - 52, 52, "gold");
   } else {
     ctx.fillStyle = "#101012";
     ctx.fillRect(0, 0, GAME_W, GAME_H);
   }
-  ctx.fillStyle = pixelMode ? "#ffe08a" : "#fff";
+  ctx.fillStyle = pixelMode ? "#ffe46b" : "#fff";
   ctx.font = uiFont(26, pixelMode);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(pixelMode ? "LEADERBOARD" : "leaderboard", GAME_W / 2, 26);
   ctx.font = uiFont(12);
   if (debugUsed) {
-    ctx.fillStyle = "#e8a050";
+    ctx.fillStyle = "#ff9e2c";
     ctx.fillText("debug was used · reset (10 taps) to clear mark & rejoin board", GAME_W / 2, 48);
   } else if (!username) {
-    ctx.fillStyle = "#9ecbff";
+    ctx.fillStyle = "#8bf2e4";
     ctx.fillText("set a name below to join the live board", GAME_W / 2, 48);
   } else if (boardRows.length) {
-    ctx.fillStyle = pixelMode ? "#bcae96" : "#8b95a5";
+    ctx.fillStyle = pixelMode ? "#f5d7a4" : "#8b95a5";
     ctx.fillText(`live · ${boardRows.length} player${boardRows.length === 1 ? "" : "s"}`, GAME_W / 2, 48);
   }
   if (boardNote) {
     ctx.font = uiFont(16);
-    ctx.fillStyle = pixelMode ? "#bcae96" : "#b4b4b4";
+    ctx.fillStyle = pixelMode ? "#f5d7a4" : "#b4b4b4";
     ctx.fillText(boardNote, GAME_W / 2, 160);
   }
   const viewTop = 66;
@@ -4163,14 +4295,7 @@ function paintBoard() {
     const y = rowY + rowH / 2;
     const mine = row.player === playerId;
     if (pixelMode) {
-      paintPixelPanel(
-        26, rowY + 2, GAME_W - 52, rowH - 4,
-        mine ? "#241d10" : "#141022",
-        mine ? "#e0a838" : "#352c40",
-        mine ? "#ffe08a" : "#4e4258",
-        "#07040c",
-        mine ? "#ffe08a" : null,
-      );
+      paintPixelPanel(26, rowY + 2, GAME_W - 52, rowH - 4, mine ? "mine" : "card", mine ? "#ffe46b" : null);
     } else if (mine) {
       ctx.fillStyle = "rgba(255, 214, 80, 0.12)";
       ctx.beginPath();
@@ -4178,9 +4303,9 @@ function paintBoard() {
       ctx.fill();
     }
     const leftEdge = pixelMode ? 36 : 16;
-    const rankColor = index === 0 ? "#ffd650" : index === 1 ? "#d6dee8" : index === 2 ? "#e09858" : (mine ? "#ffd650" : "#9aa0aa");
+    const rankColor = index === 0 ? "#ffc947" : index === 1 ? "#bfd4eb" : index === 2 ? "#e89854" : (mine ? "#ffe46b" : "#9c93ad");
     if (pixelMode && index < 3) {
-      drawPixelCrown(leftEdge, Math.round(y - 4), rankColor, index === 0 ? "#fff4b8" : "#ffffff");
+      drawPixelCrown(leftEdge, Math.round(y - 4), rankColor, index === 0 ? "#fffad1" : "#ffffff");
     } else {
       ctx.fillStyle = rankColor;
       ctx.font = uiFont(14, index < 3);
@@ -4188,7 +4313,7 @@ function paintBoard() {
       ctx.textBaseline = "middle";
       ctx.fillText(`#${index + 1}`, leftEdge, y);
     }
-    ctx.fillStyle = mine ? "#ffd650" : (pixelMode ? "#ece0c4" : "#efefef");
+    ctx.fillStyle = mine ? "#ffe46b" : (pixelMode ? "#fff3d6" : "#efefef");
     ctx.font = uiFont(15);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -4202,7 +4327,7 @@ function paintBoard() {
     const rightEdge = pixelMode ? GAME_W - 36 : GAME_W - 16;
     const width = Math.max(ctx.measureText(row.odds).width, ctx.measureText(row.chance).width);
     const over = pointer.x >= rightEdge - width && pointer.x <= rightEdge + 6 && Math.abs(pointer.y - y) <= 12;
-    ctx.fillStyle = pixelMode ? "#ece0c4" : "#d2d2d2";
+    ctx.fillStyle = pixelMode ? "#fff3d6" : "#d2d2d2";
     ctx.textAlign = "right";
     ctx.fillText(over ? row.chance : row.odds, rightEdge, y);
   });
@@ -4214,25 +4339,29 @@ function paintBoard() {
 
 function paintGame() {
   if (pixelMode) {
-    paintPixelBackdrop();
-    // Carved top-left ROLLS & top-right MONEY status plaques
-    paintPixelPanel(12, 8, 150, 26, "#141022", "#463e64", "#6a6088", "#07040c", "#e0a838");
-    paintPixelPanel(GAME_W - 184, 8, 172, 26, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+    paintPixelBackdrop("sanctum");
+    // Carved oak & hammered gold HUD plaques
+    paintPixelPanel(12, 8, 150, 26, "oak", "#e6b377");
+    paintPixelPanel(GAME_W - 184, 8, 172, 26, "gold", "#ffe46b");
   } else {
     ctx.fillStyle = "#101012";
     ctx.fillRect(0, 0, GAME_W, GAME_H);
   }
-  ctx.fillStyle = pixelMode ? "#ece0c4" : "#dcdcdc";
+  ctx.fillStyle = pixelMode ? "#fff3d6" : "#dcdcdc";
   ctx.font = uiFont(14);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(`rolls ${rolls}`, 22, 22);
   ctx.textAlign = "right";
-  ctx.fillStyle = pixelMode ? "#6ac09a" : "#2de65f";
+  ctx.fillStyle = pixelMode ? "#6bf0a8" : "#2de65f";
   ctx.fillText(moneyText(money), GAME_W - 22, 22, 154);
   if (performance.now() < payoutUntil) {
     ctx.font = uiFont(12);
-    ctx.fillStyle = pixelMode ? "#ffe08a" : "#2de65f";
+    if (pixelMode) {
+      ctx.fillStyle = "#0f0a14";
+      ctx.fillText(`+${moneyText(payoutShown)}`, GAME_W - 21, 47);
+    }
+    ctx.fillStyle = pixelMode ? "#ffe46b" : "#2de65f";
     ctx.fillText(`+${moneyText(payoutShown)}`, GAME_W - 22, 46);
   }
   paintBars();
@@ -4242,16 +4371,16 @@ function paintGame() {
   } else if (!bestiaryOpen && !shopOpen) {
     const wait = rollReady - performance.now();
     const rollLabel = spinning ? "rolling" : wait > 0 ? (wait / 1000).toFixed(1) : (pixelMode ? "ROLL" : "roll");
-    roundButton(ROLL_BOX, rollLabel, heldName === "roll" || spinning || wait > 0, "16px Arial", "gold");
-    roundButton(DEX_BOX, "bestiary", heldName === "bestiary", "14px Arial");
-    roundButton(SHOP_BOX, "shop", heldName === "shop", "14px Arial");
-    roundButton(BOARD_BOX, "board", heldName === "board", "14px Arial");
+    roundButton(ROLL_BOX, rollLabel, heldName === "roll" || spinning || wait > 0, "16px Arial", "gold", "die");
+    roundButton(DEX_BOX, "bestiary", heldName === "bestiary", "14px Arial", "default", "book");
+    roundButton(SHOP_BOX, "shop", heldName === "shop", "14px Arial", "default", "coin");
+    roundButton(BOARD_BOX, "board", heldName === "board", "14px Arial", "default", "crown");
     roundButton(NAME_BOX, username || "set name", heldName === "name", "12px Arial");
     const maxNow = currentMaxLuck();
     const effNow = effectiveLuck();
     const capped = luckCap != null && luckCap < maxNow;
     const luckLabel = capped ? `luck ${formatLuck(effNow)}/${formatLuck(maxNow)}` : `luck ${formatLuck(maxNow)}`;
-    roundButton(LUCK_BOX, luckLabel, heldName === "luck", "11px Arial", capped ? "jade" : "default");
+    roundButton(LUCK_BOX, luckLabel, heldName === "luck", "11px Arial", capped ? "jade" : "default", "clover");
     roundButton(MUTE_BOX, musicMuted ? "muted" : "mute", heldName === "mute", "12px Arial");
     roundButton(RESET_BOX, resetTaps === 0 ? "reset" : `${resetTaps}/10`, heldName === "reset", "12px Arial");
     roundButton(PIXEL_BOX, pixelMode ? "classic" : "pixel", heldName === "pixel", "12px Arial", pixelMode ? "gold" : "default");
