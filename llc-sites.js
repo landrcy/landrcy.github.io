@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 94;
+window.LLC_VERSION = 95;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -17,6 +17,22 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'rng',
+    title: 'RNG',
+    url: '/RNG/',
+    category: 'games',
+    added: '2026-12-14',
+    pixel: false,
+    seed: 5353,
+    scene: 'cosmic-lab',
+    motif: 'rng',
+    rim: '#facc15',
+    glow: '#c084fc',
+    bg: '#0c0c0e',
+    accent2: '#f43f5e',
+    card: { kind: 'plaque', main: 'RNG', sub: 'TEST YOUR LUCK', icon: 'gem', font: 'sans', surface: 'dark' },
+  },
   {
     id: 'nexus-maze',
     title: 'Nexus Maze',
@@ -31,14 +47,14 @@ window.LLC_SITES = [
     glow: '#38d8f0',
     bg: '#141019',
     accent2: '#46c864',
-    card: { kind: 'plaque', main: 'NEXUS MAZE', sub: 'INFINITE LABYRINTH', icon: 'gem', font: 'pixel', surface: 'dark' },
+    card: { kind: 'plaque', main: 'NEXUS MAZE', sub: 'GIANT LABYRINTH', icon: 'gem', font: 'pixel', surface: 'dark' },
   },
   {
     id: 'landry-phone',
     title: 'Landry Phone',
     url: 'https://landrcy.github.io/landry-phone/',
     category: 'games',
-    added: '2026-12-13',
+    added: '2026-12-14',
     pixel: false,
     seed: 5151,
     scene: 'studio-wave',
@@ -48,6 +64,22 @@ window.LLC_SITES = [
     bg: '#2b158f',
     accent2: '#22c55e',
     card: { kind: 'plaque', main: 'Landry Phone', sub: 'THE TELEPHONE GAME', icon: 'gem', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'cooper-city-previews',
+    title: 'Cooper City Previews',
+    url: 'https://landrcy.github.io/cooper-city-previews/',
+    category: 'projects',
+    added: '2026-12-13',
+    pixel: false,
+    seed: 5050,
+    scene: 'studio-wave',
+    motif: 'portfolio',
+    rim: '#fbbf24',
+    glow: '#38bdf8',
+    bg: '#0b1117',
+    accent2: '#38bdf8',
+    card: { kind: 'plaque', main: 'Cooper City', sub: 'LOCAL WEB PREVIEWS', icon: 'cube', font: 'sans', surface: 'dark' },
   },
   {
     id: 'obby',

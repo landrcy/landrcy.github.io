@@ -36,7 +36,16 @@ EXPECTED_SCHOOL = {
     "algebra-final",
     "amh2010-exam3-review",
 }
-EXPECTED_NEW = {"obby", "aerialscout", "maggieception", "finlandia-minigames"}
+EXPECTED_NEW = {
+    "rng",
+    "nexus-maze",
+    "landry-phone",
+    "cooper-city-previews",
+    "obby",
+    "aerialscout",
+    "maggieception",
+    "finlandia-minigames",
+}
 
 
 def run_static_checks():
