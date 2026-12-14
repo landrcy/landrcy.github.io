@@ -1,5 +1,10 @@
 {
- "players": {},
+ "players": {
+  "e2etest00000001": {
+   "n": "e2e-test",
+   "i": "penny"
+  }
+ },
  "banned": [],
- "updated": "2026-12-14T17:06:13.992084Z"
+ "updated": "2026-12-14T17:06:22.945Z"
 }
