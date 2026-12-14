@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Test Your Luck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
   html, body {
     margin: 0;
@@ -13,10 +16,19 @@
     align-items: center;
     justify-content: center;
   }
+  body.pixel-mode {
+    background: #07040c;
+  }
   canvas {
     display: block;
     background: #141414;
     flex: 0 0 auto;
+  }
+  body.pixel-mode canvas {
+    background: #07040c;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow: 0 0 0 3px #352c40, 0 0 0 6px #07040c, 0 0 42px rgba(224, 168, 56, 0.14);
   }
   #version-label {
     position: fixed;
@@ -29,6 +41,12 @@
     color: #fff;
     font: 13px Arial, sans-serif;
     user-select: none;
+  }
+  body.pixel-mode #version-label {
+    font: 11px "Silkscreen", monospace;
+    color: #e0a838;
+    opacity: 0.85;
+    text-shadow: 2px 2px 0 #07040c;
   }
   #debug-menu {
     display: none;
@@ -73,7 +91,7 @@
     color: #fff;
     cursor: pointer;
   }
-  #name-modal {
+  #name-modal, #luck-modal {
     display: none;
     position: fixed;
     inset: 0;
@@ -84,9 +102,9 @@
     font: 14px Arial, sans-serif;
     color: #eee;
   }
-  #name-modal.open { display: flex; }
-  #name-modal .sheet {
-    width: min(300px, calc(100vw - 28px));
+  #name-modal.open, #luck-modal.open { display: flex; }
+  #name-modal .sheet, #luck-modal .sheet {
+    width: min(310px, calc(100vw - 28px));
     background: #16161a;
     border: 1px solid #30303a;
     border-radius: 12px;
@@ -94,9 +112,9 @@
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
     box-sizing: border-box;
   }
-  #name-modal h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
-  #name-modal p { margin: 0 0 10px; font-size: 12px; color: #aaa; }
-  #name-modal input {
+  #name-modal h2, #luck-modal h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+  #name-modal p, #luck-modal p { margin: 0 0 10px; font-size: 12px; color: #aaa; }
+  #name-modal input, #luck-modal input {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 10px;
@@ -107,10 +125,12 @@
     font: 14px Arial, sans-serif;
     outline: none;
   }
-  #name-modal input:focus { border-color: #2de65f; }
-  #name-modal .err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: #ff6b6b; }
-  #name-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
-  #name-modal button {
+  #name-modal input:focus, #luck-modal input:focus { border-color: #2de65f; }
+  #name-modal .err, #luck-modal .err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: #ff6b6b; }
+  #luck-modal .presets { display: flex; gap: 6px; margin-top: 8px; }
+  #luck-modal .presets button { flex: 1; padding: 5px 8px; font-size: 12px; background: #23232c; }
+  #name-modal .row, #luck-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  #name-modal button, #luck-modal button {
     border: 0;
     border-radius: 6px;
     padding: 7px 14px;
@@ -119,7 +139,55 @@
     background: #2a2a32;
     color: #fff;
   }
-  #name-modal button.save { background: #2de65f; color: #000; font-weight: 700; }
+  #name-modal button.save, #luck-modal button.save { background: #2de65f; color: #000; font-weight: 700; }
+  body.pixel-mode #name-modal .sheet,
+  body.pixel-mode #luck-modal .sheet,
+  body.pixel-mode #debug-menu {
+    background: #0e0c1a;
+    border: 2px solid #a87020;
+    border-radius: 0;
+    box-shadow: 0 0 0 2px #07040c, 6px 6px 0 #07040c;
+    font-family: "Silkscreen", monospace;
+  }
+  body.pixel-mode #name-modal h2,
+  body.pixel-mode #luck-modal h2,
+  body.pixel-mode #debug-menu h2 {
+    color: #ffe08a;
+    font-size: 15px;
+    text-shadow: 2px 2px 0 #07040c;
+  }
+  body.pixel-mode #name-modal p,
+  body.pixel-mode #luck-modal p { color: #bcae96; font-size: 11px; }
+  body.pixel-mode #name-modal input,
+  body.pixel-mode #luck-modal input,
+  body.pixel-mode #debug-menu input,
+  body.pixel-mode #debug-menu select {
+    border-radius: 0;
+    border: 2px solid #463e64;
+    background: #07040c;
+    color: #ece0c4;
+    font-family: "Silkscreen", monospace;
+    font-size: 12px;
+  }
+  body.pixel-mode #name-modal input:focus,
+  body.pixel-mode #luck-modal input:focus { border-color: #e0a838; }
+  body.pixel-mode #name-modal button,
+  body.pixel-mode #luck-modal button,
+  body.pixel-mode #debug-menu button {
+    border-radius: 0;
+    border: 2px solid #463e64;
+    background: #1e1a30;
+    color: #ece0c4;
+    font-family: "Silkscreen", monospace;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 #07040c;
+  }
+  body.pixel-mode #name-modal button.save,
+  body.pixel-mode #luck-modal button.save {
+    background: #a87020;
+    border-color: #ffe08a;
+    color: #07040c;
+  }
 </style>
 </head>
 <body>
@@ -127,14 +195,14 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.7";
+const VERSION = "v1.8";
 {
   const label = document.createElement("div");
   label.id = "version-label";
   label.textContent = VERSION;
   document.body.appendChild(label);
 }
-["money", "rolls", "found", "megaLeft", "cosmicLeft", "divineLeft", "potionUntil", "superLuckUntil", "speedUntil", "cloverTier", "cashTier", "turboTier", "streakTier", "streakCount", "discoveryTier", "freeAuto", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "roll3x", "roll4x", "roll5x", "nextRolls"].forEach((key) => {
+["money", "rolls", "found", "megaLeft", "cosmicLeft", "divineLeft", "potionUntil", "superLuckUntil", "speedUntil", "cloverTier", "cashTier", "turboTier", "streakTier", "streakCount", "discoveryTier", "freeAuto", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "hyperBuffCount", "cosmicBuffCount", "luckCap", "roll2x", "roll3x", "roll4x", "roll5x", "nextRolls"].forEach((key) => {
   Object.defineProperty(window, key, {
     configurable: false,
     get() { return undefined; },
@@ -1491,6 +1559,34 @@ const RARITIES = [
   { id: "wolf rayet", name: "wolf rayet", oneIn: 619000000000000000, rarity: 619000000000000000, odds: "619,000,000,000,000,000", color: [209, 97, 135] },
   { id: "smacs 0723", name: "smacs 0723", oneIn: 726000000000000000, rarity: 726000000000000000, odds: "726,000,000,000,000,000", color: [209, 158, 97] },
   { id: "abell 2218", name: "abell 2218", oneIn: 850000000000000000, rarity: 850000000000000000, odds: "850,000,000,000,000,000", color: [209, 180, 97] },
+  { id: "coin shower", name: "coin shower", oneIn: 45, rarity: 45, odds: "45", color: [255, 214, 72] },
+  { id: "clover spark", name: "clover spark", oneIn: 60, rarity: 60, odds: "60", color: [82, 232, 128] },
+  { id: "bonus roll", name: "bonus roll", oneIn: 85, rarity: 85, odds: "85", color: [106, 194, 255] },
+  { id: "charmed", name: "charmed", oneIn: 140, rarity: 140, odds: "140", color: [114, 245, 176] },
+  { id: "echo roll", name: "echo roll", oneIn: 750, rarity: 750, odds: "750", color: [255, 198, 72] },
+  { id: "golden luck", name: "golden luck", oneIn: 1200, rarity: 1200, odds: "1,200", color: [170, 255, 130] },
+  { id: "gold rush", name: "gold rush", oneIn: 1500, rarity: 1500, odds: "1,500", color: [255, 200, 62] },
+  { id: "time warp", name: "time warp", oneIn: 4500, rarity: 4500, odds: "4,500", color: [92, 226, 255] },
+  { id: "penta roll", name: "penta roll", oneIn: 8500, rarity: 8500, odds: "8,500", color: [212, 136, 255] },
+  { id: "radiant luck", name: "radiant luck", oneIn: 12500, rarity: 12500, odds: "12,500", color: [255, 226, 102] },
+  { id: "luck fountain", name: "luck fountain", oneIn: 15000, rarity: 15000, odds: "15,000", color: [72, 255, 172] },
+  { id: "vault break", name: "vault break", oneIn: 35000, rarity: 35000, odds: "35,000", color: [255, 212, 92] },
+  { id: "hexa roll", name: "hexa roll", oneIn: 45000, rarity: 45000, odds: "45,000", color: [236, 126, 255] },
+  { id: "jinxed gamble", name: "jinxed gamble", oneIn: 60000, rarity: 60000, odds: "60,000", color: [255, 86, 112] },
+  { id: "celestial luck", name: "celestial luck", oneIn: 250000, rarity: 250000, odds: "250,000", color: [130, 220, 255] },
+  { id: "hyper buff", name: "hyper buff", oneIn: 250000, rarity: 250000, odds: "250,000", color: [176, 122, 255] },
+  { id: "deca roll", name: "deca roll", oneIn: 500000, rarity: 500000, odds: "500,000", color: [255, 148, 72] },
+  { id: "motherlode", name: "motherlode", oneIn: 2500000, rarity: 2500000, odds: "2,500,000", color: [255, 224, 96] },
+  { id: "cosmic luck", name: "cosmic luck", oneIn: 5000000, rarity: 5000000, odds: "5,000,000", color: [255, 126, 216] },
+  { id: "star forge", name: "star forge", oneIn: 8000000, rarity: 8000000, odds: "8,000,000", color: [255, 134, 228] },
+  { id: "dozen roll", name: "dozen roll", oneIn: 12000000, rarity: 12000000, odds: "12,000,000", color: [255, 118, 92] },
+  { id: "cosmic buff", name: "cosmic buff", oneIn: 25000000, rarity: 25000000, odds: "25,000,000", color: [110, 240, 255] },
+  { id: "astral luck", name: "astral luck", oneIn: 150000000, rarity: 150000000, odds: "150,000,000", color: [158, 178, 255] },
+  { id: "star mint", name: "star mint", oneIn: 250000000, rarity: 250000000, odds: "250,000,000", color: [142, 255, 164] },
+  { id: "divine spark", name: "divine spark", oneIn: 1200000000, rarity: 1200000000, odds: "1,200,000,000", color: [255, 98, 132] },
+  { id: "infinite luck", name: "infinite luck", oneIn: 10000000000, rarity: 10000000000, odds: "10,000,000,000", color: [255, 232, 126] },
+  { id: "omega luck", name: "omega luck", oneIn: 500000000000, rarity: 500000000000, odds: "500,000,000,000", color: [232, 146, 255] },
+  { id: "supernova surge", name: "supernova surge", oneIn: 25000000000000, rarity: 25000000000000, odds: "25,000,000,000,000", color: [255, 188, 96] },
 ];
 RARITIES.forEach((rarity) => {
   if (rarity.rarity == null) rarity.rarity = 1 + (rarity.oneIn - 2) * 4;
@@ -1521,13 +1617,16 @@ const STAGE_H = 160;
 const GAME_W = 640;
 const GAME_H = 420;
 const START_BOX = { x: INTRO_W / 2 - 46, y: STAGE_H - 36, w: 92, h: 26 };
+const INTRO_PIXEL_BOX = { x: INTRO_W - 68, y: 8, w: 60, h: 18 };
 const ROLL_BOX = { x: GAME_W / 2 - 74, y: 196, w: 148, h: 34 };
 const DEX_BOX = { x: GAME_W / 2 - 74, y: 242, w: 148, h: 30 };
 const SHOP_BOX = { x: GAME_W / 2 - 74, y: 284, w: 148, h: 30 };
 const BOARD_BOX = { x: GAME_W / 2 - 74, y: 326, w: 148, h: 30 };
 const NAME_BOX = { x: 12, y: 44, w: 150, h: 24 };
 const RESET_BOX = { x: 12, y: GAME_H - 34, w: 64, h: 22 };
+const PIXEL_BOX = { x: 82, y: GAME_H - 34, w: 64, h: 22 };
 const MUTE_BOX = { x: 12, y: GAME_H - 62, w: 64, h: 22 };
+const LUCK_BOX = { x: 12, y: GAME_H - 90, w: 134, h: 22 };
 const BUY_LUCK = { x: GAME_W / 2 - 220, y: 114, w: 140, h: 26 };
 const BUY_SPEED = { x: GAME_W / 2 + 80, y: 114, w: 140, h: 26 };
 const BUY_MEGA = { x: GAME_W / 2 - 220, y: 192, w: 140, h: 26 };
@@ -1540,35 +1639,36 @@ const BACK_BOX = { x: GAME_W / 2 - 52, y: 382, w: 104, h: 26 };
 const SHOP_PAGE_BOX = { x: GAME_W / 2 + 64, y: 382, w: 116, h: 26 };
 const BOARD_REFRESH_BOX = { x: GAME_W / 2 + 64, y: 382, w: 96, h: 26 };
 const BOARD_NAME_BOX = { x: GAME_W / 2 - 160, y: 382, w: 96, h: 26 };
-const POTION_COST = 375;
-const SUPER_LUCK_COST = 45000;
-const SPEED_COST = 450;
-const MEGA_COST = 12000;
-const COSMIC_COST = 250000;
-const DIVINE_COST = 15000000;
-const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000, 2000000, 4000000, 8000000, 16000000, 40000000, 120000000, 400000000, 1500000000];
-const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7, 5.5, 6.4, 7.5, 8.7];
+const POTION_COST = 750;
+const SUPER_LUCK_COST = 350000;
+const SPEED_COST = 900;
+const MEGA_COST = 50000;
+const COSMIC_COST = 2500000;
+const DIVINE_COST = 150000000;
+const CLOVER_COST = [2500, 8000, 30000, 120000, 450000, 1500000, 5000000, 18000000, 65000000, 220000000, 750000000, 2500000000, 9000000000, 35000000000, 140000000000, 600000000000];
+const CLOVER_LUCK = [1, 1.08, 1.18, 1.32, 1.5, 1.72, 1.95, 2.25, 2.6, 3.0, 3.5, 4.1, 4.8, 5.6, 6.6, 7.8, 9.2];
 const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover", "11 leaf clover", "12 leaf clover", "13 leaf clover", "14 leaf clover", "15 leaf clover", "16 leaf clover", "17 leaf clover", "18 leaf clover"];
-const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase", "220% increase", "270% increase", "320% increase", "370% increase", "450% increase", "540% increase", "650% increase", "770% increase"];
-const CASH_COST = [2500, 18000, 150000, 1200000, 15000000, 250000000];
-const CASH_MULT = [1, 1.5, 2, 3, 5, 10, 25];
-const CASH_NOTE = ["1.5x money", "2x money", "3x money", "5x money", "10x money", "25x money"];
-const TURBO_COST = [8000, 60000, 400000, 4000000, 50000000];
-const TURBO_PACE = [1, 1.25, 1.5, 1.85, 2.25, 2.8];
-const TURBO_NOTE = ["+25% spin", "+50% spin", "+85% spin", "+125% spin", "+180% spin"];
-const STREAK_COST = [20000, 120000, 900000, 10000000, 150000000];
-const STREAK_EVERY = [0, 25, 20, 15, 10, 7];
-const STREAK_MULT = [1, 10, 25, 50, 100, 250];
-const STREAK_NOTE = ["10x / 25 rolls", "25x / 20 rolls", "50x / 15 rolls", "100x / 10 rolls", "250x / 7 rolls"];
-const DISC_COST = [5000, 75000, 1000000, 25000000];
-const DISC_MULT = [1, 2, 4, 8, 20];
-const DISC_NOTE = ["2x new cash", "4x new cash", "8x new cash", "20x new cash"];
-const AUTO_COST = 3000;
-const FREE_AUTO_COST = 500000;
-const ROLL2_COST = 50000;
-const ROLL3_COST = 3000000;
-const ROLL4_COST = 40000000;
-const ROLL5_COST = 600000000;
+const CLOVER_NOTE = ["+8% luck", "+18% luck", "+32% luck", "+50% luck", "+72% luck", "+95% luck", "+125% luck", "+160% luck", "+200% luck", "+250% luck", "+310% luck", "+380% luck", "+460% luck", "+560% luck", "+680% luck", "+820% luck"];
+const CASH_COST = [25000, 250000, 3500000, 60000000, 1200000000, 35000000000];
+const CASH_MULT = [1, 1.2, 1.45, 1.8, 2.3, 3.0, 4.0];
+const CASH_NOTE = ["1.2x money", "1.45x money", "1.8x money", "2.3x money", "3x money", "4x money"];
+const TURBO_COST = [30000, 250000, 2500000, 35000000, 600000000];
+const TURBO_PACE = [1, 1.15, 1.35, 1.6, 1.9, 2.3];
+const TURBO_NOTE = ["+15% spin", "+35% spin", "+60% spin", "+90% spin", "+130% spin"];
+const STREAK_COST = [75000, 750000, 8000000, 120000000, 2500000000];
+const STREAK_EVERY = [0, 30, 25, 20, 15, 10];
+const STREAK_MULT = [1, 5, 12, 25, 60, 150];
+const STREAK_NOTE = ["5x / 30 rolls", "12x / 25 rolls", "25x / 20 rolls", "60x / 15 rolls", "150x / 10 rolls"];
+const DISC_COST = [40000, 600000, 12000000, 300000000];
+const DISC_MULT = [1, 1.5, 2, 3, 5];
+const DISC_NOTE = ["1.5x new cash", "2x new cash", "3x new cash", "5x new cash"];
+const AUTO_COST = 10000;
+const AUTO_FEE = 5;
+const FREE_AUTO_COST = 8000000;
+const ROLL2_COST = 250000;
+const ROLL3_COST = 15000000;
+const ROLL4_COST = 500000000;
+const ROLL5_COST = 25000000000;
 const POTION_MS = 5 * 60 * 1000;
 
 const saveKey = "test-your-luck-bestiary";
@@ -1590,6 +1690,12 @@ let discoveryTier = 0;
 let freeAuto = false;
 let buffCount = 0;
 let superBuffCount = 0;
+let hyperBuffCount = 0;
+let cosmicBuffCount = 0;
+let luckCap = null;
+let pixelMode = false;
+try { pixelMode = localStorage.getItem(saveKey + "-pixel") === "1"; } catch (error) {}
+document.body.classList.toggle("pixel-mode", pixelMode);
 let autoclickerOwned = false;
 let autoclickerOn = false;
 let rollPad = 0.06;
@@ -1610,8 +1716,97 @@ let debugLuck = null;
 let debugForceId = "";
 let debugOpen = false;
 let pendingFan = null;
-const NEXT_MULTI = { lucky: 2, "super lucky": 3, "ultra lucky": 5, "mega lucky": 10, "hyper lucky": 25, "insane lucky": 100, "godly lucky": 250, "max lucky": 1000, unlucky: 0.5, "super unlucky": 0.2 };
-const ROLL_NEXT = { "double roll": 2, "triple roll": 3, "quad roll": 4, "8 roll": 8 };
+const NEXT_MULTI = {
+  "clover spark": 1.5,
+  lucky: 2,
+  charmed: 2.5,
+  "super lucky": 3,
+  "ultra lucky": 5,
+  "golden luck": 7,
+  "mega lucky": 10,
+  "hyper lucky": 25,
+  "radiant luck": 50,
+  "insane lucky": 100,
+  "godly lucky": 250,
+  "max lucky": 1000,
+  "celestial luck": 2500,
+  "cosmic luck": 10000,
+  "astral luck": 50000,
+  "infinite luck": 250000,
+  "omega luck": 1000000,
+  unlucky: 0.5,
+  "super unlucky": 0.2,
+  "jinxed gamble": 0.1,
+};
+const ROLL_NEXT = {
+  "bonus roll": 2,
+  "double roll": 2,
+  "triple roll": 3,
+  "quad roll": 4,
+  "penta roll": 5,
+  "hexa roll": 6,
+  "jinxed gamble": 6,
+  "8 roll": 8,
+  "deca roll": 10,
+  "dozen roll": 12,
+  "supernova surge": 12,
+};
+const JACKPOT_PAY = {
+  "coin shower": 400,
+  payday: 2500,
+  "gold rush": 18000,
+  "vault break": 250000,
+  "jinxed gamble": 300000,
+  motherlode: 12000000,
+  "star mint": 500000000,
+};
+const SPECIAL_NOTE = {
+  "coin shower": "+$400 bonus cash",
+  "clover spark": "next roll 1.5x luck",
+  "bonus roll": "+1 card next roll",
+  lucky: "next roll 2x luck",
+  "double roll": "extra card next roll",
+  payday: "+$2,500 bonus cash",
+  unlucky: "next roll 1/2 luck",
+  charmed: "next roll 2.5x luck",
+  "super lucky": "next roll 3x luck",
+  "triple roll": "3+ cards next roll",
+  "quad roll": "4+ cards next roll",
+  "echo roll": "+1 free 100x charge",
+  "ultra lucky": "next roll 5x luck",
+  "super unlucky": "next roll 1/5 luck",
+  buff: "permanent +1 base luck",
+  "golden luck": "next roll 7x luck",
+  "gold rush": "+$18,000 bonus cash",
+  "8 roll": "8 cards next roll",
+  "mega lucky": "next roll 10x luck",
+  "time warp": "90s free 2x speed",
+  "hyper lucky": "next roll 25x luck",
+  "penta roll": "5+ cards next roll",
+  "super buff": "permanent +5% luck",
+  "radiant luck": "next roll 50x luck",
+  "luck fountain": "90s free 5x luck",
+  "insane lucky": "next roll 100x luck",
+  "vault break": "+$250K bonus cash",
+  "godly lucky": "next roll 250x luck",
+  "hexa roll": "6+ cards next roll",
+  "jinxed gamble": "1/10 luck + 6 cards + $300K",
+  "max lucky": "next roll 1,000x luck",
+  "celestial luck": "next roll 2,500x luck",
+  "hyper buff": "permanent +15% luck",
+  "deca roll": "10 cards next roll",
+  motherlode: "+$12M bonus cash",
+  "cosmic luck": "next roll 10,000x luck",
+  "star forge": "+1 free 1,000x charge",
+  "dozen roll": "12 cards next roll",
+  "cosmic buff": "permanent +40% luck",
+  "astral luck": "next roll 50,000x luck",
+  "star mint": "+$500M bonus cash",
+  "divine spark": "+1 free 10,000x charge",
+  "infinite luck": "next roll 250,000x luck",
+  "omega luck": "next roll 1,000,000x luck",
+  "supernova surge": "+10Kx charge + 12 cards + +40% luck",
+};
 const STRIP_TILE = 188;
 let payoutShown = 0;
 let payoutUntil = 0;
@@ -1658,7 +1853,6 @@ let peaceBurst = false;
 let lastResult = null;
 let particles = [];
 let loudness = 0;
-let starImages = [];
 let pointer = { x: 0, y: 0, down: false };
 
 const combo = new Audio("audio/combo.mp3");
@@ -1695,12 +1889,15 @@ function progressBody() {
     cashTier,
     clover67: true,
     cloverTier,
+    cosmicBuffCount,
     cosmicLeft,
     debugUsed,
     discoveryTier,
     divineLeft,
     found,
     freeAuto,
+    hyperBuffCount,
+    luckCap,
     megaLeft,
     money,
     nextRolls,
@@ -1749,6 +1946,9 @@ function applyProgress(saved) {
   bestRarity = Math.max(0, saved.bestRarity || 0);
   buffCount = Math.max(0, saved.buffCount || 0);
   superBuffCount = Math.max(0, saved.superBuffCount || 0);
+  hyperBuffCount = Math.max(0, saved.hyperBuffCount || 0);
+  cosmicBuffCount = Math.max(0, saved.cosmicBuffCount || 0);
+  luckCap = typeof saved.luckCap === "number" && Number.isFinite(saved.luckCap) && saved.luckCap > 0 ? saved.luckCap : null;
   nextRolls = Math.max(1, saved.nextRolls || 1);
   roll2x = !!saved.roll2x;
   roll3x = !!saved.roll3x;
@@ -2051,12 +2251,139 @@ nameInput.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); closeNameModal(); }
 });
 
+const luckModal = document.createElement("div");
+luckModal.id = "luck-modal";
+luckModal.innerHTML = `
+  <div class="sheet">
+    <h2>set luck</h2>
+    <p id="luck-desc">cap your luck below your current max (anything higher auto-uses your max)</p>
+    <input id="luck-input" type="text" inputmode="decimal" autocomplete="off" placeholder="leave blank for max">
+    <div class="presets">
+      <button type="button" id="luck-p1">1x</button>
+      <button type="button" id="luck-p50">50%</button>
+      <button type="button" id="luck-pmax">max</button>
+    </div>
+    <div id="luck-err" class="err"></div>
+    <div class="row">
+      <button type="button" id="luck-cancel">cancel</button>
+      <button type="button" id="luck-save" class="save">apply</button>
+    </div>
+  </div>
+`;
+document.body.appendChild(luckModal);
+const luckInput = luckModal.querySelector("#luck-input");
+const luckDesc = luckModal.querySelector("#luck-desc");
+const luckErr = luckModal.querySelector("#luck-err");
+let luckModalOpen = false;
+
+function formatLuck(val) {
+  if (!Number.isFinite(val)) return "max";
+  if (val >= 1e9) return `${(val / 1e9).toFixed(1).replace(/\.0$/, "")}Bx`;
+  if (val >= 1e6) return `${(val / 1e6).toFixed(1).replace(/\.0$/, "")}Mx`;
+  if (val >= 1e4) return `${Math.round(val / 1000)}Kx`;
+  if (val >= 100) return `${Math.round(val).toLocaleString("en-US")}x`;
+  if (val >= 10) return `${Number(val.toFixed(1))}x`;
+  return `${Number(val.toFixed(2))}x`;
+}
+
+function togglePixelMode() {
+  pixelMode = !pixelMode;
+  document.body.classList.toggle("pixel-mode", pixelMode);
+  try { localStorage.setItem(saveKey + "-pixel", pixelMode ? "1" : "0"); } catch (error) {}
+}
+
+function closeLuckModal() {
+  luckModalOpen = false;
+  luckModal.classList.remove("open");
+  luckErr.textContent = "";
+}
+
+function askLuck() {
+  const maxNow = currentMaxLuck();
+  luckModalOpen = true;
+  luckDesc.textContent = `max right now: ${formatLuck(maxNow)} · higher values auto-snap to max`;
+  luckInput.value = luckCap != null && luckCap < maxNow ? String(Number(luckCap.toFixed(3))) : "";
+  luckInput.placeholder = `max (${formatLuck(maxNow)})`;
+  luckErr.textContent = "";
+  luckModal.classList.add("open");
+  setTimeout(() => { luckInput.focus(); luckInput.select(); }, 20);
+}
+
+function parseLuckInput(raw) {
+  const cleaned = String(raw ?? "").trim().toLowerCase().replace(/[,_\s]/g, "").replace(/x$/, "");
+  if (!cleaned) return null;
+  const m = cleaned.match(/^([0-9]*\.?[0-9]+(?:e[+-]?[0-9]+)?)([kmbtq])?$/);
+  if (!m) return NaN;
+  const scale = { k: 1e3, m: 1e6, b: 1e9, t: 1e12, q: 1e15 }[m[2]] || 1;
+  return Number(m[1]) * scale;
+}
+
+function applyLuckValue(raw) {
+  const maxNow = currentMaxLuck();
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) {
+    luckCap = null;
+    store();
+    closeLuckModal();
+    return;
+  }
+  const val = parseLuckInput(trimmed);
+  if (!Number.isFinite(val) || val <= 0) {
+    luckErr.textContent = "enter a number above 0 (e.g. 5, 100, 2.5k)";
+    return;
+  }
+  // If user enters >= current max luck, auto-snap to best they can do (uncapped max)!
+  luckCap = val >= maxNow ? null : val;
+  store();
+  closeLuckModal();
+}
+
+luckModal.querySelector("#luck-save").addEventListener("click", () => applyLuckValue(luckInput.value));
+luckModal.querySelector("#luck-cancel").addEventListener("click", closeLuckModal);
+luckModal.querySelector("#luck-p1").addEventListener("click", () => applyLuckValue("1"));
+luckModal.querySelector("#luck-p50").addEventListener("click", () => applyLuckValue(String(Math.max(0.1, currentMaxLuck() * 0.5))));
+luckModal.querySelector("#luck-pmax").addEventListener("click", () => applyLuckValue(""));
+luckModal.addEventListener("click", (e) => { if (e.target === luckModal) closeLuckModal(); });
+luckInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); applyLuckValue(luckInput.value); }
+  else if (e.key === "Escape") { e.preventDefault(); closeLuckModal(); }
+});
+
 if (username && bestId) pushBest();
 
 function luckNow() {
   const now = Date.now();
   if (now < superLuckUntil) return 5;
   return now < potionUntil ? 2 : 1;
+}
+
+function permLuckMult() {
+  const clover = CLOVER_LUCK[Math.min(CLOVER_LUCK.length - 1, Math.max(0, cloverTier))];
+  return clover * (1 + 0.05 * superBuffCount) * (1 + 0.15 * hyperBuffCount) * (1 + 0.4 * cosmicBuffCount);
+}
+
+function naturalBoostPreview() {
+  if (debugLuck != null) return debugLuck * nextMulti;
+  let boost = luckNow();
+  if (divineLeft > 0) boost = 10000;
+  else if (cosmicLeft > 0) boost = 1000;
+  else if (megaLeft > 0) boost = 100;
+  if (streakTier > 0 && streakCount + 1 >= STREAK_EVERY[streakTier]) {
+    boost *= STREAK_MULT[streakTier];
+  }
+  return boost * nextMulti;
+}
+
+function currentMaxLuck() {
+  const base = naturalBoostPreview();
+  if (base < 1 && buffCount === 0) return Math.max(0.05, base * permLuckMult());
+  return Math.max(0.05, (base + buffCount) * permLuckMult());
+}
+
+function effectiveLuck() {
+  const maxNow = currentMaxLuck();
+  if (luckCap == null || luckCap >= maxNow) return maxNow;
+  return Math.max(0.05, luckCap);
 }
 
 function speedNow() {
@@ -2087,9 +2414,8 @@ function spinWheel() {
   return RARITIES[RARITIES.length - 1];
 }
 
-function luckSpins(boost) {
-  const clover = CLOVER_LUCK[Math.min(CLOVER_LUCK.length - 1, Math.max(0, cloverTier))];
-  const scaled = (boost + buffCount) * clover * (1 + 0.05 * superBuffCount);
+function luckSpins(totalLuck) {
+  const scaled = totalLuck;
   if (scaled < 1) return scaled > 0 ? -Math.max(2, Math.round(1 / scaled)) : -5;
   let spins = Math.floor(scaled);
   if (Math.random() < scaled - spins) spins += 1;
@@ -2161,7 +2487,7 @@ function tierPick(tier) {
   return RARITIES[indexes[indexes.length - 1]];
 }
 
-function pickRarity(boost = luckNow()) {
+function pickRarity(boost = effectiveLuck()) {
   const spins = luckSpins(boost);
   if (spins === 1 || spins === -1) return spinWheel();
   const count = Math.min(Math.abs(spins), 1e300);
@@ -2433,89 +2759,8 @@ function duckMusic() {
   applyMusicVolume();
 }
 
-function loadStars() {
-  const files = [
-    ["stars/hand-drawn-star.png", 0.53],
-    ["stars/egyptian.png", 1],
-    ["stars/spiral.png", 1],
-  ];
-  files.forEach(([src, crop]) => {
-    const image = new Image();
-    image.onload = () => {
-      const height = Math.max(1, Math.floor(image.height * crop));
-      const board = document.createElement("canvas");
-      board.width = image.width;
-      board.height = height;
-      const pen = board.getContext("2d");
-      pen.drawImage(image, 0, 0);
-      pen.globalCompositeOperation = "source-in";
-      pen.fillStyle = "rgb(255, 210, 42)";
-      pen.fillRect(0, 0, board.width, board.height);
-      starImages.push(board);
-    };
-    image.src = src;
-  });
-}
-
-function burst(rarity) {
-  const color = rarity.color;
-  const isSuperRare = rarity.rarity >= 1e9;
-  const isMythic = rarity.rarity >= 100000 || rarity.id === "legendary";
-  const isHigh = rarity.rarity >= 1000 || rarity.id === "epic";
-  const dots = isSuperRare ? 64 : isMythic ? 44 : isHigh ? 32 : 18;
-  for (let index = 0; index < dots; index += 1) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = (isSuperRare ? 1.4 : 1) + Math.random() * (isSuperRare ? 4.4 : 3.2);
-    particles.push({
-      kind: "dot",
-      x: GAME_W / 2,
-      y: 130,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - (isSuperRare ? 1.8 : 1.3),
-      life: (isSuperRare ? 0.9 : 0.65) + Math.random() * 0.5,
-      color: color.map((channel) => Math.max(0, Math.min(255, channel + (Math.random() * 64 - 24)))),
-      r: (isSuperRare ? 2.6 : 2) + Math.random() * 3.2,
-    });
-  }
-  if (isHigh) {
-    const stars = isSuperRare ? 22 : isMythic ? 14 : 10;
-    for (let index = 0; index < stars; index += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 0.8 + Math.random() * (isSuperRare ? 3.4 : 2.4);
-      particles.push({
-        kind: "star",
-        x: GAME_W / 2,
-        y: 130,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
-        life: (isSuperRare ? 1.05 : 0.8) + Math.random() * 0.45,
-        color: Math.random() < 0.7 ? color : [236, 214, 255],
-        r: (isSuperRare ? 8 : 7) + Math.random() * 7,
-        rot: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.24,
-      });
-    }
-  }
-  if (isMythic && starImages.length) {
-    const doodles = isSuperRare ? 26 : 18;
-    for (let index = 0; index < doodles; index += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 1 + Math.random() * (isSuperRare ? 4.5 : 3.8);
-      particles.push({
-        kind: "doodle",
-        x: GAME_W / 2,
-        y: 130,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.6,
-        life: (isSuperRare ? 1.25 : 1) + Math.random() * 0.45,
-        which: Math.floor(Math.random() * starImages.length),
-        scrib: performance.now(),
-        frame: Math.floor(Math.random() * 6),
-        size: (isSuperRare ? 40 : 34) + Math.random() * 34,
-        rot: Math.random() * Math.PI * 2,
-      });
-    }
-  }
+function burst() {
+  // Particle bursts removed for a clean, distraction-free reveal
 }
 
 function beginIntro() {
@@ -2525,46 +2770,63 @@ function beginIntro() {
   playCombo();
 }
 
+function basePayoutFor(result) {
+  if (JACKPOT_PAY[result.id]) return JACKPOT_PAY[result.id];
+  if (result.rarity <= 1000) return result.rarity;
+  return Math.round(1000 * Math.pow(result.rarity / 1000, 0.72));
+}
+
 function beginRoll(auto = false) {
-  if (spinning || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || mode !== "game" || performance.now() < rollReady) return;
+  if (spinning || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen || mode !== "game" || performance.now() < rollReady) return;
   if (auto && !freeAuto) {
-    if (money < 3) return;
-    money -= 3;
+    if (money < AUTO_FEE) return;
+    money -= AUTO_FEE;
   }
-  let boost;
+  const perm = permLuckMult();
+  let totalLuck;
   if (debugLuck != null) {
-    boost = debugLuck;
+    const nat = Math.max(0.05, (debugLuck * nextMulti + buffCount) * perm);
+    totalLuck = luckCap != null && luckCap < nat ? Math.max(0.05, luckCap) : nat;
   } else {
-    boost = luckNow();
-    if (divineLeft > 0) {
-      divineLeft -= 1;
-      boost = 10000;
-      store();
-    } else if (cosmicLeft > 0) {
-      cosmicLeft -= 1;
-      boost = 1000;
-      store();
-    } else if (megaLeft > 0) {
-      megaLeft -= 1;
-      boost = 100;
-      store();
-    }
+    let streakMult = 1;
     if (streakTier > 0) {
       streakCount += 1;
       if (streakCount >= STREAK_EVERY[streakTier]) {
         streakCount = 0;
-        boost *= STREAK_MULT[streakTier];
+        streakMult = STREAK_MULT[streakTier];
       }
     }
+    const baseNoCharge = luckNow() * streakMult * nextMulti;
+    const natNoCharge = Math.max(0.05, (baseNoCharge < 1 && buffCount === 0 ? baseNoCharge : baseNoCharge + buffCount) * perm);
+    const hasCharge = divineLeft > 0 || cosmicLeft > 0 || megaLeft > 0;
+    const useCharge = hasCharge && (luckCap == null || luckCap > natNoCharge);
+    let boost = luckNow();
+    if (useCharge) {
+      if (divineLeft > 0) {
+        divineLeft -= 1;
+        boost = 10000;
+        store();
+      } else if (cosmicLeft > 0) {
+        cosmicLeft -= 1;
+        boost = 1000;
+        store();
+      } else if (megaLeft > 0) {
+        megaLeft -= 1;
+        boost = 100;
+        store();
+      }
+    }
+    boost *= streakMult * nextMulti;
+    const natTotal = Math.max(0.05, (boost < 1 && buffCount === 0 ? boost : boost + buffCount) * perm);
+    totalLuck = luckCap != null && luckCap < natTotal ? Math.max(0.05, luckCap) : natTotal;
   }
-  boost *= nextMulti;
-  rollBoost = boost;
+  rollBoost = totalLuck;
   nextMulti = 1;
   pairResult = null;
   const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
   const fanCount = Math.max(baseFan, nextRolls);
   nextRolls = 1;
-  let fan = Array.from({ length: fanCount }, () => pickRarity(boost));
+  let fan = Array.from({ length: fanCount }, () => pickRarity(totalLuck));
   if (debugForceId) {
     const forced = RARITIES.find((row) => row.id === debugForceId);
     if (forced) fan = Array.from({ length: fanCount }, () => forced);
@@ -2576,14 +2838,14 @@ function beginRoll(auto = false) {
   const count = 40;
   if (fanCount > 1) {
     rollStrips = fan.map((finalItem) => {
-      const strip = Array.from({ length: count - 2 }, () => pickRarity(boost));
+      const strip = Array.from({ length: count - 2 }, () => pickRarity(totalLuck));
       strip.push(finalItem);
       return strip;
     });
     rollItems = rollStrips[0];
   } else {
     rollStrips = null;
-    rollItems = Array.from({ length: count - 2 }, () => pickRarity(boost));
+    rollItems = Array.from({ length: count - 2 }, () => pickRarity(totalLuck));
     rollItems.push(result);
   }
   (rollStrips ? rollStrips.flat() : rollItems).forEach(ensurePhoto);
@@ -2611,13 +2873,24 @@ function beginRoll(auto = false) {
 
 function takeResult(result) {
   const isNew = !found[result.id] || found[result.id].count <= 0;
-  const basePay = result.id === "payday" ? 5000 : result.rarity;
+  const basePay = basePayoutFor(result);
   const pay = Math.round(basePay * cashNow() * (isNew ? discoveryNow() : 1));
   money += pay;
   if (!found[result.id]) found[result.id] = { count: 0, first: rolls };
   found[result.id].count += 1;
   if (result.id === "buff") buffCount += 1;
   else if (result.id === "super buff") superBuffCount += 1;
+  else if (result.id === "hyper buff") hyperBuffCount += 1;
+  else if (result.id === "cosmic buff") cosmicBuffCount += 1;
+  else if (result.id === "time warp") speedUntil = Math.max(Date.now(), speedUntil) + 90000;
+  else if (result.id === "luck fountain") superLuckUntil = Math.max(Date.now(), superLuckUntil) + 90000;
+  else if (result.id === "echo roll") megaLeft += 1;
+  else if (result.id === "star forge") cosmicLeft += 1;
+  else if (result.id === "divine spark") divineLeft += 1;
+  else if (result.id === "supernova surge") {
+    divineLeft += 1;
+    cosmicBuffCount += 1;
+  }
   if (result.rarity > bestRarity) {
     bestRarity = result.rarity;
     bestId = result.id;
@@ -2625,8 +2898,11 @@ function takeResult(result) {
   nextMulti *= NEXT_MULTI[result.id] || 1;
   let queued = ROLL_NEXT[result.id];
   const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
-  if (result.id === "double roll" && baseFan >= 3) queued = Math.min(8, baseFan + 2);
-  else if (queued && queued <= baseFan && baseFan < 8) queued = Math.min(8, baseFan + 1);
+  if (result.id === "bonus roll" || result.id === "double roll") {
+    queued = Math.min(12, baseFan + 1);
+  } else if (queued && queued <= baseFan && baseFan < 12) {
+    queued = Math.min(12, baseFan + 1);
+  }
   if (queued) nextRolls = Math.max(nextRolls, queued);
   return pay;
 }
@@ -2634,7 +2910,7 @@ function takeResult(result) {
 function finishRoll() {
   spinning = false;
   const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
-  rollReady = performance.now() + Math.max(160, Math.round(500 / turbo));
+  rollReady = performance.now() + Math.max(180, Math.round(520 / turbo));
   const result = rollItems[rollItems.length - 1];
   const fan = pendingFan && pendingFan.length ? pendingFan : [result];
   lastResult = fan[0];
@@ -2656,14 +2932,11 @@ function finishRoll() {
   if (!pairResult && result.id === "la peace") {
     peaceReveal = 0;
     peaceBurst = false;
-  } else {
-    burst(topItem);
   }
   landZoomTarget = pairResult
     ? 1
-    : topItem.rarity >= 1e9 ? 1.42
-    : (topItem.rarity >= 100000 || topItem.id === "legendary") ? 1.32
-    : (topItem.rarity >= 1000 || topItem.id === "epic") ? 1.16 : 1;
+    : topItem.rarity >= 1e9 ? 1.12
+    : (topItem.rarity >= 100000 || topItem.id === "legendary") ? 1.07 : 1;
 }
 
 function enterGame() {
@@ -2732,13 +3005,19 @@ function tapReset() {
   bestRarity = 0;
   buffCount = 0;
   superBuffCount = 0;
+  hyperBuffCount = 0;
+  cosmicBuffCount = 0;
+  luckCap = null;
   store();
   if (oldPlayerId) boardSend({ p: oldPlayerId, n: "", i: "", u: 1 }).catch(() => {});
 }
 
 function buttonAt(x, y) {
-  if (nameModalOpen) return null;
-  if (mode === "intro") return inBox(START_BOX, x, y) && introDone ? "start" : null;
+  if (nameModalOpen || luckModalOpen) return null;
+  if (mode === "intro") {
+    if (inBox(INTRO_PIXEL_BOX, x, y)) return "pixel";
+    return inBox(START_BOX, x, y) && introDone ? "start" : null;
+  }
   if (bestiaryOpen || shopOpen || boardOpen) {
     if (shopOpen) {
       if (shopPage === 0) {
@@ -2773,12 +3052,268 @@ function buttonAt(x, y) {
   if (inBox(SHOP_BOX, x, y)) return "shop";
   if (inBox(BOARD_BOX, x, y)) return "board";
   if (inBox(NAME_BOX, x, y)) return "name";
+  if (inBox(LUCK_BOX, x, y)) return "luck";
   if (inBox(MUTE_BOX, x, y)) return "mute";
   if (inBox(RESET_BOX, x, y)) return "reset";
+  if (inBox(PIXEL_BOX, x, y)) return "pixel";
   return null;
 }
 
-function roundButton(box, label, held, font) {
+// ---------------------------------------------------------------------------
+// Signature 16-bit Obsidian & Gold Pixel Theme Engine
+// ---------------------------------------------------------------------------
+const PX_BG_W = 320;
+const PX_BG_H = 210;
+const pxStars = Array.from({ length: 54 }, (_, i) => {
+  const s1 = Math.sin(i * 127.1 + 1.3) * 43758.5453;
+  const s2 = Math.sin(i * 269.5 + 4.7) * 43758.5453;
+  const s3 = Math.sin(i * 419.2 + 9.1) * 43758.5453;
+  return {
+    x: 20 + Math.floor((s1 - Math.floor(s1)) * (PX_BG_W - 40)),
+    y: 8 + Math.floor((s2 - Math.floor(s2)) * (PX_BG_H - 58)),
+    phase: (s3 - Math.floor(s3)) * Math.PI * 2,
+    big: i % 7 === 0,
+    color: i % 5 === 0 ? "#ffe08a" : i % 3 === 0 ? "#9ecbff" : "#d8d2f4",
+  };
+});
+
+let pixelBackdrop = null;
+function ensurePixelBackdrop() {
+  if (pixelBackdrop) return pixelBackdrop;
+  const c = document.createElement("canvas");
+  c.width = PX_BG_W;
+  c.height = PX_BG_H;
+  const p = c.getContext("2d");
+  // Deep cosmic-obsidian dithered sky gradient
+  const skyRamp = ["#07040c", "#0b0716", "#110c20", "#18122c", "#201838"];
+  for (let y = 0; y < PX_BG_H; y += 1) {
+    const t = y / PX_BG_H;
+    for (let x = 0; x < PX_BG_W; x += 1) {
+      const bayer = (((x & 1) << 1) | (y & 1)) * 0.04;
+      const neb = Math.sin(x * 0.032 + y * 0.025) * 0.14 + Math.cos(x * 0.018 - y * 0.04) * 0.12;
+      const v = Math.max(0, Math.min(0.99, t * 0.78 + neb * 0.45 + bayer));
+      const idx = Math.min(skyRamp.length - 1, Math.floor(v * skyRamp.length));
+      p.fillStyle = skyRamp[idx];
+      p.fillRect(x, y, 1, 1);
+    }
+  }
+  // Stepped obsidian temple floor horizon
+  p.fillStyle = "#120e1e";
+  p.fillRect(0, PX_BG_H - 28, PX_BG_W, 28);
+  p.fillStyle = "#241e2e";
+  p.fillRect(0, PX_BG_H - 28, PX_BG_W, 2);
+  p.fillStyle = "#6a4210";
+  p.fillRect(0, PX_BG_H - 26, PX_BG_W, 1);
+  // Subtle stone tile lines on floor
+  for (let x = 0; x < PX_BG_W; x += 24) {
+    p.fillStyle = "#0a0810";
+    p.fillRect(x, PX_BG_H - 25, 1, 25);
+    p.fillStyle = "#1d182b";
+    p.fillRect(x + 1, PX_BG_H - 25, 1, 25);
+  }
+  // Twin carved fluted basalt columns framing left & right
+  const drawPillar = (x0) => {
+    const w = 14;
+    for (let y = 10; y < PX_BG_H - 28; y += 1) {
+      for (let dx = 0; dx < w; dx += 1) {
+        const flute = dx % 4 === 0 ? "#0a0810" : dx % 4 === 1 ? "#352c40" : dx % 4 === 2 ? "#241e2e" : "#16121e";
+        const drum = y % 22 === 0 ? "#0a0810" : y % 22 === 1 ? "#4e4258" : flute;
+        p.fillStyle = drum;
+        p.fillRect(x0 + dx, y, 1, 1);
+      }
+    }
+    // Capital & plinth
+    p.fillStyle = "#4e4258";
+    p.fillRect(x0 - 2, 4, w + 4, 3);
+    p.fillStyle = "#241e2e";
+    p.fillRect(x0 - 1, 7, w + 2, 4);
+    p.fillStyle = "#4e4258";
+    p.fillRect(x0 - 2, PX_BG_H - 32, w + 4, 4);
+    // Glowing carved 5x5 temple runes along the column
+    const runeCols = ["#e0a838", "#6ac09a", "#e0a838"];
+    [38, 76, 114].forEach((ry, ri) => {
+      p.fillStyle = runeCols[ri];
+      const cx = x0 + 5;
+      p.fillRect(cx + 1, ry, 2, 1);
+      p.fillRect(cx, ry + 1, 1, 3);
+      p.fillRect(cx + 3, ry + 1, 1, 3);
+      p.fillRect(cx + 1, ry + 2, 2, 1);
+      p.fillRect(cx + 1, ry + 4, 2, 1);
+    });
+  };
+  drawPillar(2);
+  drawPillar(PX_BG_W - 16);
+  // Subtle top carved cornice beam
+  p.fillStyle = "#16121e";
+  p.fillRect(0, 0, PX_BG_W, 4);
+  p.fillStyle = "#352c40";
+  p.fillRect(0, 4, PX_BG_W, 1);
+  p.fillStyle = "#a87020";
+  for (let x = 22; x < PX_BG_W - 22; x += 12) p.fillRect(x, 1, 4, 2);
+
+  pixelBackdrop = c;
+  return c;
+}
+
+function paintPixelBackdrop(w = GAME_W, h = GAME_H) {
+  const bg = ensurePixelBackdrop();
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bg, 0, 0, w, h);
+  const t = performance.now() / 650;
+  const sx = w / PX_BG_W;
+  const sy = h / PX_BG_H;
+  pxStars.forEach((s) => {
+    const pulse = 0.45 + 0.55 * Math.sin(t + s.phase);
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = s.color;
+    const x = Math.round(s.x * sx);
+    const y = Math.round(s.y * sy);
+    const u = Math.max(1, Math.round(sx));
+    ctx.fillRect(x, y, u, u);
+    if (s.big && pulse > 0.72) {
+      ctx.globalAlpha = pulse * 0.65;
+      ctx.fillRect(x - u, y, u, u);
+      ctx.fillRect(x + u, y, u, u);
+      ctx.fillRect(x, y - u, u, u);
+      ctx.fillRect(x, y + u, u, u);
+    }
+  });
+  ctx.restore();
+}
+
+function paintPixelPanel(x, y, w, h, fill = "#141022", border = "#463e64", hi = "#6a6088", sh = "#07040c", gem = "#e0a838") {
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const rw = Math.round(w);
+  const rh = Math.round(h);
+  ctx.fillStyle = sh;
+  ctx.fillRect(rx + 2, ry + 2, rw, rh);
+  ctx.fillStyle = border;
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.fillStyle = fill;
+  ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+  ctx.fillStyle = hi;
+  ctx.fillRect(rx + 2, ry + 2, rw - 4, 2);
+  ctx.fillRect(rx + 2, ry + 2, 2, rh - 4);
+  ctx.fillStyle = "#0a0812";
+  ctx.fillRect(rx + 2, ry + rh - 4, rw - 4, 2);
+  ctx.fillRect(rx + rw - 4, ry + 2, 2, rh - 4);
+  if (gem) {
+    ctx.fillStyle = gem;
+    ctx.fillRect(rx + 2, ry + 2, 2, 2);
+    ctx.fillRect(rx + rw - 4, ry + 2, 2, 2);
+    ctx.fillRect(rx + 2, ry + rh - 4, 2, 2);
+    ctx.fillRect(rx + rw - 4, ry + rh - 4, 2, 2);
+  }
+}
+
+function readableCss(color, alpha = 1) {
+  if (!color) return css([236, 224, 196], alpha);
+  const [r, g, b] = color;
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (lum >= 96) return css(color, alpha);
+  const lift = Math.min(1, (112 - lum) / 112);
+  const nr = Math.round(r + (200 - r) * lift * 0.78);
+  const ng = Math.round(g + (194 - g) * lift * 0.78);
+  const nb = Math.round(b + (222 - b) * lift * 0.85);
+  return css([nr, ng, nb], alpha);
+}
+
+function paintPixelAltar(rarity) {
+  const col = rarity ? rarity.color : [168, 112, 32];
+  const cx = GAME_W / 2;
+  const cy = 92;
+  ctx.save();
+  // Stepped pixel halo aura behind the relic card (no particles!)
+  const rings = rarity && rarity.rarity >= 1e9 ? 4 : rarity && rarity.rarity >= 1000 ? 3 : 2;
+  for (let i = rings; i >= 1; i -= 1) {
+    const rw = 100 + i * 24;
+    const rh = 104 + i * 16;
+    ctx.fillStyle = css(col, 0.055 * (rings + 1 - i));
+    ctx.fillRect(Math.round(cx - rw / 2), Math.round(cy - rh / 2), rw, rh);
+  }
+  // Ornate stepped pixel pedestal cleanly tucked right above the ROLL button
+  const pw = 212;
+  ctx.fillStyle = "#07040c";
+  ctx.fillRect(cx - pw / 2 - 2, 186, pw + 4, 8);
+  ctx.fillStyle = "#241e2e";
+  ctx.fillRect(cx - pw / 2, 187, pw, 6);
+  ctx.fillStyle = "#4e4258";
+  ctx.fillRect(cx - pw / 2 + 4, 187, pw - 8, 2);
+  ctx.fillStyle = readableCss(col, 0.9);
+  ctx.fillRect(cx - 46, 189, 92, 2);
+  ctx.restore();
+}
+
+function drawPixelCrown(x, y, fill, hi) {
+  ctx.fillStyle = "#07040c";
+  ctx.fillRect(x - 1, y - 1, 14, 10);
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y + 3, 12, 5);
+  ctx.fillRect(x, y, 2, 3);
+  ctx.fillRect(x + 5, y, 2, 3);
+  ctx.fillRect(x + 10, y, 2, 3);
+  ctx.fillStyle = hi;
+  ctx.fillRect(x, y, 2, 2);
+  ctx.fillRect(x + 5, y, 2, 2);
+  ctx.fillRect(x + 10, y, 2, 2);
+  ctx.fillRect(x + 2, y + 5, 8, 1);
+}
+
+function uiFont(size, bold = false) {
+  if (!pixelMode) return `${bold ? "bold " : ""}${size}px Arial`;
+  const pxSize = Math.max(9, Math.round(size * 0.78));
+  return `${bold ? "bold " : ""}${pxSize}px "Silkscreen", monospace`;
+}
+
+function roundButton(box, label, held, font, variant = "default") {
+  if (pixelMode) {
+    const x = Math.round(box.x);
+    const y = Math.round(box.y) + (held ? 1 : 0);
+    const w = Math.round(box.w);
+    const h = Math.round(box.h);
+    let fill = "#241e36";
+    let hi = "#564c78";
+    let sh = "#120e1e";
+    let textCol = "#ece0c4";
+    let border = "#07040c";
+    if (variant === "gold") {
+      fill = held ? "#7a5014" : "#b87c22";
+      hi = held ? "#a87020" : "#ffe08a";
+      sh = "#4a2c08";
+      textCol = "#07040c";
+    } else if (variant === "jade") {
+      fill = held ? "#12382c" : "#1f6850";
+      hi = held ? "#286652" : "#6ac09a";
+      sh = "#082018";
+      textCol = "#e8fff4";
+    } else if (held) {
+      fill = "#161224";
+      hi = "#2a2440";
+      sh = "#090710";
+      textCol = "#8a82a4";
+    }
+    ctx.fillStyle = border;
+    ctx.fillRect(x - 2, y, w + 4, h);
+    ctx.fillRect(x, y - 2, w, h + 4);
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = hi;
+    ctx.fillRect(x, y, w, 2);
+    ctx.fillRect(x, y, 2, h);
+    ctx.fillStyle = sh;
+    ctx.fillRect(x, y + h - 2, w, 2);
+    ctx.fillRect(x + w - 2, y, 2, h);
+    const szMatch = String(font).match(/(\d+)px/);
+    const sz = szMatch ? Number(szMatch[1]) : 13;
+    ctx.fillStyle = textCol;
+    ctx.font = uiFont(sz, variant === "gold");
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1, w - 8);
+    return;
+  }
   ctx.beginPath();
   ctx.roundRect(box.x, box.y, box.w, box.h, 6);
   ctx.fillStyle = held ? "#969696" : "#ffffff";
@@ -2790,11 +3325,11 @@ function roundButton(box, label, held, font) {
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, box.x + box.w / 2, box.y + box.h / 2);
+  ctx.fillText(label, box.x + box.w / 2, box.y + box.h / 2, box.w - 8);
 }
 
 // Real stock photos that match the item; they win over the name-hash photo sets.
-const STOCK_PHOTOS = new Set(["3c 273", "8 roll", "abell 2218", "abell 370", "ammolite", "ant nebula", "antelope canyon", "antennae", "arrokoth", "benitoite", "bennu", "big bang", "bismuth", "black eye", "black opal", "black smoker", "blazar", "blue hole", "bobby pin", "bodes galaxy", "boomerang", "bottlecap", "breadcrumb", "bubble nebula", "butterfly nebula", "callisto", "carina", "cassiopeia a", "cats eye", "cavansite", "centaurus a", "ceres", "charon", "cigar galaxy", "cone nebula", "confetti", "cosmic reef", "cosmic web", "crab pulsar", "crescent nebula", "crouton", "crumb", "danakil", "deep field", "dime", "dioptase", "dirty storm", "dumbbell nebula", "dustball", "eagle nebula", "earthrise", "einstein cross", "einstein ring", "el gordo", "elephant trunk", "enceladus", "eskimo nebula", "eta carinae", "europa", "event horizon", "fire rainbow", "firefall", "flame nebula", "fleck", "fly geyser", "ganymede", "ghost of jupiter", "giants causeway", "grand prismatic", "grandidierite", "great red spot", "gumball", "hair tie", "hale bopp", "halley", "heart nebula", "helix nebula", "hercules a", "hercules cluster", "hope diamond", "horsehead", "hourglass nebula", "iapetus", "io", "jellybean", "jewel box", "kepler remnant", "kilonova", "lagoon nebula", "lapis lazuli", "lava lake", "libyan glass", "lint", "mayall object", "mice galaxies", "mimas", "miranda", "mote", "mystic mountain", "nacreous", "needle galaxy", "neowise", "ngc 1300", "ngc 6240", "nickel", "nub", "olympus mons", "omega centauri", "orion nebula", "owl nebula", "pacman nebula", "painite", "pallasite", "pamukkale", "pandora cluster", "paper straw", "penny", "perseus cluster", "phobos", "pinwheel", "pleiades", "pluto", "porpoise", "quarter", "raisin", "receipt", "red beryl", "red spider", "red sprite", "rhodolite", "ring nebula", "rose galaxies", "rosette nebula", "rubber band", "safety pin", "sagittarius a", "salar de uyuni", "saturn hexagon", "saturn nebula", "scrap", "sculptor", "seed", "smacs 0723", "sn 1987a", "solar flare", "sombrero", "soul nebula", "southern pinwheel", "southern ring", "speck", "spindle galaxy", "staple", "star sapphire", "stephan", "sun dog", "sunflower", "taaffeite", "tadpole galaxy", "tarantula", "thor helmet", "token", "toothpick", "total eclipse", "triangulum", "trifid nebula", "trinitite", "triple roll", "twine", "tycho remnant", "veil nebula", "vela remnant", "vesta", "virgo cluster", "waitomo", "westerlund 2", "whirlpool", "wizard nebula", "wolf rayet", "wrapper", "zhangjiajie"]);
+const STOCK_PHOTOS = new Set(["3c 273", "8 roll", "abell 2218", "abell 370", "ammolite", "ant nebula", "antelope canyon", "antennae", "arrokoth", "astral luck", "benitoite", "bennu", "big bang", "bismuth", "black eye", "black opal", "black smoker", "blazar", "blue hole", "bobby pin", "bodes galaxy", "bonus roll", "boomerang", "bottlecap", "breadcrumb", "bubble nebula", "butterfly nebula", "callisto", "carina", "cassiopeia a", "cats eye", "cavansite", "celestial luck", "centaurus a", "ceres", "charmed", "charon", "cigar galaxy", "clover spark", "coin shower", "cone nebula", "confetti", "cosmic buff", "cosmic luck", "cosmic reef", "cosmic web", "crab pulsar", "crescent nebula", "crouton", "crumb", "danakil", "deca roll", "deep field", "dime", "dioptase", "dirty storm", "divine spark", "dozen roll", "dumbbell nebula", "dustball", "eagle nebula", "earthrise", "echo roll", "einstein cross", "einstein ring", "el gordo", "elephant trunk", "enceladus", "eskimo nebula", "eta carinae", "europa", "event horizon", "fire rainbow", "firefall", "flame nebula", "fleck", "fly geyser", "ganymede", "ghost of jupiter", "giants causeway", "gold rush", "golden luck", "grand prismatic", "grandidierite", "great red spot", "gumball", "hair tie", "hale bopp", "halley", "heart nebula", "helix nebula", "hercules a", "hercules cluster", "hexa roll", "hope diamond", "horsehead", "hourglass nebula", "hyper buff", "iapetus", "infinite luck", "io", "jellybean", "jewel box", "jinxed gamble", "kepler remnant", "kilonova", "lagoon nebula", "lapis lazuli", "lava lake", "libyan glass", "lint", "luck fountain", "mayall object", "mice galaxies", "mimas", "miranda", "mote", "motherlode", "mystic mountain", "nacreous", "needle galaxy", "neowise", "ngc 1300", "ngc 6240", "nickel", "nub", "olympus mons", "omega centauri", "omega luck", "orion nebula", "owl nebula", "pacman nebula", "painite", "pallasite", "pamukkale", "pandora cluster", "paper straw", "penny", "penta roll", "perseus cluster", "phobos", "pinwheel", "pleiades", "pluto", "porpoise", "quarter", "radiant luck", "raisin", "receipt", "red beryl", "red spider", "red sprite", "rhodolite", "ring nebula", "rose galaxies", "rosette nebula", "rubber band", "safety pin", "sagittarius a", "salar de uyuni", "saturn hexagon", "saturn nebula", "scrap", "sculptor", "seed", "smacs 0723", "sn 1987a", "solar flare", "sombrero", "soul nebula", "southern pinwheel", "southern ring", "speck", "spindle galaxy", "staple", "star forge", "star mint", "star sapphire", "stephan", "sun dog", "sunflower", "supernova surge", "taaffeite", "tadpole galaxy", "tarantula", "thor helmet", "time warp", "token", "toothpick", "total eclipse", "triangulum", "trifid nebula", "trinitite", "triple roll", "twine", "tycho remnant", "vault break", "veil nebula", "vela remnant", "vesta", "virgo cluster", "waitomo", "westerlund 2", "whirlpool", "wizard nebula", "wolf rayet", "wrapper", "zhangjiajie"]);
 const PHOTO_SETS = 5;
 function photoSet(id) {
   let total = 0;
@@ -2816,6 +3351,11 @@ function ensurePhoto(rarity) {
   return image;
 }
 
+const pxBuf = document.createElement("canvas");
+pxBuf.width = 40;
+pxBuf.height = 40;
+const pxBufCtx = pxBuf.getContext("2d");
+
 function paintPhoto(rarity, x, y, size) {
   const photo = ensurePhoto(rarity);
   if (!photo || !photo.complete || !photo.naturalWidth) return false;
@@ -2823,6 +3363,33 @@ function paintPhoto(rarity, x, y, size) {
   const sx = (photo.naturalWidth - side) / 2;
   const sy = (photo.naturalHeight - side) / 2;
   ctx.save();
+  if (pixelMode) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const rs = Math.round(size);
+    const res = rs >= 64 ? 40 : 20;
+    if (pxBuf.width !== res) { pxBuf.width = res; pxBuf.height = res; }
+    pxBufCtx.imageSmoothingEnabled = true;
+    pxBufCtx.drawImage(photo, sx, sy, side, side, 0, 0, res, res);
+    // Double-beveled obsidian & rarity-gold pixel frame
+    const frameCol = rarity.rarity >= 1e9 ? "#ffe08a" : css(rarity.color);
+    ctx.fillStyle = "#07040c";
+    ctx.fillRect(rx - 4, ry - 4, rs + 8, rs + 8);
+    ctx.fillStyle = frameCol;
+    ctx.fillRect(rx - 2, ry - 2, rs + 4, rs + 4);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pxBuf, 0, 0, res, res, rx, ry, rs, rs);
+    // Corner pixel rivets on large portraits
+    if (rs >= 48) {
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillRect(rx - 2, ry - 2, 4, 4);
+      ctx.fillRect(rx + rs - 2, ry - 2, 4, 4);
+      ctx.fillRect(rx - 2, ry + rs - 2, 4, 4);
+      ctx.fillRect(rx + rs - 2, ry + rs - 2, 4, 4);
+    }
+    ctx.restore();
+    return true;
+  }
   ctx.beginPath();
   ctx.roundRect(x, y, size, size, size * 0.1);
   ctx.clip();
@@ -2831,67 +3398,31 @@ function paintPhoto(rarity, x, y, size) {
   return true;
 }
 
-function paintNamed(rarity, scale, alpha) {
-  ctx.save();
-  ctx.translate(GAME_W / 2, 118);
-  ctx.scale(scale, scale);
-  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  const hasPhoto = paintPhoto(rarity, -48, -106, 96);
-  const nameY = hasPhoto ? 14 : 0;
-  ctx.fillStyle = css(rarity.color);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "46px Arial";
-  ctx.fillText(rarity.name, 0, nameY);
-  ctx.font = "22px Arial";
-  const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width) * scale;
-  const oddsY = 118 + (nameY + 44) * scale;
-  const oddsOver = Math.abs(pointer.x - GAME_W / 2) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 16 * scale;
-  ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 44);
-  ctx.restore();
-}
-
-function starPath(x, y, radius, rot) {
-  ctx.beginPath();
-  for (let index = 0; index < 10; index += 1) {
-    const angle = rot + index * Math.PI / 5 - Math.PI / 2;
-    const arm = index % 2 === 0 ? radius : radius * 0.42;
-    const px = x + Math.cos(angle) * arm;
-    const py = y + Math.sin(angle) * arm;
-    if (index === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-}
-
-function drawDoodle(bit) {
-  const image = starImages[bit.which];
-  if (!image) return;
-  const slices = 8;
-  const sliceH = image.height / slices;
-  const drawH = bit.size / slices;
-  ctx.save();
-  ctx.translate(bit.x, bit.y);
-  ctx.rotate(bit.rot);
-  ctx.globalAlpha = Math.max(0, bit.life);
-  for (let index = 0; index < slices; index += 1) {
-    const wobble = Math.sin(index * 1.4 + bit.frame) * 3.2;
-    ctx.drawImage(
-      image,
-      0, sliceH * index, image.width, sliceH + 1,
-      -bit.size / 2 + wobble, -bit.size / 2 + index * drawH, bit.size, drawH + 1,
-    );
-  }
-  ctx.restore();
-}
-
 const barHistory = Array.from({ length: 60 }, () => 0.04);
 let barClock = 0;
 
 function paintBars() {
+  if (pixelMode) {
+    const count = 40;
+    const slot = viewW / count;
+    const bottom = viewH - 2;
+    const maxH = mode === "intro" ? 36 : 56;
+    for (let index = 0; index < count; index += 1) {
+      const sample = barHistory[Math.floor(index * (barHistory.length / count))];
+      const blocks = Math.max(1, Math.round((maxH * (0.06 + 0.94 * sample)) / 6));
+      const x = Math.round(index * slot) + 1;
+      const bw = Math.max(2, Math.floor(slot - 2));
+      for (let b = 0; b < blocks; b += 1) {
+        const y = bottom - (b + 1) * 6;
+        ctx.fillStyle = b === blocks - 1 ? "rgba(255, 224, 138, 0.55)" : b > blocks * 0.5 ? "rgba(224, 168, 56, 0.34)" : "rgba(106, 66, 16, 0.32)";
+        ctx.fillRect(x, y, bw, 4);
+      }
+    }
+    return;
+  }
   const count = 60;
-  const slot = canvas.width / count;
-  const bottom = canvas.height - 1;
+  const slot = viewW / count;
+  const bottom = viewH - 1;
   const maxH = 86;
   for (let index = 0; index < count; index += 1) {
     const sample = barHistory[index];
@@ -2907,39 +3438,22 @@ function paintBars() {
   }
 }
 
-function paintWords(now) {
-  const zoom = 1 + 0.2 * loudness;
-  ctx.save();
-  ctx.translate(INTRO_W / 2, STAGE_H / 2);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-INTRO_W / 2, -STAGE_H / 2);
-  WORDS.forEach((word, index) => {
-    const start = Math.max(0, BEATS[index] - word.ms);
-    if (now < start) return;
-    const t = Math.min(1, (now - start) / word.ms);
-    const eased = 1 - (1 - t) ** 3;
-    const y = (word.y - word.drop) + word.drop * eased;
-    const from = word.scale || 1;
-    const scale = from + (1 - from) * eased;
-    if (t === 1 && !landed[index]) {
-      landed[index] = true;
-      flash = Math.max(flash, word.big ? 220 : 96);
-    }
-    ctx.save();
-    ctx.translate(word.x, y);
-    ctx.rotate(word.angle * Math.PI / 180);
-    ctx.scale(scale, scale);
-    ctx.fillStyle = word.color;
-    ctx.font = `${word.bold ? "bold " : ""}${word.size}px "Comic Sans MS", "Comic Sans", cursive`;
+function paintIntro() {
+  if (pixelMode) {
+    paintPixelBackdrop(INTRO_W, INTRO_H);
+    paintBars();
+    paintPixelPanel(INTRO_W / 2 - 116, 36, 232, 48, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(word.text, 0, 0);
-    ctx.restore();
-  });
-  ctx.restore();
-}
-
-function paintIntro() {
+    ctx.font = 'bold 17px "Silkscreen", monospace';
+    ctx.fillStyle = "#07040c";
+    ctx.fillText("TEST UR LUCK", INTRO_W / 2 + 2, 62);
+    ctx.fillStyle = "#ffe08a";
+    ctx.fillText("TEST UR LUCK", INTRO_W / 2, 60);
+    roundButton(START_BOX, "START", heldStart, '13px "Silkscreen", monospace', "gold");
+    roundButton(INTRO_PIXEL_BOX, "classic", heldName === "pixel", '10px "Silkscreen", monospace');
+    return;
+  }
   ctx.fillStyle = "#141414";
   ctx.fillRect(0, 0, INTRO_W, INTRO_H);
   ctx.fillStyle = "#f4f4f4";
@@ -2949,6 +3463,7 @@ function paintIntro() {
   ctx.fillText("test ur luck", INTRO_W / 2, STAGE_H / 2 - 24);
   paintBars();
   roundButton(START_BOX, "start", heldStart, "14px \"Comic Sans MS\", \"Comic Sans\", cursive");
+  roundButton(INTRO_PIXEL_BOX, "pixel", heldName === "pixel", "11px Arial");
 }
 
 function stripPos(elapsed) {
@@ -2976,6 +3491,8 @@ function paintRoll() {
   const elapsed = spinning ? (performance.now() - rollStarted) / 1000 : 0;
   const scale = showZoom * (spinning ? 1 : landZoom);
   const alpha = (spinning ? showAlpha : 255) / 255;
+  const shown = spinning && showItem ? showItem : lastResult;
+  if (pixelMode) paintPixelAltar(!spinning && pairResult ? pairResult.reduce((b, x) => (x.rarity > b.rarity ? x : b), pairResult[0]) : shown);
   if (spinning && rollIndex < 0 && lastResult) {
     if (pairResult) paintPair(1, Math.max(0, 1 - elapsed / 0.14));
     else paintNamed(lastResult, 1, Math.max(0, 1 - elapsed / 0.14), GAME_W / 2, true);
@@ -2989,13 +3506,23 @@ function paintRoll() {
     });
     return;
   }
-  const shown = spinning && showItem ? showItem : lastResult;
   if (!shown) {
-    ctx.fillStyle = "#dcdcdc";
-    ctx.font = "46px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("roll", GAME_W / 2, 136);
+    if (pixelMode) {
+      ctx.font = 'bold 28px "Silkscreen", monospace';
+      ctx.fillStyle = "#07040c";
+      ctx.fillText("ROLL", GAME_W / 2 + 2, 126);
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillText("ROLL", GAME_W / 2, 124);
+      ctx.font = '10px "Silkscreen", monospace';
+      ctx.fillStyle = "#bcae96";
+      ctx.fillText("PRESS SPACE OR CLICK BELOW", GAME_W / 2, 154);
+    } else {
+      ctx.fillStyle = "#dcdcdc";
+      ctx.font = "46px Arial";
+      ctx.fillText("roll", GAME_W / 2, 136);
+    }
     return;
   }
   if (!spinning && pairResult) {
@@ -3014,24 +3541,24 @@ function paintRoll() {
   paintNamed(shown, scale, alpha, GAME_W / 2, !spinning);
 }
 
-// Cards for 2+ results: one row (up to 4) or two rows, each card as big as its slot
+// Cards for 2+ results: one row (up to 6) or two rows, each card as big as its slot
 // allows, shrunk further when its name would not fit the slot width.
-const FAN_TOP = 72;
-const FAN_BOTTOM = 178;
-const CARD_H = 176;
+const FAN_TOP = 68;
+const FAN_BOTTOM = 176;
+const CARD_H = 146;
 function fanSpots(count, items) {
-  const perRow = count <= 8 ? count : Math.ceil(count / 2);
+  const perRow = count <= 6 ? count : Math.ceil(count / 2);
   const rowCount = Math.ceil(count / perRow);
-  const slotW = (GAME_W - 24) / perRow;
+  const slotW = (GAME_W - 48) / perRow;
   const slotH = (FAN_BOTTOM - FAN_TOP) / rowCount;
-  const base = Math.min(1, slotH / CARD_H, slotW / 110);
+  const base = Math.min(1, slotH / CARD_H, slotW / 108);
   return Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / perRow);
     const inRow = row === rowCount - 1 ? count - row * perRow : perRow;
     const col = index - row * perRow;
     const x = GAME_W / 2 + (col - (inRow - 1) / 2) * slotW;
     const rowCenter = FAN_TOP + slotH * (row + 0.5);
-    return [x, base, rowCenter + 18 * base, (slotW - 8) / base];
+    return [x, base, rowCenter + 15 * base, (slotW - 8) / base];
   });
 }
 
@@ -3052,11 +3579,11 @@ function paintPair(scale, alpha) {
   if (!pairResult) return;
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.fillStyle = "#e6e6e6";
-  ctx.font = "14px Arial";
+  ctx.fillStyle = pixelMode ? "#ffe08a" : "#e6e6e6";
+  ctx.font = uiFont(14);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("together 1 in " + bigChanceText(combinedChance(pairResult)), GAME_W / 2, 187);
+  ctx.fillText("together 1 in " + bigChanceText(combinedChance(pairResult)), GAME_W / 2, 184);
   ctx.restore();
   const spots = fanSpots(pairResult.length, pairResult);
   pairResult.forEach((item, index) => {
@@ -3065,34 +3592,65 @@ function paintPair(scale, alpha) {
   });
 }
 
-function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false, anchorY = 118, textW = Infinity) {
+function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false, anchorY = 104, textW = Infinity) {
   ctx.save();
   ctx.translate(centerX, anchorY);
   ctx.scale(scale, scale);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  const hasPhoto = paintPhoto(rarity, -48, -106, 96);
+  const hasPhoto = paintPhoto(rarity, -40, -84, 80);
   const nameY = hasPhoto ? 14 : 0;
-  ctx.fillStyle = css(rarity.color);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "46px Arial";
-  const nameFit = Math.min(1, textW / Math.max(1, ctx.measureText(rarity.name).width));
-  ctx.font = (46 * nameFit).toFixed(1) + "px Arial";
+  const baseNamePx = pixelMode ? 28 : 42;
+  const family = pixelMode ? '"Silkscreen", monospace' : "Arial";
+  ctx.font = `${pixelMode ? "bold " : ""}${baseNamePx}px ${family}`;
+  const maxW = Math.min(textW, GAME_W - 76);
+  const nameFit = Math.min(1, maxW / Math.max(1, ctx.measureText(rarity.name).width));
+  ctx.font = `${pixelMode ? "bold " : ""}${(baseNamePx * nameFit).toFixed(1)}px ${family}`;
+  const labelColor = readableCss(rarity.color);
+  if (pixelMode) {
+    ctx.fillStyle = "#07040c";
+    ctx.fillText(rarity.name, 2, nameY + 2);
+  }
+  ctx.fillStyle = labelColor;
   ctx.fillText(rarity.name, 0, nameY);
-  ctx.font = "22px Arial";
-  const oddsFit = Math.min(1, textW / Math.max(1, ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width));
-  ctx.font = (22 * oddsFit).toFixed(1) + "px Arial";
+  const baseOddsPx = pixelMode ? 15 : 20;
+  ctx.font = `${baseOddsPx}px ${family}`;
+  const oddsFit = Math.min(1, maxW / Math.max(1, ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width));
+  ctx.font = `${(baseOddsPx * oddsFit).toFixed(1)}px ${family}`;
   const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width) * scale;
-  const oddsY = anchorY + (nameY + 44) * scale;
-  const oddsOver = Math.abs(pointer.x - centerX) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 16 * scale;
-  ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 44);
+  const oddsY = anchorY + (nameY + 34) * scale;
+  const oddsOver = Math.abs(pointer.x - centerX) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 14 * scale;
+  if (pixelMode) {
+    ctx.fillStyle = "#07040c";
+    ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 1.5, nameY + 35.5);
+  }
+  ctx.fillStyle = labelColor;
+  ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 34);
+  const note = SPECIAL_NOTE[rarity.id];
+  if (note && showNew && scale >= 0.85) {
+    ctx.font = uiFont(12);
+    const noteY = nameY + 55;
+    if (pixelMode) {
+      const nw = Math.min(GAME_W - 100, ctx.measureText(note).width + 18);
+      ctx.fillStyle = "#07040c";
+      ctx.fillRect(Math.round(-nw / 2) - 1, Math.round(noteY - 9), Math.round(nw) + 2, 18);
+      ctx.fillStyle = "#18132a";
+      ctx.fillRect(Math.round(-nw / 2), Math.round(noteY - 8), Math.round(nw), 16);
+      ctx.fillStyle = "#a87020";
+      ctx.fillRect(Math.round(-nw / 2), Math.round(noteY - 8), Math.round(nw), 1);
+      ctx.fillRect(Math.round(-nw / 2), Math.round(noteY + 7), Math.round(nw), 1);
+    }
+    ctx.fillStyle = "#ffe08a";
+    ctx.fillText(note, 0, noteY + 1, GAME_W - 116);
+  }
   if (showNew && freshIds.has(rarity.id)) {
-    const bob = 1 + 0.1 * Math.sin(performance.now() / 160);
+    const bob = 1 + 0.08 * Math.sin(performance.now() / 160);
     ctx.save();
-    ctx.translate(hasPhoto ? -16 : -72, hasPhoto ? -78 : nameY - 34);
-    ctx.rotate(-0.32);
+    ctx.translate(hasPhoto ? -14 : -72, hasPhoto ? -64 : nameY - 34);
+    ctx.rotate(-0.28);
     ctx.scale(bob, bob);
-    ctx.font = "bold 13px Arial";
+    ctx.font = uiFont(12, true);
     ctx.lineJoin = "round";
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#000";
@@ -3104,46 +3662,42 @@ function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false,
   ctx.restore();
 }
 
-function paintParticles() {
-  particles.forEach((bit) => {
-    ctx.globalAlpha = Math.max(0, bit.life);
-    if (bit.kind === "dot") {
-      ctx.fillStyle = css(bit.color);
-      ctx.beginPath();
-      ctx.arc(bit.x, bit.y, bit.r, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (bit.kind === "star") {
-      ctx.fillStyle = css(bit.color);
-      starPath(bit.x, bit.y, bit.r, bit.rot);
-      ctx.fill();
-    } else {
-      drawDoodle(bit);
-    }
-    ctx.globalAlpha = 1;
-  });
-}
-
 function paintBestiary() {
-  ctx.fillStyle = "rgba(8, 8, 12, 0.92)";
-  ctx.fillRect(0, 0, GAME_W, GAME_H);
-  ctx.fillStyle = "#fff";
-  ctx.font = "26px Arial";
+  if (pixelMode) {
+    paintPixelBackdrop();
+    paintPixelPanel(26, 10, GAME_W - 52, 54, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+  } else {
+    ctx.fillStyle = "rgba(8, 8, 12, 0.92)";
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+  }
+  ctx.fillStyle = pixelMode ? "#ffe08a" : "#fff";
+  ctx.font = uiFont(26, pixelMode);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("bestiary", GAME_W / 2, 28);
+  ctx.fillText(pixelMode ? "BESTIARY" : "bestiary", GAME_W / 2, 26);
   const rows = RARITIES.filter((rarity) => found[rarity.id] && found[rarity.id].count > 0);
-  const pct = ((rows.length / RARITIES.length) * 100).toFixed(1);
-  ctx.fillStyle = "#9aa4b2";
-  ctx.font = "13px Arial";
-  ctx.fillText(`found ${rows.length.toLocaleString("en-US")} / ${RARITIES.length.toLocaleString("en-US")} (${pct}%)`, GAME_W / 2, 50);
+  const ratio = rows.length / RARITIES.length;
+  const pct = (ratio * 100).toFixed(1);
+  ctx.fillStyle = pixelMode ? "#bcae96" : "#9aa4b2";
+  ctx.font = uiFont(13);
+  ctx.fillText(`found ${rows.length.toLocaleString("en-US")} / ${RARITIES.length.toLocaleString("en-US")} (${pct}%)`, GAME_W / 2, 46);
+  if (pixelMode) {
+    // Crisp 16-bit progress bar inside header plaque
+    const bx = GAME_W / 2 - 120;
+    const by = 56;
+    ctx.fillStyle = "#07040c";
+    ctx.fillRect(bx, by, 240, 6);
+    ctx.fillStyle = "#6ac09a";
+    ctx.fillRect(bx + 1, by + 1, Math.max(ratio > 0 ? 3 : 0, Math.round(238 * ratio)), 4);
+  }
   if (!rows.length) {
-    ctx.fillStyle = "#b4b4b4";
-    ctx.font = "16px Arial";
+    ctx.fillStyle = pixelMode ? "#bcae96" : "#b4b4b4";
+    ctx.font = uiFont(16);
     ctx.fillText("nothing yet", GAME_W / 2, 150);
   }
-  const viewTop = 68;
-  const viewH = GAME_H - 132;
-  const rowH = 48;
+  const viewTop = 72;
+  const viewH = GAME_H - 136;
+  const rowH = 50;
   const maxScroll = Math.max(0, rows.length * rowH - viewH);
   bestiaryScroll = Math.max(0, Math.min(bestiaryScroll, maxScroll));
   ctx.save();
@@ -3154,57 +3708,68 @@ function paintBestiary() {
     const y = viewTop + index * rowH - bestiaryScroll;
     if (y + rowH < viewTop || y > viewTop + viewH) return;
     const slot = found[rarity.id];
-    paintPhoto(rarity, 40, y + 6, 34);
+    if (pixelMode) paintPixelPanel(30, y + 2, GAME_W - 60, rowH - 4, "#141022", "#352c40", "#4e4258", "#07040c", null);
+    paintPhoto(rarity, 42, y + 8, 34);
     ctx.textAlign = "left";
-    ctx.font = "16px Arial";
-    ctx.fillStyle = css(rarity.color);
-    ctx.fillText(rarity.name, 88, y + 14);
+    ctx.font = uiFont(16);
+    ctx.fillStyle = readableCss(rarity.color);
+    ctx.fillText(rarity.name, 88, y + 16);
     ctx.textAlign = "right";
-    ctx.font = "14px Arial";
-    ctx.fillStyle = "#d2d2d2";
+    ctx.font = uiFont(14);
+    ctx.fillStyle = pixelMode ? "#ece0c4" : "#d2d2d2";
     const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width);
-    const oddsOver = pointer.x >= GAME_W - 88 - oddsWidth && pointer.x <= GAME_W - 82 && Math.abs(pointer.y - (y + 14)) <= 12;
-    ctx.fillText(oddsOver ? rarity.chance : rarity.odds, GAME_W - 88, y + 14);
+    const oddsOver = pointer.x >= GAME_W - 88 - oddsWidth && pointer.x <= GAME_W - 82 && Math.abs(pointer.y - (y + 16)) <= 12;
+    ctx.fillText(oddsOver ? rarity.chance : rarity.odds, GAME_W - 88, y + 16);
     ctx.textAlign = "left";
-    ctx.font = "12px Arial";
-    ctx.fillStyle = "#c8c8c8";
-    ctx.fillText(`earliest roll ${slot.first}`, 88, y + 34);
+    ctx.font = uiFont(12);
+    ctx.fillStyle = pixelMode ? "#9e94b8" : "#c8c8c8";
+    const subLeft = SPECIAL_NOTE[rarity.id] ? SPECIAL_NOTE[rarity.id] : `earliest roll ${slot.first}`;
+    ctx.fillText(subLeft, 88, y + 36, 300);
     ctx.textAlign = "right";
-    ctx.fillText(`got ${slot.count}`, GAME_W - 88, y + 34);
+    ctx.fillText(`got ${slot.count}`, GAME_W - 88, y + 36);
   });
   ctx.restore();
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
 }
 
 function paintShopSlot(cx, topY, title, color, sub, price, priceColor, box, label, held) {
+  if (pixelMode) {
+    paintPixelPanel(cx - 124, topY - 12, 248, 74, "#141022", "#352c40", "#564c78", "#07040c", color);
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "18px Arial";
+  ctx.font = uiFont(18, pixelMode);
   ctx.fillStyle = color;
-  ctx.fillText(title, cx, topY);
-  ctx.font = "13px Arial";
-  ctx.fillStyle = "#dcdcdc";
-  ctx.fillText(sub, cx, topY + 14);
+  ctx.fillText(title, cx, topY, 232);
+  ctx.font = uiFont(13);
+  ctx.fillStyle = pixelMode ? "#bcae96" : "#dcdcdc";
+  ctx.fillText(sub, cx, topY + 14, 232);
   ctx.fillStyle = priceColor;
-  ctx.fillText(price, cx, topY + 28);
-  roundButton(box, label, held, "15px Arial");
+  ctx.fillText(price, cx, topY + 28, 232);
+  const canBuy = !held && (label === "buy" || label === "on" || label === "off");
+  roundButton(box, label, held, "15px Arial", canBuy ? "jade" : "default");
 }
 
 function paintShop() {
-  ctx.fillStyle = "#101012";
-  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  if (pixelMode) {
+    paintPixelBackdrop();
+    paintPixelPanel(GAME_W / 2 - 140, 6, 280, 50, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+  } else {
+    ctx.fillStyle = "#101012";
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "26px Arial";
-  ctx.fillText("shop", GAME_W / 2, 22);
-  ctx.fillStyle = "#2de65f";
-  ctx.font = "19px Arial";
-  ctx.fillText(moneyText(money), GAME_W / 2, 46);
+  ctx.fillStyle = pixelMode ? "#ffe08a" : "#ffffff";
+  ctx.font = uiFont(24, pixelMode);
+  ctx.fillText(pixelMode ? "SHOP" : "shop", GAME_W / 2, 22);
+  ctx.fillStyle = pixelMode ? "#6ac09a" : "#2de65f";
+  ctx.font = uiFont(18, pixelMode);
+  ctx.fillText(moneyText(money), GAME_W / 2, 44);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#9aa4b2";
-  ctx.font = "13px Arial";
-  ctx.fillText(shopPage === 0 ? "page 1/2 · basic" : "page 2/2 · endgame", GAME_W - 20, 22);
+  ctx.fillStyle = pixelMode ? "#bcae96" : "#9aa4b2";
+  ctx.font = uiFont(12);
+  ctx.fillText(shopPage === 0 ? "page 1/2 · basic" : "page 2/2 · endgame", pixelMode ? GAME_W - 36 : GAME_W - 24, 22);
 
   const luckX = GAME_W / 2 - 150;
   const speedX = GAME_W / 2 + 150;
@@ -3219,7 +3784,7 @@ function paintShop() {
     const cloverHeld = cloverOwned || heldName === "buy-clover" || money < (cloverOwned ? 0 : CLOVER_COST[cloverTier]);
     paintShopSlot(speedX, 152, CLOVER_NAME[leaf], "#30b448", CLOVER_NOTE[leaf], cloverOwned ? "owned" : moneyText(CLOVER_COST[cloverTier]), "#30b448", BUY_CLOVER, cloverOwned ? "owned" : "buy", cloverHeld);
 
-    const autoSub = freeAuto ? "free · 2x fast" : "$3 a roll";
+    const autoSub = freeAuto ? "free · 2x fast" : `$${AUTO_FEE} a roll`;
     const autoPrice = autoclickerOwned ? (autoclickerOn ? "running" : "paused") : moneyText(AUTO_COST);
     const autoLabel = autoclickerOwned ? (autoclickerOn ? "on" : "off") : "buy";
     const autoHeld = heldName === "buy-auto" || (!autoclickerOwned && money < AUTO_COST);
@@ -3256,7 +3821,7 @@ function paintShop() {
     paintShopSlot(speedX, 230, discOwned ? "discovery (max)" : `discovery lv.${discoveryTier + 1}`, "#a4f060", DISC_NOTE[discIdx], discOwned ? "maxed" : moneyText(DISC_COST[discoveryTier]), "#a4f060", BUY_ROLL2, discOwned ? "maxed" : "buy", discHeld);
 
     const freeHeld = freeAuto || !autoclickerOwned || heldName === "buy-freeauto" || money < FREE_AUTO_COST;
-    paintShopSlot(luckX, 308, "free auto", "#ffaa50", "no $3 fee · 2x fast", freeAuto ? "owned" : autoclickerOwned ? moneyText(FREE_AUTO_COST) : "needs autoclicker", "#ffaa50", BUY_CASH, freeAuto ? "owned" : autoclickerOwned ? "buy" : "locked", freeHeld);
+    paintShopSlot(luckX, 308, "free auto", "#ffaa50", `no $${AUTO_FEE} fee · 2x fast`, freeAuto ? "owned" : autoclickerOwned ? moneyText(FREE_AUTO_COST) : "needs autoclicker", "#ffaa50", BUY_CASH, freeAuto ? "owned" : autoclickerOwned ? "buy" : "locked", freeHeld);
 
     const roll45Title = !roll4x ? "roll 4x" : "roll 5x";
     const roll45Sub = !roll4x ? "4 at once" : "5 at once";
@@ -3268,7 +3833,7 @@ function paintShop() {
   }
 
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
-  roundButton(SHOP_PAGE_BOX, shopPage === 0 ? "more ›" : "‹ basic", heldName === "shop-page", "14px Arial");
+  roundButton(SHOP_PAGE_BOX, shopPage === 0 ? "more ›" : "‹ basic", heldName === "shop-page", "14px Arial", "gold");
 }
 
 function paintLuckTimer() {
@@ -3286,7 +3851,7 @@ function paintLuckTimer() {
   if (nextMulti > 1) {
     const baseNext = divineLeft ? 10000 : cosmicLeft ? 1000 : megaLeft ? 100 : luckNow();
     const stacked = baseNext * nextMulti;
-    chips.push({ label: `${stacked.toLocaleString("en-US")}x next`, color: "#30dc60" });
+    chips.push({ label: `${formatLuck(stacked)} next`, color: "#30dc60" });
   } else if (nextMulti < 1) {
     const parts = Math.round(1 / nextMulti);
     chips.push({ label: parts > 1 ? `1/${parts} next` : `${nextMulti}x next`, color: "#c85070" });
@@ -3302,74 +3867,96 @@ function paintLuckTimer() {
   if (turboTier > 0) chips.push({ label: `turbo ${TURBO_NOTE[turboTier - 1]}`, color: "#52e0ff" });
   if (buffCount) chips.push({ label: `buff +${buffCount}`, color: "#ffc440" });
   if (superBuffCount) chips.push({ label: `super buff +${superBuffCount * 5}%`, color: "#ba78ff" });
+  if (hyperBuffCount) chips.push({ label: `hyper buff +${hyperBuffCount * 15}%`, color: "#b07aff" });
+  if (cosmicBuffCount) chips.push({ label: `cosmic buff +${cosmicBuffCount * 40}%`, color: "#6ef0ff" });
   const gambler = gamblerName();
   if (gambler) chips.push({ label: gambler, color: "#78d2ff" });
   if (autoclickerOn) chips.push({ label: freeAuto ? "free auto" : "auto", color: "#ff8c50" });
   const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
-  if (nextRolls >= 8) chips.push({ label: "8 next", color: "#ff7830" });
-  else if (nextRolls > baseFan) chips.push({ label: `${nextRolls} next`, color: "#ffb040" });
+  if (nextRolls > baseFan) chips.push({ label: `${nextRolls} next`, color: nextRolls >= 10 ? "#ff6840" : "#ffb040" });
   if (roll5x) chips.push({ label: "roll 5x", color: "#e088ff" });
   else if (roll4x) chips.push({ label: "roll 4x", color: "#d488ff" });
   else if (roll3x) chips.push({ label: "roll 3x", color: "#c090ff" });
   else if (roll2x) chips.push({ label: "roll 2x", color: "#5aaaff" });
 
   const compact = chips.length > 7;
-  ctx.font = compact ? "12px Arial" : "14px Arial";
+  ctx.font = uiFont(compact ? 12 : 14);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const height = compact ? 19 : 23;
+  const height = compact ? 19 : 22;
   const gap = compact ? 3 : 4;
   const maxRight = compact ? 9 : 7;
 
   chips.forEach((chip, index) => {
     const pad = compact ? 12 : 16;
-    const width = ctx.measureText(chip.label).width + pad;
+    const width = Math.min(208, ctx.measureText(chip.label).width + pad);
     let x;
     let y;
     if (index < maxRight) {
-      x = GAME_W - 12 - width;
+      x = GAME_W - 14 - width;
       y = GAME_H - 14 - height - index * (height + gap);
     } else {
       const leftIdx = index - maxRight;
       x = 12;
-      y = MUTE_BOX.y - 8 - height - leftIdx * (height + gap);
+      y = LUCK_BOX.y - 8 - height - leftIdx * (height + gap);
+      if (y < 76) return;
     }
-    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 6);
-    ctx.fill();
-    ctx.fillStyle = chip.color;
-    ctx.fillText(chip.label, x + width / 2, y + height / 2);
+    if (pixelMode) {
+      const rx = Math.round(x);
+      const ry = Math.round(y);
+      const rw = Math.round(width);
+      ctx.fillStyle = "#07040c";
+      ctx.fillRect(rx - 1, ry - 1, rw + 2, height + 2);
+      ctx.fillStyle = "#161224";
+      ctx.fillRect(rx, ry, rw, height);
+      ctx.fillStyle = "#352c40";
+      ctx.fillRect(rx, ry, rw, 1);
+      ctx.fillStyle = chip.color;
+      ctx.fillRect(rx, ry, 2, height);
+      ctx.fillText(chip.label, rx + rw / 2 + 1, ry + height / 2 + 1, rw - 8);
+    } else {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, 6);
+      ctx.fill();
+      ctx.fillStyle = chip.color;
+      ctx.fillText(chip.label, x + width / 2, y + height / 2, width - 8);
+    }
   });
 }
 
 function paintBoard() {
-  ctx.fillStyle = "#101012";
-  ctx.fillRect(0, 0, GAME_W, GAME_H);
-  ctx.fillStyle = "#fff";
-  ctx.font = "26px Arial";
+  if (pixelMode) {
+    paintPixelBackdrop();
+    paintPixelPanel(26, 8, GAME_W - 52, 52, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+  } else {
+    ctx.fillStyle = "#101012";
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+  }
+  ctx.fillStyle = pixelMode ? "#ffe08a" : "#fff";
+  ctx.font = uiFont(26, pixelMode);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("leaderboard", GAME_W / 2, 28);
-  ctx.font = "12px Arial";
+  ctx.fillText(pixelMode ? "LEADERBOARD" : "leaderboard", GAME_W / 2, 26);
+  ctx.font = uiFont(12);
   if (debugUsed) {
     ctx.fillStyle = "#e8a050";
-    ctx.fillText("debug was used · reset (10 taps) to clear mark & rejoin board", GAME_W / 2, 50);
+    ctx.fillText("debug was used · reset (10 taps) to clear mark & rejoin board", GAME_W / 2, 48);
   } else if (!username) {
     ctx.fillStyle = "#9ecbff";
-    ctx.fillText("set a name below to join the live board", GAME_W / 2, 50);
+    ctx.fillText("set a name below to join the live board", GAME_W / 2, 48);
   } else if (boardRows.length) {
-    ctx.fillStyle = "#8b95a5";
-    ctx.fillText(`live · ${boardRows.length} player${boardRows.length === 1 ? "" : "s"}`, GAME_W / 2, 50);
+    ctx.fillStyle = pixelMode ? "#bcae96" : "#8b95a5";
+    ctx.fillText(`live · ${boardRows.length} player${boardRows.length === 1 ? "" : "s"}`, GAME_W / 2, 48);
   }
   if (boardNote) {
-    ctx.font = "16px Arial";
-    ctx.fillStyle = "#b4b4b4";
+    ctx.font = uiFont(16);
+    ctx.fillStyle = pixelMode ? "#bcae96" : "#b4b4b4";
     ctx.fillText(boardNote, GAME_W / 2, 160);
   }
   const viewTop = 66;
   const viewH = GAME_H - 130;
-  const rowH = 36;
+  const rowH = 38;
   const contentH = Math.max(viewH, boardRows.length * rowH);
   boardScroll = Math.max(0, Math.min(boardScroll, contentH - viewH));
   ctx.save();
@@ -3381,68 +3968,99 @@ function paintBoard() {
     if (rowY + rowH < viewTop || rowY > viewTop + viewH) return;
     const y = rowY + rowH / 2;
     const mine = row.player === playerId;
-    if (mine) {
+    if (pixelMode) {
+      paintPixelPanel(
+        26, rowY + 2, GAME_W - 52, rowH - 4,
+        mine ? "#241d10" : "#141022",
+        mine ? "#e0a838" : "#352c40",
+        mine ? "#ffe08a" : "#4e4258",
+        "#07040c",
+        mine ? "#ffe08a" : null,
+      );
+    } else if (mine) {
       ctx.fillStyle = "rgba(255, 214, 80, 0.12)";
       ctx.beginPath();
       ctx.roundRect(10, rowY + 2, GAME_W - 20, rowH - 4, 6);
       ctx.fill();
     }
+    const leftEdge = pixelMode ? 36 : 16;
     const rankColor = index === 0 ? "#ffd650" : index === 1 ? "#d6dee8" : index === 2 ? "#e09858" : (mine ? "#ffd650" : "#9aa0aa");
-    ctx.fillStyle = rankColor;
-    ctx.font = index < 3 ? "bold 14px Arial" : "14px Arial";
+    if (pixelMode && index < 3) {
+      drawPixelCrown(leftEdge, Math.round(y - 4), rankColor, index === 0 ? "#fff4b8" : "#ffffff");
+    } else {
+      ctx.fillStyle = rankColor;
+      ctx.font = uiFont(14, index < 3);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`#${index + 1}`, leftEdge, y);
+    }
+    ctx.fillStyle = mine ? "#ffd650" : (pixelMode ? "#ece0c4" : "#efefef");
+    ctx.font = uiFont(15);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(`#${index + 1}`, 16, y);
-    ctx.fillStyle = mine ? "#ffd650" : "#efefef";
-    ctx.font = "15px Arial";
-    ctx.fillText(row.name, 52, y, 152);
+    ctx.fillText(row.name, leftEdge + 36, y, 140);
     const itemObj = knownItem(row.id);
-    if (itemObj) paintPhoto(itemObj, 214, rowY + 6, 24);
-    ctx.fillStyle = css(row.color);
-    ctx.fillText(row.item, 246, y, 224);
-    ctx.font = "13px Arial";
+    const imgX = pixelMode ? 222 : 214;
+    if (itemObj) paintPhoto(itemObj, imgX, rowY + 7, 24);
+    ctx.fillStyle = readableCss(row.color);
+    ctx.fillText(row.item, imgX + 34, y, 200);
+    ctx.font = uiFont(13);
+    const rightEdge = pixelMode ? GAME_W - 36 : GAME_W - 16;
     const width = Math.max(ctx.measureText(row.odds).width, ctx.measureText(row.chance).width);
-    const over = pointer.x >= GAME_W - 16 - width && pointer.x <= GAME_W - 10 && Math.abs(pointer.y - y) <= 12;
-    ctx.fillStyle = "#d2d2d2";
+    const over = pointer.x >= rightEdge - width && pointer.x <= rightEdge + 6 && Math.abs(pointer.y - y) <= 12;
+    ctx.fillStyle = pixelMode ? "#ece0c4" : "#d2d2d2";
     ctx.textAlign = "right";
-    ctx.fillText(over ? row.chance : row.odds, GAME_W - 16, y);
+    ctx.fillText(over ? row.chance : row.odds, rightEdge, y);
   });
   ctx.restore();
-  roundButton(BOARD_NAME_BOX, username ? "rename" : "set name", heldName === "name", "13px Arial");
+  roundButton(BOARD_NAME_BOX, username ? "rename" : "set name", heldName === "name", "13px Arial", "gold");
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
-  roundButton(BOARD_REFRESH_BOX, "refresh", heldName === "board-refresh", "13px Arial");
+  roundButton(BOARD_REFRESH_BOX, "refresh", heldName === "board-refresh", "13px Arial", "jade");
 }
 
 function paintGame() {
-  ctx.fillStyle = "#101012";
-  ctx.fillRect(0, 0, GAME_W, GAME_H);
-  ctx.fillStyle = "#dcdcdc";
-  ctx.font = "14px Arial";
+  if (pixelMode) {
+    paintPixelBackdrop();
+    // Carved top-left ROLLS & top-right MONEY status plaques
+    paintPixelPanel(12, 8, 150, 26, "#141022", "#463e64", "#6a6088", "#07040c", "#e0a838");
+    paintPixelPanel(GAME_W - 184, 8, 172, 26, "#141022", "#a87020", "#ffe08a", "#07040c", "#ffe08a");
+  } else {
+    ctx.fillStyle = "#101012";
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+  }
+  ctx.fillStyle = pixelMode ? "#ece0c4" : "#dcdcdc";
+  ctx.font = uiFont(14);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(`rolls ${rolls}`, 24, 22);
+  ctx.fillText(`rolls ${rolls}`, 22, 22);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#2de65f";
-  ctx.fillText(moneyText(money), GAME_W - 24, 22);
+  ctx.fillStyle = pixelMode ? "#6ac09a" : "#2de65f";
+  ctx.fillText(moneyText(money), GAME_W - 22, 22, 154);
   if (performance.now() < payoutUntil) {
-    ctx.font = "12px Arial";
-    ctx.fillText(`+${moneyText(payoutShown)}`, GAME_W - 24, 42);
+    ctx.font = uiFont(12);
+    ctx.fillStyle = pixelMode ? "#ffe08a" : "#2de65f";
+    ctx.fillText(`+${moneyText(payoutShown)}`, GAME_W - 22, 46);
   }
-  paintRoll();
   paintBars();
-  paintParticles();
+  paintRoll();
   if (boardOpen) {
     paintBoard();
   } else if (!bestiaryOpen && !shopOpen) {
     const wait = rollReady - performance.now();
-    const rollLabel = spinning ? "rolling" : wait > 0 ? (wait / 1000).toFixed(1) : "roll";
-    roundButton(ROLL_BOX, rollLabel, heldName === "roll" || spinning || wait > 0, "16px Arial");
+    const rollLabel = spinning ? "rolling" : wait > 0 ? (wait / 1000).toFixed(1) : (pixelMode ? "ROLL" : "roll");
+    roundButton(ROLL_BOX, rollLabel, heldName === "roll" || spinning || wait > 0, "16px Arial", "gold");
     roundButton(DEX_BOX, "bestiary", heldName === "bestiary", "14px Arial");
     roundButton(SHOP_BOX, "shop", heldName === "shop", "14px Arial");
     roundButton(BOARD_BOX, "board", heldName === "board", "14px Arial");
     roundButton(NAME_BOX, username || "set name", heldName === "name", "12px Arial");
+    const maxNow = currentMaxLuck();
+    const effNow = effectiveLuck();
+    const capped = luckCap != null && luckCap < maxNow;
+    const luckLabel = capped ? `luck ${formatLuck(effNow)}/${formatLuck(maxNow)}` : `luck ${formatLuck(maxNow)}`;
+    roundButton(LUCK_BOX, luckLabel, heldName === "luck", "11px Arial", capped ? "jade" : "default");
     roundButton(MUTE_BOX, musicMuted ? "muted" : "mute", heldName === "mute", "12px Arial");
     roundButton(RESET_BOX, resetTaps === 0 ? "reset" : `${resetTaps}/10`, heldName === "reset", "12px Arial");
+    roundButton(PIXEL_BOX, pixelMode ? "classic" : "pixel", heldName === "pixel", "12px Arial", pixelMode ? "gold" : "default");
     paintLuckTimer();
   } else if (bestiaryOpen) {
     paintBestiary();
@@ -3503,30 +4121,14 @@ function frame(now) {
       if (rollIndex >= rollItems.length - 1 && elapsed >= rollTimes[rollItems.length - 1] + rollPad) finishRoll();
     }
     const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
-    const autoGap = Math.max(220, Math.round((freeAuto ? 650 : 1500) / turbo));
-    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && !nameModalOpen && performance.now() >= rollReady + autoGap && (freeAuto || money >= 3)) beginRoll(true);
+    const autoGap = Math.max(240, Math.round((freeAuto ? 700 : 1550) / turbo));
+    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && !nameModalOpen && !luckModalOpen && performance.now() >= rollReady + autoGap && (freeAuto || money >= AUTO_FEE)) beginRoll(true);
     showZoom += (1 - showZoom) * Math.min(1, dt * 26);
     showAlpha = Math.min(255, showAlpha + dt * 3000);
     landZoom += (landZoomTarget - landZoom) * Math.min(1, dt * 9);
     if (!spinning && lastResult && lastResult.id === "la peace" && peaceReveal < 1) {
       peaceReveal = Math.min(1, peaceReveal + dt * 1.1);
-      if (peaceReveal > 0.45 && !peaceBurst) {
-        peaceBurst = true;
-        burst(lastResult);
-      }
     }
-    particles.forEach((bit) => {
-      bit.x += bit.vx;
-      bit.y += bit.vy;
-      bit.vy += 0.035;
-      bit.life -= dt;
-      if (bit.kind === "star") bit.rot += bit.spin;
-      if (bit.kind === "doodle" && now - bit.scrib >= 100) {
-        bit.frame += 1;
-        bit.scrib = now;
-      }
-    });
-    particles = particles.filter((bit) => bit.life > 0);
     paintGame();
   }
   requestAnimationFrame(frame);
@@ -3539,7 +4141,7 @@ canvas.addEventListener("pointermove", (event) => {
 });
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (nameModalOpen) return;
+  if (nameModalOpen || luckModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone && mode === "game") startPlaylist();
   const pos = pointerPos(event);
@@ -3550,7 +4152,7 @@ canvas.addEventListener("pointerdown", (event) => {
 });
 
 canvas.addEventListener("pointerup", (event) => {
-  if (nameModalOpen) {
+  if (nameModalOpen || luckModalOpen) {
     heldStart = false;
     heldName = null;
     pointer.down = false;
@@ -3583,6 +4185,8 @@ canvas.addEventListener("pointerup", (event) => {
     if (name === "board-refresh") pullBoard();
     if (name === "shop-page") shopPage = shopPage === 0 ? 1 : 0;
     if (name === "name") askName();
+    if (name === "luck") askLuck();
+    if (name === "pixel") togglePixelMode();
     if (name === "mute") toggleMute();
     if (name === "reset") tapReset();
     if (name === "buy") buyLuck();
@@ -3613,7 +4217,7 @@ canvas.addEventListener("pointerup", (event) => {
 });
 
 canvas.addEventListener("wheel", (event) => {
-  if (mode === "game" && !nameModalOpen && (bestiaryOpen || boardOpen || shopOpen)) {
+  if (mode === "game" && !nameModalOpen && !luckModalOpen && (bestiaryOpen || boardOpen || shopOpen)) {
     if (boardOpen) boardScroll = Math.max(0, boardScroll + event.deltaY * 0.4);
     else if (bestiaryOpen) bestiaryScroll = Math.max(0, bestiaryScroll + event.deltaY * 0.4);
     else if (shopOpen && Math.abs(event.deltaY) >= 4) shopPage = event.deltaY > 0 ? 1 : 0;
@@ -3720,7 +4324,7 @@ window.addEventListener("keydown", (event) => {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || (target && target.isContentEditable)) return;
   event.preventDefault(); // no page scroll, and no click on a focused button
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen || nameModalOpen) return;
+  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone) startPlaylist();
   beginRoll();
@@ -3731,12 +4335,11 @@ window.addEventListener("keydown", (event) => {
   if (event.code !== "KeyZ" && String(event.key).toLowerCase() !== "z") return;
   const tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if (nameModalOpen || window.debug !== DEBUG_CODE) return;
+  if (nameModalOpen || luckModalOpen || window.debug !== DEBUG_CODE) return;
   event.preventDefault();
   setDebugOpen(!debugOpen);
 });
 
-loadStars();
 fitCanvas();
 window.addEventListener("resize", fitCanvas);
 requestAnimationFrame(frame);
