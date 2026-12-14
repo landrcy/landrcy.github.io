@@ -91,7 +91,7 @@
     color: #fff;
     cursor: pointer;
   }
-  #name-modal, #luck-modal {
+  #name-modal, #luck-modal, #qty-modal {
     display: none;
     position: fixed;
     inset: 0;
@@ -102,9 +102,9 @@
     font: 14px Arial, sans-serif;
     color: #eee;
   }
-  #name-modal.open, #luck-modal.open { display: flex; }
-  #name-modal .sheet, #luck-modal .sheet {
-    width: min(310px, calc(100vw - 28px));
+  #name-modal.open, #luck-modal.open, #qty-modal.open { display: flex; }
+  #name-modal .sheet, #luck-modal .sheet, #qty-modal .sheet {
+    width: min(320px, calc(100vw - 28px));
     background: #16161a;
     border: 1px solid #30303a;
     border-radius: 12px;
@@ -112,9 +112,9 @@
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
     box-sizing: border-box;
   }
-  #name-modal h2, #luck-modal h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
-  #name-modal p, #luck-modal p { margin: 0 0 10px; font-size: 12px; color: #aaa; }
-  #name-modal input, #luck-modal input {
+  #name-modal h2, #luck-modal h2, #qty-modal h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+  #name-modal p, #luck-modal p, #qty-modal p { margin: 0 0 10px; font-size: 12px; color: #aaa; }
+  #name-modal input, #luck-modal input, #qty-modal input {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 10px;
@@ -125,12 +125,13 @@
     font: 14px Arial, sans-serif;
     outline: none;
   }
-  #name-modal input:focus, #luck-modal input:focus { border-color: #2de65f; }
-  #name-modal .err, #luck-modal .err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: #ff6b6b; }
-  #luck-modal .presets { display: flex; gap: 6px; margin-top: 8px; }
-  #luck-modal .presets button { flex: 1; padding: 5px 8px; font-size: 12px; background: #23232c; }
-  #name-modal .row, #luck-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
-  #name-modal button, #luck-modal button {
+  #name-modal input:focus, #luck-modal input:focus, #qty-modal input:focus { border-color: #2de65f; }
+  #name-modal .err, #luck-modal .err, #qty-modal .err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: #ff6b6b; }
+  #qty-modal .preview { min-height: 16px; margin: 8px 0 0; font-size: 12px; color: #2de65f; }
+  #luck-modal .presets, #qty-modal .presets { display: flex; gap: 6px; margin-top: 8px; }
+  #luck-modal .presets button, #qty-modal .presets button { flex: 1; padding: 5px 6px; font-size: 12px; background: #23232c; }
+  #name-modal .row, #luck-modal .row, #qty-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  #name-modal button, #luck-modal button, #qty-modal button {
     border: 0;
     border-radius: 6px;
     padding: 7px 14px;
@@ -139,9 +140,10 @@
     background: #2a2a32;
     color: #fff;
   }
-  #name-modal button.save, #luck-modal button.save { background: #2de65f; color: #000; font-weight: 700; }
+  #name-modal button.save, #luck-modal button.save, #qty-modal button.save { background: #2de65f; color: #000; font-weight: 700; }
   body.pixel-mode #name-modal .sheet,
   body.pixel-mode #luck-modal .sheet,
+  body.pixel-mode #qty-modal .sheet,
   body.pixel-mode #debug-menu {
     background: #0e0c1a;
     border: 2px solid #a87020;
@@ -151,15 +153,19 @@
   }
   body.pixel-mode #name-modal h2,
   body.pixel-mode #luck-modal h2,
+  body.pixel-mode #qty-modal h2,
   body.pixel-mode #debug-menu h2 {
     color: #ffe08a;
     font-size: 15px;
     text-shadow: 2px 2px 0 #07040c;
   }
   body.pixel-mode #name-modal p,
-  body.pixel-mode #luck-modal p { color: #bcae96; font-size: 11px; }
+  body.pixel-mode #luck-modal p,
+  body.pixel-mode #qty-modal p { color: #bcae96; font-size: 11px; }
+  body.pixel-mode #qty-modal .preview { color: #6ac09a; font-size: 11px; }
   body.pixel-mode #name-modal input,
   body.pixel-mode #luck-modal input,
+  body.pixel-mode #qty-modal input,
   body.pixel-mode #debug-menu input,
   body.pixel-mode #debug-menu select {
     border-radius: 0;
@@ -170,9 +176,11 @@
     font-size: 12px;
   }
   body.pixel-mode #name-modal input:focus,
-  body.pixel-mode #luck-modal input:focus { border-color: #e0a838; }
+  body.pixel-mode #luck-modal input:focus,
+  body.pixel-mode #qty-modal input:focus { border-color: #e0a838; }
   body.pixel-mode #name-modal button,
   body.pixel-mode #luck-modal button,
+  body.pixel-mode #qty-modal button,
   body.pixel-mode #debug-menu button {
     border-radius: 0;
     border: 2px solid #463e64;
@@ -183,7 +191,8 @@
     box-shadow: 2px 2px 0 #07040c;
   }
   body.pixel-mode #name-modal button.save,
-  body.pixel-mode #luck-modal button.save {
+  body.pixel-mode #luck-modal button.save,
+  body.pixel-mode #qty-modal button.save {
     background: #a87020;
     border-color: #ffe08a;
     color: #07040c;
@@ -195,7 +204,7 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.8";
+const VERSION = "v1.9";
 {
   const label = document.createElement("div");
   label.id = "version-label";
@@ -2349,6 +2358,172 @@ luckInput.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); closeLuckModal(); }
 });
 
+const MAX_BULK_QTY = 1000000;
+const LUCK_SHOP = {
+  "buy":           { title: "2x luck",      unitCost: POTION_COST,     kind: "potion", apply(n) { potionUntil = Math.max(Date.now(), potionUntil) + POTION_MS * n; } },
+  "buy-mega":      { title: "100x luck",    unitCost: MEGA_COST,       kind: "charge", apply(n) { megaLeft += n; } },
+  "buy-cosmic":    { title: "1,000x luck",  unitCost: COSMIC_COST,     kind: "charge", apply(n) { cosmicLeft += n; } },
+  "buy-divine":    { title: "10,000x luck", unitCost: DIVINE_COST,     kind: "charge", apply(n) { divineLeft += n; } },
+  "buy-superluck": { title: "5x luck",      unitCost: SUPER_LUCK_COST, kind: "potion", apply(n) { superLuckUntil = Math.max(Date.now(), superLuckUntil) + POTION_MS * n; } },
+};
+
+function bulkBoxes(slotBox) {
+  const cx = slotBox.x + slotBox.w / 2;
+  const y = slotBox.y;
+  const h = slotBox.h;
+  return [
+    { x: cx - 112, y, w: 70, h },
+    { x: cx - 36, y, w: 76, h },
+    { x: cx + 46, y, w: 66, h },
+  ];
+}
+
+function maxAffordableFor(key) {
+  const item = LUCK_SHOP[key];
+  if (!item) return 0;
+  return Math.min(MAX_BULK_QTY, Math.max(0, Math.floor(money / item.unitCost)));
+}
+
+function buyLuckItem(key, rawQty = 1) {
+  const item = LUCK_SHOP[key];
+  if (!item) return false;
+  const qty = Math.min(MAX_BULK_QTY, Math.max(0, Math.floor(Number(rawQty) || 0)));
+  if (qty <= 0) return false;
+  const total = item.unitCost * qty;
+  if (!Number.isFinite(total) || money < total) return false;
+  money -= total;
+  item.apply(qty);
+  store();
+  return true;
+}
+
+const qtyModal = document.createElement("div");
+qtyModal.id = "qty-modal";
+qtyModal.innerHTML = `
+  <div class="sheet">
+    <h2 id="qty-title">buy luck</h2>
+    <p id="qty-desc"></p>
+    <input id="qty-input" type="text" inputmode="numeric" autocomplete="off" placeholder="enter amount (e.g. 10, 50, 1k)">
+    <div class="presets">
+      <button type="button" id="qty-p10">10</button>
+      <button type="button" id="qty-p50">50</button>
+      <button type="button" id="qty-p100">100</button>
+      <button type="button" id="qty-pmax">max</button>
+    </div>
+    <div id="qty-preview" class="preview"></div>
+    <div id="qty-err" class="err"></div>
+    <div class="row">
+      <button type="button" id="qty-cancel">cancel</button>
+      <button type="button" id="qty-buy" class="save">buy</button>
+    </div>
+  </div>
+`;
+document.body.appendChild(qtyModal);
+const qtyTitle = qtyModal.querySelector("#qty-title");
+const qtyDesc = qtyModal.querySelector("#qty-desc");
+const qtyInput = qtyModal.querySelector("#qty-input");
+const qtyPreview = qtyModal.querySelector("#qty-preview");
+const qtyErr = qtyModal.querySelector("#qty-err");
+let qtyModalOpen = false;
+let qtyTargetKey = null;
+
+function parseWholeQty(raw) {
+  const val = parseLuckInput(raw);
+  if (val == null || !Number.isFinite(val)) return NaN;
+  const whole = Math.floor(val);
+  if (whole <= 0 || Math.abs(val - whole) > 1e-6) return NaN;
+  return whole;
+}
+
+function refreshQtyPreview() {
+  const item = LUCK_SHOP[qtyTargetKey];
+  if (!item) return;
+  const maxAff = maxAffordableFor(qtyTargetKey);
+  qtyDesc.textContent = `${moneyText(item.unitCost)} each · max affordable: ${maxAff.toLocaleString("en-US")}`;
+  qtyErr.textContent = "";
+  const trimmed = qtyInput.value.trim();
+  if (!trimmed) {
+    qtyPreview.textContent = "";
+    return;
+  }
+  const qty = parseWholeQty(trimmed);
+  if (!Number.isFinite(qty)) {
+    qtyPreview.textContent = "";
+    qtyErr.textContent = "enter a whole number above 0";
+    return;
+  }
+  const cappedQty = Math.min(MAX_BULK_QTY, qty);
+  const total = item.unitCost * cappedQty;
+  const gain = item.kind === "potion"
+    ? `+${(cappedQty * 5).toLocaleString("en-US")} min`
+    : `+${cappedQty.toLocaleString("en-US")} ${cappedQty === 1 ? "roll" : "rolls"}`;
+  qtyPreview.textContent = `${cappedQty.toLocaleString("en-US")}x = ${moneyText(total)} · ${gain}`;
+  if (qty > MAX_BULK_QTY) qtyErr.textContent = `max ${MAX_BULK_QTY.toLocaleString("en-US")} per buy`;
+  else if (money < total) qtyErr.textContent = `not enough money (max ${maxAff.toLocaleString("en-US")})`;
+}
+
+function closeQtyModal() {
+  qtyModalOpen = false;
+  qtyTargetKey = null;
+  qtyModal.classList.remove("open");
+  qtyErr.textContent = "";
+}
+
+function askQty(key) {
+  const item = LUCK_SHOP[key];
+  if (!item) return;
+  const maxAff = maxAffordableFor(key);
+  if (maxAff <= 0) return;
+  qtyTargetKey = key;
+  qtyModalOpen = true;
+  qtyTitle.textContent = `buy ${item.title}`;
+  qtyInput.value = String(Math.min(10, maxAff));
+  refreshQtyPreview();
+  qtyModal.classList.add("open");
+  setTimeout(() => { qtyInput.focus(); qtyInput.select(); }, 20);
+}
+
+function submitQtyModal() {
+  const item = LUCK_SHOP[qtyTargetKey];
+  if (!item) return;
+  const maxAff = maxAffordableFor(qtyTargetKey);
+  const qty = parseWholeQty(qtyInput.value);
+  if (!Number.isFinite(qty)) {
+    qtyErr.textContent = "enter a whole number above 0";
+    return;
+  }
+  if (qty > MAX_BULK_QTY) {
+    qtyErr.textContent = `max ${MAX_BULK_QTY.toLocaleString("en-US")} per buy`;
+    return;
+  }
+  if (qty > maxAff) {
+    qtyErr.textContent = `not enough money (max ${maxAff.toLocaleString("en-US")})`;
+    return;
+  }
+  if (buyLuckItem(qtyTargetKey, qty)) closeQtyModal();
+}
+
+function setQtyPreset(val) {
+  const maxAff = maxAffordableFor(qtyTargetKey);
+  const next = val === "max" ? maxAff : Math.min(MAX_BULK_QTY, val);
+  qtyInput.value = String(Math.max(1, next));
+  refreshQtyPreview();
+  qtyInput.focus();
+}
+
+qtyInput.addEventListener("input", refreshQtyPreview);
+qtyModal.querySelector("#qty-buy").addEventListener("click", submitQtyModal);
+qtyModal.querySelector("#qty-cancel").addEventListener("click", closeQtyModal);
+qtyModal.querySelector("#qty-p10").addEventListener("click", () => setQtyPreset(10));
+qtyModal.querySelector("#qty-p50").addEventListener("click", () => setQtyPreset(50));
+qtyModal.querySelector("#qty-p100").addEventListener("click", () => setQtyPreset(100));
+qtyModal.querySelector("#qty-pmax").addEventListener("click", () => setQtyPreset("max"));
+qtyModal.addEventListener("click", (e) => { if (e.target === qtyModal) closeQtyModal(); });
+qtyInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); submitQtyModal(); }
+  else if (e.key === "Escape") { e.preventDefault(); closeQtyModal(); }
+});
+
 if (username && bestId) pushBest();
 
 function luckNow() {
@@ -2528,19 +2703,9 @@ function potionClock(ms) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function buyLuck() {
-  if (money < POTION_COST) return;
-  money -= POTION_COST;
-  potionUntil = Math.max(Date.now(), potionUntil) + POTION_MS;
-  store();
-}
+function buyLuck(qty = 1) { buyLuckItem("buy", qty); }
 
-function buySuperLuck() {
-  if (money < SUPER_LUCK_COST) return;
-  money -= SUPER_LUCK_COST;
-  superLuckUntil = Math.max(Date.now(), superLuckUntil) + POTION_MS;
-  store();
-}
+function buySuperLuck(qty = 1) { buyLuckItem("buy-superluck", qty); }
 
 function buySpeed() {
   if (money < SPEED_COST) return;
@@ -2549,26 +2714,11 @@ function buySpeed() {
   store();
 }
 
-function buyMega() {
-  if (money < MEGA_COST) return;
-  money -= MEGA_COST;
-  megaLeft += 1;
-  store();
-}
+function buyMega(qty = 1) { buyLuckItem("buy-mega", qty); }
 
-function buyCosmic() {
-  if (money < COSMIC_COST) return;
-  money -= COSMIC_COST;
-  cosmicLeft += 1;
-  store();
-}
+function buyCosmic(qty = 1) { buyLuckItem("buy-cosmic", qty); }
 
-function buyDivine() {
-  if (money < DIVINE_COST) return;
-  money -= DIVINE_COST;
-  divineLeft += 1;
-  store();
-}
+function buyDivine(qty = 1) { buyLuckItem("buy-divine", qty); }
 
 function buyClover() {
   if (cloverTier >= CLOVER_NAME.length) return;
@@ -2777,7 +2927,7 @@ function basePayoutFor(result) {
 }
 
 function beginRoll(auto = false) {
-  if (spinning || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen || mode !== "game" || performance.now() < rollReady) return;
+  if (spinning || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen || qtyModalOpen || mode !== "game" || performance.now() < rollReady) return;
   if (auto && !freeAuto) {
     if (money < AUTO_FEE) return;
     money -= AUTO_FEE;
@@ -3012,8 +3162,16 @@ function tapReset() {
   if (oldPlayerId) boardSend({ p: oldPlayerId, n: "", i: "", u: 1 }).catch(() => {});
 }
 
+function bulkHit(slotBox, key, x, y) {
+  const [b1, b10, bSet] = bulkBoxes(slotBox);
+  if (inBox(b1, x, y)) return key;
+  if (inBox(b10, x, y)) return key + ":10";
+  if (inBox(bSet, x, y)) return key + ":set";
+  return null;
+}
+
 function buttonAt(x, y) {
-  if (nameModalOpen || luckModalOpen) return null;
+  if (nameModalOpen || luckModalOpen || qtyModalOpen) return null;
   if (mode === "intro") {
     if (inBox(INTRO_PIXEL_BOX, x, y)) return "pixel";
     return inBox(START_BOX, x, y) && introDone ? "start" : null;
@@ -3021,18 +3179,23 @@ function buttonAt(x, y) {
   if (bestiaryOpen || shopOpen || boardOpen) {
     if (shopOpen) {
       if (shopPage === 0) {
-        if (inBox(BUY_LUCK, x, y)) return "buy";
+        const hitLuck = bulkHit(BUY_LUCK, "buy", x, y);
+        if (hitLuck) return hitLuck;
         if (inBox(BUY_SPEED, x, y)) return "buy-speed";
-        if (inBox(BUY_MEGA, x, y)) return "buy-mega";
+        const hitMega = bulkHit(BUY_MEGA, "buy-mega", x, y);
+        if (hitMega) return hitMega;
         if (inBox(BUY_CLOVER, x, y)) return "buy-clover";
         if (inBox(BUY_AUTO, x, y)) return "buy-auto";
         if (inBox(BUY_ROLL2, x, y)) return "buy-roll2";
         if (inBox(BUY_CASH, x, y)) return "buy-cash";
         if (inBox(BUY_ROLL3, x, y)) return "buy-roll3";
       } else {
-        if (inBox(BUY_LUCK, x, y)) return "buy-cosmic";
-        if (inBox(BUY_SPEED, x, y)) return "buy-divine";
-        if (inBox(BUY_MEGA, x, y)) return "buy-superluck";
+        const hitCosmic = bulkHit(BUY_LUCK, "buy-cosmic", x, y);
+        if (hitCosmic) return hitCosmic;
+        const hitDivine = bulkHit(BUY_SPEED, "buy-divine", x, y);
+        if (hitDivine) return hitDivine;
+        const hitSuper = bulkHit(BUY_MEGA, "buy-superluck", x, y);
+        if (hitSuper) return hitSuper;
         if (inBox(BUY_CLOVER, x, y)) return "buy-turbo";
         if (inBox(BUY_AUTO, x, y)) return "buy-streak";
         if (inBox(BUY_ROLL2, x, y)) return "buy-disc";
@@ -3750,6 +3913,31 @@ function paintShopSlot(cx, topY, title, color, sub, price, priceColor, box, labe
   roundButton(box, label, held, "15px Arial", canBuy ? "jade" : "default");
 }
 
+function paintBulkLuckSlot(cx, topY, key, color, sub, priceColor, slotBox) {
+  const item = LUCK_SHOP[key];
+  const [b1, b10, bSet] = bulkBoxes(slotBox);
+  if (pixelMode) {
+    paintPixelPanel(cx - 124, topY - 12, 248, 74, "#141022", "#352c40", "#564c78", "#07040c", color);
+  }
+  const hover10 = inBox(b10, pointer.x, pointer.y);
+  const priceStr = hover10 ? `${moneyText(item.unitCost * 10)} (10x)` : moneyText(item.unitCost);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = uiFont(18, pixelMode);
+  ctx.fillStyle = color;
+  ctx.fillText(item.title, cx, topY, 232);
+  ctx.font = uiFont(13);
+  ctx.fillStyle = pixelMode ? "#bcae96" : "#dcdcdc";
+  ctx.fillText(sub, cx, topY + 14, 232);
+  ctx.fillStyle = priceColor;
+  ctx.fillText(priceStr, cx, topY + 28, 232);
+  const can1 = money >= item.unitCost;
+  const can10 = money >= item.unitCost * 10;
+  roundButton(b1, "buy 1", heldName === key || !can1, "13px Arial", can1 && heldName !== key ? "jade" : "default");
+  roundButton(b10, "buy 10", heldName === key + ":10" || !can10, "13px Arial", can10 && heldName !== key + ":10" ? "jade" : "default");
+  roundButton(bSet, "set", heldName === key + ":set" || !can1, "13px Arial", can1 && heldName !== key + ":set" ? "gold" : "default");
+}
+
 function paintShop() {
   if (pixelMode) {
     paintPixelBackdrop();
@@ -3773,11 +3961,14 @@ function paintShop() {
 
   const luckX = GAME_W / 2 - 150;
   const speedX = GAME_W / 2 + 150;
+  const now = Date.now();
 
   if (shopPage === 0) {
-    paintShopSlot(luckX, 74, "2x luck", "#ffc440", "5 min", moneyText(POTION_COST), "#2de65f", BUY_LUCK, "buy", heldName === "buy" || money < POTION_COST);
+    const luckSub = potionUntil > now ? `5 min · ${potionClock(potionUntil - now)}` : "5 min";
+    paintBulkLuckSlot(luckX, 74, "buy", "#ffc440", luckSub, "#2de65f", BUY_LUCK);
     paintShopSlot(speedX, 74, "2x speed", "#78d2ff", "5 min", moneyText(SPEED_COST), "#78d2ff", BUY_SPEED, "buy", heldName === "buy-speed" || money < SPEED_COST);
-    paintShopSlot(luckX, 152, "100x luck", "#ffc440", "next roll", moneyText(MEGA_COST), "#ffc440", BUY_MEGA, "buy", heldName === "buy-mega" || money < MEGA_COST);
+    const megaSub = megaLeft > 0 ? `next roll · x${megaLeft.toLocaleString("en-US")}` : "next roll";
+    paintBulkLuckSlot(luckX, 152, "buy-mega", "#ffc440", megaSub, "#ffc440", BUY_MEGA);
 
     const cloverOwned = cloverTier >= CLOVER_NAME.length;
     const leaf = cloverOwned ? CLOVER_NAME.length - 1 : cloverTier;
@@ -3801,9 +3992,12 @@ function paintShop() {
     const roll3Held = roll3x || !roll2x || heldName === "buy-roll3" || money < ROLL3_COST;
     paintShopSlot(speedX, 308, "roll 3x", "#c090ff", "3 at once", roll3x ? "owned" : roll2x ? moneyText(ROLL3_COST) : "needs roll 2x", "#c090ff", BUY_ROLL3, roll3x ? "owned" : roll2x ? "buy" : "locked", roll3Held);
   } else {
-    paintShopSlot(luckX, 74, "1,000x luck", "#ff78d2", "next roll", moneyText(COSMIC_COST), "#ff78d2", BUY_LUCK, "buy", heldName === "buy-cosmic" || money < COSMIC_COST);
-    paintShopSlot(speedX, 74, "10,000x luck", "#ff5a7a", "next roll", moneyText(DIVINE_COST), "#ff5a7a", BUY_SPEED, "buy", heldName === "buy-divine" || money < DIVINE_COST);
-    paintShopSlot(luckX, 152, "5x luck", "#48ff9b", "5 min potion", moneyText(SUPER_LUCK_COST), "#48ff9b", BUY_MEGA, "buy", heldName === "buy-superluck" || money < SUPER_LUCK_COST);
+    const cosmicSub = cosmicLeft > 0 ? `next roll · x${cosmicLeft.toLocaleString("en-US")}` : "next roll";
+    paintBulkLuckSlot(luckX, 74, "buy-cosmic", "#ff78d2", cosmicSub, "#ff78d2", BUY_LUCK);
+    const divineSub = divineLeft > 0 ? `next roll · x${divineLeft.toLocaleString("en-US")}` : "next roll";
+    paintBulkLuckSlot(speedX, 74, "buy-divine", "#ff5a7a", divineSub, "#ff5a7a", BUY_SPEED);
+    const superSub = superLuckUntil > now ? `5 min · ${potionClock(superLuckUntil - now)}` : "5 min potion";
+    paintBulkLuckSlot(luckX, 152, "buy-superluck", "#48ff9b", superSub, "#48ff9b", BUY_MEGA);
 
     const turboOwned = turboTier >= TURBO_COST.length;
     const turboIdx = turboOwned ? TURBO_COST.length - 1 : turboTier;
@@ -4122,7 +4316,7 @@ function frame(now) {
     }
     const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
     const autoGap = Math.max(240, Math.round((freeAuto ? 700 : 1550) / turbo));
-    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && !nameModalOpen && !luckModalOpen && performance.now() >= rollReady + autoGap && (freeAuto || money >= AUTO_FEE)) beginRoll(true);
+    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && !nameModalOpen && !luckModalOpen && !qtyModalOpen && performance.now() >= rollReady + autoGap && (freeAuto || money >= AUTO_FEE)) beginRoll(true);
     showZoom += (1 - showZoom) * Math.min(1, dt * 26);
     showAlpha = Math.min(255, showAlpha + dt * 3000);
     landZoom += (landZoomTarget - landZoom) * Math.min(1, dt * 9);
@@ -4141,7 +4335,7 @@ canvas.addEventListener("pointermove", (event) => {
 });
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (nameModalOpen || luckModalOpen) return;
+  if (nameModalOpen || luckModalOpen || qtyModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone && mode === "game") startPlaylist();
   const pos = pointerPos(event);
@@ -4152,7 +4346,7 @@ canvas.addEventListener("pointerdown", (event) => {
 });
 
 canvas.addEventListener("pointerup", (event) => {
-  if (nameModalOpen || luckModalOpen) {
+  if (nameModalOpen || luckModalOpen || qtyModalOpen) {
     heldStart = false;
     heldName = null;
     pointer.down = false;
@@ -4189,17 +4383,15 @@ canvas.addEventListener("pointerup", (event) => {
     if (name === "pixel") togglePixelMode();
     if (name === "mute") toggleMute();
     if (name === "reset") tapReset();
-    if (name === "buy") buyLuck();
+    if (name.endsWith(":10")) buyLuckItem(name.slice(0, -3), 10);
+    else if (name.endsWith(":set")) askQty(name.slice(0, -4));
+    else if (LUCK_SHOP[name]) buyLuckItem(name, 1);
     if (name === "buy-speed") buySpeed();
-    if (name === "buy-mega") buyMega();
     if (name === "buy-clover") buyClover();
     if (name === "buy-auto") buyAutoclicker();
     if (name === "buy-roll2") buyRoll2();
     if (name === "buy-cash") buyCash();
     if (name === "buy-roll3") buyRoll3();
-    if (name === "buy-cosmic") buyCosmic();
-    if (name === "buy-divine") buyDivine();
-    if (name === "buy-superluck") buySuperLuck();
     if (name === "buy-turbo") buyTurbo();
     if (name === "buy-streak") buyStreak();
     if (name === "buy-disc") buyDiscovery();
@@ -4217,7 +4409,7 @@ canvas.addEventListener("pointerup", (event) => {
 });
 
 canvas.addEventListener("wheel", (event) => {
-  if (mode === "game" && !nameModalOpen && !luckModalOpen && (bestiaryOpen || boardOpen || shopOpen)) {
+  if (mode === "game" && !nameModalOpen && !luckModalOpen && !qtyModalOpen && (bestiaryOpen || boardOpen || shopOpen)) {
     if (boardOpen) boardScroll = Math.max(0, boardScroll + event.deltaY * 0.4);
     else if (bestiaryOpen) bestiaryScroll = Math.max(0, bestiaryScroll + event.deltaY * 0.4);
     else if (shopOpen && Math.abs(event.deltaY) >= 4) shopPage = event.deltaY > 0 ? 1 : 0;
@@ -4324,7 +4516,7 @@ window.addEventListener("keydown", (event) => {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || (target && target.isContentEditable)) return;
   event.preventDefault(); // no page scroll, and no click on a focused button
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen) return;
+  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || luckModalOpen || qtyModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone) startPlaylist();
   beginRoll();
@@ -4335,7 +4527,7 @@ window.addEventListener("keydown", (event) => {
   if (event.code !== "KeyZ" && String(event.key).toLowerCase() !== "z") return;
   const tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if (nameModalOpen || luckModalOpen || window.debug !== DEBUG_CODE) return;
+  if (nameModalOpen || luckModalOpen || qtyModalOpen || window.debug !== DEBUG_CODE) return;
   event.preventDefault();
   setDebugOpen(!debugOpen);
 });
