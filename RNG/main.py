@@ -1213,6 +1213,22 @@ RARITIES = (
     {"id": "breadcrumb", "name": "breadcrumb", "one_in": 195, "rarity": 195, "odds": "195", "color": (214, 176, 112)},
     {"id": "dustball", "name": "dustball", "one_in": 198, "rarity": 198, "odds": "198", "color": (164, 154, 144)},
     {"id": "8 roll", "name": "8 roll", "one_in": 2000, "rarity": 2000, "odds": "2,000", "color": (255, 120, 48)},
+    {"id": "carina", "name": "carina", "one_in": 15000000000, "rarity": 15000000000, "odds": "15,000,000,000", "color": (235, 145, 70)},
+    {"id": "tarantula", "name": "tarantula", "one_in": 31400000000, "rarity": 31400000000, "odds": "31,400,000,000", "color": (120, 195, 255)},
+    {"id": "helix nebula", "name": "helix nebula", "one_in": 65800000000, "rarity": 65800000000, "odds": "65,800,000,000", "color": (90, 210, 240)},
+    {"id": "sombrero", "name": "sombrero", "one_in": 138000000000, "rarity": 138000000000, "odds": "138,000,000,000", "color": (245, 210, 130)},
+    {"id": "whirlpool", "name": "whirlpool", "one_in": 289000000000, "rarity": 289000000000, "odds": "289,000,000,000", "color": (155, 165, 255)},
+    {"id": "ring nebula", "name": "ring nebula", "one_in": 605000000000, "rarity": 605000000000, "odds": "605,000,000,000", "color": (70, 225, 200)},
+    {"id": "horsehead", "name": "horsehead", "one_in": 1270000000000, "rarity": 1270000000000, "odds": "1,270,000,000,000", "color": (220, 75, 65)},
+    {"id": "veil nebula", "name": "veil nebula", "one_in": 2660000000000, "rarity": 2660000000000, "odds": "2,660,000,000,000", "color": (210, 95, 235)},
+    {"id": "antennae", "name": "antennae", "one_in": 5570000000000, "rarity": 5570000000000, "odds": "5,570,000,000,000", "color": (255, 130, 170)},
+    {"id": "stephan", "name": "stephan", "one_in": 11700000000000, "rarity": 11700000000000, "odds": "11,700,000,000,000", "color": (235, 185, 110)},
+    {"id": "einstein ring", "name": "einstein ring", "one_in": 24500000000000, "rarity": 24500000000000, "odds": "24,500,000,000,000", "color": (255, 215, 95)},
+    {"id": "event horizon", "name": "event horizon", "one_in": 51300000000000, "rarity": 51300000000000, "odds": "51,300,000,000,000", "color": (255, 125, 35)},
+    {"id": "sagittarius a", "name": "sagittarius a", "one_in": 107000000000000, "rarity": 107000000000000, "odds": "107,000,000,000,000", "color": (255, 175, 60)},
+    {"id": "deep field", "name": "deep field", "one_in": 225000000000000, "rarity": 225000000000000, "odds": "225,000,000,000,000", "color": (195, 175, 255)},
+    {"id": "cosmic web", "name": "cosmic web", "one_in": 471000000000000, "rarity": 471000000000000, "odds": "471,000,000,000,000", "color": (165, 110, 255)},
+    {"id": "big bang", "name": "big bang", "one_in": 1000000000000000, "rarity": 1000000000000000, "odds": "1,000,000,000,000,000", "color": (255, 235, 150)},
 )
 for rarity in RARITIES:
     number = rarity.get("rarity", 1 + (rarity["one_in"] - 2) * 4)
@@ -2147,7 +2163,8 @@ def photo_set(rarity_id: str) -> str:
 
 def load_photos() -> None:
     for rarity in RARITIES:
-        path = PHOTO_DIR / photo_set(rarity["id"]) / f"{rarity['id']}.jpg"
+        stock_path = PHOTO_DIR / "stock" / f"{rarity['id']}.jpg"
+        path = stock_path if stock_path.exists() else PHOTO_DIR / photo_set(rarity["id"]) / f"{rarity['id']}.jpg"
         if not path.exists():
             continue
         image = Image.open(path).convert("RGBA")

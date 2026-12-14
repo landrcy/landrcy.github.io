@@ -36,3 +36,19 @@ Photos from Wikimedia Commons and Openverse, CC0 / public domain / CC BY / CC BY
 - dustball: File:Corispermum pallasii sl164.jpg by Stefan.lefnaer (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Corispermum_pallasii_sl164.jpg
 - penny: 1981 D US Cent Lincoln Head by Mark Morgan Trinidad B (by 2.0) https://www.flickr.com/photos/46102325@N06/52885211781
 - speck: Macro mondays: summer, sun, beach, sand... by Max_G6 (by 2.0) https://www.flickr.com/photos/142702835@N06/49958599383
+- carina: File:NASA’s Webb Reveals Cosmic Cliffs, Glittering Landscape of Star Birth.jpg by Image:   National Aeronautics and Space Administration  (a U.S. federal government agency; (Public domain) https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg
+- tarantula: File:Tarantula Nebula by JWST.jpg by NASA, ESA, CSA, STScI, Webb ERO Production Team (Public domain) https://commons.wikimedia.org/wiki/File:Tarantula_Nebula_by_JWST.jpg
+- helix nebula: File:NGC7293 (2004).jpg by NASA, ESA, C.R. O'Dell (Vanderbilt University), M. Meixner and P. McCullough (STScI) (Public domain) https://commons.wikimedia.org/wiki/File:NGC7293_(2004).jpg
+- sombrero: File:M104 ngc4594 sombrero galaxy hi-res.jpg by NASA/ESA and The Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:M104_ngc4594_sombrero_galaxy_hi-res.jpg
+- whirlpool: File:Messier51 sRGB.jpg by NASA and European Space Agency (Public domain) https://commons.wikimedia.org/wiki/File:Messier51_sRGB.jpg
+- ring nebula: File:M57 The Ring Nebula.JPG by The Hubble Heritage Team (AURA/STScI/NASA) (Public domain) https://commons.wikimedia.org/wiki/File:M57_The_Ring_Nebula.JPG
+- horsehead: File:Barnard 33.jpg by Ken Crawford (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Barnard_33.jpg
+- veil nebula: File:Veil Nebula - NGC6960.jpg by Ken Crawford (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Veil_Nebula_-_NGC6960.jpg
+- antennae: File:Antennae galaxies xl.jpg by NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration (Public domain) https://commons.wikimedia.org/wiki/File:Antennae_galaxies_xl.jpg
+- stephan: File:Stephan's Quintet taken by James Webb Space Telescope.png by Image:   National Aeronautics and Space Administration  (a U.S. federal government agency; (Public domain) https://commons.wikimedia.org/wiki/File:Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.png
+- einstein ring: File:A Horseshoe Einstein Ring from Hubble.JPG by Lensshoe_hubble.jpg: ESA/Hubble &amp; NASA derivative work: Bulwersator (talk) (Public domain) https://commons.wikimedia.org/wiki/File:A_Horseshoe_Einstein_Ring_from_Hubble.JPG
+- event horizon: File:Black hole - Messier 87 crop max res.jpg by Event Horizon Telescope, uploader cropped and converted TIF to JPG (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg
+- sagittarius a: File:EHT Saggitarius A black hole.tif by EHT Collaboration (CC BY 4.0) https://commons.wikimedia.org/wiki/File:EHT_Saggitarius_A_black_hole.tif
+- deep field: File:Hubble ultra deep field.jpg by NASA and the European Space Agency. (Public domain) https://commons.wikimedia.org/wiki/File:Hubble_ultra_deep_field.jpg
+- cosmic web: File:Large-scale structure of light distribution in the universe.jpg by Andrew Pontzen and Fabio Governato (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Large-scale_structure_of_light_distribution_in_the_universe.jpg
+- big bang: File:Ilc 9yr moll4096.png by NASA / WMAP Science Team (Public domain) https://commons.wikimedia.org/wiki/File:Ilc_9yr_moll4096.png

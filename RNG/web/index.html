@@ -80,7 +80,7 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.4";
+const VERSION = "v1.5";
 {
   const label = document.createElement("div");
   label.id = "version-label";
@@ -1298,6 +1298,22 @@ const RARITIES = [
   { id: "breadcrumb", name: "breadcrumb", oneIn: 195, rarity: 195, odds: "195", color: [214, 176, 112] },
   { id: "dustball", name: "dustball", oneIn: 198, rarity: 198, odds: "198", color: [164, 154, 144] },
   { id: "8 roll", name: "8 roll", oneIn: 2000, rarity: 2000, odds: "2,000", color: [255, 120, 48] },
+  { id: "carina", name: "carina", oneIn: 15000000000, rarity: 15000000000, odds: "15,000,000,000", color: [235, 145, 70] },
+  { id: "tarantula", name: "tarantula", oneIn: 31400000000, rarity: 31400000000, odds: "31,400,000,000", color: [120, 195, 255] },
+  { id: "helix nebula", name: "helix nebula", oneIn: 65800000000, rarity: 65800000000, odds: "65,800,000,000", color: [90, 210, 240] },
+  { id: "sombrero", name: "sombrero", oneIn: 138000000000, rarity: 138000000000, odds: "138,000,000,000", color: [245, 210, 130] },
+  { id: "whirlpool", name: "whirlpool", oneIn: 289000000000, rarity: 289000000000, odds: "289,000,000,000", color: [155, 165, 255] },
+  { id: "ring nebula", name: "ring nebula", oneIn: 605000000000, rarity: 605000000000, odds: "605,000,000,000", color: [70, 225, 200] },
+  { id: "horsehead", name: "horsehead", oneIn: 1270000000000, rarity: 1270000000000, odds: "1,270,000,000,000", color: [220, 75, 65] },
+  { id: "veil nebula", name: "veil nebula", oneIn: 2660000000000, rarity: 2660000000000, odds: "2,660,000,000,000", color: [210, 95, 235] },
+  { id: "antennae", name: "antennae", oneIn: 5570000000000, rarity: 5570000000000, odds: "5,570,000,000,000", color: [255, 130, 170] },
+  { id: "stephan", name: "stephan", oneIn: 11700000000000, rarity: 11700000000000, odds: "11,700,000,000,000", color: [235, 185, 110] },
+  { id: "einstein ring", name: "einstein ring", oneIn: 24500000000000, rarity: 24500000000000, odds: "24,500,000,000,000", color: [255, 215, 95] },
+  { id: "event horizon", name: "event horizon", oneIn: 51300000000000, rarity: 51300000000000, odds: "51,300,000,000,000", color: [255, 125, 35] },
+  { id: "sagittarius a", name: "sagittarius a", oneIn: 107000000000000, rarity: 107000000000000, odds: "107,000,000,000,000", color: [255, 175, 60] },
+  { id: "deep field", name: "deep field", oneIn: 225000000000000, rarity: 225000000000000, odds: "225,000,000,000,000", color: [195, 175, 255] },
+  { id: "cosmic web", name: "cosmic web", oneIn: 471000000000000, rarity: 471000000000000, odds: "471,000,000,000,000", color: [165, 110, 255] },
+  { id: "big bang", name: "big bang", oneIn: 1000000000000000, rarity: 1000000000000000, odds: "1,000,000,000,000,000", color: [255, 235, 150] },
 ];
 RARITIES.forEach((rarity) => {
   if (rarity.rarity == null) rarity.rarity = 1 + (rarity.oneIn - 2) * 4;
@@ -2262,7 +2278,7 @@ function roundButton(box, label, held, font) {
 }
 
 // Real stock photos that match the item; they win over the name-hash photo sets.
-const STOCK_PHOTOS = new Set(["8 roll", "bobby pin", "bottlecap", "breadcrumb", "confetti", "crouton", "crumb", "dime", "dustball", "fleck", "gumball", "hair tie", "jellybean", "lint", "mote", "nickel", "nub", "paper straw", "penny", "quarter", "raisin", "receipt", "rhodolite", "rubber band", "safety pin", "scrap", "seed", "speck", "staple", "token", "toothpick", "triple roll", "twine", "wrapper"]);
+const STOCK_PHOTOS = new Set(["8 roll", "antennae", "big bang", "bobby pin", "bottlecap", "breadcrumb", "carina", "confetti", "cosmic web", "crouton", "crumb", "deep field", "dime", "dustball", "einstein ring", "event horizon", "fleck", "gumball", "hair tie", "helix nebula", "horsehead", "jellybean", "lint", "mote", "nickel", "nub", "paper straw", "penny", "quarter", "raisin", "receipt", "rhodolite", "ring nebula", "rubber band", "safety pin", "sagittarius a", "scrap", "seed", "sombrero", "speck", "staple", "stephan", "tarantula", "token", "toothpick", "triple roll", "twine", "veil nebula", "whirlpool", "wrapper"]);
 const PHOTO_SETS = 5;
 function photoSet(id) {
   let total = 0;
