@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 91;
+window.LLC_VERSION = 92;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -16,6 +16,22 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'gartic-phone',
+    title: 'Gartic Phone',
+    url: 'https://landrcy.github.io/gartic-phone/',
+    category: 'games',
+    added: '2026-12-13',
+    pixel: false,
+    seed: 5151,
+    scene: 'studio-wave',
+    motif: 'audio',
+    rim: '#6366f1',
+    glow: '#facc15',
+    bg: '#2b158f',
+    accent2: '#22c55e',
+    card: { kind: 'plaque', main: 'Gartic Phone', sub: 'THE TELEPHONE GAME', icon: 'gem', font: 'sans', surface: 'dark' },
+  },
   {
     id: 'obby',
     title: 'Only Up — Infinite',
