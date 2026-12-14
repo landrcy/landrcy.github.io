@@ -1,10 +1,5 @@
 {
  "players": {},
- "banned": [
-  "64f9645f47ee4e7fb5c6d220afaf7183",
-  "c12e4ebc372f4c208ebfc958f8e0aa16",
-  "e2etest00000001",
-  "e94d706729994fe4ae5a3fcc43de71a0"
- ],
- "updated": "2026-12-14T16:45:11.214Z"
+ "banned": [],
+ "updated": "2026-12-14T17:06:13.992084Z"
 }
