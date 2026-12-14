@@ -80,7 +80,7 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.3";
+const VERSION = "v1.4";
 {
   const label = document.createElement("div");
   label.id = "version-label";
@@ -3083,8 +3083,24 @@ debugMenu.querySelector("#debug-force-clear").addEventListener("click", () => {
   debugForceId = "";
   paintDebugStatus();
 });
+// Space rolls, same as releasing the roll button (beginRoll enforces the spin, cooldown,
+// and overlay locks). Repeats while held cannot roll faster than the normal cooldown.
 window.addEventListener("keydown", (event) => {
-  if (event.key !== "`") return;
+  if (event.code !== "Space" && event.key !== " ") return;
+  const target = event.target;
+  const tag = target && target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || (target && target.isContentEditable)) return;
+  event.preventDefault(); // no page scroll, and no click on a focused button
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen) return;
+  resumeAudio();
+  if (!musicStarted && introDone) startPlaylist();
+  beginRoll();
+});
+window.addEventListener("keydown", (event) => {
+  // Shift+Z toggles the debug menu (was backtick).
+  if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.code !== "KeyZ" && String(event.key).toLowerCase() !== "z") return;
   const tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
   if (window.debug !== DEBUG_CODE) return;
