@@ -18,6 +18,18 @@
     background: #141414;
     flex: 0 0 auto;
   }
+  #version-label {
+    position: fixed;
+    left: 8px;
+    bottom: 6px;
+    z-index: 20;
+    margin: 0;
+    opacity: 0.5;
+    pointer-events: none;
+    color: #fff;
+    font: 13px Arial, sans-serif;
+    user-select: none;
+  }
   #debug-menu {
     display: none;
     position: fixed;
@@ -60,6 +72,13 @@
 <canvas id="view" width="300" height="198"></canvas>
 <script>
 var debug = 0;
+const VERSION = "v1.2";
+{
+  const label = document.createElement("div");
+  label.id = "version-label";
+  label.textContent = VERSION;
+  document.body.appendChild(label);
+}
 ["money", "rolls", "found", "megaLeft", "potionUntil", "speedUntil", "cloverTier", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "nextRolls"].forEach((key) => {
   Object.defineProperty(window, key, {
     configurable: false,
