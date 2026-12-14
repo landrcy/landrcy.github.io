@@ -17,9 +17,9 @@ window.LLC_CATEGORIES = [
 
 window.LLC_SITES = [
   {
-    id: 'gartic-phone',
-    title: 'Gartic Phone',
-    url: 'https://landrcy.github.io/gartic-phone/',
+    id: 'landry-phone',
+    title: 'Landry Phone',
+    url: 'https://landrcy.github.io/landry-phone/',
     category: 'games',
     added: '2026-12-13',
     pixel: false,
@@ -30,7 +30,7 @@ window.LLC_SITES = [
     glow: '#facc15',
     bg: '#2b158f',
     accent2: '#22c55e',
-    card: { kind: 'plaque', main: 'Gartic Phone', sub: 'THE TELEPHONE GAME', icon: 'gem', font: 'sans', surface: 'dark' },
+    card: { kind: 'plaque', main: 'Landry Phone', sub: 'THE TELEPHONE GAME', icon: 'gem', font: 'sans', surface: 'dark' },
   },
   {
     id: 'obby',

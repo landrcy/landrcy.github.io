@@ -278,7 +278,7 @@ def run_browser_checks(data):
             pg.wait_for_timeout(150)
             top_ids = pg.evaluate("() => Array.from(document.querySelectorAll('.rift-card')).slice(0,5).map(a=>a.dataset.siteId)")
             print("   NEWEST TOP 5:", top_ids)
-            assert top_ids[0] == "gartic-phone" and "obby" in top_ids[:3] and "aerialscout" in top_ids[:3], top_ids
+            assert top_ids[0] == "landry-phone" and "obby" in top_ids[:3] and "aerialscout" in top_ids[:3], top_ids
             if OUT:
                 pg.screenshot(path=os.path.join(OUT, "v91_newest_dark.png"))
 
