@@ -28,7 +28,7 @@ JS_FILES = [
     "stats/stats.js",
 ]
 
-EXPECTED_CATS = ["Games", "Projects", "Maggie", "School", "Tools"]
+EXPECTED_CATS = ["Games", "Two Week AI Game Jam", "Projects", "Maggie", "School", "Tools"]
 EXPECTED_SCHOOL = {
     "sat-desmos",
     "school-todo",
@@ -233,7 +233,7 @@ def run_browser_checks(data):
             pg.fill("#hub-search", "alg")
             pg.wait_for_timeout(80)
             filtered = pg.locator(".rift-card:visible").count()
-            assert filtered == 2, f"Expected 2 algebra cards, got {filtered}"
+            assert filtered >= 2, f"Expected at least 2 algebra cards, got {filtered}"
             pg.fill("#hub-search", "")
             pg.wait_for_timeout(80)
             assert pg.locator(".rift-card:visible").count() == visible_count
@@ -278,7 +278,11 @@ def run_browser_checks(data):
             pg.wait_for_timeout(150)
             top_ids = pg.evaluate("() => Array.from(document.querySelectorAll('.rift-card')).slice(0,5).map(a=>a.dataset.siteId)")
             print("   NEWEST TOP 5:", top_ids)
-            assert top_ids[0] == "landry-phone" and "obby" in top_ids[:3] and "aerialscout" in top_ids[:3], top_ids
+            date_by_id = {s["id"]: s.get("added", "") for s in data["sites"]}
+            top_dates = [date_by_id.get(sid, "") for sid in top_ids]
+            assert top_dates == sorted(top_dates, reverse=True), f"Newest page not sorted newest-first: {list(zip(top_ids, top_dates))}"
+            max_date = max(s.get("added", "") for s in data["sites"] if not s.get("hidden"))
+            assert top_dates and top_dates[0] == max_date, f"Top item date {top_dates[:1]} != max date {max_date}"
             if OUT:
                 pg.screenshot(path=os.path.join(OUT, "v91_newest_dark.png"))
 

@@ -5,10 +5,11 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 93;
+window.LLC_VERSION = 94;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
+  { id: 'ai-jam', title: 'Two Week AI Game Jam' },
   { id: 'projects', title: 'Projects' },
   { id: 'maggie', title: 'Maggie' },
   { id: 'school', title: 'School' },
