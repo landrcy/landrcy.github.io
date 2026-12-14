@@ -52,3 +52,133 @@ Photos from Wikimedia Commons and Openverse, CC0 / public domain / CC BY / CC BY
 - deep field: File:Hubble ultra deep field.jpg by NASA and the European Space Agency. (Public domain) https://commons.wikimedia.org/wiki/File:Hubble_ultra_deep_field.jpg
 - cosmic web: File:Large-scale structure of light distribution in the universe.jpg by Andrew Pontzen and Fabio Governato (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Large-scale_structure_of_light_distribution_in_the_universe.jpg
 - big bang: File:Ilc 9yr moll4096.png by NASA / WMAP Science Team (Public domain) https://commons.wikimedia.org/wiki/File:Ilc_9yr_moll4096.png
+- painite: File:Painite2.jpg by Strickja (Public domain) https://commons.wikimedia.org/wiki/File:Painite2.jpg
+- benitoite: File:Benitoite HD.jpg by Didier Descouens (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Benitoite_HD.jpg
+- taaffeite: File:Magnesiotaaffeite-2N2S-53105.jpg by Robert M. Lavinsky (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Magnesiotaaffeite-2N2S-53105.jpg
+- red beryl: File:Beryl-23651.jpg by Robert M. Lavinsky (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Beryl-23651.jpg
+- grandidierite: File:Grandidierite-169886.jpg by Robert M. Lavinsky (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Grandidierite-169886.jpg
+- black opal: File:Opal-53714.jpg by Robert M. Lavinsky (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Opal-53714.jpg
+- bismuth: File:Bismuth crystals and 1cm3 cube.jpg by Alchemist-hp (talk) (www.pse-mendelejew.de) (FAL) https://commons.wikimedia.org/wiki/File:Bismuth_crystals_and_1cm3_cube.jpg
+- pallasite: File:Esquel.jpg by Doug Bowman (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Esquel.jpg
+- trinitite: File:Trinitite from Trinity Site.jpg by Scherff (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Trinitite_from_Trinity_Site.jpg
+- dioptase: File:Dioptase, quartz 1100.2612.jpg by Géry PARENT (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Dioptase,_quartz_1100.2612.jpg
+- cavansite: File:Cavansite-121680.jpg by Robert M. Lavinsky (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Cavansite-121680.jpg
+- lapis lazuli: File:Lapis-lazuli hg.jpg by Hannes Grobe (CC BY-SA 2.5) https://commons.wikimedia.org/wiki/File:Lapis-lazuli_hg.jpg
+- ammolite: File:Ammolite.jpg by unknown (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Ammolite.jpg
+- libyan glass: File:Libyan Desert Glass.jpg by H. Raab (User:Vesta) (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Libyan_Desert_Glass.jpg
+- hope diamond: File:Hope Diamond.jpg by David Bjorgen (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Hope_Diamond.jpg
+- star sapphire: File:Star of India Gem.JPG by This picture was taken by Daniel Torres, Jr. on January 14, 2007. (Attribution) https://commons.wikimedia.org/wiki/File:Star_of_India_Gem.JPG
+- blue hole: File:Great Blue Hole.jpg by U.S. Geological Survey (USGS) (Public domain) https://commons.wikimedia.org/wiki/File:Great_Blue_Hole.jpg
+- salar de uyuni: File:Salar Uyuni au01.jpg by Anouchka Unel (FAL) https://commons.wikimedia.org/wiki/File:Salar_Uyuni_au01.jpg
+- giants causeway: File:Causeway-code poet-4.jpg by code poet on flickr. (CC BY-SA 2.0) https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg
+- antelope canyon: File:USA Antelope-Canyon.jpg by Lucas Löffler (Public domain) https://commons.wikimedia.org/wiki/File:USA_Antelope-Canyon.jpg
+- pamukkale: File:Pamukkale, Denizli 2026 68.jpg by Biologg (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Pamukkale,_Denizli_2026_68.jpg
+- danakil: File:ET Afar asv2018-01 img48 Dallol.jpg by A.Savin (FAL) https://commons.wikimedia.org/wiki/File:ET_Afar_asv2018-01_img48_Dallol.jpg
+- zhangjiajie: File:1 tianzishan wulingyuan zhangjiajie 2012.jpg by chensiyuan (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg
+- firefall: File:Yosemite National Park - Fire Falls - Flickr - RuggyBearLA.jpg by Matthew Dillon from Hollywood, CA, USA (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Yosemite_National_Park_-_Fire_Falls_-_Flickr_-_RuggyBearLA.jpg
+- grand prismatic: File:Aerial image of Grand Prismatic Spring (view from the south).jpg by Carsten Steger (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Aerial_image_of_Grand_Prismatic_Spring_(view_from_the_south).jpg
+- fly geyser: File:Fly geyser.jpg by Jeremy C. Munns (Public domain) https://commons.wikimedia.org/wiki/File:Fly_geyser.jpg
+- lava lake: File:Erta Ale.jpg by filippo_jean (CC BY-SA 2.0) https://commons.wikimedia.org/wiki/File:Erta_Ale.jpg
+- black smoker: File:Blacksmoker in Atlantic Ocean.jpg by P. Rona / OAR/National Undersea Research Program (NURP); NOAA (Public domain) https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg
+- waitomo: File:Glowworm Grotto, Waitomo Glowworm Cave.jpg by Michael Willison (CC BY 2.5) https://commons.wikimedia.org/wiki/File:Glowworm_Grotto,_Waitomo_Glowworm_Cave.jpg
+- sun dog: File:Fargo Sundogs 2 18 09.jpg by Gopherboy6956 (Public domain) https://commons.wikimedia.org/wiki/File:Fargo_Sundogs_2_18_09.jpg
+- fire rainbow: File:Circumhorizontal arc (Fire Rainbow) in the Nepal Himalayas.jpg by Фтещт Нфтлщмнш (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Circumhorizontal_arc_(Fire_Rainbow)_in_the_Nepal_Himalayas.jpg
+- red sprite: File:Sprite over Southeast Asia from ISS.jpg by Matthew Dominick (Public domain) https://commons.wikimedia.org/wiki/File:Sprite_over_Southeast_Asia_from_ISS.jpg
+- nacreous: File:Nacreous clouds Antarctica.jpg by Alan Light from Charlotte, USA. At Commons: Alan R Light (talk · contribs) (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Nacreous_clouds_Antarctica.jpg
+- dirty storm: File:Taal Lightning Strike During Eruption (retouched).jpg by Original image: Etrhamjr (talk · contribs), Retouching: Hike395 (talk · contribs) (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Taal_Lightning_Strike_During_Eruption_(retouched).jpg
+- europa: File:Europa - Perijove 45 (cropped).png by NASA/JPL-Caltech/SwRI/MSSS/Kevin M. Gill (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Europa_-_Perijove_45_(cropped).png
+- enceladus: File:PIA17202 - Approaching Enceladus.jpg by National Aeronautics and Space Administration (NASA) / Jet Propulsion Laboratory (JPL) (Public domain) https://commons.wikimedia.org/wiki/File:PIA17202_-_Approaching_Enceladus.jpg
+- io: File:Io highest resolution natural color.png by NASA (Public domain) https://commons.wikimedia.org/wiki/File:Io_highest_resolution_natural_color.png
+- ganymede: File:Ganymede - Perijove 34 Composite.png by NASA/JPL-Caltech/SwRI/MSSS/Kevin M. Gill (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Ganymede_-_Perijove_34_Composite.png
+- callisto: File:Callisto VGR2 C2060635 OGB.png by zelario12 (CC BY-SA 2.0) https://commons.wikimedia.org/wiki/File:Callisto_VGR2_C2060635_OGB.png
+- phobos: File:Phobos colour 2008.jpg by NASA / JPL-Caltech / University of Arizona (Public domain) https://commons.wikimedia.org/wiki/File:Phobos_colour_2008.jpg
+- mimas: File:Mimas Masked.jpg by NASA / JPL / Space Science Institute (Public domain) https://commons.wikimedia.org/wiki/File:Mimas_Masked.jpg
+- iapetus: File:Iapetus as seen by Cassini True Color.png by Anonymsiy (Public domain) https://commons.wikimedia.org/wiki/File:Iapetus_as_seen_by_Cassini_True_Color.png
+- miranda: File:Miranda mosaic in color - Voyager 2.png by zelario12 (CC BY-SA 2.0) https://commons.wikimedia.org/wiki/File:Miranda_mosaic_in_color_-_Voyager_2.png
+- charon: File:Charon in True Color - High-Res.png by NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex (Public domain) https://commons.wikimedia.org/wiki/File:Charon_in_True_Color_-_High-Res.png
+- ceres: File:Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg by Justin Cowart (Public domain) https://commons.wikimedia.org/wiki/File:Ceres_-_RC3_-_Haulani_Crater_(22381131691)_(cropped).jpg
+- vesta: File:Vesta in natural color.jpg by NASA / JPL / MPS / DLR / IDA / Björn Jónsson (Public domain) https://commons.wikimedia.org/wiki/File:Vesta_in_natural_color.jpg
+- pluto: File:Pluto in True Color - High-Res.png by NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex (Public domain) https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.png
+- arrokoth: File:Reworked composite image of Arrokoth.png by NASA/JHUAPL/SwRI/Roman Tkachenko (Public domain) https://commons.wikimedia.org/wiki/File:Reworked_composite_image_of_Arrokoth.png
+- bennu: File:Bennu mosaic OSIRIS-REx (square).png by NASA/Goddard/University of Arizona (Public domain) https://commons.wikimedia.org/wiki/File:Bennu_mosaic_OSIRIS-REx_(square).png
+- olympus mons: File:Olympus Mons - ESA Mars Express - Flickr - Andrea Luck.png by ESA/DLR/FUBerlin/AndreaLuck (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Olympus_Mons_-_ESA_Mars_Express_-_Flickr_-_Andrea_Luck.png
+- great red spot: File:Jupiter - Great Red Spot - PJ7-60 61 62 - Balanced (49803032983).png by Kevin Gill from Los Angeles, CA, United States (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Jupiter_-_Great_Red_Spot_-_PJ7-60_61_62_-_Balanced_(49803032983).png
+- saturn hexagon: File:Saturn - July 24 2013 (48594309686).jpg by Kevin Gill from Los Angeles, CA, United States (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Saturn_-_July_24_2013_(48594309686).jpg
+- halley: File:Lspn comet halley.jpg by NASA/W. Liller (Public domain) https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg
+- hale bopp: File:Comet Hale-Bopp 1995O1.jpg by E. Kolmhofer, H. Raab; Johannes-Kepler-Observatory, Linz, Austria (https://sternwarte.at) (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Comet_Hale-Bopp_1995O1.jpg
+- neowise: File:Comet 2020 F3 (NEOWISE) on Jul 14 2020 aligned to stars.jpg by SimgDe (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Comet_2020_F3_(NEOWISE)_on_Jul_14_2020_aligned_to_stars.jpg
+- solar flare: File:X Class Solar Flare Sends ‘Shockwaves’ on The Sun (6819094556).jpg by NASA Goddard Space Flight Center from Greenbelt, MD, USA (Public domain) https://commons.wikimedia.org/wiki/File:X_Class_Solar_Flare_Sends_%E2%80%98Shockwaves%E2%80%99_on_The_Sun_(6819094556).jpg
+- total eclipse: File:Solar eclipse 1999 4.jpg by Luc Viatour (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Solar_eclipse_1999_4.jpg
+- earthrise: File:NASA-Apollo8-Dec24-Earthrise.jpg by NASA/Bill Anders (Public domain) https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg
+- pleiades: File:The Pleiades Epsilon-180ED extender 1.5x ASI2600MC Pro.png by Yaumgui24 (CC BY 4.0) https://commons.wikimedia.org/wiki/File:The_Pleiades_Epsilon-180ED_extender_1.5x_ASI2600MC_Pro.png
+- orion nebula: File:Orion Nebula - Hubble 2006 mosaic 18000.jpg by NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telesc (Public domain) https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg
+- lagoon nebula: File:VST images the Lagoon Nebula.jpg by ESO/VPHAS+ team (CC BY 4.0) https://commons.wikimedia.org/wiki/File:VST_images_the_Lagoon_Nebula.jpg
+- eagle nebula: File:Eagle Nebula from ESO.jpg by ESO (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Eagle_Nebula_from_ESO.jpg
+- trifid nebula: File:Trifid Nebula (noirlab2521ah).jpg by RubinObs/NOIRLab/SLAC/NSF/DOE/AURA (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Trifid_Nebula_(noirlab2521ah).jpg
+- rosette nebula: File:NGC2244-HOO-LViatour-Hamois-16-12-2022.jpg by Lviatour (CC BY-SA 2.5) https://commons.wikimedia.org/wiki/File:NGC2244-HOO-LViatour-Hamois-16-12-2022.jpg
+- omega centauri: File:Omega Centauri Stars.png by Chuck Ayoub (CC0) https://commons.wikimedia.org/wiki/File:Omega_Centauri_Stars.png
+- eta carinae: File:Eta Carinae.jpg by Jon Morse (University of Colorado) &amp; NASA Hubble Space Telescope (Public domain) https://commons.wikimedia.org/wiki/File:Eta_Carinae.jpg
+- cats eye: File:Looking at the Cat’s Eye Nebula with Hubble (potm2602b).jpg by ESA/Hubble &amp; NASA, Z. Tsvetanov (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Looking_at_the_Cat%E2%80%99s_Eye_Nebula_with_Hubble_(potm2602b).jpg
+- eskimo nebula: File:Lion Nebula roars to life for Webb ESA524574.jpg by European Space Agency (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Lion_Nebula_roars_to_life_for_Webb_ESA524574.jpg
+- butterfly nebula: File:NGC 6302 Hubble 2009.full.jpg by NASA, ESA and the Hubble SM4 ERO Team (Public domain) https://commons.wikimedia.org/wiki/File:NGC_6302_Hubble_2009.full.jpg
+- dumbbell nebula: File:M27 - Noao-m27.jpg by Credit: REU program/NOIRLab/NSF/AURA (CC BY 4.0) https://commons.wikimedia.org/wiki/File:M27_-_Noao-m27.jpg
+- bubble nebula: File:The Bubble Nebula - NGC 7635 - Heic1608a.jpg by NASA, ESA, Hubble Heritage Team (Public domain) https://commons.wikimedia.org/wiki/File:The_Bubble_Nebula_-_NGC_7635_-_Heic1608a.jpg
+- owl nebula: File:Noao-m97.tif by NOIRLab / NSF / AURA (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Noao-m97.tif
+- boomerang: File:Boomerang nebula.jpg by ESA/NASA (Public domain) https://commons.wikimedia.org/wiki/File:Boomerang_nebula.jpg
+- flame nebula: File:Flame-Nebula.jpg by Chuck Ayoub (CC0) https://commons.wikimedia.org/wiki/File:Flame-Nebula.jpg
+- heart nebula: File:Heart Nebula (2020-08-11).jpg by Ram samudrala (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Heart_Nebula_(2020-08-11).jpg
+- soul nebula: File:Celestial Valentine.jpg by NASA/JPL-Caltech/Harvard-Smithsonian (Public domain) https://commons.wikimedia.org/wiki/File:Celestial_Valentine.jpg
+- pacman nebula: File:PacMan Nebula, NGC 281.jpg by Chuck Ayoub (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:PacMan_Nebula,_NGC_281.jpg
+- wizard nebula: File:Wizard Nebula, NGC 7380.jpg by Chuck Ayoub (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Wizard_Nebula,_NGC_7380.jpg
+- hourglass nebula: File:MyCn18-crop.png by NASA, R. Sahai, J. Trauger (JPL), and The WFPC2 Science Team (Public domain) https://commons.wikimedia.org/wiki/File:MyCn18-crop.png
+- southern ring: File:Southern Ring Nebula (NIRCam Image).png by Image: National Aeronautics and Space Administration (a U.S. federal government agency; ht (Public domain) https://commons.wikimedia.org/wiki/File:Southern_Ring_Nebula_(NIRCam_Image).png
+- ant nebula: File:Ant Nebula.jpg by NASA, ESA &amp; the Hubble Heritage Team (STScI/AURA). Acknowledgment: R. Sahai (Jet Propu (Public domain) https://commons.wikimedia.org/wiki/File:Ant_Nebula.jpg
+- red spider: File:The Red Spider Nebula, caught by Webb ESA513806.jpg by European Space Agency (CC BY 4.0) https://commons.wikimedia.org/wiki/File:The_Red_Spider_Nebula,_caught_by_Webb_ESA513806.jpg
+- saturn nebula: File:MUSE image of the Saturn Nebula.jpg by ESO/J. Walsh (CC BY 4.0) https://commons.wikimedia.org/wiki/File:MUSE_image_of_the_Saturn_Nebula.jpg
+- ghost of jupiter: File:NGC 3242 "Ghost of Jupiter".png by Judy Schmidt (CC BY 2.0) https://commons.wikimedia.org/wiki/File:NGC_3242_%22Ghost_of_Jupiter%22.png
+- crescent nebula: File:NGC 6888.png by Chuck Ayoub (CC0) https://commons.wikimedia.org/wiki/File:NGC_6888.png
+- thor helmet: File:Thor's Helmet.jpg by Kudoipenguin (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Thor%27s_Helmet.jpg
+- cone nebula: File:Cone Nebula (NGC 2264) Star-Forming Pillar of Gas and Dust.jpg by NASA, H. Ford (JHU), G. Illingworth (UCSC/LO), M.Clampin (STScI), G. Hartig (STScI), the A (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Cone_Nebula_(NGC_2264)_Star-Forming_Pillar_of_Gas_and_Dust.jpg
+- elephant trunk: File:Elephant's Trunk Nebula, IC 1396A.png by Chuck Ayoub (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Elephant%27s_Trunk_Nebula,_IC_1396A.png
+- mystic mountain: File:HH 901 and HH 902 in the Carina nebula (captured by the Hubble Space Telescope).jpg by NASA, ESA, and M. Livio and the Hubble 20th Anniversary Team (STScI) (Public domain) https://commons.wikimedia.org/wiki/File:HH_901_and_HH_902_in_the_Carina_nebula_(captured_by_the_Hubble_Space_Telescope).jpg
+- cassiopeia a: File:NASA's Chandra Releases 'Red, White, and Blue' Universe for US 250th (Cassiopeia A composite).jpg by X-ray: NASA/CXC/SAO; IR: NASA/ESA/CSA/STScI; Image Processing: NASA/CXC/SAO/L. Frattare an (Public domain) https://commons.wikimedia.org/wiki/File:NASA%27s_Chandra_Releases_%27Red,_White,_and_Blue%27_Universe_for_US_250th_(Cassiopeia_A_composite).jpg
+- tycho remnant: File:Tycho-supernova-xray.jpg by NASA/CXC/Rutgers/J.Warren &amp; J.Hughes et al. (Public domain) https://commons.wikimedia.org/wiki/File:Tycho-supernova-xray.jpg
+- kepler remnant: File:Keplers supernova.jpg by NASA/ESA/JHU/R.Sankrit &amp; W.Blair (Public domain) https://commons.wikimedia.org/wiki/File:Keplers_supernova.jpg
+- vela remnant: File:Vela supernova - VST - Eso2214a.jpg by (Credit) ESO/TIMER survey (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Vela_supernova_-_VST_-_Eso2214a.jpg
+- sn 1987a: File:New Hubble Observations of Supernova 1987A Trace Shock Wave (4954621859).jpg by NASA Goddard Space Flight Center from Greenbelt, MD, USA (Public domain) https://commons.wikimedia.org/wiki/File:New_Hubble_Observations_of_Supernova_1987A_Trace_Shock_Wave_(4954621859).jpg
+- jewel box: File:A Snapshot of the Jewel Box cluster with the ESO VLT.jpg by ESO/Y. Beletsky (CC BY 4.0) https://commons.wikimedia.org/wiki/File:A_Snapshot_of_the_Jewel_Box_cluster_with_the_ESO_VLT.jpg
+- hercules cluster: File:M13-Globular-Cluster.png by Chuck Ayoub (CC0) https://commons.wikimedia.org/wiki/File:M13-Globular-Cluster.png
+- westerlund 2: File:NASA Unveils Celestial Fireworks as Official Hubble 25th Anniversary Image.jpg by NASA, ESA, the Hubble Heritage Team (STScI/AURA), A. Nota (ESA/STScI), and the Westerlund  (Public domain) https://commons.wikimedia.org/wiki/File:NASA_Unveils_Celestial_Fireworks_as_Official_Hubble_25th_Anniversary_Image.jpg
+- triangulum: File:VST snaps a very detailed view of the Triangulum Galaxy.jpg by ESO (CC BY 4.0) https://commons.wikimedia.org/wiki/File:VST_snaps_a_very_detailed_view_of_the_Triangulum_Galaxy.jpg
+- pinwheel: File:M101 hires STScI-PRC2006-10a.jpg by Credit: Image: European Space Agency &amp; NASA Acknowledgements: Project Investigators fo (CC BY 4.0) https://commons.wikimedia.org/wiki/File:M101_hires_STScI-PRC2006-10a.jpg
+- centaurus a: File:ESO Centaurus A LABOCA.jpg by ESO/WFI (Optical); MPIfR/ESO/APEX/A.Weiss et al. (Submillimetre); NASA/CXC/CfA/R.Kraft et  (CC BY 4.0) https://commons.wikimedia.org/wiki/File:ESO_Centaurus_A_LABOCA.jpg
+- cigar galaxy: File:M82 HST ACS 2006-14-a-large web.jpg by NASA, ESA, and The Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:M82_HST_ACS_2006-14-a-large_web.jpg
+- black eye: File:NGC 4826 - HST.png by Judy Schmidt from USA (CC BY 2.0) https://commons.wikimedia.org/wiki/File:NGC_4826_-_HST.png
+- sunflower: File:M63 (NGC 5055).jpg by NASA/ESA - The Hubble Legacy Archive (HLA): Space Telescope Science Institute (STScI), the (Public domain) https://commons.wikimedia.org/wiki/File:M63_(NGC_5055).jpg
+- tadpole galaxy: File:UGC 10214HST.jpg by NASA, H. Ford (JHU), G. Illingworth (USCS/LO), M. Clampin (STScI), G. Hartig (STScI), the  (Public domain) https://commons.wikimedia.org/wiki/File:UGC_10214HST.jpg
+- mice galaxies: File:Merging galaxies NGC 4676 (captured by the Hubble Space Telescope).jpg by NASA, H. Ford (JHU), G. Illingworth (UCSC/LO), M.Clampin (STScI), G. Hartig (STScI), the A (Public domain) https://commons.wikimedia.org/wiki/File:Merging_galaxies_NGC_4676_(captured_by_the_Hubble_Space_Telescope).jpg
+- bodes galaxy: File:Messier 81 HST.jpg by NASA, ESA and the Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:Messier_81_HST.jpg
+- sculptor: File:NGC 253 - Sculptor.png by Chuck Ayoub (CC0) https://commons.wikimedia.org/wiki/File:NGC_253_-_Sculptor.png
+- ngc 1300: File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg by NASA, ESA, and The Hubble Heritage Team STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg
+- southern pinwheel: File:The Outskirts of the Southern Pinwheel Galaxy (noirlab2429a).jpg by CTIO/NOIRLab/DOE/NSF/AURA Image processing: T.A. Rector (University of Alaska Anchorage/NS (CC BY 4.0) https://commons.wikimedia.org/wiki/File:The_Outskirts_of_the_Southern_Pinwheel_Galaxy_(noirlab2429a).jpg
+- needle galaxy: File:Needle Galaxy 4565.jpeg by Ken Crawford (CC BY-SA 3.0) https://commons.wikimedia.org/wiki/File:Needle_Galaxy_4565.jpeg
+- spindle galaxy: File:Ngc5866 hst big.png by NASA, ESA, and The Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:Ngc5866_hst_big.png
+- rose galaxies: File:UGC 1810 and UGC 1813 in Arp 273 (captured by the Hubble Space Telescope).jpg by NASA, ESA, and the Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:UGC_1810_and_UGC_1813_in_Arp_273_(captured_by_the_Hubble_Space_Telescope).jpg
+- mayall object: File:Hubble Interacting Galaxy Arp 148 (2008-04-24).jpg by NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (Univer (Public domain) https://commons.wikimedia.org/wiki/File:Hubble_Interacting_Galaxy_Arp_148_(2008-04-24).jpg
+- porpoise: File:Heic1311a.jpg by Image credit: NASA, ESA and the Hubble Heritage Team (STScI/AURA) (CC BY 3.0) https://commons.wikimedia.org/wiki/File:Heic1311a.jpg
+- cosmic reef: File:NGC 2014, NGC 2020 - HST - Heic2007a.jpg by Credit: NASA, ESA, and STScI (CC BY 4.0) https://commons.wikimedia.org/wiki/File:NGC_2014,_NGC_2020_-_HST_-_Heic2007a.jpg
+- virgo cluster: File:Virgo Cluster taken by Vera C. Rubin (noirlab2521a).jpg by Credit: RubinObs/NOIRLab/SLAC/NSF/DOE/AURA (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Virgo_Cluster_taken_by_Vera_C._Rubin_(noirlab2521a).jpg
+- ngc 6240: File:Hubble revisits tangled NGC 6240.jpg by NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (Univer (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Hubble_revisits_tangled_NGC_6240.jpg
+- pandora cluster: File:Pandora's Cluster – Abell 2744.jpg by NASA, ESA, J. Merten (Institute for Theoretical Astrophysics, Heidelberg/Astronomical Obse (Public domain) https://commons.wikimedia.org/wiki/File:Pandora%27s_Cluster_%E2%80%93_Abell_2744.jpg
+- el gordo: File:ACT-CL J0102−4915.jpg by ESO/SOAR/NASA (CC BY 3.0) https://commons.wikimedia.org/wiki/File:ACT-CL_J0102%E2%88%924915.jpg
+- abell 370: File:Gravitational lensing in the galaxy cluster Abell 370 (captured by the Hubble Space Telescope).jpg by NASA, ESA, the Hubble SM4 ERO Team and ST-ECF (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Gravitational_lensing_in_the_galaxy_cluster_Abell_370_(captured_by_the_Hubble_Space_Telescope).jpg
+- perseus cluster: File:Central regions Perseus galaxy cluster.jpg by NASA/CXC/IoA/A.Fabian et al. (Public domain) https://commons.wikimedia.org/wiki/File:Central_regions_Perseus_galaxy_cluster.jpg
+- 3c 273: File:Best image of bright quasar 3C 273 (10953173335).jpg by Hubble ESA (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Best_image_of_bright_quasar_3C_273_(10953173335).jpg
+- einstein cross: File:Einstein cross.jpg by NASA, ESA, and STScI (Public domain) https://commons.wikimedia.org/wiki/File:Einstein_cross.jpg
+- hercules a: File:A Multi-Wavelength View of Radio Galaxy Hercules A.jpg by NASA, ESA, S. Baum and C. O'Dea (RIT), R. Perley and W. Cotton (NRAO/AUI/NSF), and the Hub (CC BY 3.0) https://commons.wikimedia.org/wiki/File:A_Multi-Wavelength_View_of_Radio_Galaxy_Hercules_A.jpg
+- crab pulsar: File:Chandra-crab.jpg by Optical: NASA/HST/ASU/J. Hester et al. X-Ray: NASA/CXC/ASU/J. Hester et al. (Public domain) https://commons.wikimedia.org/wiki/File:Chandra-crab.jpg
+- blazar: File:M87 jet.jpg by NASA and The Hubble Heritage Team (STScI/AURA) (Public domain) https://commons.wikimedia.org/wiki/File:M87_jet.jpg
+- kilonova: File:Eso1733s Artist's impression of merging neutron stars.jpg by University of Warwick/Mark Garlick (CC BY 4.0) https://commons.wikimedia.org/wiki/File:Eso1733s_Artist%27s_impression_of_merging_neutron_stars.jpg
+- wolf rayet: File:Wolf-Rayet 124 (NIRCam and MIRI composite image).tif by NASA, ESA, CSA, STScI, Webb ERO Production Team (Public domain) https://commons.wikimedia.org/wiki/File:Wolf-Rayet_124_(NIRCam_and_MIRI_composite_image).tif
+- smacs 0723: File:Webb's First Deep Field.jpg by NASA, ESA, CSA, and STScI (Public domain) https://commons.wikimedia.org/wiki/File:Webb%27s_First_Deep_Field.jpg
+- abell 2218: File:Abell NGC2218 hst big.jpg by Andrew Fruchter (STScI) et al., WFPC2, HST, NASA (Public domain) https://commons.wikimedia.org/wiki/File:Abell_NGC2218_hst_big.jpg

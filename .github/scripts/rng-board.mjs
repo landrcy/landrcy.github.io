@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 const TOPIC = "tyl-landrcy-rng-board-7f3k9q";
 const BOARD_FILE = "data/board.json";
+const BAN_EPOCH = 1797266900; // global amnesty cutoff: ignore legacy debug bans before v1.7
 const html = fs.readFileSync("src/RNG/index.html", "utf8");
 const itemRarity = new Map();
 for (const m of html.matchAll(/\{\s*id:\s*"([^"\\]+)",\s*name:\s*"[^"\\]+",\s*oneIn:\s*([0-9]+)(?:,\s*rarity:\s*([0-9]+))?/g)) {
@@ -32,7 +33,13 @@ for (const event of events) {
   let msg;
   try { msg = JSON.parse(event.message); } catch { continue; }
   if (!msg || msg.v !== 1 || typeof msg.p !== "string" || !/^[a-z0-9]{8,64}$/i.test(msg.p)) continue;
-  if (msg.x) { // debug / console user: remove and never list again
+  if (msg.u) { // player reset their save: drop entry and clear debug mark
+    delete board.players[msg.p];
+    banned.delete(msg.p);
+    continue;
+  }
+  if (msg.x) { // debug / console user: remove and block until reset
+    if ((event.time || 0) < BAN_EPOCH) continue;
     delete board.players[msg.p];
     banned.add(msg.p);
     continue;
