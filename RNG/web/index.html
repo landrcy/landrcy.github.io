@@ -22,7 +22,7 @@
     position: fixed;
     left: 8px;
     bottom: 6px;
-    z-index: 20;
+    z-index: 2147483647;
     margin: 0;
     opacity: 0.5;
     pointer-events: none;
@@ -33,30 +33,37 @@
   #debug-menu {
     display: none;
     position: fixed;
-    z-index: 5;
-    top: 16px;
-    left: 16px;
-    width: 280px;
-    max-height: calc(100vh - 32px);
-    overflow: auto;
+    z-index: 100;
+    top: 56px;
+    right: 10px;
+    width: min(250px, calc(100vw - 20px));
+    max-height: calc(100vh - 126px);
+    overflow-x: hidden;
+    overflow-y: auto;
     box-sizing: border-box;
-    padding: 14px;
+    padding: 12px;
     border-radius: 12px;
-    background: #16161a;
+    background: rgba(22, 22, 26, 0.97);
     color: #eee;
-    font: 14px Arial, sans-serif;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    font: 13px Arial, sans-serif;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  }
+  @media (max-width: 560px), (max-height: 420px) {
+    #debug-menu { top: auto; bottom: 36px; right: 5px; max-height: 55vh; width: min(250px, calc(100vw - 10px)); }
   }
   #debug-menu.open { display: block; }
+  #debug-menu .head { display: flex; align-items: center; justify-content: space-between; }
+  #debug-menu .head button { padding: 2px 9px; font-size: 16px; line-height: 1; }
+  #debug-menu .row input { min-width: 0; flex: 1 1 auto; width: auto; }
   #debug-menu h2 { margin: 0 0 8px; font-size: 16px; }
   #debug-menu p { margin: 0 0 8px; color: #aaa; }
   #debug-menu label { display: block; margin: 10px 0 4px; color: #ccc; }
   #debug-menu input, #debug-menu select, #debug-menu button {
-    font: 14px Arial, sans-serif;
+    font: 13px Arial, sans-serif;
     box-sizing: border-box;
   }
   #debug-menu input, #debug-menu select { width: 100%; }
-  #debug-menu select { height: 132px; }
+  #debug-menu select { height: 120px; }
   #debug-menu .row { display: flex; gap: 8px; margin-top: 6px; }
   #debug-menu button {
     border: 0;
@@ -72,7 +79,7 @@
 <canvas id="view" width="300" height="198"></canvas>
 <script>
 var debug = 0;
-const VERSION = "v1.2";
+const VERSION = "v1.3";
 {
   const label = document.createElement("div");
   label.id = "version-label";
@@ -1386,6 +1393,7 @@ let boardScroll = 0;
 let boardRows = [];
 let boardNote = "";
 let username = "";
+let debugUsed = false;
 let playerId = "";
 let bestId = "";
 let bestRarity = 0;
@@ -1457,6 +1465,7 @@ function progressBody() {
     buffCount,
     clover67: true,
     cloverTier,
+    debugUsed,
     found,
     megaLeft,
     money,
@@ -1486,6 +1495,7 @@ function applyProgress(saved) {
   autoclickerOn = !!saved.autoclickerOn && autoclickerOwned;
   username = cleanName(saved.username || "");
   playerId = String(saved.playerId || "");
+  debugUsed = debugUsed || !!saved.debugUsed;
   bestId = String(saved.bestId || "");
   bestRarity = Math.max(0, saved.bestRarity || 0);
   buffCount = Math.max(0, saved.buffCount || 0);
@@ -1532,6 +1542,9 @@ function load() {
 }
 
 load();
+try {
+  if (localStorage.getItem(saveKey + "-dbg")) debugUsed = true;
+} catch (error) {}
 
 function cleanName(raw) {
   return String(raw || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 16);
@@ -1558,7 +1571,11 @@ function ensurePlayer() {
   playerId = made.replace(/-/g, "");
 }
 
-const BOARD_ROOT = "https://crudcrud.com/api/044d8f62f6434394856c5a1b8d82a897/players";
+// Online board. Scores are posted to a public ntfy topic; a GitHub Action
+// (.github/workflows/rng-board.yml) validates them every few minutes and publishes
+// board.json on the rng-board branch, which everyone reads back from here.
+const BOARD_READ = "https://raw.githubusercontent.com/landrcy/landrcy.github.io/rng-board/board.json";
+const BOARD_POST = "https://ntfy.sh/tyl-landrcy-rng-board-7f3k9q";
 
 function boardFetch(url, options) {
   const ctrl = new AbortController();
@@ -1566,28 +1583,40 @@ function boardFetch(url, options) {
   return fetch(url, { ...(options || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
+function boardSend(message) {
+  return boardFetch(BOARD_POST, { method: "POST", body: JSON.stringify(Object.assign({ v: 1 }, message)) });
+}
+
+// Returns { rows: [{ player, name, item }] } with banned / debug entries removed.
+async function boardLoad() {
+  const res = await boardFetch(BOARD_READ + "?t=" + Math.floor(Date.now() / 60000));
+  if (!res.ok) throw new Error("board " + res.status);
+  const data = await res.json();
+  const banned = new Set(Array.isArray(data.banned) ? data.banned : []);
+  const rows = [];
+  Object.entries(data.players && typeof data.players === "object" ? data.players : {}).forEach(([player, entry]) => {
+    if (!entry || banned.has(player) || entry.x) return;
+    rows.push({ player, name: entry.n, item: entry.i });
+  });
+  return { rows, banned };
+}
+
+function flagDebug() {
+  if (debugUsed) return;
+  debugUsed = true;
+  try { localStorage.setItem(saveKey + "-dbg", "1"); } catch (error) {}
+  store();
+  if (playerId) boardSend({ p: playerId, x: 1 }).catch(() => {});
+}
+
 async function pushBest() {
+  if (debugUsed) return;
   if (!playerId && !username && !bestId) return;
   const created = !playerId;
   ensurePlayer();
   if (created) store();
-  const body = { player: playerId, name: username, item: bestId };
   try {
-    const listed = await (await boardFetch(BOARD_ROOT)).json();
-    const mine = (Array.isArray(listed) ? listed : []).find((row) => row.player === playerId);
-    if (mine && mine._id) {
-      await boardFetch(`${BOARD_ROOT}/${mine._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-    } else {
-      await boardFetch(BOARD_ROOT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-    }
+    await boardSend({ p: playerId, n: username, i: bestId });
   } catch (error) {}
 }
 
@@ -1595,12 +1624,14 @@ async function pullBoard() {
   boardNote = "loading";
   boardRows = [];
   try {
-    const listed = await (await boardFetch(BOARD_ROOT)).json();
+    const { rows: listed } = await boardLoad();
+    const byPlayer = new Map(listed.map((row) => [row.player, row]));
+    if (!debugUsed && playerId && username && bestId) byPlayer.set(playerId, { player: playerId, name: username, item: bestId });
     const rows = [];
-    for (const data of Array.isArray(listed) ? listed : []) {
+    byPlayer.forEach((data) => {
       const item = knownItem(data.item);
       const name = cleanName(data.name);
-      if (!item || !name) continue;
+      if (!item || !name) return;
       rows.push({
         name,
         item: item.name,
@@ -1611,7 +1642,7 @@ async function pullBoard() {
         chance: item.chance,
         player: data.player,
       });
-    }
+    });
     rows.sort((a, b) => b.rarity - a.rarity);
     boardRows = rows;
     boardNote = rows.length ? "" : "nobody yet";
@@ -1626,12 +1657,8 @@ function sameName(left, right) {
 
 async function nameTaken(wanted) {
   ensurePlayer();
-  const listed = await (await boardFetch(BOARD_ROOT)).json();
-  for (const data of Array.isArray(listed) ? listed : []) {
-    if (data.player === playerId) continue;
-    if (sameName(data.name, wanted)) return true;
-  }
-  return false;
+  const { rows } = await boardLoad();
+  return rows.some((data) => data.player !== playerId && sameName(data.name, wanted));
 }
 
 async function askName() {
@@ -1717,22 +1744,69 @@ function gamblerName() {
   return "";
 }
 
+// Best-of-N (or worst-of-N) of the weighted wheel, sampled straight from the
+// distribution instead of spinning N times, so cost no longer grows with luck.
+// Items sharing a rarity form one tier; P(max tier <= t) = (1 - weight above t)^N.
+const tierRarity = [];
+const tierItems = [];
+const tierWeight = [];
+{
+  const byRarity = new Map();
+  RARITIES.forEach((rarity, index) => {
+    if (!byRarity.has(rarity.rarity)) byRarity.set(rarity.rarity, []);
+    byRarity.get(rarity.rarity).push(index);
+  });
+  [...byRarity.keys()].sort((a, b) => a - b).forEach((key) => {
+    const indexes = byRarity.get(key);
+    tierRarity.push(key);
+    tierItems.push(indexes);
+    tierWeight.push(indexes.reduce((sum, index) => sum + wheelWeights[index], 0));
+  });
+}
+const tierAbove = new Array(tierRarity.length).fill(0); // weight of tiers rarer than this one
+const tierBelow = new Array(tierRarity.length).fill(0); // weight of tiers more common than this one
+for (let index = tierRarity.length - 2; index >= 0; index -= 1) tierAbove[index] = tierAbove[index + 1] + tierWeight[index + 1];
+for (let index = 1; index < tierRarity.length; index += 1) tierBelow[index] = tierBelow[index - 1] + tierWeight[index - 1];
+
+function tierPick(tier) {
+  const indexes = tierItems[tier];
+  if (indexes.length === 1) return RARITIES[indexes[0]];
+  let mark = Math.random() * tierWeight[tier];
+  for (let index = 0; index < indexes.length; index += 1) {
+    mark -= wheelWeights[indexes[index]];
+    if (mark <= 0) return RARITIES[indexes[index]];
+  }
+  return RARITIES[indexes[indexes.length - 1]];
+}
+
 function pickRarity(boost = luckNow()) {
   const spins = luckSpins(boost);
+  if (spins === 1 || spins === -1) return spinWheel();
+  const count = Math.min(Math.abs(spins), 1e300);
+  const last = tierRarity.length - 1;
+  const draw = Math.random();
   if (spins < 0) {
-    let worst = spinWheel();
-    for (let spin = 1; spin < -spins; spin += 1) {
-      const rolled = spinWheel();
-      if (rolled.rarity < worst.rarity) worst = rolled;
+    // worst of N: P(min tier >= t) = (1 - weight below t)^N, decreasing in t
+    const keep = (tier) => Math.exp(count * Math.log1p(-Math.min(1, tierBelow[tier] / wheelTotal)));
+    let low = 0;
+    let high = last;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (draw <= keep(mid)) low = mid;
+      else high = mid - 1;
     }
-    return worst;
+    return tierPick(low);
   }
-  let best = spinWheel();
-  for (let spin = 1; spin < spins; spin += 1) {
-    const rolled = spinWheel();
-    if (rolled.rarity > best.rarity) best = rolled;
+  // best of N: P(max tier <= t) = (1 - weight above t)^N, increasing in t
+  const reach = (tier) => Math.exp(count * Math.log1p(-Math.min(1, tierAbove[tier] / wheelTotal)));
+  let low = 0;
+  let high = last;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (draw <= reach(mid)) high = mid;
+    else low = mid + 1;
   }
-  return best;
+  return tierPick(low);
 }
 
 function moneyText(amount) {
@@ -2061,7 +2135,8 @@ function takeResult(result) {
     bestId = result.id;
   }
   nextMulti *= NEXT_MULTI[result.id] || 1;
-  const queued = ROLL_NEXT[result.id];
+  let queued = ROLL_NEXT[result.id];
+  if (result.id === "double roll" && roll3x) queued = 5;
   if (queued) nextRolls = Math.max(nextRolls, queued);
   return pay;
 }
@@ -2185,6 +2260,8 @@ function roundButton(box, label, held, font) {
   ctx.fillText(label, box.x + box.w / 2, box.y + box.h / 2);
 }
 
+// Real stock photos that match the item; they win over the name-hash photo sets.
+const STOCK_PHOTOS = new Set(["8 roll", "bobby pin", "bottlecap", "breadcrumb", "confetti", "crouton", "crumb", "dime", "dustball", "fleck", "gumball", "hair tie", "jellybean", "lint", "mote", "nickel", "nub", "paper straw", "penny", "quarter", "raisin", "receipt", "rhodolite", "rubber band", "safety pin", "scrap", "seed", "speck", "staple", "token", "toothpick", "triple roll", "twine", "wrapper"]);
 const PHOTO_SETS = 5;
 function photoSet(id) {
   let total = 0;
@@ -2195,7 +2272,9 @@ function photoSet(id) {
 const photos = {};
 RARITIES.forEach((rarity) => {
   const image = new Image();
-  image.src = `../photos/${photoSet(rarity.id)}/${encodeURIComponent(rarity.id)}.jpg`;
+  image.src = STOCK_PHOTOS.has(rarity.id)
+    ? `../photos/stock/${encodeURIComponent(rarity.id)}.jpg`
+    : `../photos/${photoSet(rarity.id)}/${encodeURIComponent(rarity.id)}.jpg`;
   photos[rarity.id] = image;
 });
 
@@ -2365,10 +2444,10 @@ function paintRoll() {
     return;
   }
   if (spinning && rollStrips && showItems) {
-    const spots = fanSpots(rollStrips.length);
+    const spots = fanSpots(rollStrips.length, showItems);
     showItems.forEach((item, index) => {
-      const [center, fit] = spots[index];
-      paintNamed(item, scale * fit, alpha, center, false);
+      const [center, fit, anchorY, textW] = spots[index];
+      paintNamed(item, scale * fit, alpha, center, false, anchorY, textW);
     });
     return;
   }
@@ -2397,28 +2476,60 @@ function paintRoll() {
   paintNamed(shown, scale, alpha, GAME_W / 2, !spinning);
 }
 
-function fanSpots(count) {
-  if (count === 2) return [[GAME_W / 2 - 105, 1], [GAME_W / 2 + 105, 1]];
-  if (count === 3) return [[GAME_W / 2 - 200, 0.46], [GAME_W / 2, 0.46], [GAME_W / 2 + 200, 0.46]];
-  const fit = count >= 8 ? 0.22 : 0.38;
-  const margin = count >= 8 ? 56 : 24;
-  const gap = Math.min(150, (GAME_W - margin * 2) / Math.max(1, count - 1));
-  const start = GAME_W / 2 - gap * (count - 1) / 2;
-  return Array.from({ length: count }, (_, index) => [start + gap * index, fit]);
+// Cards for 2+ results: one row (up to 4) or two rows, each card as big as its slot
+// allows, shrunk further when its name would not fit the slot width.
+const FAN_TOP = 72;
+const FAN_BOTTOM = 178;
+const CARD_H = 176;
+function fanSpots(count, items) {
+  const perRow = count <= 8 ? count : Math.ceil(count / 2);
+  const rowCount = Math.ceil(count / perRow);
+  const slotW = (GAME_W - 24) / perRow;
+  const slotH = (FAN_BOTTOM - FAN_TOP) / rowCount;
+  const base = Math.min(1, slotH / CARD_H, slotW / 110);
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / perRow);
+    const inRow = row === rowCount - 1 ? count - row * perRow : perRow;
+    const col = index - row * perRow;
+    const x = GAME_W / 2 + (col - (inRow - 1) / 2) * slotW;
+    const rowCenter = FAN_TOP + slotH * (row + 0.5);
+    return [x, base, rowCenter + 18 * base, (slotW - 8) / base];
+  });
+}
+
+function bigChanceText(value) {
+  if (!Number.isFinite(value)) return "infinity";
+  if (value < 1e15) return Math.max(1, Math.round(value)).toLocaleString("en-US");
+  const [mantissa, exponent] = value.toExponential(2).split("e");
+  return mantissa + "e" + exponent.replace("+", "");
+}
+
+function combinedChance(items) {
+  let product = 1;
+  items.forEach((item) => { product *= Math.max(1, Math.round(wheelTotal * item.rarity)); });
+  return product;
 }
 
 function paintPair(scale, alpha) {
   if (!pairResult) return;
-  const spots = fanSpots(pairResult.length);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.fillStyle = "#e6e6e6";
+  ctx.font = "14px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("together 1 in " + bigChanceText(combinedChance(pairResult)), GAME_W / 2, 187);
+  ctx.restore();
+  const spots = fanSpots(pairResult.length, pairResult);
   pairResult.forEach((item, index) => {
-    const [center, fit] = spots[index];
-    paintNamed(item, scale * fit, alpha, center, true);
+    const [center, fit, anchorY, textW] = spots[index];
+    paintNamed(item, scale * fit, alpha, center, true, anchorY, textW);
   });
 }
 
-function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false) {
+function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false, anchorY = 118, textW = Infinity) {
   ctx.save();
-  ctx.translate(centerX, 118);
+  ctx.translate(centerX, anchorY);
   ctx.scale(scale, scale);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   const hasPhoto = paintPhoto(rarity, -48, -106, 96);
@@ -2427,10 +2538,14 @@ function paintNamed(rarity, scale, alpha, centerX = GAME_W / 2, showNew = false)
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "46px Arial";
+  const nameFit = Math.min(1, textW / Math.max(1, ctx.measureText(rarity.name).width));
+  ctx.font = (46 * nameFit).toFixed(1) + "px Arial";
   ctx.fillText(rarity.name, 0, nameY);
   ctx.font = "22px Arial";
+  const oddsFit = Math.min(1, textW / Math.max(1, ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width));
+  ctx.font = (22 * oddsFit).toFixed(1) + "px Arial";
   const oddsWidth = Math.max(ctx.measureText(rarity.odds).width, ctx.measureText(rarity.chance).width) * scale;
-  const oddsY = 118 + (nameY + 44) * scale;
+  const oddsY = anchorY + (nameY + 44) * scale;
   const oddsOver = Math.abs(pointer.x - centerX) <= oddsWidth / 2 + 6 && Math.abs(pointer.y - oddsY) <= 16 * scale;
   ctx.fillText(oddsOver ? rarity.chance : rarity.odds, 0, nameY + 44);
   if (showNew && freshIds.has(rarity.id)) {
@@ -2649,6 +2764,11 @@ function paintBoard() {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("leaderboard", GAME_W / 2, 36);
+  if (debugUsed) {
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#e8a050";
+    ctx.fillText("debug was used on this save, so it is not on the board", GAME_W / 2, 54);
+  }
   if (boardNote) {
     ctx.font = "16px Arial";
     ctx.fillStyle = "#b4b4b4";
@@ -2729,6 +2849,7 @@ let wordsDoneAt = 0;
 let prevHeard = 0;
 let flashCool = 0;
 function frame(now) {
+  if (!debugUsed && Number(window.debug) === 1) flagDebug();
   if (Number(window.debug) !== 1 && debugOpen) setDebugOpen(false);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -2874,7 +2995,7 @@ canvas.addEventListener("wheel", (event) => {
 const debugMenu = document.createElement("aside");
 debugMenu.id = "debug-menu";
 debugMenu.innerHTML = `
-  <h2>debug</h2>
+  <div class="head"><h2>debug</h2><button type="button" id="debug-close" title="close">x</button></div>
   <p id="debug-status"></p>
   <label for="debug-luck">luck</label>
   <div class="row">
@@ -2923,6 +3044,7 @@ function paintDebugStatus() {
 }
 
 function setDebugOpen(open) {
+  if (open && Number(window.debug) === 1) flagDebug();
   debugOpen = open && Number(window.debug) === 1;
   debugMenu.classList.toggle("open", debugOpen);
   if (debugOpen) {
@@ -2932,6 +3054,7 @@ function setDebugOpen(open) {
 }
 
 debugSearch.addEventListener("input", fillDebugItems);
+debugMenu.querySelector("#debug-close").addEventListener("click", () => setDebugOpen(false));
 debugMenu.querySelector("#debug-luck-set").addEventListener("click", () => {
   const value = Number(debugLuckInput.value);
   if (!Number.isFinite(value)) return;

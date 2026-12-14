@@ -1,0 +1,33 @@
+name: rng-board
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rng-board
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: |
+            .github/scripts
+            RNG/index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: rng-board
+          path: data
+      - run: node src/.github/scripts/rng-board.mjs
+      - name: Publish board.json
+        working-directory: data
+        run: |
+          git add board.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git -c user.name="rng-board" -c user.email="rng-board@users.noreply.github.com" commit -m "board update"
+          git push

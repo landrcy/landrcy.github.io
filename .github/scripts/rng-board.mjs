@@ -1,0 +1,49 @@
+// Collects leaderboard posts for the RNG game and publishes board.json.
+// Clients post JSON to a public ntfy topic; this validates them and merges them in.
+import fs from "node:fs";
+
+const TOPIC = "tyl-landrcy-rng-board-7f3k9q";
+const BOARD_FILE = "data/board.json";
+const html = fs.readFileSync("src/RNG/index.html", "utf8");
+const validItems = new Set([...html.matchAll(/\bid: "([^"\\]+)"/g)].map((m) => m[1]));
+
+let board = { players: {}, banned: [] };
+try { board = JSON.parse(fs.readFileSync(BOARD_FILE, "utf8")); } catch {}
+board.players ||= {};
+board.banned ||= [];
+const before = JSON.stringify({ p: board.players, b: board.banned });
+
+const res = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=12h");
+if (!res.ok) throw new Error("ntfy " + res.status);
+const events = (await res.text()).split("\n").filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } })
+  .filter((e) => e && e.event === "message").sort((a, b) => a.time - b.time);
+
+const clean = (raw) => String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 16);
+const banned = new Set(board.banned);
+let applied = 0;
+for (const event of events) {
+  let msg;
+  try { msg = JSON.parse(event.message); } catch { continue; }
+  if (!msg || msg.v !== 1 || typeof msg.p !== "string" || !/^[a-z0-9]{8,64}$/i.test(msg.p)) continue;
+  if (msg.x) { // debug / console user: remove and never list again
+    delete board.players[msg.p];
+    banned.add(msg.p);
+    continue;
+  }
+  if (banned.has(msg.p)) continue;
+  const name = clean(msg.n);
+  if (!msg.i || !validItems.has(msg.i)) { // reset save: drop the entry
+    delete board.players[msg.p];
+    continue;
+  }
+  if (!name) continue;
+  const taken = Object.entries(board.players).some(([pid, e]) => pid !== msg.p && String(e.n).toLowerCase() === name.toLowerCase());
+  if (taken) continue;
+  board.players[msg.p] = { n: name, i: msg.i };
+  applied += 1;
+}
+board.banned = [...banned].sort();
+const changed = JSON.stringify({ p: board.players, b: board.banned }) !== before;
+if (changed) board.updated = new Date().toISOString();
+fs.writeFileSync(BOARD_FILE, JSON.stringify(board, null, 1) + "\n");
+console.log("events", events.length, "applied", applied, "players", Object.keys(board.players).length, "banned", board.banned.length, "changed", changed);
