@@ -73,6 +73,53 @@
     color: #fff;
     cursor: pointer;
   }
+  #name-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.72);
+    align-items: center;
+    justify-content: center;
+    font: 14px Arial, sans-serif;
+    color: #eee;
+  }
+  #name-modal.open { display: flex; }
+  #name-modal .sheet {
+    width: min(300px, calc(100vw - 28px));
+    background: #16161a;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    box-sizing: border-box;
+  }
+  #name-modal h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+  #name-modal p { margin: 0 0 10px; font-size: 12px; color: #aaa; }
+  #name-modal input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #3a3a46;
+    background: #0e0e12;
+    color: #fff;
+    font: 14px Arial, sans-serif;
+    outline: none;
+  }
+  #name-modal input:focus { border-color: #2de65f; }
+  #name-modal .err { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: #ff6b6b; }
+  #name-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  #name-modal button {
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font: 13px Arial, sans-serif;
+    cursor: pointer;
+    background: #2a2a32;
+    color: #fff;
+  }
+  #name-modal button.save { background: #2de65f; color: #000; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -80,14 +127,14 @@
 <script>
 var debug = 0;
 const DEBUG_CODE = 392;
-const VERSION = "v1.5";
+const VERSION = "v1.6";
 {
   const label = document.createElement("div");
   label.id = "version-label";
   label.textContent = VERSION;
   document.body.appendChild(label);
 }
-["money", "rolls", "found", "megaLeft", "potionUntil", "speedUntil", "cloverTier", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "nextRolls"].forEach((key) => {
+["money", "rolls", "found", "megaLeft", "cosmicLeft", "divineLeft", "potionUntil", "superLuckUntil", "speedUntil", "cloverTier", "cashTier", "turboTier", "streakTier", "streakCount", "discoveryTier", "freeAuto", "autoclickerOwned", "autoclickerOn", "nextMulti", "buffCount", "superBuffCount", "roll2x", "roll3x", "roll4x", "roll5x", "nextRolls"].forEach((key) => {
   Object.defineProperty(window, key, {
     configurable: false,
     get() { return undefined; },
@@ -1357,18 +1404,41 @@ const BUY_MEGA = { x: GAME_W / 2 - 220, y: 192, w: 140, h: 26 };
 const BUY_CLOVER = { x: GAME_W / 2 + 80, y: 192, w: 140, h: 26 };
 const BUY_AUTO = { x: GAME_W / 2 - 220, y: 270, w: 140, h: 26 };
 const BUY_ROLL2 = { x: GAME_W / 2 + 80, y: 270, w: 140, h: 26 };
+const BUY_CASH = { x: GAME_W / 2 - 220, y: 348, w: 140, h: 26 };
 const BUY_ROLL3 = { x: GAME_W / 2 + 80, y: 348, w: 140, h: 26 };
 const BACK_BOX = { x: GAME_W / 2 - 52, y: 382, w: 104, h: 26 };
+const SHOP_PAGE_BOX = { x: GAME_W / 2 + 64, y: 382, w: 116, h: 26 };
+const BOARD_REFRESH_BOX = { x: GAME_W / 2 + 64, y: 382, w: 96, h: 26 };
+const BOARD_NAME_BOX = { x: GAME_W / 2 - 160, y: 382, w: 96, h: 26 };
 const POTION_COST = 375;
+const SUPER_LUCK_COST = 45000;
 const SPEED_COST = 450;
 const MEGA_COST = 12000;
-const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000, 2000000, 4000000, 8000000, 16000000];
-const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7];
-const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover", "11 leaf clover", "12 leaf clover", "13 leaf clover", "14 leaf clover"];
-const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase", "220% increase", "270% increase", "320% increase", "370% increase"];
+const COSMIC_COST = 250000;
+const DIVINE_COST = 15000000;
+const CLOVER_COST = [1000, 2500, 10000, 30000, 100000, 250000, 500000, 1000000, 2000000, 4000000, 8000000, 16000000, 40000000, 120000000, 400000000, 1500000000];
+const CLOVER_LUCK = [1, 1.1, 1.25, 1.5, 1.7, 2, 2.1, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7, 5.5, 6.4, 7.5, 8.7];
+const CLOVER_NAME = ["4 leaf clover", "5 leaf clover", "6 leaf clover", "6.7 leaf clover", "7 leaf clover", "8 leaf clover", "9 leaf clover", "10 leaf clover", "11 leaf clover", "12 leaf clover", "13 leaf clover", "14 leaf clover", "15 leaf clover", "16 leaf clover", "17 leaf clover", "18 leaf clover"];
+const CLOVER_NOTE = ["10% increase", "25% increase", "50% increase", "70% increase", "100% increase", "110% increase", "120% increase", "170% increase", "220% increase", "270% increase", "320% increase", "370% increase", "450% increase", "540% increase", "650% increase", "770% increase"];
+const CASH_COST = [2500, 18000, 150000, 1200000, 15000000, 250000000];
+const CASH_MULT = [1, 1.5, 2, 3, 5, 10, 25];
+const CASH_NOTE = ["1.5x money", "2x money", "3x money", "5x money", "10x money", "25x money"];
+const TURBO_COST = [8000, 60000, 400000, 4000000, 50000000];
+const TURBO_PACE = [1, 1.25, 1.5, 1.85, 2.25, 2.8];
+const TURBO_NOTE = ["+25% spin", "+50% spin", "+85% spin", "+125% spin", "+180% spin"];
+const STREAK_COST = [20000, 120000, 900000, 10000000, 150000000];
+const STREAK_EVERY = [0, 25, 20, 15, 10, 7];
+const STREAK_MULT = [1, 10, 25, 50, 100, 250];
+const STREAK_NOTE = ["10x / 25 rolls", "25x / 20 rolls", "50x / 15 rolls", "100x / 10 rolls", "250x / 7 rolls"];
+const DISC_COST = [5000, 75000, 1000000, 25000000];
+const DISC_MULT = [1, 2, 4, 8, 20];
+const DISC_NOTE = ["2x new cash", "4x new cash", "8x new cash", "20x new cash"];
 const AUTO_COST = 3000;
+const FREE_AUTO_COST = 500000;
 const ROLL2_COST = 50000;
 const ROLL3_COST = 3000000;
+const ROLL4_COST = 40000000;
+const ROLL5_COST = 600000000;
 const POTION_MS = 5 * 60 * 1000;
 
 const saveKey = "test-your-luck-bestiary";
@@ -1376,9 +1446,18 @@ let rolls = 0;
 let found = {};
 let money = 0;
 let potionUntil = 0;
+let superLuckUntil = 0;
 let speedUntil = 0;
 let megaLeft = 0;
+let cosmicLeft = 0;
+let divineLeft = 0;
 let cloverTier = 0;
+let cashTier = 0;
+let turboTier = 0;
+let streakTier = 0;
+let streakCount = 0;
+let discoveryTier = 0;
+let freeAuto = false;
 let buffCount = 0;
 let superBuffCount = 0;
 let autoclickerOwned = false;
@@ -1395,6 +1474,8 @@ let freshIds = new Set();
 let nextRolls = 1;
 let roll2x = false;
 let roll3x = false;
+let roll4x = false;
+let roll5x = false;
 let debugLuck = null;
 let debugForceId = "";
 let debugOpen = false;
@@ -1405,6 +1486,7 @@ const STRIP_TILE = 188;
 let payoutShown = 0;
 let payoutUntil = 0;
 let shopOpen = false;
+let shopPage = 0;
 let boardOpen = false;
 let boardScroll = 0;
 let boardRows = [];
@@ -1480,10 +1562,15 @@ function progressBody() {
     bestId,
     bestRarity,
     buffCount,
+    cashTier,
     clover67: true,
     cloverTier,
+    cosmicLeft,
     debugUsed,
+    discoveryTier,
+    divineLeft,
     found,
+    freeAuto,
     megaLeft,
     money,
     nextRolls,
@@ -1491,9 +1578,15 @@ function progressBody() {
     potionUntil,
     roll2x,
     roll3x,
+    roll4x,
+    roll5x,
     rolls,
     speedUntil,
+    streakCount,
+    streakTier,
     superBuffCount,
+    superLuckUntil,
+    turboTier,
     username,
   });
 }
@@ -1503,11 +1596,20 @@ function applyProgress(saved) {
   found = saved.found && typeof saved.found === "object" ? saved.found : {};
   money = Math.max(0, saved.money || 0);
   potionUntil = saved.potionUntil || 0;
+  superLuckUntil = saved.superLuckUntil || 0;
   speedUntil = saved.speedUntil || 0;
   megaLeft = Math.max(0, saved.megaLeft || 0);
+  cosmicLeft = Math.max(0, saved.cosmicLeft || 0);
+  divineLeft = Math.max(0, saved.divineLeft || 0);
   cloverTier = Math.max(0, saved.cloverTier || 0);
   if (saved.clover67 == null && cloverTier >= 4) cloverTier += 1;
   cloverTier = Math.min(CLOVER_NAME.length, cloverTier);
+  cashTier = Math.min(CASH_COST.length, Math.max(0, saved.cashTier || 0));
+  turboTier = Math.min(TURBO_COST.length, Math.max(0, saved.turboTier || 0));
+  streakTier = Math.min(STREAK_COST.length, Math.max(0, saved.streakTier || 0));
+  streakCount = Math.max(0, saved.streakCount || 0);
+  discoveryTier = Math.min(DISC_COST.length, Math.max(0, saved.discoveryTier || 0));
+  freeAuto = !!saved.freeAuto;
   autoclickerOwned = !!saved.autoclickerOwned;
   autoclickerOn = !!saved.autoclickerOn && autoclickerOwned;
   username = cleanName(saved.username || "");
@@ -1520,6 +1622,8 @@ function applyProgress(saved) {
   nextRolls = Math.max(1, saved.nextRolls || 1);
   roll2x = !!saved.roll2x;
   roll3x = !!saved.roll3x;
+  roll4x = !!saved.roll4x;
+  roll5x = !!saved.roll5x;
   syncBestFromFound();
 }
 
@@ -1588,15 +1692,15 @@ function ensurePlayer() {
   playerId = made.replace(/-/g, "");
 }
 
-// Online board. Scores are posted to a public ntfy topic; a GitHub Action
-// (.github/workflows/rng-board.yml) validates them every few minutes and publishes
-// board.json on the rng-board branch, which everyone reads back from here.
+// Online board: merges persisted board.json (rng-board branch) with live ntfy events
+// so scores and usernames appear immediately (~1s) while GitHub Actions archives them permanently.
 const BOARD_READ = "https://raw.githubusercontent.com/landrcy/landrcy.github.io/rng-board/board.json";
 const BOARD_POST = "https://ntfy.sh/tyl-landrcy-rng-board-7f3k9q";
+const BOARD_LIVE = BOARD_POST + "/json?poll=1&since=12h";
 
 function boardFetch(url, options) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const timer = setTimeout(() => ctrl.abort(), 10000);
   return fetch(url, { ...(options || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
@@ -1604,17 +1708,57 @@ function boardSend(message) {
   return boardFetch(BOARD_POST, { method: "POST", body: JSON.stringify(Object.assign({ v: 1 }, message)) });
 }
 
-// Returns { rows: [{ player, name, item }] } with banned / debug entries removed.
+// Returns { rows: [{ player, name, item }], banned } merging persisted board.json + live ntfy events.
 async function boardLoad() {
-  const res = await boardFetch(BOARD_READ + "?t=" + Math.floor(Date.now() / 60000));
-  if (!res.ok) throw new Error("board " + res.status);
-  const data = await res.json();
-  const banned = new Set(Array.isArray(data.banned) ? data.banned : []);
-  const rows = [];
-  Object.entries(data.players && typeof data.players === "object" ? data.players : {}).forEach(([player, entry]) => {
-    if (!entry || banned.has(player) || entry.x) return;
-    rows.push({ player, name: entry.n, item: entry.i });
+  const [snapRes, liveRes] = await Promise.allSettled([
+    boardFetch(BOARD_READ + "?t=" + Math.floor(Date.now() / 30000)).then((r) => (r.ok ? r.json() : null)),
+    boardFetch(BOARD_LIVE).then((r) => (r.ok ? r.text() : null)),
+  ]);
+  const snap = snapRes.status === "fulfilled" ? snapRes.value : null;
+  const liveText = liveRes.status === "fulfilled" ? liveRes.value : null;
+  if (!snap && liveText == null) throw new Error("board offline");
+
+  const players = {};
+  const banned = new Set(Array.isArray(snap && snap.banned) ? snap.banned : []);
+  Object.entries(snap && snap.players && typeof snap.players === "object" ? snap.players : {}).forEach(([pid, entry]) => {
+    if (!entry || banned.has(pid) || entry.x) return;
+    const name = cleanName(entry.n);
+    const item = knownItem(entry.i);
+    if (name && item) players[pid] = { n: name, i: item.id };
   });
+
+  if (liveText) {
+    const events = liveText.split("\n").filter(Boolean).map((line) => {
+      try { return JSON.parse(line); } catch { return null; }
+    }).filter((e) => e && e.event === "message").sort((a, b) => (a.time || 0) - (b.time || 0));
+
+    for (const ev of events) {
+      let msg;
+      try { msg = JSON.parse(ev.message); } catch { continue; }
+      if (!msg || msg.v !== 1 || typeof msg.p !== "string" || !/^[a-z0-9]{8,64}$/i.test(msg.p)) continue;
+      if (msg.x) {
+        delete players[msg.p];
+        banned.add(msg.p);
+        continue;
+      }
+      if (banned.has(msg.p)) continue;
+      const item = msg.i ? knownItem(msg.i) : null;
+      if (!msg.i || !item) {
+        delete players[msg.p];
+        continue;
+      }
+      const name = cleanName(msg.n);
+      if (!name) continue;
+      const taken = Object.entries(players).some(([pid, e]) => pid !== msg.p && e.n.toLowerCase() === name.toLowerCase());
+      if (taken) continue;
+      const prev = players[msg.p];
+      const prevItem = prev ? knownItem(prev.i) : null;
+      const bestItemId = prevItem && prevItem.rarity > item.rarity ? prevItem.id : item.id;
+      players[msg.p] = { n: name, i: bestItemId };
+    }
+  }
+
+  const rows = Object.entries(players).map(([player, entry]) => ({ player, name: entry.n, item: entry.i }));
   return { rows, banned };
 }
 
@@ -1626,14 +1770,15 @@ function flagDebug() {
   if (playerId) boardSend({ p: playerId, x: 1 }).catch(() => {});
 }
 
-async function pushBest() {
+async function pushBest(forceReset = false) {
   if (debugUsed) return;
-  if (!playerId && !username && !bestId) return;
+  if (!forceReset && (!username || !bestId)) return;
+  if (forceReset && !playerId) return;
   const created = !playerId;
   ensurePlayer();
   if (created) store();
   try {
-    await boardSend({ p: playerId, n: username, i: bestId });
+    await boardSend({ p: playerId, n: forceReset ? "" : username, i: forceReset ? "" : bestId });
   } catch (error) {}
 }
 
@@ -1641,9 +1786,18 @@ async function pullBoard() {
   boardNote = "loading";
   boardRows = [];
   try {
-    const { rows: listed } = await boardLoad();
+    const { rows: listed, banned } = await boardLoad();
     const byPlayer = new Map(listed.map((row) => [row.player, row]));
-    if (!debugUsed && playerId && username && bestId) byPlayer.set(playerId, { player: playerId, name: username, item: bestId });
+    if (!debugUsed && username && bestId) {
+      ensurePlayer();
+      if (!banned.has(playerId)) {
+        const cur = byPlayer.get(playerId);
+        const curItem = cur ? knownItem(cur.item) : null;
+        if (!curItem || bestRarity >= curItem.rarity) {
+          byPlayer.set(playerId, { player: playerId, name: username, item: bestId });
+        }
+      }
+    }
     const rows = [];
     byPlayer.forEach((data) => {
       const item = knownItem(data.item);
@@ -1662,7 +1816,7 @@ async function pullBoard() {
     });
     rows.sort((a, b) => b.rarity - a.rarity);
     boardRows = rows;
-    boardNote = rows.length ? "" : "nobody yet";
+    boardNote = rows.length ? "" : (username ? "roll an item to appear on the board" : "set a name to join the board");
   } catch (error) {
     boardNote = "offline";
   }
@@ -1678,39 +1832,99 @@ async function nameTaken(wanted) {
   return rows.some((data) => data.player !== playerId && sameName(data.name, wanted));
 }
 
-async function askName() {
-  const picked = prompt("username", username);
-  if (picked === null) return;
-  const cleaned = cleanName(picked);
-  if (!cleaned) return;
-  if (sameName(username, cleaned)) {
-    username = cleaned;
-    store();
-    pushBest();
-    return;
-  }
-  try {
-    if (await nameTaken(cleaned)) {
-      alert("that name is taken");
-      return;
-    }
-  } catch (error) {
-    alert("offline");
-    return;
-  }
-  username = cleaned;
-  store();
-  pushBest();
+// Clean in-page name modal (replaces blocked/flaky window.prompt on mobile & iframes)
+const nameModal = document.createElement("div");
+nameModal.id = "name-modal";
+nameModal.innerHTML = `
+  <div class="sheet">
+    <h2>set username</h2>
+    <p>shown on the live leaderboard (max 16 chars)</p>
+    <input id="name-input" type="text" maxlength="16" autocomplete="off" placeholder="enter name">
+    <div id="name-err" class="err"></div>
+    <div class="row">
+      <button type="button" id="name-cancel">cancel</button>
+      <button type="button" id="name-save" class="save">save</button>
+    </div>
+  </div>
+`;
+document.body.appendChild(nameModal);
+const nameInput = nameModal.querySelector("#name-input");
+const nameErr = nameModal.querySelector("#name-err");
+const nameSaveBtn = nameModal.querySelector("#name-save");
+let nameModalOpen = false;
+
+function closeNameModal() {
+  nameModalOpen = false;
+  nameModal.classList.remove("open");
+  nameErr.textContent = "";
 }
+
+function askName() {
+  nameModalOpen = true;
+  nameInput.value = username || "";
+  nameErr.textContent = "";
+  nameModal.classList.add("open");
+  setTimeout(() => { nameInput.focus(); nameInput.select(); }, 20);
+}
+
+async function submitNameModal() {
+  const cleaned = cleanName(nameInput.value);
+  if (!cleaned) {
+    nameErr.textContent = "enter a name";
+    return;
+  }
+  nameSaveBtn.disabled = true;
+  nameErr.textContent = "checking...";
+  try {
+    if (!sameName(username, cleaned)) {
+      try {
+        if (await nameTaken(cleaned)) {
+          nameErr.textContent = "that name is taken";
+          return;
+        }
+      } catch (error) {
+        // Offline fallback: still allow saving name locally and syncing later
+      }
+    }
+    username = cleaned;
+    syncBestFromFound();
+    ensurePlayer();
+    store();
+    closeNameModal();
+    await pushBest();
+    if (boardOpen) pullBoard();
+  } finally {
+    nameSaveBtn.disabled = false;
+  }
+}
+
+nameSaveBtn.addEventListener("click", submitNameModal);
+nameModal.querySelector("#name-cancel").addEventListener("click", closeNameModal);
+nameModal.addEventListener("click", (e) => { if (e.target === nameModal) closeNameModal(); });
+nameInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); submitNameModal(); }
+  else if (e.key === "Escape") { e.preventDefault(); closeNameModal(); }
+});
 
 if (username && bestId) pushBest();
 
 function luckNow() {
-  return Date.now() < potionUntil ? 2 : 1;
+  const now = Date.now();
+  if (now < superLuckUntil) return 5;
+  return now < potionUntil ? 2 : 1;
 }
 
 function speedNow() {
-  return Date.now() < speedUntil ? 2 : 1;
+  const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
+  return (Date.now() < speedUntil ? 2 : 1) * turbo;
+}
+
+function cashNow() {
+  return CASH_MULT[Math.min(CASH_MULT.length - 1, Math.max(0, cashTier))];
+}
+
+function discoveryNow() {
+  return DISC_MULT[Math.min(DISC_MULT.length - 1, Math.max(0, discoveryTier))];
 }
 
 const wheelWeights = RARITIES.map((rarity) => 1 / rarity.rarity);
@@ -1738,6 +1952,9 @@ function luckSpins(boost) {
 }
 
 function gamblerPace() {
+  if (rolls >= 100000) return 2.4;
+  if (rolls >= 50000) return 2.15;
+  if (rolls >= 25000) return 1.95;
   if (rolls >= 10000) return 1.8;
   if (rolls >= 4000) return 1.7;
   if (rolls >= 2000) return 1.6;
@@ -1750,6 +1967,9 @@ function gamblerPace() {
 }
 
 function gamblerName() {
+  if (rolls >= 100000) return "eternal gambler +140%";
+  if (rolls >= 50000) return "cosmic gambler +115%";
+  if (rolls >= 25000) return "mythic gambler +95%";
   if (rolls >= 10000) return "apex gambler +80%";
   if (rolls >= 4000) return "turbo gambler +70%";
   if (rolls >= 2000) return "hyper gambler +60%";
@@ -1827,7 +2047,9 @@ function pickRarity(boost = luckNow()) {
 }
 
 function moneyText(amount) {
-  return `$${amount.toLocaleString("en-US")}`;
+  const whole = Math.floor(amount);
+  if (whole >= 1e18) return `$${whole.toExponential(2).replace("+", "")}`;
+  return `$${whole.toLocaleString("en-US")}`;
 }
 
 function potionClock(ms) {
@@ -1839,6 +2061,13 @@ function buyLuck() {
   if (money < POTION_COST) return;
   money -= POTION_COST;
   potionUntil = Math.max(Date.now(), potionUntil) + POTION_MS;
+  store();
+}
+
+function buySuperLuck() {
+  if (money < SUPER_LUCK_COST) return;
+  money -= SUPER_LUCK_COST;
+  superLuckUntil = Math.max(Date.now(), superLuckUntil) + POTION_MS;
   store();
 }
 
@@ -1856,12 +2085,62 @@ function buyMega() {
   store();
 }
 
+function buyCosmic() {
+  if (money < COSMIC_COST) return;
+  money -= COSMIC_COST;
+  cosmicLeft += 1;
+  store();
+}
+
+function buyDivine() {
+  if (money < DIVINE_COST) return;
+  money -= DIVINE_COST;
+  divineLeft += 1;
+  store();
+}
+
 function buyClover() {
   if (cloverTier >= CLOVER_NAME.length) return;
   const cost = CLOVER_COST[cloverTier];
   if (money < cost) return;
   money -= cost;
   cloverTier += 1;
+  store();
+}
+
+function buyCash() {
+  if (cashTier >= CASH_COST.length) return;
+  const cost = CASH_COST[cashTier];
+  if (money < cost) return;
+  money -= cost;
+  cashTier += 1;
+  store();
+}
+
+function buyTurbo() {
+  if (turboTier >= TURBO_COST.length) return;
+  const cost = TURBO_COST[turboTier];
+  if (money < cost) return;
+  money -= cost;
+  turboTier += 1;
+  store();
+}
+
+function buyStreak() {
+  if (streakTier >= STREAK_COST.length) return;
+  const cost = STREAK_COST[streakTier];
+  if (money < cost) return;
+  money -= cost;
+  streakTier += 1;
+  store();
+}
+
+function buyDiscovery() {
+  if (discoveryTier >= DISC_COST.length) return;
+  const cost = DISC_COST[discoveryTier];
+  if (money < cost) return;
+  money -= cost;
+  discoveryTier += 1;
   store();
 }
 
@@ -1877,6 +2156,13 @@ function buyAutoclicker() {
   store();
 }
 
+function buyFreeAuto() {
+  if (!autoclickerOwned || freeAuto || money < FREE_AUTO_COST) return;
+  money -= FREE_AUTO_COST;
+  freeAuto = true;
+  store();
+}
+
 function buyRoll2() {
   if (roll2x || money < ROLL2_COST) return;
   money -= ROLL2_COST;
@@ -1889,6 +2175,22 @@ function buyRoll3() {
   money -= ROLL3_COST;
   roll3x = true;
   store();
+}
+
+function buyRoll45() {
+  if (!roll4x) {
+    if (!roll3x || money < ROLL4_COST) return;
+    money -= ROLL4_COST;
+    roll4x = true;
+    store();
+    return;
+  }
+  if (!roll5x) {
+    if (money < ROLL5_COST) return;
+    money -= ROLL5_COST;
+    roll5x = true;
+    store();
+  }
 }
 
 function inBox(box, x, y) {
@@ -2012,54 +2314,59 @@ function loadStars() {
 
 function burst(rarity) {
   const color = rarity.color;
-  const dots = rarity.id === "epic" ? 34 : 18;
+  const isSuperRare = rarity.rarity >= 1e9;
+  const isMythic = rarity.rarity >= 100000 || rarity.id === "legendary";
+  const isHigh = rarity.rarity >= 1000 || rarity.id === "epic";
+  const dots = isSuperRare ? 64 : isMythic ? 44 : isHigh ? 32 : 18;
   for (let index = 0; index < dots; index += 1) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = 1 + Math.random() * 3.2;
+    const speed = (isSuperRare ? 1.4 : 1) + Math.random() * (isSuperRare ? 4.4 : 3.2);
     particles.push({
       kind: "dot",
       x: GAME_W / 2,
       y: 130,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 1.3,
-      life: 0.65 + Math.random() * 0.45,
+      vy: Math.sin(angle) * speed - (isSuperRare ? 1.8 : 1.3),
+      life: (isSuperRare ? 0.9 : 0.65) + Math.random() * 0.5,
       color: color.map((channel) => Math.max(0, Math.min(255, channel + (Math.random() * 64 - 24)))),
-      r: 2 + Math.random() * 3,
+      r: (isSuperRare ? 2.6 : 2) + Math.random() * 3.2,
     });
   }
-  if (rarity.id === "epic") {
-    for (let index = 0; index < 10; index += 1) {
+  if (isHigh) {
+    const stars = isSuperRare ? 22 : isMythic ? 14 : 10;
+    for (let index = 0; index < stars; index += 1) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 0.8 + Math.random() * 2.4;
+      const speed = 0.8 + Math.random() * (isSuperRare ? 3.4 : 2.4);
       particles.push({
         kind: "star",
         x: GAME_W / 2,
         y: 130,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.1,
-        life: 0.8 + Math.random() * 0.45,
+        vy: Math.sin(angle) * speed - 1.2,
+        life: (isSuperRare ? 1.05 : 0.8) + Math.random() * 0.45,
         color: Math.random() < 0.7 ? color : [236, 214, 255],
-        r: 7 + Math.random() * 7,
+        r: (isSuperRare ? 8 : 7) + Math.random() * 7,
         rot: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.24,
       });
     }
   }
-  if (rarity.id === "legendary" && starImages.length) {
-    for (let index = 0; index < 18; index += 1) {
+  if (isMythic && starImages.length) {
+    const doodles = isSuperRare ? 26 : 18;
+    for (let index = 0; index < doodles; index += 1) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 1 + Math.random() * 3.8;
+      const speed = 1 + Math.random() * (isSuperRare ? 4.5 : 3.8);
       particles.push({
         kind: "doodle",
         x: GAME_W / 2,
         y: 130,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 1.6,
-        life: 1 + Math.random() * 0.45,
+        life: (isSuperRare ? 1.25 : 1) + Math.random() * 0.45,
         which: Math.floor(Math.random() * starImages.length),
         scrib: performance.now(),
         frame: Math.floor(Math.random() * 6),
-        size: 34 + Math.random() * 34,
+        size: (isSuperRare ? 40 : 34) + Math.random() * 34,
         rot: Math.random() * Math.PI * 2,
       });
     }
@@ -2074,8 +2381,8 @@ function beginIntro() {
 }
 
 function beginRoll(auto = false) {
-  if (spinning || bestiaryOpen || shopOpen || mode !== "game" || performance.now() < rollReady) return;
-  if (auto) {
+  if (spinning || bestiaryOpen || shopOpen || boardOpen || nameModalOpen || mode !== "game" || performance.now() < rollReady) return;
+  if (auto && !freeAuto) {
     if (money < 3) return;
     money -= 3;
   }
@@ -2084,17 +2391,33 @@ function beginRoll(auto = false) {
     boost = debugLuck;
   } else {
     boost = luckNow();
-    if (megaLeft > 0) {
+    if (divineLeft > 0) {
+      divineLeft -= 1;
+      boost = 10000;
+      store();
+    } else if (cosmicLeft > 0) {
+      cosmicLeft -= 1;
+      boost = 1000;
+      store();
+    } else if (megaLeft > 0) {
       megaLeft -= 1;
       boost = 100;
       store();
+    }
+    if (streakTier > 0) {
+      streakCount += 1;
+      if (streakCount >= STREAK_EVERY[streakTier]) {
+        streakCount = 0;
+        boost *= STREAK_MULT[streakTier];
+      }
     }
   }
   boost *= nextMulti;
   rollBoost = boost;
   nextMulti = 1;
   pairResult = null;
-  const fanCount = Math.max(roll3x ? 3 : roll2x ? 2 : 1, nextRolls);
+  const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
+  const fanCount = Math.max(baseFan, nextRolls);
   nextRolls = 1;
   let fan = Array.from({ length: fanCount }, () => pickRarity(boost));
   if (debugForceId) {
@@ -2141,7 +2464,9 @@ function beginRoll(auto = false) {
 }
 
 function takeResult(result) {
-  const pay = result.id === "payday" ? 5000 : result.rarity;
+  const isNew = !found[result.id] || found[result.id].count <= 0;
+  const basePay = result.id === "payday" ? 5000 : result.rarity;
+  const pay = Math.round(basePay * cashNow() * (isNew ? discoveryNow() : 1));
   money += pay;
   if (!found[result.id]) found[result.id] = { count: 0, first: rolls };
   found[result.id].count += 1;
@@ -2153,14 +2478,17 @@ function takeResult(result) {
   }
   nextMulti *= NEXT_MULTI[result.id] || 1;
   let queued = ROLL_NEXT[result.id];
-  if (result.id === "double roll" && roll3x) queued = 5;
+  const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
+  if (result.id === "double roll" && baseFan >= 3) queued = Math.min(8, baseFan + 2);
+  else if (queued && queued <= baseFan && baseFan < 8) queued = Math.min(8, baseFan + 1);
   if (queued) nextRolls = Math.max(nextRolls, queued);
   return pay;
 }
 
 function finishRoll() {
   spinning = false;
-  rollReady = performance.now() + 500;
+  const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
+  rollReady = performance.now() + Math.max(160, Math.round(500 / turbo));
   const result = rollItems[rollItems.length - 1];
   const fan = pendingFan && pendingFan.length ? pendingFan : [result];
   lastResult = fan[0];
@@ -2178,13 +2506,18 @@ function finishRoll() {
   const bestChanged = bestRarity > paidBest;
   store();
   if (bestChanged) pushBest();
+  const topItem = fan.reduce((best, item) => (item.rarity > best.rarity ? item : best), fan[0]);
   if (!pairResult && result.id === "la peace") {
     peaceReveal = 0;
     peaceBurst = false;
-  } else if (!pairResult) {
-    burst(result);
+  } else {
+    burst(topItem);
   }
-  landZoomTarget = !pairResult && result.id === "epic" ? 1.18 : !pairResult && result.id === "legendary" ? 1.36 : 1;
+  landZoomTarget = pairResult
+    ? 1
+    : topItem.rarity >= 1e9 ? 1.42
+    : (topItem.rarity >= 100000 || topItem.id === "legendary") ? 1.32
+    : (topItem.rarity >= 1000 || topItem.id === "epic") ? 1.16 : 1;
 }
 
 function enterGame() {
@@ -2204,15 +2537,26 @@ function tapReset() {
   rolls = 0;
   found = {};
   potionUntil = 0;
+  superLuckUntil = 0;
   speedUntil = 0;
   megaLeft = 0;
+  cosmicLeft = 0;
+  divineLeft = 0;
   cloverTier = 0;
+  cashTier = 0;
+  turboTier = 0;
+  streakTier = 0;
+  streakCount = 0;
+  discoveryTier = 0;
+  freeAuto = false;
   autoclickerOwned = false;
   autoclickerOn = false;
   nextMulti = 1;
   nextRolls = 1;
   roll2x = false;
   roll3x = false;
+  roll4x = false;
+  roll5x = false;
   debugLuck = null;
   debugForceId = "";
   pendingFan = null;
@@ -2237,19 +2581,39 @@ function tapReset() {
   buffCount = 0;
   superBuffCount = 0;
   store();
-  pushBest();
+  pushBest(true);
 }
 
 function buttonAt(x, y) {
+  if (nameModalOpen) return null;
   if (mode === "intro") return inBox(START_BOX, x, y) && introDone ? "start" : null;
   if (bestiaryOpen || shopOpen || boardOpen) {
-    if (shopOpen && inBox(BUY_LUCK, x, y)) return "buy";
-    if (shopOpen && inBox(BUY_SPEED, x, y)) return "buy-speed";
-    if (shopOpen && inBox(BUY_MEGA, x, y)) return "buy-mega";
-    if (shopOpen && inBox(BUY_CLOVER, x, y)) return "buy-clover";
-    if (shopOpen && inBox(BUY_AUTO, x, y)) return "buy-auto";
-    if (shopOpen && inBox(BUY_ROLL2, x, y)) return "buy-roll2";
-    if (shopOpen && inBox(BUY_ROLL3, x, y)) return "buy-roll3";
+    if (shopOpen) {
+      if (shopPage === 0) {
+        if (inBox(BUY_LUCK, x, y)) return "buy";
+        if (inBox(BUY_SPEED, x, y)) return "buy-speed";
+        if (inBox(BUY_MEGA, x, y)) return "buy-mega";
+        if (inBox(BUY_CLOVER, x, y)) return "buy-clover";
+        if (inBox(BUY_AUTO, x, y)) return "buy-auto";
+        if (inBox(BUY_ROLL2, x, y)) return "buy-roll2";
+        if (inBox(BUY_CASH, x, y)) return "buy-cash";
+        if (inBox(BUY_ROLL3, x, y)) return "buy-roll3";
+      } else {
+        if (inBox(BUY_LUCK, x, y)) return "buy-cosmic";
+        if (inBox(BUY_SPEED, x, y)) return "buy-divine";
+        if (inBox(BUY_MEGA, x, y)) return "buy-superluck";
+        if (inBox(BUY_CLOVER, x, y)) return "buy-turbo";
+        if (inBox(BUY_AUTO, x, y)) return "buy-streak";
+        if (inBox(BUY_ROLL2, x, y)) return "buy-disc";
+        if (inBox(BUY_CASH, x, y)) return "buy-freeauto";
+        if (inBox(BUY_ROLL3, x, y)) return "buy-roll45";
+      }
+      if (inBox(SHOP_PAGE_BOX, x, y)) return "shop-page";
+    }
+    if (boardOpen) {
+      if (inBox(BOARD_REFRESH_BOX, x, y)) return "board-refresh";
+      if (inBox(BOARD_NAME_BOX, x, y)) return "name";
+    }
     return inBox(BACK_BOX, x, y) ? "back" : null;
   }
   if (inBox(ROLL_BOX, x, y)) return "roll";
@@ -2606,11 +2970,15 @@ function paintBestiary() {
   ctx.fillStyle = "rgba(8, 8, 12, 0.92)";
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.fillStyle = "#fff";
-  ctx.font = "28px Arial";
+  ctx.font = "26px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("bestiary", GAME_W / 2, 36);
+  ctx.fillText("bestiary", GAME_W / 2, 28);
   const rows = RARITIES.filter((rarity) => found[rarity.id] && found[rarity.id].count > 0);
+  const pct = ((rows.length / RARITIES.length) * 100).toFixed(1);
+  ctx.fillStyle = "#9aa4b2";
+  ctx.font = "13px Arial";
+  ctx.fillText(`found ${rows.length.toLocaleString("en-US")} / ${RARITIES.length.toLocaleString("en-US")} (${pct}%)`, GAME_W / 2, 50);
   if (!rows.length) {
     ctx.fillStyle = "#b4b4b4";
     ctx.font = "16px Arial";
@@ -2650,121 +3018,165 @@ function paintBestiary() {
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
 }
 
+function paintShopSlot(cx, topY, title, color, sub, price, priceColor, box, label, held) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "18px Arial";
+  ctx.fillStyle = color;
+  ctx.fillText(title, cx, topY);
+  ctx.font = "13px Arial";
+  ctx.fillStyle = "#dcdcdc";
+  ctx.fillText(sub, cx, topY + 14);
+  ctx.fillStyle = priceColor;
+  ctx.fillText(price, cx, topY + 28);
+  roundButton(box, label, held, "15px Arial");
+}
+
 function paintShop() {
   ctx.fillStyle = "#101012";
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "28px Arial";
-  ctx.fillText("shop", GAME_W / 2, 26);
+  ctx.font = "26px Arial";
+  ctx.fillText("shop", GAME_W / 2, 22);
   ctx.fillStyle = "#2de65f";
-  ctx.font = "22px Arial";
-  ctx.fillText(moneyText(money), GAME_W / 2, 48);
+  ctx.font = "19px Arial";
+  ctx.fillText(moneyText(money), GAME_W / 2, 46);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#9aa4b2";
+  ctx.font = "13px Arial";
+  ctx.fillText(shopPage === 0 ? "page 1/2 · basic" : "page 2/2 · endgame", GAME_W - 20, 22);
+
   const luckX = GAME_W / 2 - 150;
   const speedX = GAME_W / 2 + 150;
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#ffc440";
-  ctx.fillText("2x luck", luckX, 74);
-  ctx.fillStyle = "#78d2ff";
-  ctx.fillText("2x speed", speedX, 74);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#dcdcdc";
-  ctx.fillText("5 min", luckX, 88);
-  ctx.fillText("5 min", speedX, 88);
-  ctx.fillStyle = "#2de65f";
-  ctx.fillText("$375", luckX, 102);
-  ctx.fillStyle = "#78d2ff";
-  ctx.fillText("$450", speedX, 102);
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#ffc440";
-  ctx.fillText("100x luck", luckX, 152);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#dcdcdc";
-  ctx.fillText("next roll", luckX, 166);
-  ctx.fillStyle = "#ffc440";
-  ctx.fillText("$12,000", luckX, 180);
-  const owned = cloverTier >= CLOVER_NAME.length;
-  const leaf = owned ? CLOVER_NAME.length - 1 : cloverTier;
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#30b448";
-  ctx.fillText(CLOVER_NAME[leaf], speedX, 152);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#dcdcdc";
-  ctx.fillText(CLOVER_NOTE[leaf], speedX, 166);
-  ctx.fillStyle = "#30b448";
-  ctx.fillText(owned ? "owned" : moneyText(CLOVER_COST[cloverTier]), speedX, 180);
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#ff8c50";
-  ctx.fillText("autoclicker", luckX, 230);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#dcdcdc";
-  ctx.fillText(`${moneyText(AUTO_COST)} · $3 a roll`, luckX, 244);
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#5aaaff";
-  ctx.fillText("roll 2x", speedX, 230);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#5aaaff";
-  ctx.fillText(roll2x ? "2 at once" : moneyText(ROLL2_COST), speedX, 244);
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#c090ff";
-  ctx.fillText("roll 3x", speedX, 308);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#c090ff";
-  const roll3Note = roll3x ? "3 at once" : roll2x ? moneyText(ROLL3_COST) : "needs roll 2x";
-  ctx.fillText(roll3Note, speedX, 322);
-  roundButton(BUY_LUCK, "buy", heldName === "buy" || money < POTION_COST, "16px Arial");
-  roundButton(BUY_SPEED, "buy", heldName === "buy-speed" || money < SPEED_COST, "16px Arial");
-  roundButton(BUY_MEGA, "buy", heldName === "buy-mega" || money < MEGA_COST, "16px Arial");
-  const cloverHeld = owned || heldName === "buy-clover" || money < (owned ? 0 : CLOVER_COST[cloverTier]);
-  roundButton(BUY_CLOVER, owned ? "owned" : "buy", cloverHeld, "16px Arial");
-  const autoLabel = autoclickerOwned ? (autoclickerOn ? "on" : "off") : "buy";
-  const autoHeld = heldName === "buy-auto" || (!autoclickerOwned && money < AUTO_COST);
-  roundButton(BUY_AUTO, autoLabel, autoHeld, "16px Arial");
-  const roll2Held = roll2x || heldName === "buy-roll2" || money < ROLL2_COST;
-  roundButton(BUY_ROLL2, roll2x ? "owned" : "buy", roll2Held, "16px Arial");
-  const roll3Held = roll3x || !roll2x || heldName === "buy-roll3" || money < ROLL3_COST;
-  roundButton(BUY_ROLL3, roll3x ? "owned" : roll2x ? "buy" : "locked", roll3Held, "16px Arial");
+
+  if (shopPage === 0) {
+    paintShopSlot(luckX, 74, "2x luck", "#ffc440", "5 min", moneyText(POTION_COST), "#2de65f", BUY_LUCK, "buy", heldName === "buy" || money < POTION_COST);
+    paintShopSlot(speedX, 74, "2x speed", "#78d2ff", "5 min", moneyText(SPEED_COST), "#78d2ff", BUY_SPEED, "buy", heldName === "buy-speed" || money < SPEED_COST);
+    paintShopSlot(luckX, 152, "100x luck", "#ffc440", "next roll", moneyText(MEGA_COST), "#ffc440", BUY_MEGA, "buy", heldName === "buy-mega" || money < MEGA_COST);
+
+    const cloverOwned = cloverTier >= CLOVER_NAME.length;
+    const leaf = cloverOwned ? CLOVER_NAME.length - 1 : cloverTier;
+    const cloverHeld = cloverOwned || heldName === "buy-clover" || money < (cloverOwned ? 0 : CLOVER_COST[cloverTier]);
+    paintShopSlot(speedX, 152, CLOVER_NAME[leaf], "#30b448", CLOVER_NOTE[leaf], cloverOwned ? "owned" : moneyText(CLOVER_COST[cloverTier]), "#30b448", BUY_CLOVER, cloverOwned ? "owned" : "buy", cloverHeld);
+
+    const autoSub = freeAuto ? "free · 2x fast" : "$3 a roll";
+    const autoPrice = autoclickerOwned ? (autoclickerOn ? "running" : "paused") : moneyText(AUTO_COST);
+    const autoLabel = autoclickerOwned ? (autoclickerOn ? "on" : "off") : "buy";
+    const autoHeld = heldName === "buy-auto" || (!autoclickerOwned && money < AUTO_COST);
+    paintShopSlot(luckX, 230, "autoclicker", "#ff8c50", autoSub, autoPrice, "#ff8c50", BUY_AUTO, autoLabel, autoHeld);
+
+    const roll2Held = roll2x || heldName === "buy-roll2" || money < ROLL2_COST;
+    paintShopSlot(speedX, 230, "roll 2x", "#5aaaff", "2 at once", roll2x ? "owned" : moneyText(ROLL2_COST), "#5aaaff", BUY_ROLL2, roll2x ? "owned" : "buy", roll2Held);
+
+    const cashOwned = cashTier >= CASH_COST.length;
+    const cashIdx = cashOwned ? CASH_COST.length - 1 : cashTier;
+    const cashHeld = cashOwned || heldName === "buy-cash" || money < (cashOwned ? 0 : CASH_COST[cashTier]);
+    paintShopSlot(luckX, 308, cashOwned ? "cash boost (max)" : `cash boost lv.${cashTier + 1}`, "#2de65f", CASH_NOTE[cashIdx], cashOwned ? "maxed" : moneyText(CASH_COST[cashTier]), "#2de65f", BUY_CASH, cashOwned ? "maxed" : "buy", cashHeld);
+
+    const roll3Held = roll3x || !roll2x || heldName === "buy-roll3" || money < ROLL3_COST;
+    paintShopSlot(speedX, 308, "roll 3x", "#c090ff", "3 at once", roll3x ? "owned" : roll2x ? moneyText(ROLL3_COST) : "needs roll 2x", "#c090ff", BUY_ROLL3, roll3x ? "owned" : roll2x ? "buy" : "locked", roll3Held);
+  } else {
+    paintShopSlot(luckX, 74, "1,000x luck", "#ff78d2", "next roll", moneyText(COSMIC_COST), "#ff78d2", BUY_LUCK, "buy", heldName === "buy-cosmic" || money < COSMIC_COST);
+    paintShopSlot(speedX, 74, "10,000x luck", "#ff5a7a", "next roll", moneyText(DIVINE_COST), "#ff5a7a", BUY_SPEED, "buy", heldName === "buy-divine" || money < DIVINE_COST);
+    paintShopSlot(luckX, 152, "5x luck", "#48ff9b", "5 min potion", moneyText(SUPER_LUCK_COST), "#48ff9b", BUY_MEGA, "buy", heldName === "buy-superluck" || money < SUPER_LUCK_COST);
+
+    const turboOwned = turboTier >= TURBO_COST.length;
+    const turboIdx = turboOwned ? TURBO_COST.length - 1 : turboTier;
+    const turboHeld = turboOwned || heldName === "buy-turbo" || money < (turboOwned ? 0 : TURBO_COST[turboTier]);
+    paintShopSlot(speedX, 152, turboOwned ? "turbo spin (max)" : `turbo spin lv.${turboTier + 1}`, "#52e0ff", TURBO_NOTE[turboIdx], turboOwned ? "maxed" : moneyText(TURBO_COST[turboTier]), "#52e0ff", BUY_CLOVER, turboOwned ? "maxed" : "buy", turboHeld);
+
+    const streakOwned = streakTier >= STREAK_COST.length;
+    const streakIdx = streakOwned ? STREAK_COST.length - 1 : streakTier;
+    const streakHeld = streakOwned || heldName === "buy-streak" || money < (streakOwned ? 0 : STREAK_COST[streakTier]);
+    paintShopSlot(luckX, 230, streakOwned ? "lucky streak (max)" : `lucky streak lv.${streakTier + 1}`, "#ffd24c", STREAK_NOTE[streakIdx], streakOwned ? "maxed" : moneyText(STREAK_COST[streakTier]), "#ffd24c", BUY_AUTO, streakOwned ? "maxed" : "buy", streakHeld);
+
+    const discOwned = discoveryTier >= DISC_COST.length;
+    const discIdx = discOwned ? DISC_COST.length - 1 : discoveryTier;
+    const discHeld = discOwned || heldName === "buy-disc" || money < (discOwned ? 0 : DISC_COST[discoveryTier]);
+    paintShopSlot(speedX, 230, discOwned ? "discovery (max)" : `discovery lv.${discoveryTier + 1}`, "#a4f060", DISC_NOTE[discIdx], discOwned ? "maxed" : moneyText(DISC_COST[discoveryTier]), "#a4f060", BUY_ROLL2, discOwned ? "maxed" : "buy", discHeld);
+
+    const freeHeld = freeAuto || !autoclickerOwned || heldName === "buy-freeauto" || money < FREE_AUTO_COST;
+    paintShopSlot(luckX, 308, "free auto", "#ffaa50", "no $3 fee · 2x fast", freeAuto ? "owned" : autoclickerOwned ? moneyText(FREE_AUTO_COST) : "needs autoclicker", "#ffaa50", BUY_CASH, freeAuto ? "owned" : autoclickerOwned ? "buy" : "locked", freeHeld);
+
+    const roll45Title = !roll4x ? "roll 4x" : "roll 5x";
+    const roll45Sub = !roll4x ? "4 at once" : "5 at once";
+    const roll45Price = roll5x ? "owned" : roll4x ? moneyText(ROLL5_COST) : roll3x ? moneyText(ROLL4_COST) : "needs roll 3x";
+    const roll45Label = roll5x ? "owned" : (roll4x || roll3x) ? "buy" : "locked";
+    const roll45Cost = !roll4x ? ROLL4_COST : ROLL5_COST;
+    const roll45Held = roll5x || (!roll4x && !roll3x) || heldName === "buy-roll45" || money < roll45Cost;
+    paintShopSlot(speedX, 308, roll45Title, "#e088ff", roll45Sub, roll45Price, "#e088ff", BUY_ROLL3, roll45Label, roll45Held);
+  }
+
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
+  roundButton(SHOP_PAGE_BOX, shopPage === 0 ? "more ›" : "‹ basic", heldName === "shop-page", "14px Arial");
 }
 
 function paintLuckTimer() {
   const now = Date.now();
   const chips = [];
-  if (speedUntil > now) chips.push({ label: `2x  ${potionClock(speedUntil - now)}`, color: "#78d2ff" });
-  if (potionUntil > now) chips.push({ label: `2x  ${potionClock(potionUntil - now)}`, color: "#2de65f" });
+  if (speedUntil > now) chips.push({ label: `2x spd  ${potionClock(speedUntil - now)}`, color: "#78d2ff" });
+  if (superLuckUntil > now) chips.push({ label: `5x luck  ${potionClock(superLuckUntil - now)}`, color: "#48ff9b" });
+  else if (potionUntil > now) chips.push({ label: `2x luck  ${potionClock(potionUntil - now)}`, color: "#2de65f" });
+  if (divineLeft > 0) chips.push({ label: divineLeft === 1 ? "10000x next" : `10000x x${divineLeft}`, color: "#ff5a7a" });
+  if (cosmicLeft > 0) chips.push({ label: cosmicLeft === 1 ? "1000x next" : `1000x x${cosmicLeft}`, color: "#ff78d2" });
   if (megaLeft > 0) {
     const label = nextMulti > 1 ? `mega x${megaLeft}` : (megaLeft === 1 ? "100x next" : `100x x${megaLeft}`);
     chips.push({ label, color: "#ffc440" });
   }
   if (nextMulti > 1) {
-    const stacked = (megaLeft ? 100 : luckNow()) * nextMulti;
-    chips.push({ label: `${stacked}x next`, color: "#30dc60" });
+    const baseNext = divineLeft ? 10000 : cosmicLeft ? 1000 : megaLeft ? 100 : luckNow();
+    const stacked = baseNext * nextMulti;
+    chips.push({ label: `${stacked.toLocaleString("en-US")}x next`, color: "#30dc60" });
   } else if (nextMulti < 1) {
     const parts = Math.round(1 / nextMulti);
     chips.push({ label: parts > 1 ? `1/${parts} next` : `${nextMulti}x next`, color: "#c85070" });
   }
+  if (streakTier > 0) {
+    const every = STREAK_EVERY[streakTier];
+    const ready = streakCount + 1 >= every;
+    chips.push({ label: ready ? `streak ${STREAK_MULT[streakTier]}x ready!` : `streak ${streakCount}/${every}`, color: "#ffd24c" });
+  }
   if (cloverTier > 0) chips.push({ label: `${CLOVER_NAME[cloverTier - 1]} ${CLOVER_NOTE[cloverTier - 1]}`, color: "#30b448" });
+  if (cashTier > 0) chips.push({ label: `cash ${CASH_MULT[cashTier]}x`, color: "#2de65f" });
+  if (discoveryTier > 0) chips.push({ label: `new ${DISC_MULT[discoveryTier]}x`, color: "#a4f060" });
+  if (turboTier > 0) chips.push({ label: `turbo ${TURBO_NOTE[turboTier - 1]}`, color: "#52e0ff" });
   if (buffCount) chips.push({ label: `buff +${buffCount}`, color: "#ffc440" });
   if (superBuffCount) chips.push({ label: `super buff +${superBuffCount * 5}%`, color: "#ba78ff" });
   const gambler = gamblerName();
   if (gambler) chips.push({ label: gambler, color: "#78d2ff" });
-  if (autoclickerOn) chips.push({ label: "auto", color: "#ff8c50" });
+  if (autoclickerOn) chips.push({ label: freeAuto ? "free auto" : "auto", color: "#ff8c50" });
+  const baseFan = roll5x ? 5 : roll4x ? 4 : roll3x ? 3 : roll2x ? 2 : 1;
   if (nextRolls >= 8) chips.push({ label: "8 next", color: "#ff7830" });
-  else if (nextRolls >= 4) chips.push({ label: "quad next", color: "#ffb040" });
-  else if (nextRolls === 3 && !roll3x) chips.push({ label: "triple next", color: "#ba78ff" });
-  else if (nextRolls === 2 && !roll2x) chips.push({ label: "double next", color: "#5aaaff" });
-  if (roll3x) chips.push({ label: "roll 3x", color: "#c090ff" });
+  else if (nextRolls > baseFan) chips.push({ label: `${nextRolls} next`, color: "#ffb040" });
+  if (roll5x) chips.push({ label: "roll 5x", color: "#e088ff" });
+  else if (roll4x) chips.push({ label: "roll 4x", color: "#d488ff" });
+  else if (roll3x) chips.push({ label: "roll 3x", color: "#c090ff" });
   else if (roll2x) chips.push({ label: "roll 2x", color: "#5aaaff" });
-  ctx.font = "16px Arial";
+
+  const compact = chips.length > 7;
+  ctx.font = compact ? "12px Arial" : "14px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const height = 26;
+  const height = compact ? 19 : 23;
+  const gap = compact ? 3 : 4;
+  const maxRight = compact ? 9 : 7;
+
   chips.forEach((chip, index) => {
-    const width = ctx.measureText(chip.label).width + 16;
-    const x = GAME_W - 12 - width;
-    const y = GAME_H - 14 - height - index * (height + 6);
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    const pad = compact ? 12 : 16;
+    const width = ctx.measureText(chip.label).width + pad;
+    let x;
+    let y;
+    if (index < maxRight) {
+      x = GAME_W - 12 - width;
+      y = GAME_H - 14 - height - index * (height + gap);
+    } else {
+      const leftIdx = index - maxRight;
+      x = 12;
+      y = MUTE_BOX.y - 8 - height - leftIdx * (height + gap);
+    }
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
     ctx.beginPath();
     ctx.roundRect(x, y, width, height, 6);
     ctx.fill();
@@ -2777,22 +3189,28 @@ function paintBoard() {
   ctx.fillStyle = "#101012";
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.fillStyle = "#fff";
-  ctx.font = "28px Arial";
+  ctx.font = "26px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("leaderboard", GAME_W / 2, 36);
+  ctx.fillText("leaderboard", GAME_W / 2, 28);
+  ctx.font = "12px Arial";
   if (debugUsed) {
-    ctx.font = "12px Arial";
     ctx.fillStyle = "#e8a050";
-    ctx.fillText("debug was used on this save, so it is not on the board", GAME_W / 2, 54);
+    ctx.fillText("debug was used on this save, so it is not on the board", GAME_W / 2, 50);
+  } else if (!username) {
+    ctx.fillStyle = "#9ecbff";
+    ctx.fillText("set a name below to join the live board", GAME_W / 2, 50);
+  } else if (boardRows.length) {
+    ctx.fillStyle = "#8b95a5";
+    ctx.fillText(`live · ${boardRows.length} player${boardRows.length === 1 ? "" : "s"}`, GAME_W / 2, 50);
   }
   if (boardNote) {
     ctx.font = "16px Arial";
     ctx.fillStyle = "#b4b4b4";
-    ctx.fillText(boardNote, GAME_W / 2, 150);
+    ctx.fillText(boardNote, GAME_W / 2, 160);
   }
-  const viewTop = 68;
-  const viewH = GAME_H - 132;
+  const viewTop = 66;
+  const viewH = GAME_H - 130;
   const rowH = 36;
   const contentH = Math.max(viewH, boardRows.length * rowH);
   boardScroll = Math.max(0, Math.min(boardScroll, contentH - viewH));
@@ -2801,18 +3219,29 @@ function paintBoard() {
   ctx.rect(0, viewTop, GAME_W, viewH);
   ctx.clip();
   boardRows.forEach((row, index) => {
-    const y = viewTop + index * rowH + 16 - boardScroll;
+    const rowY = viewTop + index * rowH - boardScroll;
+    const y = rowY + rowH / 2;
     const mine = row.player === playerId;
-    ctx.fillStyle = mine ? "#ffd650" : "#e6e6e6";
-    ctx.font = "14px Arial";
+    if (mine) {
+      ctx.fillStyle = "rgba(255, 214, 80, 0.12)";
+      ctx.beginPath();
+      ctx.roundRect(10, rowY + 2, GAME_W - 20, rowH - 4, 6);
+      ctx.fill();
+    }
+    const rankColor = index === 0 ? "#ffd650" : index === 1 ? "#d6dee8" : index === 2 ? "#e09858" : (mine ? "#ffd650" : "#9aa0aa");
+    ctx.fillStyle = rankColor;
+    ctx.font = index < 3 ? "bold 14px Arial" : "14px Arial";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(String(index + 1), 16, y);
-    ctx.font = "16px Arial";
-    ctx.fillText(row.name, 48, y);
+    ctx.fillText(`#${index + 1}`, 16, y);
+    ctx.fillStyle = mine ? "#ffd650" : "#efefef";
+    ctx.font = "15px Arial";
+    ctx.fillText(row.name, 52, y, 152);
+    const itemObj = knownItem(row.id);
+    if (itemObj) paintPhoto(itemObj, 214, rowY + 6, 24);
     ctx.fillStyle = css(row.color);
-    ctx.fillText(row.item, 250, y);
-    ctx.font = "14px Arial";
+    ctx.fillText(row.item, 246, y, 224);
+    ctx.font = "13px Arial";
     const width = Math.max(ctx.measureText(row.odds).width, ctx.measureText(row.chance).width);
     const over = pointer.x >= GAME_W - 16 - width && pointer.x <= GAME_W - 10 && Math.abs(pointer.y - y) <= 12;
     ctx.fillStyle = "#d2d2d2";
@@ -2820,7 +3249,9 @@ function paintBoard() {
     ctx.fillText(over ? row.chance : row.odds, GAME_W - 16, y);
   });
   ctx.restore();
+  roundButton(BOARD_NAME_BOX, username ? "rename" : "set name", heldName === "name", "13px Arial");
   roundButton(BACK_BOX, "back", heldName === "back", "14px Arial");
+  roundButton(BOARD_REFRESH_BOX, "refresh", heldName === "board-refresh", "13px Arial");
 }
 
 function paintGame() {
@@ -2853,12 +3284,12 @@ function paintGame() {
     roundButton(NAME_BOX, username || "set name", heldName === "name", "12px Arial");
     roundButton(MUTE_BOX, musicMuted ? "muted" : "mute", heldName === "mute", "12px Arial");
     roundButton(RESET_BOX, resetTaps === 0 ? "reset" : `${resetTaps}/10`, heldName === "reset", "12px Arial");
+    paintLuckTimer();
   } else if (bestiaryOpen) {
     paintBestiary();
   } else {
     paintShop();
   }
-  paintLuckTimer();
 }
 
 let last = performance.now();
@@ -2912,7 +3343,9 @@ function frame(now) {
       }
       if (rollIndex >= rollItems.length - 1 && elapsed >= rollTimes[rollItems.length - 1] + rollPad) finishRoll();
     }
-    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && performance.now() >= rollReady + 1500 && money >= 3) beginRoll(true);
+    const turbo = TURBO_PACE[Math.min(TURBO_PACE.length - 1, Math.max(0, turboTier))];
+    const autoGap = Math.max(220, Math.round((freeAuto ? 650 : 1500) / turbo));
+    if (autoclickerOn && !spinning && !bestiaryOpen && !shopOpen && !boardOpen && !nameModalOpen && performance.now() >= rollReady + autoGap && (freeAuto || money >= 3)) beginRoll(true);
     showZoom += (1 - showZoom) * Math.min(1, dt * 26);
     showAlpha = Math.min(255, showAlpha + dt * 3000);
     landZoom += (landZoomTarget - landZoom) * Math.min(1, dt * 9);
@@ -2947,6 +3380,7 @@ canvas.addEventListener("pointermove", (event) => {
 });
 
 canvas.addEventListener("pointerdown", (event) => {
+  if (nameModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone && mode === "game") startPlaylist();
   const pos = pointerPos(event);
@@ -2957,6 +3391,12 @@ canvas.addEventListener("pointerdown", (event) => {
 });
 
 canvas.addEventListener("pointerup", (event) => {
+  if (nameModalOpen) {
+    heldStart = false;
+    heldName = null;
+    pointer.down = false;
+    return;
+  }
   const pos = pointerPos(event);
   const name = buttonAt(pos.x, pos.y);
   if (heldStart && name === "start") enterGame();
@@ -2970,6 +3410,7 @@ canvas.addEventListener("pointerup", (event) => {
     }
     if (name === "shop") {
       shopOpen = true;
+      shopPage = 0;
       bestiaryOpen = false;
       boardOpen = false;
     }
@@ -2980,6 +3421,8 @@ canvas.addEventListener("pointerup", (event) => {
       boardScroll = 0;
       pullBoard();
     }
+    if (name === "board-refresh") pullBoard();
+    if (name === "shop-page") shopPage = shopPage === 0 ? 1 : 0;
     if (name === "name") askName();
     if (name === "mute") toggleMute();
     if (name === "reset") tapReset();
@@ -2989,7 +3432,16 @@ canvas.addEventListener("pointerup", (event) => {
     if (name === "buy-clover") buyClover();
     if (name === "buy-auto") buyAutoclicker();
     if (name === "buy-roll2") buyRoll2();
+    if (name === "buy-cash") buyCash();
     if (name === "buy-roll3") buyRoll3();
+    if (name === "buy-cosmic") buyCosmic();
+    if (name === "buy-divine") buyDivine();
+    if (name === "buy-superluck") buySuperLuck();
+    if (name === "buy-turbo") buyTurbo();
+    if (name === "buy-streak") buyStreak();
+    if (name === "buy-disc") buyDiscovery();
+    if (name === "buy-freeauto") buyFreeAuto();
+    if (name === "buy-roll45") buyRoll45();
     if (name === "back") {
       bestiaryOpen = false;
       shopOpen = false;
@@ -3002,9 +3454,10 @@ canvas.addEventListener("pointerup", (event) => {
 });
 
 canvas.addEventListener("wheel", (event) => {
-  if (mode === "game" && (bestiaryOpen || boardOpen)) {
+  if (mode === "game" && !nameModalOpen && (bestiaryOpen || boardOpen || shopOpen)) {
     if (boardOpen) boardScroll = Math.max(0, boardScroll + event.deltaY * 0.4);
-    else bestiaryScroll = Math.max(0, bestiaryScroll + event.deltaY * 0.4);
+    else if (bestiaryOpen) bestiaryScroll = Math.max(0, bestiaryScroll + event.deltaY * 0.4);
+    else if (shopOpen && Math.abs(event.deltaY) >= 4) shopPage = event.deltaY > 0 ? 1 : 0;
     event.preventDefault();
   }
 }, { passive: false });
@@ -3108,7 +3561,7 @@ window.addEventListener("keydown", (event) => {
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || (target && target.isContentEditable)) return;
   event.preventDefault(); // no page scroll, and no click on a focused button
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen) return;
+  if (mode !== "game" || bestiaryOpen || shopOpen || boardOpen || nameModalOpen) return;
   resumeAudio();
   if (!musicStarted && introDone) startPlaylist();
   beginRoll();
@@ -3119,7 +3572,7 @@ window.addEventListener("keydown", (event) => {
   if (event.code !== "KeyZ" && String(event.key).toLowerCase() !== "z") return;
   const tag = event.target && event.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if (window.debug !== DEBUG_CODE) return;
+  if (nameModalOpen || window.debug !== DEBUG_CODE) return;
   event.preventDefault();
   setDebugOpen(!debugOpen);
 });

@@ -5,7 +5,14 @@ import fs from "node:fs";
 const TOPIC = "tyl-landrcy-rng-board-7f3k9q";
 const BOARD_FILE = "data/board.json";
 const html = fs.readFileSync("src/RNG/index.html", "utf8");
-const validItems = new Set([...html.matchAll(/\bid: "([^"\\]+)"/g)].map((m) => m[1]));
+const itemRarity = new Map();
+for (const m of html.matchAll(/\{\s*id:\s*"([^"\\]+)",\s*name:\s*"[^"\\]+",\s*oneIn:\s*([0-9]+)(?:,\s*rarity:\s*([0-9]+))?/g)) {
+  const id = m[1];
+  const oneIn = Number(m[2]);
+  const rar = m[3] ? Number(m[3]) : (1 + (oneIn - 2) * 4);
+  itemRarity.set(id, rar);
+}
+const validItems = new Set(itemRarity.keys());
 
 let board = { players: {}, banned: [] };
 try { board = JSON.parse(fs.readFileSync(BOARD_FILE, "utf8")); } catch {}
@@ -39,7 +46,11 @@ for (const event of events) {
   if (!name) continue;
   const taken = Object.entries(board.players).some(([pid, e]) => pid !== msg.p && String(e.n).toLowerCase() === name.toLowerCase());
   if (taken) continue;
-  board.players[msg.p] = { n: name, i: msg.i };
+  const prev = board.players[msg.p];
+  const prevRar = prev && itemRarity.has(prev.i) ? itemRarity.get(prev.i) : 0;
+  const nextRar = itemRarity.get(msg.i) || 0;
+  const bestItem = prev && prevRar > nextRar ? prev.i : msg.i;
+  board.players[msg.p] = { n: name, i: bestItem };
   applied += 1;
 }
 board.banned = [...banned].sort();
