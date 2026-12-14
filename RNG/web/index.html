@@ -2586,6 +2586,7 @@ function beginRoll(auto = false) {
     rollItems = Array.from({ length: count - 2 }, () => pickRarity(boost));
     rollItems.push(result);
   }
+  (rollStrips ? rollStrips.flat() : rollItems).forEach(ensurePhoto);
   showItems = null;
   rollTimes = [];
   const pace = speedNow() * 1.25 * gamblerPace();
@@ -2802,16 +2803,21 @@ function photoSet(id) {
 }
 
 const photos = {};
-RARITIES.forEach((rarity) => {
-  const image = new Image();
-  image.src = STOCK_PHOTOS.has(rarity.id)
-    ? `../photos/stock/${encodeURIComponent(rarity.id)}.jpg`
-    : `../photos/${photoSet(rarity.id)}/${encodeURIComponent(rarity.id)}.jpg`;
-  photos[rarity.id] = image;
-});
+function ensurePhoto(rarity) {
+  if (!rarity) return null;
+  let image = photos[rarity.id];
+  if (!image) {
+    image = new Image();
+    image.src = STOCK_PHOTOS.has(rarity.id)
+      ? `../photos/stock/${encodeURIComponent(rarity.id)}.jpg`
+      : `../photos/${photoSet(rarity.id)}/${encodeURIComponent(rarity.id)}.jpg`;
+    photos[rarity.id] = image;
+  }
+  return image;
+}
 
 function paintPhoto(rarity, x, y, size) {
-  const photo = photos[rarity.id];
+  const photo = ensurePhoto(rarity);
   if (!photo || !photo.complete || !photo.naturalWidth) return false;
   const side = Math.min(photo.naturalWidth, photo.naturalHeight);
   const sx = (photo.naturalWidth - side) / 2;
@@ -3146,6 +3152,7 @@ function paintBestiary() {
   ctx.clip();
   rows.forEach((rarity, index) => {
     const y = viewTop + index * rowH - bestiaryScroll;
+    if (y + rowH < viewTop || y > viewTop + viewH) return;
     const slot = found[rarity.id];
     paintPhoto(rarity, 40, y + 6, 34);
     ctx.textAlign = "left";
@@ -3371,6 +3378,7 @@ function paintBoard() {
   ctx.clip();
   boardRows.forEach((row, index) => {
     const rowY = viewTop + index * rowH - boardScroll;
+    if (rowY + rowH < viewTop || rowY > viewTop + viewH) return;
     const y = rowY + rowH / 2;
     const mine = row.player === playerId;
     if (mine) {
