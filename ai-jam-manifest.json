@@ -64,6 +64,26 @@
     "wam",
     "wither-skull-megumi"
   ],
-  "games": [],
+  "games": [
+    {
+      "slug": "alembic",
+      "title": "ALEMBIC",
+      "url": "https://landrcy.github.io/alembic/",
+      "repo": "https://github.com/landrcy/alembic",
+      "added": "2026-12-19",
+      "dimension": "2D",
+      "genre": "Falling-Sand / Cellular Automata Chemistry Sandbox & Physics Puzzles",
+      "artDirection": "Warm Renaissance Alchemist Pixel Art (Burnished Brass, Kiln Slate, Endesga-inspired Pigments)",
+      "scope": "Deep Flagship",
+      "researchTopics": [
+        "Noita probabilistic cellular automata & unbiased alternating scans",
+        "The Powder Toy per-cell thermal conductivity & explicit 2D heat diffusion stability",
+        "Historical Venetian glassmaking & Jabir ibn Hayyan alchemy (Aqua Regia, verdigris + hydrogen, brine electrolytes, thermite)",
+        "Procedural Web Audio Foley & D-Dorian discovery synthesis"
+      ],
+      "summary": "240x144 pixel-art thermal chemistry sandbox with 24+ reactive materials, real heat diffusion, Thermal Vision camera, 18-entry Reaction Codex, 6 workshop presets, and 8 multi-solution Alchemical Commissions.",
+      "seed": 6001
+    }
+  ],
   "expansions": []
 }

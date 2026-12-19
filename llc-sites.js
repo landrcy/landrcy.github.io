@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 95;
+window.LLC_VERSION = 96;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -17,6 +17,22 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'alembic',
+    title: 'ALEMBIC',
+    url: 'https://landrcy.github.io/alembic/',
+    category: 'ai-jam',
+    added: '2026-12-19',
+    pixel: true,
+    seed: 6001,
+    scene: 'pixel-world',
+    motif: 'alchemy',
+    rim: '#e8c678',
+    glow: '#ea7835',
+    bg: '#18141a',
+    accent2: '#69cfa3',
+    card: { kind: 'plaque', main: 'ALEMBIC', sub: 'ALCHEMY SAND & HEAT', icon: 'gem', font: 'pixel', surface: 'dark' },
+  },
   {
     id: 'rng',
     title: 'RNG',
