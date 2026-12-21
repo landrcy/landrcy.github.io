@@ -336,12 +336,46 @@
   /* ---------------- In-App World Viewer ---------------- */
 
   let activeViewerEl = null;
+  let savedViewerScrollY = 0;
+
+  function applyIframeTapStability(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.head) return;
+      if (!doc.getElementById('llc-tap-stability-style')) {
+        const st = doc.createElement('style');
+        st.id = 'llc-tap-stability-style';
+        st.textContent = [
+          'html, body { touch-action: manipulation; overflow-anchor: none; overscroll-behavior-y: contain; }',
+          'button, [role="button"], canvas, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }',
+        ].join('\n');
+        doc.head.appendChild(st);
+      }
+      if (!doc.__llcDblClickGuard) {
+        doc.__llcDblClickGuard = true;
+        doc.addEventListener(
+          'dblclick',
+          (ev) => {
+            if (ev.target && ev.target.closest && ev.target.closest('button, [role="button"], canvas')) {
+              ev.preventDefault();
+            }
+          },
+          { passive: false }
+        );
+      }
+    } catch (_) {}
+  }
 
   function closeWorldViewer() {
     if (!activeViewerEl) return;
     activeViewerEl.remove();
     activeViewerEl = null;
+    document.documentElement.classList.remove('llc-viewer-open');
     document.body.style.overflow = '';
+    document.body.style.top = '';
+    if (savedViewerScrollY > 0) {
+      window.scrollTo(0, savedViewerScrollY);
+    }
   }
 
   function openWorldViewer(siteOrUrl, fallbackTitle) {
@@ -396,7 +430,10 @@
     viewer.querySelector('.llc-viewer-title').textContent = title;
     const frame = viewer.querySelector('#llc-v-frame');
     const loader = viewer.querySelector('#llc-v-loader');
-    frame.addEventListener('load', () => loader.classList.add('is-ready'));
+    frame.addEventListener('load', () => {
+      loader.classList.add('is-ready');
+      applyIframeTapStability(frame);
+    });
     setTimeout(() => loader.classList.add('is-ready'), 2500);
 
     viewer.querySelector('#llc-v-back').addEventListener('click', closeWorldViewer);
@@ -420,6 +457,9 @@
       });
     }
 
+    savedViewerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    document.body.style.top = `-${savedViewerScrollY}px`;
+    document.documentElement.classList.add('llc-viewer-open');
     document.body.style.overflow = 'hidden';
     document.body.appendChild(viewer);
     activeViewerEl = viewer;

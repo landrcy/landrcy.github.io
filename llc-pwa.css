@@ -27,15 +27,29 @@ html[data-theme="dark"] {
   --pwa-accent-ink: #0c0d10;
 }
 
-/* Native touch ergonomics */
+/* Native touch ergonomics & anti-bounce tap stability */
 html.llc-standalone,
 html.llc-ios {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overflow-anchor: none;
 }
 
 html.llc-standalone body {
   overscroll-behavior-y: contain;
+  touch-action: manipulation;
+}
+
+html.llc-viewer-open,
+html.llc-viewer-open body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 /* Safe-area spacing for iPhone notch / Dynamic Island + Bottom Tab Bar */
@@ -810,6 +824,9 @@ html.llc-standalone .llc-tabbar {
   display: flex;
   flex-direction: column;
   background: #0c0d10;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
   animation: llcViewerIn 0.24s var(--ease, ease) both;
 }
 
