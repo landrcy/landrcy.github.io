@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e1015" />
+  <meta name="theme-color" content="#0c0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Japan Scout" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Japan Scout — Live Family Nearby Finder</title>
+  <title>Japan Scout — Smart Family Nearby Finder</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -16,15 +16,17 @@
       --bg: #0c0e14;
       --surface: #151924;
       --surface-2: #1c2231;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
       --text: #f3f5f9;
       --muted: #98a2b8;
       --accent: #ff4d5a;
       --accent-soft: rgba(255, 77, 90, 0.16);
       --gold: #ffb703;
-      --gold-soft: rgba(255, 183, 3, 0.14);
+      --gold-soft: rgba(255, 183, 3, 0.15);
       --teal: #2ec4b6;
       --teal-soft: rgba(46, 196, 182, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
       --blue: #4ea8de;
       --radius: 16px;
     }
@@ -46,7 +48,6 @@
       padding: 14px 14px 24px;
     }
 
-    /* Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -110,8 +111,7 @@
       white-space: nowrap;
     }
 
-    /* Location Bar */
-    .loc-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -119,24 +119,17 @@
       margin-bottom: 12px;
     }
 
-    .loc-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     .loc-name {
-      font-size: 14px;
-      font-weight: 650;
+      font-size: 14.5px;
+      font-weight: 700;
       color: var(--text);
     }
 
     .loc-coords {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
     }
 
     .btn-row {
@@ -187,10 +180,28 @@
       border-color: rgba(255, 183, 3, 0.3);
     }
 
+    .btn.purple {
+      background: var(--purple-soft);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
     .btn.small {
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 10px;
+    }
+
+    .btn.liked {
+      background: rgba(46, 196, 182, 0.25);
+      color: #6fffe9;
+      border-color: rgba(46, 196, 182, 0.5);
+    }
+
+    .btn.disliked {
+      background: rgba(255, 77, 90, 0.22);
+      color: #ff9aa2;
+      border-color: rgba(255, 77, 90, 0.45);
     }
 
     .quick-spots {
@@ -204,7 +215,7 @@
     .quick-spots::-webkit-scrollbar { display: none; }
 
     .chip {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -213,17 +224,83 @@
       border: 1px solid var(--border);
       white-space: nowrap;
     }
+
     .chip.active {
       background: var(--accent-soft);
       color: #ff9aa2;
       border-color: rgba(255, 77, 90, 0.45);
     }
 
+    .chip.vibe-on {
+      background: var(--purple-soft);
+      color: #e9d5ff;
+      border-color: rgba(167, 139, 250, 0.5);
+    }
+
+    /* Algorithm Panel */
+    .algo-panel {
+      background: linear-gradient(145deg, #17162a, #151924);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .algo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .algo-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e9d5ff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .algo-body {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .algo-body.open { display: block; }
+
+    .algo-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .vibe-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .algo-stats {
+      font-size: 11.5px;
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* Hourly Spotlight Card */
     .spotlight {
       position: relative;
       background: linear-gradient(145deg, #211625 0%, #171c2b 65%, #122127 100%);
-      border: 1px solid rgba(255, 183, 3, 0.32);
+      border: 1px solid rgba(255, 183, 3, 0.35);
       border-radius: 18px;
       padding: 15px;
       margin-bottom: 14px;
@@ -236,6 +313,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -256,9 +334,10 @@
       border: 1px solid rgba(255, 183, 3, 0.35);
     }
 
-    .badge.cat {
-      background: rgba(255, 255, 255, 0.08);
-      color: #d6deed;
+    .badge.match {
+      background: rgba(46, 196, 182, 0.18);
+      color: #6fffe9;
+      border: 1px solid rgba(46, 196, 182, 0.35);
     }
 
     .countdown {
@@ -275,9 +354,25 @@
     }
 
     .spotlight p {
-      margin: 0 0 10px;
+      margin: 0 0 8px;
       font-size: 13.5px;
       color: #cfd7e6;
+    }
+
+    .why-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .why-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
     }
 
     .meta-line {
@@ -297,12 +392,12 @@
       overflow: hidden;
       border: 1px solid var(--border);
       margin-bottom: 14px;
-      background: var(--surface);
+      background: #1a2030;
     }
 
     #map {
       width: 100%;
-      height: 230px;
+      height: 235px;
     }
 
     /* Controls */
@@ -330,9 +425,8 @@
     }
     .tabs::-webkit-scrollbar { display: none; }
 
-    /* Place Cards */
     .section-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -359,9 +453,7 @@
       gap: 7px;
     }
 
-    .place-card.visited {
-      opacity: 0.55;
-    }
+    .place-card.visited { opacity: 0.55; }
 
     .place-top {
       display: flex;
@@ -382,16 +474,34 @@
       margin-top: 2px;
     }
 
+    .right-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .dist-pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 650;
       color: #8ecae6;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+
+    .match-pill {
+      background: rgba(46, 196, 182, 0.16);
+      border: 1px solid rgba(46, 196, 182, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6fffe9;
+      white-space: nowrap;
     }
 
     .place-desc {
@@ -402,16 +512,17 @@
 
     .place-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       margin-top: 2px;
+      align-items: center;
     }
 
     a.btn-link {
       text-decoration: none;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 650;
       display: inline-flex;
       align-items: center;
@@ -449,7 +560,7 @@
 
     .empty {
       text-align: center;
-      padding: 26px 14px;
+      padding: 24px 14px;
       color: var(--muted);
       background: var(--surface);
       border-radius: var(--radius);
@@ -463,7 +574,7 @@
       border-radius: 50%;
       background: #38bdf8;
       border: 3px solid #ffffff;
-      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35);
     }
   </style>
 </head>
@@ -480,13 +591,9 @@
       <div class="clock-pill" id="jstClock">--:-- JST</div>
     </div>
 
-    <div class="loc-card">
-      <div class="loc-row">
-        <div>
-          <div class="loc-name" id="areaName">Higashi-Mukojima, Sumida-ku, Tokyo</div>
-          <div class="loc-coords" id="coordsText">35.7265, 139.8205 · Radius 1.5 mi</div>
-        </div>
-      </div>
+    <div class="card">
+      <div class="loc-name" id="areaName">Hostel Amici (Higashi-Mukojima, Tokyo)</div>
+      <div class="loc-coords" id="coordsText">35.7265, 139.8205 · Radius 1.5 mi</div>
       <div class="btn-row">
         <button class="btn primary" id="btnGps">📍 Use My Live GPS</button>
         <button class="btn teal" id="btnLiveWatch">🛰️ Auto-Track: OFF</button>
@@ -495,31 +602,62 @@
       </div>
       <div class="quick-spots" id="quickSpots">
         <button class="chip active" data-preset="amici">🏨 Hostel Amici</button>
-        <button class="chip" data-preset="skytree">🗼 Skytree / Oshiage</button>
+        <button class="chip" data-preset="skytree">🗼 Skytree</button>
         <button class="chip" data-preset="asakusa">🏮 Asakusa</button>
         <button class="chip" data-preset="akihabara">🎮 Akihabara</button>
-        <button class="chip" data-preset="ueno">🐼 Ueno Park</button>
+        <button class="chip" data-preset="ueno">🐼 Ueno</button>
         <button class="chip" data-preset="shibuya">🚦 Shibuya</button>
+        <button class="chip" data-preset="shinjuku">🌃 Shinjuku</button>
+        <button class="chip" data-preset="ginza">✨ Ginza</button>
+      </div>
+    </div>
+
+    <!-- Personalization Algorithm Panel -->
+    <div class="algo-panel">
+      <div class="algo-head" id="algoToggle">
+        <div class="algo-title">🧠 For You Algorithm <span class="badge match" id="algoLevel">Learning</span></div>
+        <span style="font-size:12px; color:#c4b5fd;" id="algoArrow">Tune ▾</span>
+      </div>
+      <div class="algo-body" id="algoBody">
+        <p class="algo-sub">Tap what your family loves — the algorithm re-ranks spots & hourly picks in real time and learns from every 👍 / 👎 vote.</p>
+        <div class="vibe-grid" id="vibeGrid">
+          <button class="chip vibe-on" data-vibe="ramen">🍜 Ramen & Food</button>
+          <button class="chip vibe-on" data-vibe="fun">🎮 Arcades & Family Fun</button>
+          <button class="chip vibe-on" data-vibe="sights">⛩️ Shrines & Views</button>
+          <button class="chip" data-vibe="anime">🧸 Anime & Shopping</button>
+          <button class="chip" data-vibe="nature">🌿 Parks & Gardens</button>
+          <button class="chip" data-vibe="hidden">💎 Hidden Gems</button>
+          <button class="chip" data-vibe="close">🚶 Extra Close (&lt;0.7 mi)</button>
+        </div>
+        <div class="algo-stats">
+          <span id="algoSummary">Top signals: Ramen, Family Fun, Time of Day</span>
+          <button class="btn small" id="btnResetAlgo">Reset Taste</button>
+        </div>
       </div>
     </div>
 
     <!-- Hourly Spotlight -->
     <div class="spotlight" id="spotlightCard">
       <div class="spotlight-head">
-        <span class="badge hourly" id="spotlightBadge">🔔 This Hour's Pick</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="badge hourly" id="spotlightBadge">🔔 This Hour's Pick</span>
+          <span class="badge match" id="spotlightMatch">95% Match</span>
+        </div>
         <span class="countdown" id="nextDropTimer">Next drop in 60:00</span>
       </div>
       <h2 id="spotlightTitle">Finding your best nearby spot…</h2>
       <p id="spotlightDesc">Scanning real nearby ramen, fun family stops, shrines, and hidden gems within your range.</p>
+      <div class="why-row" id="spotlightWhy"></div>
       <div class="meta-line" id="spotlightMeta"></div>
       <div class="btn-row" style="margin-top:0">
-        <a class="btn-link" id="spotlightMaps" href="#" target="_blank" rel="noopener">🗺️ Open in Google Maps</a>
-        <button class="btn small" id="btnNextPick">🎲 Another Pick</button>
-        <button class="btn small" id="btnMarkVisited">✅ Been Here</button>
+        <a class="btn-link" id="spotlightMaps" href="#" target="_blank" rel="noopener">🚶 Directions</a>
+        <button class="btn small" id="btnSpotLike">👍 More Like This</button>
+        <button class="btn small" id="btnSpotDislike">👎 Less Like This</button>
+        <button class="btn small" id="btnNextPick">🎲 Next Pick</button>
       </div>
     </div>
 
-    <!-- Interactive Map -->
+    <!-- Interactive OpenStreetMap -->
     <div class="map-wrap">
       <div id="map"></div>
     </div>
@@ -536,7 +674,7 @@
     </div>
 
     <div class="tabs" id="catTabs">
-      <button class="chip active" data-cat="all">✨ All Nearby</button>
+      <button class="chip active" data-cat="all">✨ For You (All)</button>
       <button class="chip" data-cat="ramen">🍜 Ramen & Food</button>
       <button class="chip" data-cat="fun">🎮 Fun & Family</button>
       <button class="chip" data-cat="sights">⛩️ Shrines & Sights</button>
@@ -544,11 +682,11 @@
     </div>
 
     <div class="section-title">
-      <span id="resultsLabel">Nearby Places</span>
-      <button class="btn small" id="btnRefresh">↻ Refresh</button>
+      <span id="resultsLabel">Ranked For Your Family</span>
+      <button class="btn small" id="btnRefresh">↻ Rescan</button>
     </div>
     <div class="places-list" id="placesList">
-      <div class="empty">Loading live spots around you…</div>
+      <div class="empty">Scanning live spots around you…</div>
     </div>
   </div>
 
@@ -561,111 +699,67 @@
       asakusa: { name: "Asakusa / Senso-ji", lat: 35.7148, lng: 139.7967 },
       akihabara: { name: "Akihabara Electric Town", lat: 35.6984, lng: 139.7731 },
       ueno: { name: "Ueno Park & Ameyoko", lat: 35.7141, lng: 139.7741 },
-      shibuya: { name: "Shibuya Crossing", lat: 35.6595, lng: 139.7004 }
+      shibuya: { name: "Shibuya Crossing", lat: 35.6595, lng: 139.7004 },
+      shinjuku: { name: "Shinjuku Station", lat: 35.6909, lng: 139.7003 },
+      ginza: { name: "Ginza & Tokyo Station", lat: 35.6717, lng: 139.7649 }
     };
 
-    // Curated verified family gems around Hostel Amici / Skytree / Asakusa (always available even offline!)
+    // Curated Tokyo-wide family gems (instant results across major neighborhoods, always enriched with live OSM/Photon/Wikipedia!)
     const CURATED_GEMS = [
-      {
-        id: "curated-urinbo",
-        name: "Hakata Ramen Urinbo (うりんぼ)",
-        jp: "花川戸2-21-7",
-        cat: "ramen",
-        lat: 35.7156, lng: 139.8007,
-        vibe: ["dinner", "late", "lunch"],
-        desc: "Asakusa's beloved silky, clean-tasting Hakata tonkotsu ramen — rich broth without heavy funk, great value, open daily until 2:00 AM!"
-      },
-      {
-        id: "curated-majime",
-        name: "Ebi Tonkotsu Ramen Majime (押上店)",
-        jp: "業平3-16-6",
-        cat: "ramen",
-        lat: 35.7091, lng: 139.8136,
-        vibe: ["dinner", "lunch"],
-        desc: "Rich shrimp + tonkotsu broth right next to Oshiage/Skytree Station. Explicitly family & stroller friendly, open daily 11 AM–11 PM."
-      },
-      {
-        id: "curated-ippudo",
-        name: "RAMEN EXPRESS Hakata Ippudo (Solamachi 3F)",
-        jp: "東京スカイツリータウン ソラマチ3F",
-        cat: "ramen",
-        lat: 35.7103, lng: 139.8109,
-        vibe: ["dinner", "lunch"],
-        desc: "Famous Hakata tonkotsu inside Tokyo Skytree Town's 3F food hall — super easy with a family group, plus Pokemon Center & shops upstairs. Open daily until 9 PM."
-      },
-      {
-        id: "curated-ichiran",
-        name: "Ichiran Asakusa (一蘭 浅草店)",
-        jp: "浅草1-1-16 B1F",
-        cat: "ramen",
-        lat: 35.7111, lng: 139.7975,
-        vibe: ["dinner", "lunch", "morning"],
-        desc: "Iconic customizable Hakata tonkotsu ramen — fun solo-booth experience (dividers fold down for families) and open daily 9 AM–10 PM."
-      },
-      {
-        id: "curated-tobu-museum",
-        name: "Tobu Museum of Transport & Culture",
-        jp: "東向島4-28-16",
-        cat: "fun",
-        lat: 35.7243, lng: 139.8190,
-        vibe: ["morning", "afternoon"],
-        desc: "Literally minutes from Hostel Amici under the tracks! Real vintage steam locomotives, train driving simulators, and huge model railway — awesome family stop."
-      },
-      {
-        id: "curated-mukojima-hyakkaen",
-        name: "Mukojima-Hyakkaen Gardens (向島百花園)",
-        jp: "東向島3-18-3",
-        cat: "sights",
-        lat: 35.7242, lng: 139.8154,
-        vibe: ["morning", "afternoon"],
-        desc: "Peaceful Edo-period flower garden just a short stroll from Hostel Amici — quiet winding paths, stone lanterns, and winter seasonal blooms."
-      },
-      {
-        id: "curated-skytree-town",
-        name: "Tokyo Skytree & Solamachi (Pokemon Center + Sumida Aquarium)",
-        jp: "押上1-1-2",
-        cat: "fun",
-        lat: 35.7100, lng: 139.8107,
-        vibe: ["afternoon", "dinner"],
-        desc: "Massive family hub 2 stops south: Pokemon Center Skytree Town, Sumida Aquarium (penguins & jellyfish!), Jump Shop, Ghibli store, and epic night views."
-      },
-      {
-        id: "curated-hanayashiki",
-        name: "Asakusa Hanayashiki Amusement Park",
-        jp: "浅草2-28-1",
-        cat: "fun",
-        lat: 35.7153, lng: 139.7945,
-        vibe: ["morning", "afternoon"],
-        desc: "Japan's oldest amusement park (since 1853!) tucked right behind Senso-ji — charming retro rides, carnival games, and quirky family fun."
-      },
-      {
-        id: "curated-sensoji",
-        name: "Senso-ji Temple & Nakamise Street",
-        jp: "浅草2-3-1",
-        cat: "sights",
-        lat: 35.7147, lng: 139.7966,
-        vibe: ["morning", "afternoon", "dinner"],
-        desc: "Tokyo's oldest temple — magical when illuminated at night with far fewer crowds, or great during the day for melonpan, ningyo-yaki, and souvenirs."
-      },
-      {
-        id: "curated-sumida-walk",
-        name: "Sumida River Walk & Tokyo Mizumachi",
-        jp: "向島1-2",
-        cat: "sights",
-        lat: 35.7107, lng: 139.8035,
-        vibe: ["afternoon", "dinner"],
-        desc: "Scenic pedestrian bridge and canal-side walkway connecting Asakusa to Skytree with stylish cafes, bouldering gym, and glowing night Skytree reflections."
-      },
-      {
-        id: "curated-mikokuyu",
-        name: "Mikokuyu (御谷湯) Modern Sento Bathhouse",
-        jp: "石原3-30-8",
-        cat: "fun",
-        lat: 35.7024, lng: 139.8045,
-        vibe: ["dinner", "late"],
-        desc: "Ultra-clean neighborhood Japanese public bathhouse with natural black hot-spring water and a view of Tokyo Skytree — tattoo-friendly!"
-      }
+      // Higashi-Mukojima / Skytree / Asakusa
+      { id: "c-urinbo", name: "Hakata Ramen Urinbo (うりんぼ)", jp: "花川戸2-21-7", cat: "ramen", tags: ["ramen", "tonkotsu", "hidden"], lat: 35.7156, lng: 139.8007, timeVibe: ["dinner", "late", "lunch"], desc: "Asakusa's beloved silky Hakata tonkotsu ramen — clean, rich broth, ~¥650–¥1,000, open daily until 2:00 AM!" },
+      { id: "c-majime", name: "Ebi Tonkotsu Ramen Majime (押上店)", jp: "業平3-16-6", cat: "ramen", tags: ["ramen", "tonkotsu", "fun"], lat: 35.7091, lng: 139.8136, timeVibe: ["dinner", "lunch"], desc: "Rich shrimp + tonkotsu broth right by Oshiage/Skytree Station. Kid & stroller friendly, open daily 11 AM–11 PM." },
+      { id: "c-ippudo-skytree", name: "RAMEN EXPRESS Hakata Ippudo (Solamachi 3F)", jp: "ソラマチ3F", cat: "ramen", tags: ["ramen", "tonkotsu", "anime"], lat: 35.7103, lng: 139.8109, timeVibe: ["dinner", "lunch"], desc: "Famous Hakata tonkotsu inside Skytree Town's 3F food hall — super easy for families, open daily until 9 PM." },
+      { id: "c-ichiran-asakusa", name: "Ichiran Asakusa (一蘭 浅草店)", jp: "浅草1-1-16 B1F", cat: "ramen", tags: ["ramen", "tonkotsu"], lat: 35.7111, lng: 139.7975, timeVibe: ["dinner", "lunch", "morning"], desc: "Customizable Hakata tonkotsu in iconic booths (dividers fold down for family), open daily 9 AM–10 PM." },
+      { id: "c-tobu", name: "Tobu Museum of Transport & Culture", jp: "東向島4-28-16", cat: "fun", tags: ["fun", "hidden"], lat: 35.7243, lng: 139.8190, timeVibe: ["morning", "afternoon"], desc: "Steps from Hostel Amici! Real vintage steam locomotives, train simulators, and a giant model railway." },
+      { id: "c-hyakkaen", name: "Mukojima-Hyakkaen Gardens", jp: "東向島3-18-3", cat: "sights", tags: ["sights", "nature", "hidden"], lat: 35.7242, lng: 139.8154, timeVibe: ["morning", "afternoon"], desc: "Peaceful Edo-period flower garden right near Hostel Amici with stone lanterns and quiet paths." },
+      { id: "c-skytree", name: "Tokyo Skytree & Solamachi (Pokémon Center + Aquarium)", jp: "押上1-1-2", cat: "fun", tags: ["fun", "anime", "sights"], lat: 35.7100, lng: 139.8107, timeVibe: ["afternoon", "dinner"], desc: "Pokémon Center Skytree Town, Sumida Aquarium (penguins & jellyfish!), Ghibli store, Jump Shop & observation deck." },
+      { id: "c-hanayashiki", name: "Asakusa Hanayashiki Amusement Park", jp: "浅草2-28-1", cat: "fun", tags: ["fun", "hidden"], lat: 35.7153, lng: 139.7945, timeVibe: ["morning", "afternoon"], desc: "Japan's oldest amusement park (since 1853) right behind Senso-ji — retro rides and carnival games." },
+      { id: "c-sensoji", name: "Senso-ji Temple & Nakamise Street", jp: "浅草2-3-1", cat: "sights", tags: ["sights", "ramen"], lat: 35.7147, lng: 139.7966, timeVibe: ["morning", "afternoon", "dinner"], desc: "Tokyo's oldest temple — grab warm melonpan & street snacks by day, or see it glowing at night with tiny crowds." },
+      { id: "c-mizumachi", name: "Sumida River Walk & Tokyo Mizumachi", jp: "向島1-2", cat: "sights", tags: ["sights", "nature", "hidden"], lat: 35.7107, lng: 139.8035, timeVibe: ["afternoon", "dinner"], desc: "Scenic river footbridge linking Asakusa & Skytree with cafes, bouldering gym, and glowing night reflections." },
+      // Ueno & Akihabara
+      { id: "c-ameyoko", name: "Ameyoko Market & Street Food Alley", jp: "上野4丁目", cat: "ramen", tags: ["ramen", "hidden", "fun"], lat: 35.7099, lng: 139.7745, timeVibe: ["lunch", "afternoon", "dinner"], desc: "Bustling open-air alley under the tracks packed with snacks, takoyaki, ramen, and quirky souvenir stalls." },
+      { id: "c-ueno-museum", name: "National Museum of Nature & Science (Ueno)", jp: "上野公園7-20", cat: "fun", tags: ["fun", "sights"], lat: 35.7163, lng: 139.7765, timeVibe: ["morning", "afternoon"], desc: "Huge dinosaur skeletons, interactive science exhibits, and a full-size blue whale outside — a family favorite." },
+      { id: "c-akiba-gigo", name: "GiGO Akihabara & Super Potato Retro Games", jp: "外神田1丁目", cat: "fun", tags: ["fun", "anime"], lat: 35.6987, lng: 139.7709, timeVibe: ["afternoon", "dinner"], desc: "Multi-floor Japanese claw machines, rhythm games, and 3 floors of classic Nintendo/PlayStation nostalgia." },
+      { id: "c-kanda-myojin", name: "Kanda Myojin Shrine", jp: "外神田2-16-2", cat: "sights", tags: ["sights", "anime", "hidden"], lat: 35.7020, lng: 139.7679, timeVibe: ["morning", "afternoon"], desc: "Gorgeous crimson shrine overlooking Akihabara — famous for tech/good-luck charms and anime collaborations." },
+      // Shibuya & Harajuku
+      { id: "c-shibuya-nintendo", name: "Nintendo TOKYO & Pokémon Center Shibuya (PARCO 6F)", jp: "宇田川町15-1", cat: "fun", tags: ["fun", "anime"], lat: 35.6620, lng: 139.6987, timeVibe: ["afternoon", "dinner"], desc: "All-in-one geek heaven: Nintendo Store, Pokémon Center, Capcom, Jump Shop & Godzilla Store on one floor!" },
+      { id: "c-meiji-jingu", name: "Meiji Jingu Forest Shrine", jp: "代々木神園町1-1", cat: "sights", tags: ["sights", "nature"], lat: 35.6764, lng: 139.6993, timeVibe: ["morning", "afternoon"], desc: "Towering 100,000-tree forest right beside Harajuku — feels worlds away from the city bustle." },
+      { id: "c-ichiran-shibuya", name: "Ichiran Shibuya (Spain-zaka)", jp: "宇田川町13-7", cat: "ramen", tags: ["ramen", "tonkotsu"], lat: 35.6611, lng: 139.6990, timeVibe: ["lunch", "dinner", "late"], desc: "Iconic Hakata tonkotsu ramen steps from Shibuya Crossing — open late!" },
+      // Shinjuku
+      { id: "c-godzilla", name: "Godzilla Head & Kabukicho Tower Arcade", jp: "歌舞伎町1-19-1", cat: "fun", tags: ["fun", "anime", "sights"], lat: 35.6951, lng: 139.7019, timeVibe: ["afternoon", "dinner"], desc: "Giant Godzilla peering over Shinjuku + neon food hall & massive namco arcade next door." },
+      { id: "c-metro-view", name: "Tokyo Metropolitan Gov. Building FREE Observatory", jp: "西新宿2-8-1", cat: "sights", tags: ["sights", "hidden"], lat: 35.6896, lng: 139.6917, timeVibe: ["afternoon", "dinner"], desc: "100% FREE 45th-floor panoramic views of Tokyo (and Mt. Fuji on clear mornings!) plus nightly projection show." },
+      { id: "c-nagi-shinjuku", name: "Ramen Nagi Golden Gai & Ichiran Shinjuku", jp: "新宿3丁目", cat: "ramen", tags: ["ramen", "hidden"], lat: 35.6940, lng: 139.7048, timeVibe: ["lunch", "dinner", "late"], desc: "Legendary rich broth ramen tucked into Shinjuku's atmospheric alleyways." },
+      // Tokyo Station / Ginza / Odaiba
+      { id: "c-ramen-street", name: "Tokyo Ramen Street & Character Street (Tokyo Station B1)", jp: "丸の内1-9-1", cat: "ramen", tags: ["ramen", "anime", "fun"], lat: 35.6812, lng: 139.7671, timeVibe: ["lunch", "afternoon", "dinner"], desc: "8 famous Tokyo ramen shops side-by-side right next to Pokémon, Ghibli, Snoopy & Shonen Jump stores!" },
+      { id: "c-ginza-itoya", name: "Ginza Itoya (12-Floor Stationery Wonderland)", jp: "銀座2-7-15", cat: "fun", tags: ["fun", "hidden", "anime"], lat: 35.6736, lng: 139.7676, timeVibe: ["morning", "afternoon"], desc: "12 floors of incredible Japanese pens, origami, crafts, and even an indoor hydroponic farm café." },
+      { id: "c-odaiba-gundam", name: "Life-Size Unicorn Gundam & DiverCity / Joypolis", jp: "青海1-1-10", cat: "fun", tags: ["fun", "anime", "sights"], lat: 35.6244, lng: 139.7755, timeVibe: ["afternoon", "dinner"], desc: "Giant transforming Gundam statue with light shows, plus indoor SEGA Joypolis theme park nearby." }
     ];
+
+    // Persistent Taste Profile ("The Algorithm")
+    const DEFAULT_ALGO = {
+      vibes: { ramen: true, fun: true, sights: true, anime: false, nature: false, hidden: false, close: false },
+      weights: { ramen: 1.0, fun: 1.0, sights: 1.0, wiki: 0.8, anime: 0.6, nature: 0.6, hidden: 0.7, tonkotsu: 1.2 },
+      likes: [],
+      dislikes: [],
+      visited: []
+    };
+
+    function loadAlgo() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("jpScoutAlgoV2") || "null");
+        if (!saved) return structuredClone(DEFAULT_ALGO);
+        return {
+          vibes: { ...DEFAULT_ALGO.vibes, ...(saved.vibes || {}) },
+          weights: { ...DEFAULT_ALGO.weights, ...(saved.weights || {}) },
+          likes: saved.likes || [],
+          dislikes: saved.dislikes || [],
+          visited: saved.visited || []
+        };
+      } catch {
+        return structuredClone(DEFAULT_ALGO);
+      }
+    }
 
     const state = {
       lat: PRESETS.amici.lat,
@@ -677,16 +771,23 @@
       watchId: null,
       hourlyEnabled: false,
       nextDropAt: Date.now() + 60 * 60 * 1000,
+      liveCache: new Map(), // id -> place
       places: [],
       spotlightId: null,
-      visited: new Set(JSON.parse(localStorage.getItem("jpScoutVisited") || "[]")),
-      loading: false
+      algo: loadAlgo(),
+      scanningCount: 0,
+      scanToken: 0
     };
 
-    // Map setup
+    function saveAlgo() {
+      localStorage.setItem("jpScoutAlgoV2", JSON.stringify(state.algo));
+      renderAlgoUI();
+    }
+
+    // Standard OpenStreetMap Tiles — 100% Free, ZERO API Key!
     const map = L.map("map", { zoomControl: false }).setView([state.lat, state.lng], 14);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19
     }).addTo(map);
 
@@ -701,7 +802,6 @@
     }).addTo(map);
     const pinLayer = L.layerGroup().addTo(map);
 
-    // Helpers
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -745,7 +845,7 @@
 
     function mapsUrl(place) {
       const q = encodeURIComponent(`${place.name} ${place.jp || ""}`.trim());
-      return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}&query_place_id=&q=${q}`;
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
     }
 
     function directionsUrl(place) {
@@ -756,25 +856,146 @@
       return { ramen: "🍜", fun: "🎮", sights: "⛩️", wiki: "📖" }[cat] || "📍";
     }
 
-    function updateClockAndTimer() {
-      const { text, hour24 } = getJstParts();
-      document.getElementById("jstClock").textContent = text;
-
-      const remaining = state.nextDropAt - Date.now();
-      if (remaining <= 0) {
-        state.nextDropAt = Date.now() + 60 * 60 * 1000;
-        triggerHourlyDrop(true);
-      } else {
-        const mins = Math.floor(remaining / 60000);
-        const secs = Math.floor((remaining % 60000) / 1000);
-        document.getElementById("nextDropTimer").textContent =
-          `Next drop in ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      }
-
-      const vibe = getTimeVibe(hour24);
-      document.getElementById("spotlightBadge").textContent = `🔔 ${vibe.label}`;
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
+    // ============ RECOMMENDATION ALGORITHM ============
+    function inferTags(p) {
+      const tags = new Set(p.tags || [p.cat]);
+      const blob = `${p.name} ${p.sub || ""} ${p.desc || ""}`.toLowerCase();
+      if (/ramen|noodle|tonkotsu|ラーメン|麺|udon|sushi|food|cafe|bakery/.test(blob)) tags.add("ramen");
+      if (/tonkotsu|hakata|豚骨|博多/.test(blob)) tags.add("tonkotsu");
+      if (/arcade|game|aquarium|zoo|museum|theme|amusement|bowling|gigo|pokemon|nintendo/.test(blob)) tags.add("fun");
+      if (/anime|manga|toy|pokemon|gundam|parco|mall|shop|department/.test(blob)) tags.add("anime");
+      if (/park|garden|river|forest|nature|zoo/.test(blob)) tags.add("nature");
+      if (/shrine|temple|tower|observatory|view|castle|historic|bridge/.test(blob)) tags.add("sights");
+      if (p.cat === "wiki" || /garden|sento|alley|museum|hidden|local/.test(blob)) tags.add("hidden");
+      return [...tags];
+    }
+
+    function scorePlace(p, dist, hour24) {
+      const { vibes, weights, likes, dislikes, visited } = state.algo;
+      const tags = inferTags(p);
+      const timeKey = getTimeVibe(hour24).key;
+      const reasons = [];
+
+      let raw = 45; // baseline
+
+      // 1. Taste weights from votes + toggles
+      let tasteBonus = 0;
+      for (const t of tags) {
+        const w = weights[t] ?? 0.7;
+        tasteBonus += (w - 0.5) * 14;
+        if (vibes[t]) tasteBonus += 12;
+      }
+      raw += Math.max(-25, Math.min(35, tasteBonus));
+
+      // 2. Time-of-day JST relevance
+      const mealTime = timeKey === "lunch" || timeKey === "dinner";
+      if (p.timeVibe?.includes(timeKey)) {
+        raw += 14;
+        reasons.push(timeKey === "lunch" ? "🕐 Great for lunch" : timeKey === "dinner" ? "🌙 Prime dinner spot" : `🕐 Great right now`);
+      } else if (mealTime && tags.includes("ramen")) {
+        raw += 12;
+        reasons.push(timeKey === "lunch" ? "🍜 Lunchtime boost" : "🍜 Dinner boost");
+      } else if (timeKey === "afternoon" && (tags.includes("fun") || tags.includes("anime"))) {
+        raw += 10;
+        reasons.push("🎮 Afternoon fun");
+      } else if (timeKey === "morning" && (tags.includes("sights") || tags.includes("nature"))) {
+        raw += 10;
+        reasons.push("🌅 Peaceful morning pick");
+      }
+
+      // 3. Distance curve (closer is easier while walking with family)
+      const walkMins = Math.max(1, Math.round(dist * 20));
+      if (dist <= 0.45) {
+        raw += vibes.close ? 20 : 12;
+        reasons.push(`🚶 Super close (${walkMins}m walk)`);
+      } else if (dist <= 0.95) {
+        raw += vibes.close ? 6 : 6;
+      } else {
+        raw -= vibes.close ? dist * 16 : dist * 5;
+      }
+
+      // 4. Quality / Curated signal
+      if (p.curated) {
+        raw += 14;
+        reasons.push("⭐ Family favorite");
+      }
+
+      // 5. Explicit user vibe reasons
+      if (vibes.ramen && tags.includes("ramen") && reasons.length < 3) reasons.push("🍜 Matches Ramen vibe");
+      if (vibes.fun && tags.includes("fun") && reasons.length < 3) reasons.push("🎮 Matches Fun vibe");
+      if (vibes.anime && tags.includes("anime") && reasons.length < 3) reasons.push("🧸 Matches Anime/Shop");
+      if (vibes.nature && tags.includes("nature") && reasons.length < 3) reasons.push("🌿 Matches Parks/Chill");
+      if (vibes.hidden && tags.includes("hidden") && reasons.length < 3) reasons.push("💎 Hidden gem");
+
+      // 6. Direct user feedback penalties / boosts
+      if (likes.includes(p.id)) {
+        raw += 18;
+        reasons.unshift("👍 You liked this");
+      }
+      if (dislikes.includes(p.id)) raw -= 75;
+      if (visited.includes(p.id)) raw -= 45;
+
+      const matchPct = Math.max(25, Math.min(99, Math.round(raw)));
+      return { score: raw, matchPct, tags, reasons: reasons.slice(0, 3), walkMins };
+    }
+
+    function learnFromVote(placeId, dir) {
+      const p = state.places.find(x => x.id === placeId);
+      if (!p) return;
+      const { algo } = state;
+
+      if (dir === "like") {
+        algo.dislikes = algo.dislikes.filter(id => id !== placeId);
+        if (!algo.likes.includes(placeId)) algo.likes.push(placeId);
+        for (const t of p.tags) {
+          algo.weights[t] = Math.min(2.4, (algo.weights[t] ?? 0.8) + 0.22);
+        }
+        toast(`👍 Tuned algorithm toward ${p.tags.slice(0, 2).join(" & ")}!`);
+      } else if (dir === "dislike") {
+        algo.likes = algo.likes.filter(id => id !== placeId);
+        if (!algo.dislikes.includes(placeId)) algo.dislikes.push(placeId);
+        for (const t of p.tags) {
+          algo.weights[t] = Math.max(0.1, (algo.weights[t] ?? 0.8) - 0.18);
+        }
+        toast("👎 Noted! Showing less like this.");
+        if (placeId === state.spotlightId) {
+          state.spotlightId = null;
+        }
+      } else if (dir === "visited") {
+        if (algo.visited.includes(placeId)) {
+          algo.visited = algo.visited.filter(id => id !== placeId);
+        } else {
+          algo.visited.push(placeId);
+          if (placeId === state.spotlightId) state.spotlightId = null;
+        }
+      }
+
+      saveAlgo();
+      recomputeAndRender();
+    }
+
+    function renderAlgoUI() {
+      const { vibes, weights, likes, dislikes } = state.algo;
+      document.querySelectorAll("#vibeGrid .chip").forEach(btn => {
+        btn.classList.toggle("vibe-on", !!vibes[btn.dataset.vibe]);
+      });
+
+      const votes = likes.length + dislikes.length;
+      document.getElementById("algoLevel").textContent =
+        votes === 0 ? "Smart Default" : votes < 4 ? `Trained (${votes} votes)` : `Personalized (${votes} votes)`;
+
+      const rankedTags = Object.entries(weights)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1));
+      document.getElementById("algoSummary").textContent = `Top taste signals: ${rankedTags.join(" · ")}`;
+    }
+
+    // ============ FAST MULTI-SOURCE LIVE FETCHERS (PROGRESSIVE!) ============
     async function reverseGeocode(lat, lng) {
       try {
         const res = await fetch(
@@ -782,69 +1003,125 @@
         );
         if (!res.ok) return;
         const data = await res.json();
-        const parts = [data.locality || data.city, data.principalSubdivision, data.countryName].filter(Boolean);
+        const parts = [data.locality || data.city, data.principalSubdivision].filter(Boolean);
         if (parts.length) {
-          state.areaName = parts.slice(0, 2).join(", ");
+          state.areaName = parts.join(", ");
           document.getElementById("areaName").textContent = state.areaName;
         }
       } catch {}
     }
 
-    function classifyOsm(tags) {
-      const cuisine = (tags.cuisine || "").toLowerCase();
-      const amenity = tags.amenity || "";
-      const tourism = tags.tourism || "";
-      const leisure = tags.leisure || "";
-      const shop = tags.shop || "";
+    // Source 1: Photon OpenStreetMap Search (Ultra-fast ~250ms, works everywhere in Japan!)
+    async function fetchPhoton(lat, lng, token) {
+      const queries = [
+        { q: "ramen", cat: "ramen", sub: "Ramen Shop" },
+        { q: "restaurant", cat: "ramen", sub: "Restaurant" },
+        { q: "shrine", cat: "sights", sub: "Shinto Shrine" },
+        { q: "temple", cat: "sights", sub: "Buddhist Temple" },
+        { q: "park", cat: "fun", sub: "Park" },
+        { q: "museum", cat: "fun", sub: "Museum" },
+        { q: "arcade", cat: "fun", sub: "Arcade / Games" },
+        { q: "cafe", cat: "ramen", sub: "Cafe" }
+      ];
 
-      if (amenity === "restaurant" || amenity === "fast_food" || amenity === "cafe" || amenity === "ice_cream" || shop === "bakery") {
-        const isRamen = cuisine.includes("ramen") || cuisine.includes("noodle") || /ramen|ラーメン|らーめん|麺/i.test(tags.name || "");
-        return {
-          cat: "ramen",
-          sub: isRamen ? "Ramen Shop" : (tags.cuisine ? tags.cuisine.replace(/;/g, ", ") : amenity.replace(/_/g, " ")),
-          boost: isRamen ? 30 : 10
-        };
-      }
-      if (amenity === "place_of_worship" || tourism === "attraction" || tourism === "viewpoint" || tags.historic) {
-        return {
-          cat: "sights",
-          sub: tags.religion === "shinto" ? "Shinto Shrine" : tags.religion === "buddhist" ? "Buddhist Temple" : (tourism || tags.historic || "Landmark"),
-          boost: 22
-        };
-      }
-      if (leisure === "amusement_arcade" || leisure === "park" || leisure === "playground" || tourism === "museum" || tourism === "theme_park" || tourism === "aquarium" || tourism === "zoo" || shop === "toys" || shop === "anime" || shop === "games" || shop === "mall") {
-        return {
-          cat: "fun",
-          sub: (leisure || tourism || shop).replace(/_/g, " "),
-          boost: 24
-        };
-      }
-      return { cat: "sights", sub: "Local Spot", boost: 5 };
+      await Promise.allSettled(
+        queries.map(async ({ q, cat, sub }) => {
+          try {
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${lat}&lon=${lng}&limit=12&lang=en`;
+            const res = await fetch(url);
+            if (!res.ok || token !== state.scanToken) return;
+            const data = await res.json();
+            let added = 0;
+            for (const f of data.features || []) {
+              const coords = f.geometry?.coordinates;
+              const props = f.properties || {};
+              if (!coords || !props.name) continue;
+              const [pLng, pLat] = coords;
+              const dist = haversineMiles(lat, lng, pLat, pLng);
+              if (dist > Math.max(state.radiusMiles, 2.2)) continue;
+              const id = `ph-${props.osm_type || "n"}-${props.osm_id || (pLat + "," + pLng)}`;
+              if (!state.liveCache.has(id)) {
+                const addr = [props.street, props.district, props.city].filter(Boolean).join(", ");
+                state.liveCache.set(id, {
+                  id,
+                  name: props.name,
+                  jp: addr,
+                  cat,
+                  sub: props.osm_value ? props.osm_value.replace(/_/g, " ") : sub,
+                  lat: pLat,
+                  lng: pLng,
+                  desc: addr ? `Live nearby ${sub.toLowerCase()} around ${addr}.` : `Live nearby ${sub.toLowerCase()} discovered around your GPS.`
+                });
+                added++;
+              }
+            }
+            if (added > 0 && token === state.scanToken) recomputeAndRender();
+          } catch {}
+        })
+      );
     }
 
-    async function fetchOverpass(lat, lng, radiusMeters) {
-      const r = Math.min(radiusMeters, 2800);
+    // Source 2: Wikipedia Geosearch (Rich English stories & landmarks in ~300ms!)
+    async function fetchWikipedia(lat, lng, radiusMeters, token) {
+      try {
+        const r = Math.min(Math.round(radiusMeters), 3200);
+        const geoUrl = `https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}|${lng}&gsradius=${r}&gslimit=20&format=json&origin=*`;
+        const geoRes = await fetch(geoUrl);
+        if (!geoRes.ok || token !== state.scanToken) return;
+        const geoJson = await geoRes.json();
+        const items = (geoJson?.query?.geosearch || []).filter(i => !/Station$|Line$|Ward$|Expressway$/i.test(i.title));
+        if (!items.length) return;
+
+        const ids = items.map(i => i.pageid).join("|");
+        const sumUrl = `https://en.wikipedia.org/w/api.php?action=query&pageids=${ids}&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`;
+        const sumRes = await fetch(sumUrl);
+        const sumJson = sumRes.ok ? await sumRes.json() : {};
+        const pages = sumJson?.query?.pages || {};
+
+        let added = 0;
+        for (const i of items) {
+          const id = `wiki-${i.pageid}`;
+          const extract = pages[i.pageid]?.extract || "Notable local landmark or neighborhood story nearby.";
+          state.liveCache.set(id, {
+            id,
+            name: i.title,
+            jp: "",
+            cat: "wiki",
+            sub: "Local Story",
+            lat: i.lat,
+            lng: i.lon,
+            desc: extract.length > 180 ? extract.slice(0, 177) + "…" : extract,
+            wikiUrl: `https://en.wikipedia.org/?curid=${i.pageid}`
+          });
+          added++;
+        }
+        if (added > 0 && token === state.scanToken) recomputeAndRender();
+      } catch {}
+    }
+
+    // Source 3: Lightweight Overpass API (fast node-only query, enriches in background)
+    async function fetchOverpass(lat, lng, radiusMeters, token) {
+      const r = Math.min(Math.round(radiusMeters), 2000);
       const q = `
-        [out:json][timeout:14];
+        [out:json][timeout:8];
         (
-          node["amenity"="restaurant"]["cuisine"~"ramen|japanese|sushi|udon|soba|curry|izakaya|tempura",i](around:${r},${lat},${lng});
-          node["amenity"="restaurant"]["name"~"ラーメン|らーめん|ramen|麺",i](around:${r},${lat},${lng});
-          node["leisure"~"amusement_arcade|park|water_park"](around:${r},${lat},${lng});
-          node["tourism"~"attraction|museum|viewpoint|theme_park|aquarium|zoo"](around:${r},${lat},${lng});
-          way["tourism"~"attraction|museum|theme_park|aquarium|zoo"](around:${r},${lat},${lng});
-          node["amenity"="place_of_worship"]["name"](around:${Math.min(r, 1800)},${lat},${lng});
-          node["shop"~"toys|anime|games|video_games|department_store|mall"](around:${r},${lat},${lng});
+          node["amenity"="restaurant"]["cuisine"~"ramen|japanese|sushi|udon|curry",i](around:${r},${lat},${lng});
+          node["leisure"="amusement_arcade"](around:${r},${lat},${lng});
+          node["tourism"~"attraction|museum|viewpoint|theme_park|aquarium"](around:${r},${lat},${lng});
+          node["amenity"="place_of_worship"]["name"](around:${Math.min(r, 1400)},${lat},${lng});
         );
-        out center 70;
+        out body 50;
       `;
       const endpoints = [
         "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter"
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
       ];
       for (const ep of endpoints) {
+        if (token !== state.scanToken) return;
         try {
           const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 11000);
+          const t = setTimeout(() => ctrl.abort(), 7000);
           const res = await fetch(ep, {
             method: "POST",
             body: "data=" + encodeURIComponent(q),
@@ -853,75 +1130,48 @@
           clearTimeout(t);
           if (!res.ok) continue;
           const json = await res.json();
-          const out = [];
+          let added = 0;
           for (const el of json.elements || []) {
             const tags = el.tags || {};
             const name = tags["name:en"] || tags.name;
-            if (!name) continue;
-            const pLat = el.lat ?? el.center?.lat;
-            const pLng = el.lon ?? el.center?.lon;
-            if (!pLat || !pLng) continue;
-            const info = classifyOsm(tags);
+            if (!name || !el.lat || !el.lon) continue;
+            let cat = "sights";
+            let sub = "Local Spot";
+            if (tags.amenity === "restaurant") {
+              cat = "ramen";
+              sub = tags.cuisine ? tags.cuisine.replace(/;/g, ", ") : "Restaurant";
+            } else if (tags.leisure === "amusement_arcade" || /museum|theme_park|aquarium/.test(tags.tourism || "")) {
+              cat = "fun";
+              sub = (tags.leisure || tags.tourism).replace(/_/g, " ");
+            } else if (tags.amenity === "place_of_worship") {
+              cat = "sights";
+              sub = tags.religion === "shinto" ? "Shinto Shrine" : "Temple";
+            }
             const jp = tags.name && tags["name:en"] && tags.name !== tags["name:en"] ? tags.name : "";
             const hours = tags.opening_hours ? `Hours: ${tags.opening_hours}` : "";
-            out.push({
-              id: `osm-${el.type}-${el.id}`,
+            const id = `osm-${el.id}`;
+            state.liveCache.set(id, {
+              id,
               name,
               jp,
-              cat: info.cat,
-              sub: info.sub,
-              lat: pLat,
-              lng: pLng,
-              desc: [hours, tags.description || tags.note || `Real local ${info.sub} spotted on OpenStreetMap.`].filter(Boolean).join(" · "),
-              boost: info.boost
+              cat,
+              sub,
+              lat: el.lat,
+              lng: el.lon,
+              desc: [hours, tags.description || `Spotted nearby on OpenStreetMap (${sub}).`].filter(Boolean).join(" · ")
             });
+            added++;
           }
-          return out;
+          if (added > 0 && token === state.scanToken) recomputeAndRender();
+          return;
         } catch {}
-      }
-      return [];
-    }
-
-    async function fetchWikipedia(lat, lng, radiusMeters) {
-      try {
-        const r = Math.min(Math.round(radiusMeters), 3200);
-        const geoUrl = `https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}|${lng}&gsradius=${r}&gslimit=16&format=json&origin=*`;
-        const geoRes = await fetch(geoUrl);
-        if (!geoRes.ok) return [];
-        const geoJson = await geoRes.json();
-        const items = geoJson?.query?.geosearch || [];
-        if (!items.length) return [];
-
-        const ids = items.map(i => i.pageid).join("|");
-        const sumUrl = `https://en.wikipedia.org/w/api.php?action=query&pageids=${ids}&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`;
-        const sumRes = await fetch(sumUrl);
-        const sumJson = sumRes.ok ? await sumRes.json() : {};
-        const pages = sumJson?.query?.pages || {};
-
-        return items
-          .filter(i => !/Station$|Line$|Ward$|Bridge$/i.test(i.title))
-          .map(i => {
-            const extract = pages[i.pageid]?.extract || "Notable landmark or neighborhood story nearby.";
-            return {
-              id: `wiki-${i.pageid}`,
-              name: i.title,
-              jp: "",
-              cat: "wiki",
-              sub: "Wikipedia Story",
-              lat: i.lat,
-              lng: i.lon,
-              desc: extract.length > 190 ? extract.slice(0, 187) + "…" : extract,
-              wikiUrl: `https://en.wikipedia.org/?curid=${i.pageid}`,
-              boost: 18
-            };
-          });
-      } catch {
-        return [];
       }
     }
 
     async function loadNearby() {
-      state.loading = true;
+      const token = ++state.scanToken;
+      state.scanningCount = 3;
+
       document.getElementById("coordsText").textContent =
         `${state.lat.toFixed(4)}, ${state.lng.toFixed(4)} · Radius ${state.radiusMiles} mi`;
 
@@ -930,48 +1180,41 @@
       radiusCircle.setRadius(state.radiusMiles * 1609.34);
       map.setView([state.lat, state.lng], state.radiusMiles <= 1 ? 14 : 13);
 
-      // Immediately render curated places in range so UI feels instant
-      mergeAndRender([]);
+      // Render immediately with curated + cached spots
+      recomputeAndRender();
 
       const meters = state.radiusMiles * 1609.34;
-      const [osm, wiki] = await Promise.all([
-        fetchOverpass(state.lat, state.lng, meters),
-        fetchWikipedia(state.lat, state.lng, meters)
-      ]);
-      state.loading = false;
-      mergeAndRender([...osm, ...wiki]);
+      const done = () => {
+        if (token !== state.scanToken) return;
+        state.scanningCount = Math.max(0, state.scanningCount - 1);
+        recomputeAndRender();
+      };
+
+      fetchPhoton(state.lat, state.lng, token).finally(done);
+      fetchWikipedia(state.lat, state.lng, meters, token).finally(done);
+      fetchOverpass(state.lat, state.lng, meters, token).finally(done);
     }
 
-    function mergeAndRender(liveItems) {
+    function recomputeAndRender() {
       const { hour24 } = getJstParts();
-      const vibeKey = getTimeVibe(hour24).key;
       const seen = new Set();
       const combined = [];
 
-      const addPlace = (p, isCurated) => {
+      const ingest = (p, curated) => {
         const dist = haversineMiles(state.lat, state.lng, p.lat, p.lng);
-        if (dist > state.radiusMiles + 0.15) return;
+        if (dist > state.radiusMiles + 0.12) return;
         const norm = p.name.toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]/g, "");
-        if (seen.has(norm)) return;
+        if (!norm || seen.has(norm)) return;
         seen.add(norm);
 
-        let score = (p.boost || 10) + (isCurated ? 35 : 0) - dist * 8;
-        if (p.vibe && p.vibe.includes(vibeKey)) score += 18;
-        if (vibeKey === "dinner" && p.cat === "ramen") score += 12;
-        if (state.visited.has(p.id)) score -= 50;
-
-        combined.push({
-          ...p,
-          dist,
-          walkMins: Math.max(1, Math.round(dist * 20)),
-          curated: isCurated,
-          score
-        });
+        const scored = scorePlace({ ...p, curated }, dist, hour24);
+        combined.push({ ...p, curated, dist, ...scored });
       };
 
-      CURATED_GEMS.forEach(p => addPlace(p, true));
-      liveItems.forEach(p => addPlace(p, false));
+      CURATED_GEMS.forEach(p => ingest(p, true));
+      state.liveCache.forEach(p => ingest(p, false));
 
+      // Sort by algorithm score, with slight diversity interleaving for top 10
       combined.sort((a, b) => b.score - a.score);
       state.places = combined;
 
@@ -985,28 +1228,29 @@
     }
 
     function pickSpotlight(notifyUser = false) {
-      const pool = state.places.filter(p => !state.visited.has(p.id) && p.id !== state.spotlightId);
+      const pool = state.places.filter(
+        p => !state.algo.visited.includes(p.id) && !state.algo.dislikes.includes(p.id) && p.id !== state.spotlightId
+      );
       const chosen = pool[0] || state.places[0];
       if (!chosen) {
-        document.getElementById("spotlightTitle").textContent = "No spots found in this range yet";
-        document.getElementById("spotlightDesc").textContent = "Try expanding the range to 2 miles or tapping Refresh.";
+        document.getElementById("spotlightTitle").textContent =
+          state.scanningCount > 0 ? "Scanning live spots around your GPS…" : "No spots found within this radius";
+        document.getElementById("spotlightDesc").textContent =
+          state.scanningCount > 0
+            ? "Pulling nearby ramen, shrines, parks, and stories right now."
+            : "Try tapping 2 mi or Rescan to broaden the radar.";
+        document.getElementById("spotlightWhy").innerHTML = "";
         document.getElementById("spotlightMeta").innerHTML = "";
+        document.getElementById("spotlightMatch").textContent = "Scanning…";
         return;
       }
       state.spotlightId = chosen.id;
       renderSpotlight();
 
       if (notifyUser && state.hourlyEnabled && "Notification" in window && Notification.permission === "granted") {
-        new Notification(`Japan Scout: ${chosen.name}`, {
-          body: `${chosen.dist.toFixed(2)} mi away (~${chosen.walkMins} min walk) — ${chosen.desc.slice(0, 100)}`
+        new Notification(`Japan Scout (${chosen.matchPct}% Match): ${chosen.name}`, {
+          body: `${chosen.dist.toFixed(2)} mi away (~${chosen.walkMins}m walk) — ${chosen.desc.slice(0, 100)}`
         });
-      }
-    }
-
-    function triggerHourlyDrop(fromTimer) {
-      pickSpotlight(fromTimer);
-      if (fromTimer) {
-        toast("🔔 Fresh hourly nearby pick dropped!");
       }
     }
 
@@ -1015,19 +1259,31 @@
       if (!p) return;
       document.getElementById("spotlightTitle").textContent = `${catEmoji(p.cat)} ${p.name}`;
       document.getElementById("spotlightDesc").textContent = p.desc;
+      document.getElementById("spotlightMatch").textContent = `${p.matchPct}% Match`;
+      document.getElementById("spotlightWhy").innerHTML =
+        (p.reasons || []).map(r => `<span class="why-tag">${escapeHtml(r)}</span>`).join("");
       document.getElementById("spotlightMeta").innerHTML = `
         <span>📏 <strong>${p.dist.toFixed(2)} mi</strong> (~${p.walkMins} min walk)</span>
-        <span>🏷️ <strong>${p.sub || p.cat}</strong></span>
-        ${p.jp ? `<span>📍 ${p.jp}</span>` : ""}
+        <span>🏷️ <strong>${escapeHtml(p.sub || p.cat)}</strong></span>
+        ${p.jp ? `<span>📍 ${escapeHtml(p.jp)}</span>` : ""}
       `;
       document.getElementById("spotlightMaps").href = directionsUrl(p);
     }
 
+    function getFilteredPlaces() {
+      const base = state.places.filter(p => !state.algo.dislikes.includes(p.id));
+      if (state.category === "all") return base;
+      return base.filter(p => p.cat === state.category);
+    }
+
     function renderPins() {
       pinLayer.clearLayers();
-      const filtered = getFilteredPlaces().slice(0, 35);
-      filtered.forEach(p => {
-        const color = p.id === state.spotlightId ? "#ffb703" : (p.cat === "ramen" ? "#ff4d5a" : p.cat === "fun" ? "#2ec4b6" : "#4ea8de");
+      getFilteredPlaces().slice(0, 40).forEach(p => {
+        const color =
+          p.id === state.spotlightId ? "#ffb703"
+          : p.cat === "ramen" ? "#ff4d5a"
+          : p.cat === "fun" ? "#2ec4b6"
+          : "#4ea8de";
         const m = L.circleMarker([p.lat, p.lng], {
           radius: p.id === state.spotlightId ? 9 : 6,
           fillColor: color,
@@ -1035,65 +1291,62 @@
           weight: 2,
           fillOpacity: 0.92
         }).addTo(pinLayer);
-        m.bindPopup(`<b>${catEmoji(p.cat)} ${p.name}</b><br/>${p.dist.toFixed(2)} mi (~${p.walkMins} min walk)<br/><a href="${directionsUrl(p)}" target="_blank">Directions →</a>`);
+        m.bindPopup(`<b>${catEmoji(p.cat)} ${escapeHtml(p.name)}</b><br/>${p.matchPct}% Match · ${p.dist.toFixed(2)} mi (~${p.walkMins}m walk)<br/><a href="${directionsUrl(p)}" target="_blank">Directions →</a>`);
       });
-    }
-
-    function getFilteredPlaces() {
-      if (state.category === "all") return state.places;
-      return state.places.filter(p => p.cat === state.category);
     }
 
     function renderList() {
       const listEl = document.getElementById("placesList");
       const items = getFilteredPlaces();
       document.getElementById("resultsLabel").textContent =
-        `${items.length} Nearby ${state.loading ? "(scanning more…)" : "Spots"}`;
+        `${items.length} Ranked Spots ${state.scanningCount > 0 ? "(scanning live…)" : ""}`;
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty">No spots in this category within ${state.radiusMiles} mi. Try 2 mi or "All Nearby"!</div>`;
+        listEl.innerHTML = `<div class="empty">${
+          state.scanningCount > 0
+            ? "🛰️ Scanning live OpenStreetMap & Wikipedia around your GPS…"
+            : `No spots found in this category within ${state.radiusMiles} mi. Try tapping 2 mi or "For You (All)".`
+        }</div>`;
         return;
       }
 
-      listEl.innerHTML = items.slice(0, 40).map(p => {
-        const isVisited = state.visited.has(p.id);
+      listEl.innerHTML = items.slice(0, 45).map(p => {
+        const isVisited = state.algo.visited.includes(p.id);
+        const isLiked = state.algo.likes.includes(p.id);
         return `
           <div class="place-card ${isVisited ? "visited" : ""}">
             <div class="place-top">
               <div>
                 <h3 class="place-title">${catEmoji(p.cat)} ${escapeHtml(p.name)}</h3>
-                <div class="place-sub">${escapeHtml(p.sub || p.cat)}${p.jp ? " · " + escapeHtml(p.jp) : ""}${p.curated ? " · ⭐ Family Pick" : ""}</div>
+                <div class="place-sub">${escapeHtml(p.sub || p.cat)}${p.jp ? " · " + escapeHtml(p.jp) : ""}</div>
               </div>
-              <span class="dist-pill">${p.dist.toFixed(2)} mi · ${p.walkMins}m</span>
+              <div class="right-pills">
+                <span class="match-pill">${p.matchPct}% Match</span>
+                <span class="dist-pill">${p.dist.toFixed(2)} mi · ${p.walkMins}m</span>
+              </div>
             </div>
+            ${p.reasons?.length ? `<div class="why-row" style="margin-bottom:0">${p.reasons.map(r => `<span class="why-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
             <p class="place-desc">${escapeHtml(p.desc)}</p>
             <div class="place-actions">
               <a class="btn-link" href="${directionsUrl(p)}" target="_blank" rel="noopener">🚶 Directions</a>
-              <a class="btn-link" href="${mapsUrl(p)}" target="_blank" rel="noopener">📍 Maps Info</a>
+              <a class="btn-link" href="${mapsUrl(p)}" target="_blank" rel="noopener">📍 Maps</a>
               ${p.wikiUrl ? `<a class="btn-link" href="${p.wikiUrl}" target="_blank" rel="noopener">📖 Read</a>` : ""}
-              <button class="btn small" onclick="toggleVisited('${p.id}')">${isVisited ? "↩️ Undo" : "✅ Visited"}</button>
+              <button class="btn small ${isLiked ? "liked" : ""}" onclick="votePlace('${p.id}','like')">👍</button>
+              <button class="btn small" onclick="votePlace('${p.id}','dislike')">👎</button>
+              <button class="btn small" onclick="votePlace('${p.id}','visited')">${isVisited ? "↩️" : "✅"}</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    window.toggleVisited = function (id) {
-      if (state.visited.has(id)) state.visited.delete(id);
-      else state.visited.add(id);
-      localStorage.setItem("jpScoutVisited", JSON.stringify([...state.visited]));
-      renderList();
-      if (id === state.spotlightId) pickSpotlight(false);
-    };
+    window.votePlace = (id, dir) => learnFromVote(id, dir);
 
     function applyLocation(lat, lng, label, isLive) {
       state.lat = lat;
       state.lng = lng;
       state.areaName = label || "Current GPS Location";
+      state.spotlightId = null;
       document.getElementById("areaName").textContent = state.areaName;
       document.getElementById("gpsDot").className = isLive ? "dot" : "dot warn";
       document.getElementById("gpsStatus").textContent = isLive ? "Live Phone GPS Active" : "Selected Area";
@@ -1101,20 +1354,58 @@
       loadNearby();
     }
 
-    // Event bindings
-    document.getElementById("btnGps").addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        toast("GPS isn't supported in this browser.");
-        return;
+    function updateClockAndTimer() {
+      const { text, hour24 } = getJstParts();
+      document.getElementById("jstClock").textContent = text;
+      const remaining = state.nextDropAt - Date.now();
+      if (remaining <= 0) {
+        state.nextDropAt = Date.now() + 60 * 60 * 1000;
+        pickSpotlight(true);
+        toast("🔔 Fresh hourly pick dropped!");
+      } else {
+        const mins = Math.floor(remaining / 60000);
+        const secs = Math.floor((remaining % 60000) / 1000);
+        document.getElementById("nextDropTimer").textContent =
+          `Next drop in ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
-      toast("Getting your live GPS…");
+      document.getElementById("spotlightBadge").textContent = `🔔 ${getTimeVibe(hour24).label}`;
+    }
+
+    // Event bindings
+    document.getElementById("algoToggle").addEventListener("click", () => {
+      const body = document.getElementById("algoBody");
+      const open = body.classList.toggle("open");
+      document.getElementById("algoArrow").textContent = open ? "Hide ▴" : "Tune ▾";
+    });
+
+    document.querySelectorAll("#vibeGrid .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.vibe;
+        state.algo.vibes[k] = !state.algo.vibes[k];
+        saveAlgo();
+        state.spotlightId = null;
+        recomputeAndRender();
+      });
+    });
+
+    document.getElementById("btnResetAlgo").addEventListener("click", () => {
+      state.algo = structuredClone(DEFAULT_ALGO);
+      saveAlgo();
+      state.spotlightId = null;
+      recomputeAndRender();
+      toast("Algorithm taste profile reset.");
+    });
+
+    document.getElementById("btnGps").addEventListener("click", () => {
+      if (!navigator.geolocation) return toast("GPS not supported here.");
+      toast("Locking onto your live GPS…");
       navigator.geolocation.getCurrentPosition(
         pos => {
           document.querySelectorAll("#quickSpots .chip").forEach(c => c.classList.remove("active"));
           applyLocation(pos.coords.latitude, pos.coords.longitude, "Locating neighborhood…", true);
-          toast("📍 Locked onto your live location!");
+          toast("📍 Live GPS locked! Scanning nearby…");
         },
-        err => toast("Couldn't read GPS — allow Location in browser settings."),
+        () => toast("Allow Location permission in Safari/Chrome settings."),
         { enableHighAccuracy: true, timeout: 10000 }
       );
     });
@@ -1126,20 +1417,16 @@
         state.liveGps = false;
         state.watchId = null;
         btn.textContent = "🛰️ Auto-Track: OFF";
-        toast("Live auto-tracking paused.");
+        toast("Auto-tracking paused.");
         return;
       }
-      if (!navigator.geolocation) {
-        toast("GPS not supported.");
-        return;
-      }
+      if (!navigator.geolocation) return toast("GPS not supported.");
       state.liveGps = true;
       btn.textContent = "🛰️ Auto-Track: ON";
       let lastLat = state.lat, lastLng = state.lng;
       state.watchId = navigator.geolocation.watchPosition(
         pos => {
-          const moved = haversineMiles(lastLat, lastLng, pos.coords.latitude, pos.coords.longitude);
-          if (moved > 0.12 || !lastLat) {
+          if (haversineMiles(lastLat, lastLng, pos.coords.latitude, pos.coords.longitude) > 0.12) {
             lastLat = pos.coords.latitude;
             lastLng = pos.coords.longitude;
             applyLocation(lastLat, lastLng, state.areaName, true);
@@ -1148,7 +1435,7 @@
         () => toast("GPS signal interrupted."),
         { enableHighAccuracy: true, maximumAge: 30000 }
       );
-      toast("🛰️ Auto-tracking ON! Updates as you walk.");
+      toast("🛰️ Auto-tracking ON!");
     });
 
     document.getElementById("btnNotify").addEventListener("click", async () => {
@@ -1156,7 +1443,7 @@
       if (state.hourlyEnabled) {
         state.hourlyEnabled = false;
         btn.textContent = "🔔 Hourly Alerts: OFF";
-        toast("Hourly notifications paused.");
+        toast("Hourly alerts paused.");
         return;
       }
       if ("Notification" in window && Notification.permission !== "granted") {
@@ -1165,7 +1452,7 @@
       state.hourlyEnabled = true;
       state.nextDropAt = Date.now() + 60 * 60 * 1000;
       btn.textContent = "🔔 Hourly Alerts: ON";
-      toast("🔔 Hourly picks enabled! Fresh pick every hour.");
+      toast("🔔 Hourly picks active!");
     });
 
     document.getElementById("btnCopyChat").addEventListener("click", async () => {
@@ -1178,9 +1465,18 @@
       }
     });
 
+    document.getElementById("btnSpotLike").addEventListener("click", () => {
+      if (state.spotlightId) learnFromVote(state.spotlightId, "like");
+    });
+
+    document.getElementById("btnSpotDislike").addEventListener("click", () => {
+      if (state.spotlightId) learnFromVote(state.spotlightId, "dislike");
+    });
+
     document.getElementById("btnNextPick").addEventListener("click", () => {
-      const currentIdx = state.places.findIndex(p => p.id === state.spotlightId);
-      const next = state.places[(currentIdx + 1) % Math.max(1, state.places.length)];
+      const pool = getFilteredPlaces();
+      const idx = pool.findIndex(p => p.id === state.spotlightId);
+      const next = pool[(idx + 1) % Math.max(1, pool.length)];
       if (next) {
         state.spotlightId = next.id;
         renderSpotlight();
@@ -1188,15 +1484,8 @@
       }
     });
 
-    document.getElementById("btnMarkVisited").addEventListener("click", () => {
-      if (state.spotlightId) {
-        window.toggleVisited(state.spotlightId);
-        toast("Marked visited! Rolling a fresh pick.");
-      }
-    });
-
     document.getElementById("btnRefresh").addEventListener("click", () => {
-      toast("Refreshing nearby spots…");
+      toast("Rescanning live spots…");
       loadNearby();
     });
 
@@ -1229,6 +1518,7 @@
     });
 
     // Boot
+    renderAlgoUI();
     updateClockAndTimer();
     setInterval(updateClockAndTimer, 1000);
     loadNearby();
