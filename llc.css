@@ -1224,3 +1224,465 @@ html[data-theme="dark"] .rift-shard.is-dark { fill: #2c2d38; opacity: 0.92; }
   }
   .void-title-anim, .void-title-aura { animation: none !important; }
 }
+
+/* ==========================================================================
+   Random Game Trigger & Compact Collapsible Offline Arcade
+   ========================================================================== */
+
+.hub-bar-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+}
+
+.hub-random-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s var(--spring), opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hub-random-btn:hover,
+.hub-random-btn:focus-visible {
+  transform: translateY(-1px);
+  opacity: 0.92;
+  outline: none;
+}
+
+.hub-random-btn:active {
+  transform: scale(0.95);
+}
+
+.hub-random-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--spring);
+}
+
+.hub-random-btn:hover .hub-random-icon {
+  transform: rotate(22deg);
+}
+
+.category-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.offline-toggle-btn {
+  appearance: none;
+  padding: 3px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.offline-toggle-btn:hover,
+.offline-toggle-btn:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink-2);
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.is-offline-section.is-collapsed .category-head {
+  margin-bottom: 14px;
+}
+
+.offline-collapsed-shelf {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.offline-collapsed-shelf:hover,
+.offline-collapsed-shelf:focus-visible {
+  border-color: var(--ink-2);
+  background: var(--surface-hover);
+  color: var(--ink);
+  outline: none;
+}
+
+.offline-collapsed-shelf strong {
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.rift-grid.is-compact-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 26px;
+}
+
+.rift-grid.is-compact-grid .rift-card {
+  height: 118px;
+}
+
+.rift-grid.is-compact-grid .rt-plaque {
+  padding: 6px 12px 6px 9px;
+  gap: 8px;
+}
+
+.rift-grid.is-compact-grid .plaque-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rift-grid.is-compact-grid .plaque-main {
+  font-size: 16px;
+}
+
+.rift-grid.is-compact-grid .plaque-sub {
+  font-size: 7.5px;
+}
+
+/* ==========================================================================
+   Random Game Roulette Modal
+   ========================================================================== */
+
+.llc-random-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.llc-random-modal.is-open {
+  opacity: 1;
+}
+
+.llc-rand-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 11, 16, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.llc-rand-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  background: var(--surface-card);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 22px 22px 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.22s var(--spring);
+}
+
+.llc-random-modal.is-open .llc-rand-sheet {
+  transform: translateY(0) scale(1);
+}
+
+.llc-rand-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.llc-rand-title {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.llc-rand-sub {
+  margin: 3px 0 0;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.llc-rand-close {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.llc-rand-close:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.llc-rand-viewport {
+  position: relative;
+  height: 118px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+
+.llc-rand-pointer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.llc-rand-pointer.top {
+  top: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--ink);
+}
+
+.llc-rand-pointer.bot {
+  bottom: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 10px solid var(--ink);
+}
+
+.llc-rand-reel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  will-change: transform;
+}
+
+.llc-rand-tile {
+  flex: 0 0 164px;
+  width: 164px;
+  height: 82px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--tile-bg);
+  border: 2px solid var(--tile-rim);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  transition: transform 0.24s var(--spring), box-shadow 0.24s ease;
+}
+
+.llc-rand-tile.is-light {
+  color: #14151a;
+}
+
+.llc-rand-tile.is-winner {
+  transform: scale(1.07);
+  box-shadow: 0 0 0 2px var(--tile-glow), 0 8px 24px color-mix(in srgb, var(--tile-glow) 55%, transparent);
+}
+
+.llc-rand-tile-main {
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.llc-rand-tile-sub {
+  font-family: var(--ui);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.llc-rand-result {
+  text-align: center;
+  margin: 16px 0 14px;
+  min-height: 46px;
+}
+
+.llc-rand-result-cat {
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  min-height: 14px;
+}
+
+.llc-rand-result-name {
+  font-family: var(--font);
+  font-size: 26px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.llc-rand-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.llc-rand-play,
+.llc-rand-respin {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.llc-rand-play {
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+}
+
+.llc-rand-play.is-disabled {
+  pointer-events: none;
+  opacity: 0.48;
+}
+
+.llc-rand-respin {
+  flex: 0 0 auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+
+.llc-rand-respin:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--ink-2);
+}
+
+.llc-rand-respin:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.llc-rand-opt {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--ui);
+  font-size: 12px;
+  color: var(--ink-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.llc-rand-opt input {
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+@media (max-width: 880px) {
+  .rift-grid.is-compact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 540px) {
+  .hub-bar-tools {
+    width: 100%;
+  }
+  .hub-bar-tools .hub-search-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .offline-collapsed-shelf {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .rift-grid.is-compact-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .llc-rand-sheet {
+    padding: 18px 16px 16px;
+  }
+  .llc-rand-actions {
+    flex-direction: column;
+  }
+  .llc-rand-play,
+  .llc-rand-respin {
+    width: 100%;
+  }
+}

@@ -87,10 +87,33 @@
           input.value = '';
           applyFilter('');
         }
+        if (s.expand) s.expand(true);
         s.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       jumps.appendChild(btn);
     }
+
+    const toolsWrap = document.createElement('div');
+    toolsWrap.className = 'hub-bar-tools';
+
+    const randomBtn = document.createElement('button');
+    randomBtn.type = 'button';
+    randomBtn.id = 'hub-random-btn';
+    randomBtn.className = 'hub-random-btn';
+    randomBtn.setAttribute('aria-label', 'Spin a random game');
+    randomBtn.title = 'Spin a random game';
+    randomBtn.innerHTML = `
+      <svg class="hub-random-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3.5"/>
+        <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/>
+        <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+        <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+      </svg>
+      <span>Random</span>
+    `;
+    randomBtn.addEventListener('click', () => openRandomSpinner());
 
     const searchWrap = document.createElement('div');
     searchWrap.className = 'hub-search-wrap';
@@ -100,8 +123,10 @@
       <button type="button" class="hub-search-clear" id="hub-search-clear" aria-label="Clear filter" hidden>&times;</button>
     `;
 
+    toolsWrap.appendChild(randomBtn);
+    toolsWrap.appendChild(searchWrap);
     bar.appendChild(jumps);
-    bar.appendChild(searchWrap);
+    bar.appendChild(toolsWrap);
     dir.parentNode.insertBefore(bar, dir);
 
     const emptyMsg = document.createElement('p');
@@ -126,6 +151,7 @@
         }
         s.el.hidden = shown === 0;
         s.countEl.textContent = q ? `${shown} / ${s.count}` : String(s.count);
+        if (s.syncSearch) s.syncSearch(Boolean(q), shown);
         totalVisible += shown;
       }
 
@@ -141,6 +167,216 @@
       applyFilter('');
       input.focus();
     });
+  }
+
+  // ---- Random Game Roulette Modal ----
+  let randomAudioCtx = null;
+  let lastRandomId = null;
+
+  function playRouletteTick(intensity) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!randomAudioCtx) randomAudioCtx = new AC();
+      if (randomAudioCtx.state === 'suspended') randomAudioCtx.resume();
+      const now = randomAudioCtx.currentTime;
+      const osc = randomAudioCtx.createOscillator();
+      const gain = randomAudioCtx.createGain();
+      osc.type = intensity > 1 ? 'triangle' : 'sine';
+      const freq = intensity > 1 ? 660 : 420 + intensity * 260;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(intensity > 1 ? 990 : 180, now + (intensity > 1 ? 0.14 : 0.032));
+      gain.gain.setValueAtTime(intensity > 1 ? 0.08 : 0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (intensity > 1 ? 0.16 : 0.038));
+      osc.connect(gain);
+      gain.connect(randomAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (intensity > 1 ? 0.18 : 0.042));
+    } catch (_) {}
+  }
+
+  function getSpinPool(includeOffline) {
+    return VISIBLE_SITES.filter((s) => {
+      if (s.id === 'finlandia-minigames') return false;
+      if (s.category === 'games' || s.category === 'ai-jam') return true;
+      return includeOffline && s.category === 'offline';
+    });
+  }
+
+  function openRandomSpinner() {
+    let modal = document.getElementById('llc-random-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'llc-random-modal';
+      modal.className = 'llc-random-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'llc-rand-title');
+      modal.innerHTML = `
+        <div class="llc-rand-backdrop" data-rand-close></div>
+        <div class="llc-rand-sheet">
+          <div class="llc-rand-head">
+            <div>
+              <h2 class="llc-rand-title" id="llc-rand-title">Random Game</h2>
+              <p class="llc-rand-sub" id="llc-rand-sub">Spinning the directory…</p>
+            </div>
+            <button type="button" class="llc-rand-close" data-rand-close aria-label="Close">&times;</button>
+          </div>
+          <div class="llc-rand-viewport" id="llc-rand-viewport">
+            <div class="llc-rand-pointer top" aria-hidden="true"></div>
+            <div class="llc-rand-pointer bot" aria-hidden="true"></div>
+            <div class="llc-rand-reel" id="llc-rand-reel"></div>
+          </div>
+          <div class="llc-rand-result" id="llc-rand-result">
+            <div class="llc-rand-result-cat" id="llc-rand-cat"></div>
+            <div class="llc-rand-result-name" id="llc-rand-name">Spinning…</div>
+          </div>
+          <div class="llc-rand-actions">
+            <a class="llc-rand-play is-disabled" id="llc-rand-play" href="#">Play Game &rarr;</a>
+            <button type="button" class="llc-rand-respin" id="llc-rand-respin">Spin Again</button>
+          </div>
+          <label class="llc-rand-opt">
+            <input type="checkbox" id="llc-rand-offline" />
+            <span>Include Offline Arcade (20 mini-games)</span>
+          </label>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelectorAll('[data-rand-close]').forEach((el) => {
+        el.addEventListener('click', () => closeRandomSpinner());
+      });
+      modal.querySelector('#llc-rand-respin').addEventListener('click', () => runRandomSpin());
+      modal.querySelector('#llc-rand-offline').addEventListener('change', () => runRandomSpin());
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeRandomSpinner();
+        }
+      });
+    }
+
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+    runRandomSpin();
+  }
+
+  let spinRaf = 0;
+
+  function closeRandomSpinner() {
+    if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; }
+    const modal = document.getElementById('llc-random-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    setTimeout(() => { if (!modal.classList.contains('is-open')) modal.hidden = true; }, 190);
+  }
+
+  function runRandomSpin() {
+    if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; }
+    const modal = document.getElementById('llc-random-modal');
+    if (!modal) return;
+    const includeOffline = modal.querySelector('#llc-rand-offline').checked;
+    const pool = getSpinPool(includeOffline);
+    if (!pool.length) return;
+
+    // Pick winner (avoid repeating last spin back-to-back)
+    let winner = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && winner.id === lastRandomId) {
+      winner = pool[(pool.indexOf(winner) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+    }
+    lastRandomId = winner.id;
+
+    const reel = modal.querySelector('#llc-rand-reel');
+    const viewport = modal.querySelector('#llc-rand-viewport');
+    const nameEl = modal.querySelector('#llc-rand-name');
+    const catEl = modal.querySelector('#llc-rand-cat');
+    const subEl = modal.querySelector('#llc-rand-sub');
+    const playLink = modal.querySelector('#llc-rand-play');
+    const respinBtn = modal.querySelector('#llc-rand-respin');
+
+    // Build shuffled strip of 38 cards with winner placed cleanly at index 30
+    const TOTAL = 38;
+    const WIN_IDX = 30;
+    const strip = [];
+    for (let i = 0; i < TOTAL; i++) {
+      if (i === WIN_IDX) strip.push(winner);
+      else strip.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+
+    reel.innerHTML = '';
+    const tileEls = strip.map((site, idx) => {
+      const card = document.createElement('div');
+      card.className = 'llc-rand-tile' + (site.light ? ' is-light' : '');
+      card.style.setProperty('--tile-bg', site.bg || '#14151c');
+      card.style.setProperty('--tile-rim', site.rim || '#3b82f6');
+      card.style.setProperty('--tile-glow', site.glow || site.rim || '#3b82f6');
+      card.dataset.idx = String(idx);
+      const sub = (site.card && site.card.sub) ? site.card.sub : (catTitles[site.category] || 'Game');
+      card.innerHTML = `<span class="llc-rand-tile-main"></span><span class="llc-rand-tile-sub"></span>`;
+      card.querySelector('.llc-rand-tile-main').textContent = site.title;
+      card.querySelector('.llc-rand-tile-sub').textContent = sub;
+      reel.appendChild(card);
+      return card;
+    });
+
+    playLink.classList.add('is-disabled');
+    playLink.textContent = 'Spinning…';
+    playLink.setAttribute('href', winner.url);
+    playLink.dataset.siteId = winner.id;
+    respinBtn.disabled = true;
+    subEl.textContent = `Picking from ${pool.length} games…`;
+    catEl.textContent = '';
+    nameEl.textContent = 'Spinning…';
+
+    const tileW = 164;
+    const gap = 12;
+    const stride = tileW + gap;
+    const viewW = viewport.clientWidth || 520;
+    const startX = viewW * 0.5 - tileW * 0.5 - stride * 2;
+    const jitter = (Math.random() - 0.5) * 26;
+    const targetX = viewW * 0.5 - tileW * 0.5 - WIN_IDX * stride + jitter;
+    const snapX = viewW * 0.5 - tileW * 0.5 - WIN_IDX * stride;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduceMotion ? 120 : 2550;
+    const t0 = performance.now();
+    let lastTickIdx = -1;
+
+    function finishSpin() {
+      reel.style.transform = `translate3d(${snapX}px, 0, 0)`;
+      tileEls.forEach((el, i) => el.classList.toggle('is-winner', i === WIN_IDX));
+      catEl.textContent = catTitles[winner.category] || 'Game';
+      nameEl.textContent = winner.title;
+      subEl.textContent = 'Ready to launch';
+      playLink.textContent = `Play ${winner.title} →`;
+      playLink.classList.remove('is-disabled');
+      respinBtn.disabled = false;
+      playRouletteTick(2);
+    }
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      // Smooth quintic-cubic deceleration curve
+      const ease = 1 - Math.pow(1 - p, 4);
+      const curX = startX + (targetX - startX) * ease;
+      reel.style.transform = `translate3d(${curX}px, 0, 0)`;
+
+      const centerIdx = Math.max(0, Math.min(TOTAL - 1, Math.round((viewW * 0.5 - tileW * 0.5 - curX) / stride)));
+      if (centerIdx !== lastTickIdx) {
+        lastTickIdx = centerIdx;
+        if (strip[centerIdx]) nameEl.textContent = strip[centerIdx].title;
+        if (p < 0.98) playRouletteTick(1 - p);
+      }
+
+      if (p < 1) {
+        spinRaf = requestAnimationFrame(step);
+      } else {
+        spinRaf = 0;
+        finishSpin();
+      }
+    }
+
+    reel.style.transform = `translate3d(${startX}px, 0, 0)`;
+    spinRaf = requestAnimationFrame(step);
   }
 
   function renderCategorized(container, assetBase) {
@@ -162,29 +398,87 @@
         });
       if (!items.length) continue;
 
+      const isOffline = cat.id === 'offline';
       const sec = document.createElement('section');
-      sec.className = 'category-block';
+      sec.className = 'category-block' + (isOffline ? ' is-offline-section is-collapsed' : '');
+      sec.dataset.cat = cat.id;
       sec.setAttribute('aria-labelledby', `cat-${cat.id}`);
 
       const head = document.createElement('div');
       head.className = 'category-head';
-      head.innerHTML = `<h2 class="category-title" id="cat-${cat.id}"></h2><span class="category-count"></span>`;
+      head.innerHTML = `<h2 class="category-title" id="cat-${cat.id}"></h2><div class="category-head-right"><span class="category-count"></span></div>`;
       head.querySelector('.category-title').textContent = cat.title;
       const countEl = head.querySelector('.category-count');
       countEl.textContent = String(items.length);
       sec.appendChild(head);
 
       const ul = document.createElement('ul');
-      ul.className = 'rift-grid';
+      ul.className = 'rift-grid' + (isOffline ? ' is-compact-grid' : '');
       const cells = [];
       for (const site of items) {
         const li = buildRiftCell(site, false, assetBase);
         ul.appendChild(li);
         cells.push(li);
       }
+
+      let expandFn = null;
+      let syncSearchFn = null;
+
+      if (isOffline) {
+        let userExpanded = false;
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'offline-toggle-btn';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        head.querySelector('.category-head-right').prepend(toggleBtn);
+
+        const shelf = document.createElement('button');
+        shelf.type = 'button';
+        shelf.className = 'offline-collapsed-shelf';
+        shelf.innerHTML = `<span>${items.length} zero-WiFi mini-games cached for offline play</span><strong>Show All &#9662;</strong>`;
+
+        const applyExpanded = (open) => {
+          sec.classList.toggle('is-collapsed', !open);
+          ul.hidden = !open;
+          shelf.hidden = open;
+          toggleBtn.setAttribute('aria-expanded', String(open));
+          toggleBtn.textContent = open ? 'Hide ▴' : 'Show ▾';
+        };
+
+        toggleBtn.addEventListener('click', () => {
+          userExpanded = !userExpanded;
+          applyExpanded(userExpanded);
+        });
+        shelf.addEventListener('click', () => {
+          userExpanded = true;
+          applyExpanded(true);
+        });
+
+        expandFn = (open) => {
+          userExpanded = Boolean(open);
+          applyExpanded(userExpanded);
+        };
+        syncSearchFn = (hasQuery, shownCount) => {
+          if (hasQuery && shownCount > 0) applyExpanded(true);
+          else applyExpanded(userExpanded);
+        };
+
+        sec.appendChild(shelf);
+        applyExpanded(false);
+      }
+
       sec.appendChild(ul);
       container.appendChild(sec);
-      sections.push({ id: cat.id, title: cat.title, count: items.length, el: sec, countEl, cells });
+      sections.push({
+        id: cat.id,
+        title: cat.title,
+        count: items.length,
+        el: sec,
+        countEl,
+        cells,
+        expand: expandFn,
+        syncSearch: syncSearchFn,
+      });
     }
 
     mountFilterBar(container, sections);

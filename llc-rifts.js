@@ -1501,22 +1501,192 @@ window.LLCRifts = (() => {
             ctx.lineWidth = lit ? 2 : 1.2;
             ctx.strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
           });
+        } else if (motif === 'channels') {
+          // LLC Powered Channels: floating broadcast video cards + red play badges + live scrubber bars
+          const glow = ctx.createRadialGradient(W * 0.5, H * 0.5, 10, W * 0.5, H * 0.5, W * 0.56);
+          glow.addColorStop(0, 'rgba(255,0,51,0.16)');
+          glow.addColorStop(1, 'rgba(13,9,23,0)');
+          ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+          const thumbs = [
+            { x: 0.11, y: 0.28, w: 66, h: 40, sp: 0.7, ph: 0.2 },
+            { x: 0.17, y: 0.74, w: 58, h: 34, sp: 0.9, ph: 1.9 },
+            { x: 0.87, y: 0.26, w: 64, h: 38, sp: 0.8, ph: 3.1 },
+            { x: 0.82, y: 0.75, w: 60, h: 36, sp: 0.65, ph: 4.5 },
+          ];
+          thumbs.forEach((c) => {
+            const cx = W * c.x;
+            const cy = H * c.y + Math.sin(t * c.sp + c.ph) * 4;
+            const x0 = cx - c.w * 0.5, y0 = cy - c.h * 0.5;
+            ctx.fillStyle = 'rgba(28, 18, 38, 0.92)';
+            ctx.strokeStyle = 'rgba(255, 77, 109, 0.42)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(x0, y0, c.w, c.h, 5); ctx.fill(); ctx.stroke();
+            // Red YouTube play badge in center
+            ctx.fillStyle = '#ff0033';
+            ctx.beginPath(); ctx.roundRect(cx - 10, cy - 7, 20, 14, 4); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(cx - 3, cy - 3.5); ctx.lineTo(cx + 4.5, cy); ctx.lineTo(cx - 3, cy + 3.5);
+            ctx.closePath(); ctx.fill();
+            // Animated playback progress bar at card bottom
+            const prog = ((t * 0.18 + c.ph * 0.17) % 1);
+            ctx.fillStyle = 'rgba(255,255,255,0.14)';
+            ctx.fillRect(x0 + 5, y0 + c.h - 6, c.w - 10, 2.5);
+            ctx.fillStyle = '#ff2b55';
+            ctx.fillRect(x0 + 5, y0 + c.h - 6, (c.w - 10) * prog, 2.5);
+          });
+          // Subtle pulsing LIVE ring in upper-left corner
+          const pulse = 0.5 + 0.5 * Math.sin(t * 3.8);
+          ctx.fillStyle = `rgba(255, 0, 51, ${0.4 + pulse * 0.55})`;
+          ctx.beginPath(); ctx.arc(W * 0.27, H * 0.22, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(255, 43, 85, ${(1 - pulse) * 0.55})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(W * 0.27, H * 0.22, 4 + pulse * 7, 0, Math.PI * 2); ctx.stroke();
+        } else if (motif === 'cinema') {
+          // Recommend Cinema Engine: scrolling 35mm filmstrip sprockets, warm golden projector beams & star ratings
+          const beamL = ctx.createLinearGradient(0, 0, W * 0.42, H);
+          beamL.addColorStop(0, 'rgba(251, 191, 36, 0.26)');
+          beamL.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = beamL;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(W * (0.28 + Math.sin(t * 0.7) * 0.04), H);
+          ctx.lineTo(0, H);
+          ctx.closePath(); ctx.fill();
+          const beamR = ctx.createLinearGradient(W, 0, W * 0.58, H);
+          beamR.addColorStop(0, 'rgba(107, 147, 255, 0.26)');
+          beamR.addColorStop(1, 'rgba(107, 147, 255, 0)');
+          ctx.fillStyle = beamR;
+          ctx.beginPath();
+          ctx.moveTo(W, 0);
+          ctx.lineTo(W * (0.72 + Math.cos(t * 0.6) * 0.04), H);
+          ctx.lineTo(W, H);
+          ctx.closePath(); ctx.fill();
+          // Scrolling 35mm filmstrip rails top & bottom
+          ctx.fillStyle = 'rgba(6, 10, 24, 0.78)';
+          ctx.fillRect(0, 0, W, 17);
+          ctx.fillRect(0, H - 17, W, 17);
+          const spStep = 22;
+          const spOff = (t * 24) % spStep;
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
+          for (let x = -spStep + spOff; x < W + spStep; x += spStep) {
+            ctx.beginPath(); ctx.roundRect(x, 4.5, 11, 8, 2); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(x, H - 12.5, 11, 8, 2); ctx.fill();
+          }
+          // Flanking movie poster silhouettes + twinkling golden 5-star sparks
+          const drawStar = (sx, sy, r, alpha) => {
+            ctx.fillStyle = `rgba(251, 191, 36, ${alpha})`;
+            ctx.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const a = -Math.PI / 2 + (k * Math.PI) / 5;
+              const rad = k % 2 === 0 ? r : r * 0.44;
+              const px = sx + Math.cos(a) * rad, py = sy + Math.sin(a) * rad;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+          };
+          const posters = [[0.10, 0.52, -0.07], [0.18, 0.48, 0.05], [0.83, 0.49, -0.05], [0.90, 0.53, 0.08]];
+          posters.forEach(([ux, uy, rot], idx) => {
+            ctx.save();
+            ctx.translate(W * ux, H * uy + Math.sin(t * 1.1 + idx) * 2.5);
+            ctx.rotate(rot);
+            ctx.fillStyle = idx % 2 === 0 ? 'rgba(30, 46, 94, 0.9)' : 'rgba(42, 34, 72, 0.9)';
+            ctx.strokeStyle = idx % 2 === 0 ? 'rgba(122, 164, 255, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(-14, -20, 28, 40, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.fillRect(-9, -14, 18, 18);
+            ctx.fillStyle = 'rgba(251,191,36,0.5)';
+            ctx.fillRect(-9, 8, 13, 3);
+            ctx.fillRect(-9, 13, 8, 2);
+            ctx.restore();
+          });
+          drawStar(W * 0.25, H * 0.30, 5.5, 0.55 + 0.4 * Math.sin(t * 2.2));
+          drawStar(W * 0.75, H * 0.70, 5.0, 0.55 + 0.4 * Math.sin(t * 2.2 + 1.8));
+          drawStar(W * 0.78, H * 0.29, 3.8, 0.45 + 0.45 * Math.cos(t * 2.5));
+        } else if (motif === 'shaders') {
+          // lan4drcy Shader Lab: parametric glowing Lissajous / plasma shader curves
+          ctx.strokeStyle = 'rgba(102, 240, 255, 0.08)'; ctx.lineWidth = 1;
+          for (let y = 24; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+          for (let layer = 0; layer < 3; layer++) {
+            ctx.strokeStyle = layer === 0 ? 'rgba(102,240,255,0.68)' : layer === 1 ? 'rgba(168,85,247,0.48)' : 'rgba(56,189,248,0.34)';
+            ctx.lineWidth = layer === 0 ? 2 : 1.3;
+            ctx.beginPath();
+            for (let i = 0; i <= 90; i++) {
+              const p = (i / 90) * Math.PI * 2;
+              const x = W * 0.5 + Math.sin(p * (2 + layer) + t * (0.9 + layer * 0.3)) * W * 0.42;
+              const y = H * 0.5 + Math.sin(p * (3 + layer) + t * 1.1 + layer) * H * 0.34;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        } else if (motif === 'portfolio') {
+          // Cooper City Previews: crisp floating miniature web browser wireframes over a blueprint grid
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)'; ctx.lineWidth = 1;
+          for (let x = 24; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+          for (let y = 24; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+          const wins = [[0.14, 0.52, 72, 48, 0], [0.86, 0.48, 72, 48, 2.2]];
+          wins.forEach(([ux, uy, ww, wh, ph]) => {
+            const x0 = W * ux - ww * 0.5;
+            const y0 = H * uy - wh * 0.5 + Math.sin(t * 1.2 + ph) * 3.5;
+            ctx.fillStyle = 'rgba(15, 23, 36, 0.92)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(x0, y0, ww, wh, 5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.fillRect(x0 + 1, y0 + 1, ww - 2, 11);
+            ['#f87171', '#fbbf24', '#4ade80'].forEach((dc, di) => {
+              ctx.fillStyle = dc;
+              ctx.beginPath(); ctx.arc(x0 + 7 + di * 6, y0 + 6.5, 1.8, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.36)';
+            ctx.fillRect(x0 + 7, y0 + 18, ww - 14, 10);
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.fillRect(x0 + 7, y0 + 32, (ww - 18) * 0.5, 10);
+            ctx.fillRect(x0 + 11 + (ww - 18) * 0.5, y0 + 32, (ww - 18) * 0.5, 10);
+          });
         } else {
-          // Waveform / Channels equalizer / Cinema / Shaders glowing bars & sine wave
-          const bars = 26;
-          const bw = W / bars;
-          for (let i = 0; i < bars; i++) {
-            const amp = 0.22 + 0.68 * Math.abs(Math.sin(t * 2.1 + i * 0.45));
-            const bh = amp * H * 0.65;
-            ctx.fillStyle = i % 3 === 0 ? `${rim}44` : `${acc2}2e`;
-            ctx.fillRect(i * bw + 3, (H - bh) * 0.5, Math.max(3, bw - 6), bh);
+          // MIMIC Voice Cloning Studio: dual mirrored voice-clone oscilloscope (coral source -> cyan clone)
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5); ctx.stroke();
+          // Vertical phase-lock mirror spine
+          ctx.strokeStyle = 'rgba(56,232,255,0.22)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(W * 0.5, 14); ctx.lineTo(W * 0.5, H - 14); ctx.stroke();
+          ctx.setLineDash([]);
+          const drawVoice = (xStart, xEnd, col, freqMul, phaseOff) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let x = xStart; x <= xEnd; x += 3) {
+              const u = (x - xStart) / Math.max(1, xEnd - xStart);
+              const env = Math.sin(u * Math.PI);
+              const wave =
+                Math.sin(x * 0.055 * freqMul + t * 3.2 + phaseOff) * 0.55 +
+                Math.sin(x * 0.12 - t * 2.1 + phaseOff) * 0.35 +
+                Math.cos(x * 0.025 + t * 1.6) * 0.25;
+              const y = H * 0.5 + wave * env * H * 0.32;
+              if (x === xStart) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          };
+          // Faint mirrored echo traces
+          drawVoice(10, W * 0.5, 'rgba(244,63,94,0.26)', 1.25, 0.9);
+          drawVoice(W * 0.5, W - 10, 'rgba(56,232,255,0.26)', 1.25, 0.9);
+          // Primary live source (coral) -> cloned (electric cyan) voice traces
+          drawVoice(10, W * 0.5, '#f43f5e', 1.0, 0);
+          drawVoice(W * 0.5, W - 10, '#38e8ff', 1.0, 0);
+          // Harmonic voiceprint sample nodes
+          for (let i = 1; i <= 5; i++) {
+            const lx = (W * 0.5) * (i / 6);
+            const rx = W - lx;
+            const env = Math.sin((i / 6) * Math.PI);
+            const yOff = Math.sin(lx * 0.055 + t * 3.2) * env * H * 0.22;
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath(); ctx.arc(lx, H * 0.5 + yOff, 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#67e8f9';
+            ctx.beginPath(); ctx.arc(rx, H * 0.5 + yOff, 2.6, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.strokeStyle = rim; ctx.lineWidth = 2.2; ctx.beginPath();
-          for (let x = 0; x <= W; x += 4) {
-            const y = H * 0.5 + Math.sin(x * 0.03 + t * 2.8) * Math.sin((x / W) * Math.PI) * H * 0.26;
-            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
         }
         break;
       }

@@ -5,16 +5,16 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 101;
+window.LLC_VERSION = 102;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
-  { id: 'offline', title: 'Offline Arcade' },
   { id: 'ai-jam', title: 'Two Week AI Game Jam' },
   { id: 'projects', title: 'Projects' },
   { id: 'maggie', title: 'Maggie' },
   { id: 'school', title: 'School' },
   { id: 'tools', title: 'Tools' },
+  { id: 'offline', title: 'Offline Arcade' },
 ];
 
 window.LLC_SITES = [
@@ -25,7 +25,6 @@ window.LLC_SITES = [
     url: '/offline/?g=offline-slime',
     category: 'offline',
     added: '2026-12-20',
-    featured: true,
     pixel: false,
     seed: 7001,
     scene: 'oa-slime',
