@@ -249,6 +249,25 @@ window.LLCRifts = (() => {
         return `<span class="plaque-dot" style="background:${glow}"></span>`;
       case 'versus':
         return `<span class="plaque-vs"><i style="background:#3b82f6"></i><i style="background:#ef4444"></i></span>`;
+      /* ---- Bespoke Game Icons ---- */
+      case 'cowboy-obby':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M5 12 Q18 16 31 12 Q28 9 24 10 L22 4 Q18 2 14 4 L12 10 Q8 9 5 12 Z" fill="#a87951" stroke="#3b2412" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="9" width="12" height="2.4" fill="#5e3a1f"/><rect x="10" y="13" width="16" height="14" rx="1.5" fill="#3a3a3a" stroke="#181818" stroke-width="1.6"/><circle cx="15" cy="18.5" r="2.7" fill="#fff"/><circle cx="21" cy="18.5" r="2.7" fill="#fff"/><circle cx="15.8" cy="18" r="1.3" fill="#111"/><circle cx="21.8" cy="18" r="1.3" fill="#111"/><path d="M10 19 L5 18 L3 26" fill="none" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 19 L31 18 L33 26" fill="none" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 26 H6 V30 H1 Z" fill="#9c6b43"/><path d="M30 26 H35 V30 H30 Z" fill="#9c6b43"/></svg>`;
+      case 'alembic-flask':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M14 5 H22 V13 L29 27 C30 29 28 31 25 31 H11 C8 31 6 29 7 27 L14 13 Z" fill="#1e1726" stroke="#e8c678" stroke-width="2"/><path d="M10 22 H26 L28 28 C28.5 29.5 27 30 25 30 H11 C9 30 7.5 29.5 8 28 Z" fill="#ea7835"/><circle cx="16" cy="26" r="2" fill="#fde047"/><circle cx="21" cy="24" r="1.5" fill="#69cfa3"/><rect x="12.5" y="3" width="11" height="3" rx="1.2" fill="#e8c678"/></svg>`;
+      case 'rng-aura':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="18" r="14" fill="#14111a" stroke="#facc15" stroke-width="1.8"/><path d="M18 4 L21.5 14.5 L32 18 L21.5 21.5 L18 32 L14.5 21.5 L4 18 L14.5 14.5 Z" fill="#facc15"/><path d="M18 9 L20 16 L27 18 L20 20 L18 27 L16 20 L9 18 L16 16 Z" fill="#ffffff"/></svg>`;
+      case 'nexus-maze':
+        return `<svg viewBox="0 0 36 36" width="30" height="30" shape-rendering="crispEdges"><rect x="3" y="3" width="30" height="30" fill="#130f1a" stroke="#f2be5c" stroke-width="2"/><polygon points="14,18 32,7 32,29" fill="rgba(56,216,240,0.32)"/><rect x="8" y="13" width="10" height="10" fill="#46c864"/><rect x="16" y="16" width="7" height="4" fill="#2d9448"/><rect x="25" y="14" width="5" height="6" fill="#ef4444"/><rect x="25" y="16" width="5" height="2" fill="#ffffff"/></svg>`;
+      case 'landry-phone':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="9" fill="#ffffff" stroke="#1e1b4b" stroke-width="2.2"/><path d="M11 25 C11 15 16 10 25 10" fill="none" stroke="#4f46e5" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="23" r="4.5" fill="#22d3ee" stroke="#1e1b4b" stroke-width="1.8"/><path d="M19 18 L22 21" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></svg>`;
+      case 'bulwark-shield':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="18" r="14" fill="#0d0c1e" stroke="#2f3257" stroke-width="1.6"/><circle cx="18" cy="18" r="6" fill="#f4b242"/><circle cx="17" cy="17" r="2.8" fill="#fef08a"/><path d="M8 21 A11 11 0 0 0 24 27.5" fill="none" stroke="#55b096" stroke-width="3.6" stroke-linecap="round"/><path d="M9 21 A10 10 0 0 0 23 26.8" fill="none" stroke="#a7f3d0" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      case 'nexus-tank':
+        return `<svg viewBox="0 0 36 36" width="30" height="30" shape-rendering="crispEdges"><rect x="4" y="10" width="16" height="16" fill="#2d9448"/><rect x="6" y="12" width="12" height="12" fill="#46c864"/><rect x="14" y="16" width="12" height="4" fill="#86efac"/><polygon points="28,11 33,18 28,25 23,18" fill="#38d8f0"/><polygon points="28,14 31,18 28,22 25,18" fill="#e0fbff"/></svg>`;
+      case 'toybox-pot':
+        return `<svg viewBox="0 0 36 36" width="30" height="30" shape-rendering="crispEdges"><rect x="11" y="9" width="14" height="4" fill="#d97745"/><rect x="9" y="13" width="18" height="14" fill="#b4532a"/><rect x="11" y="27" width="14" height="3" fill="#7c361a"/><rect x="12" y="15" width="4" height="8" fill="#f59e6c"/><rect x="24" y="6" width="4" height="4" fill="#facc15"/><rect x="20" y="4" width="3" height="3" fill="#f97316"/></svg>`;
+      case 'battle-guys':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="11" cy="14" r="5" fill="#3b82f6"/><rect x="8" y="18" width="6" height="9" rx="3" fill="#3b82f6"/><circle cx="13" cy="13" r="1.8" fill="#fff"/><circle cx="13.6" cy="13" r="0.9" fill="#111"/><polygon points="15.5,14 19,15 15.5,16" fill="#f59e0b"/><circle cx="25" cy="14" r="5" fill="#ef4444"/><rect x="22" y="18" width="6" height="9" rx="3" fill="#ef4444"/><circle cx="23" cy="13" r="1.8" fill="#fff"/><circle cx="22.4" cy="13" r="0.9" fill="#111"/><polygon points="20.5,14 17,15 20.5,16" fill="#f59e0b"/></svg>`;
       /* ---- 20 Custom Offline Arcade Icons ---- */
       case 'oa-slime':
         return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M18 4 C26 4 31 11 31 19 C31 27 26 32 18 32 C10 32 5 27 5 19 C5 11 10 4 18 4 Z" fill="#10b981"/><ellipse cx="14" cy="12" rx="5.5" ry="2.8" transform="rotate(-24 14 12)" fill="#a7f3d0" opacity="0.88"/><circle cx="23" cy="22" r="2.2" fill="#fef08a"/><circle cx="14" cy="24" r="1.7" fill="#fef08a"/><circle cx="20" cy="17" r="1.5" fill="#fde047"/></svg>`;
@@ -737,35 +756,245 @@ window.LLCRifts = (() => {
           px(0, H - 8, W, 8, '#1f2436');
           const carX = ((t * 28) % (W + 24)) - 12;
           px(carX, H - 10, 9, 4, '#58e2ec'); px(carX + 8, H - 9, 2, 2, '#fef08a');
-        } else if (motif === 'mine' || motif === 'forge') {
+        } else if (motif === 'mine') {
+          // Authentic MINE: twilight mountain sky, derrick drill tower, vertical elevator shaft, layered dirt & ore veins
+          px(0, 0, W, 11, '#121324'); px(0, 11, W, 9, '#1f1d34'); px(0, 18, W, 5, '#33283c');
+          for (let i = 0; i < 14; i++) px(hash(i * 19 + 2) * W, hash(i * 31 + 1) * 14, 1, 1, 'rgba(240,245,255,0.65)');
+          // Distant mountains & surface grass strip
+          for (let x = 0; x < W; x += 4) {
+            const mh = 15 + Math.round(Math.sin(x * 0.07) * 3 + Math.cos(x * 0.13) * 2);
+            px(x, mh, 4, 23 - mh, '#1a1a2a');
+          }
+          px(0, 22, W, 2, '#3d5a28');
+          // Surface shed + tall steel derrick tower on left flank
+          px(7, 15, 13, 7, '#475569'); px(8, 14, 11, 1, '#94a3b8'); px(9, 17, 9, 5, '#0f172a');
+          px(24, 5, 1, 17, '#64748b'); px(30, 5, 1, 17, '#64748b');
+          px(25, 4, 5, 2, '#94a3b8'); px(27, 3, 1, 1, '#ef4444');
+          for (let y = 7; y < 22; y += 4) px(25, y, 5, 1, '#475569');
+          // Layered underground soil strata
+          px(0, 24, W, 12, '#3d2817'); px(0, 36, W, 12, '#2d1c11'); px(0, 48, W, H - 48, '#21140d');
+          // Vertical elevator shaft with descending lit cage!
+          px(25, 24, 5, H - 24, '#0f111a');
+          px(25, 24, 1, H - 24, '#475569'); px(29, 24, 1, H - 24, '#475569');
+          const cageY = 26 + ((t * 14) % Math.max(8, H - 30));
+          px(26, cageY, 3, 3, '#facc15');
+          // Sparkling gold, iron & diamond ore veins on flanks
+          const ores = [[9, 30, '#ffd23a'], [16, 44, '#38bdf8'], [11, 52, '#f97316'], [134, 29, '#ffd23a'], [146, 38, '#38bdf8'], [128, 49, '#ffd23a'], [142, 53, '#a78bfa']];
+          ores.forEach(([ox, oy, c], i) => {
+            const tw = 0.55 + 0.45 * Math.sin(t * 3.4 + i * 2);
+            px(ox, oy, 3, 2, c);
+            px(ox + 1, oy, 1, 1, `rgba(255,255,255,${tw})`);
+          });
+          // Right surface dome hangar
+          px(W - 26, 16, 16, 6, '#475569'); px(W - 24, 14, 12, 2, '#94a3b8'); px(W - 23, 18, 10, 4, '#0f172a');
+        } else if (motif === 'forge') {
           for (let y = 0; y < H; y += 8) {
-            for (let x = 0; x < W; x += 8) {
-              px(x, y, 7, 7, ((x + y) % 16 === 0) ? '#221c2c' : '#1a1522');
+            for (let x = 0; x < W; x += 8) px(x, y, 7, 7, ((x + y) % 16 === 0) ? '#221c2c' : '#1a1522');
+          }
+          const ores = [[12, 14, rim], [24, 42, acc2], [134, 16, rim], [142, 40, acc2]];
+          ores.forEach(([ox, oy, c]) => px(ox, oy, 4, 3, c));
+        } else if (motif === 'alembic') {
+          // ALEMBIC: dark kiln stone + golden brass inner trim + pouring Silica Sand, cyan Water, bubbling Molten Magma & Glow Mycelium!
+          px(0, 0, W, H, '#16111a');
+          px(2, 2, W - 4, 1, 'rgba(232,198,120,0.45)'); px(2, H - 3, W - 4, 1, 'rgba(232,198,120,0.45)');
+          // Left flank: pouring Silica Sand dune + cool Water pool + rising steam
+          for (let x = 3; x < 44; x += 2) {
+            const dh = Math.max(4, Math.round(16 - Math.abs(x - 19) * 0.65));
+            px(x, H - 3 - dh, 2, dh, x % 4 === 0 ? '#e8c678' : '#c9a354');
+          }
+          px(30, H - 10, 18, 7, '#2d7fb8'); px(30, H - 10, 18, 1, '#7dd3fc');
+          for (let i = 0; i < 8; i++) {
+            const sy = 5 + ((t * 28 + i * 7) % (H - 22));
+            px(18 + ((i % 3) - 1), sy, 2, 2, '#f5d98e');
+          }
+          // Rising steam wisps above water
+          for (let i = 0; i < 5; i++) {
+            const wy = H - 12 - ((t * 14 + i * 9) % 34);
+            const wx = 34 + Math.sin(t * 2.5 + i * 1.6) * 4;
+            px(wx, wy, 2, 2, 'rgba(216,240,255,0.45)');
+          }
+          // Right flank: Kiln Brick basin holding bubbling Molten Magma + copper Arc Spark + glowing mycelium
+          px(W - 44, H - 14, 41, 11, '#4b2d26');
+          px(W - 40, H - 12, 34, 8, '#ea580c'); px(W - 38, H - 11, 30, 3, '#fb923c');
+          for (let i = 0; i < 9; i++) {
+            const fy = H - 14 - ((t * 22 + i * 6) % 32);
+            const fx = W - 26 + Math.sin(t * 4 + i * 2.1) * 12;
+            px(fx, fy, 2, 2, i % 2 === 0 ? '#fde047' : '#f97316');
+          }
+          // Emerald Aqua Regia / Glow Mycelium accent on upper right
+          px(W - 14, 8, 6, 4, '#69cfa3'); px(W - 16, 12, 3, 2, '#34d399');
+        } else if (motif === 'bulwark') {
+          // BULWARK: deep dithered violet-indigo cosmos + concentric pixel star rings + golden core sun + orbiting mint shield deflecting shots!
+          px(0, 0, W, H, '#0d0c1e');
+          for (let i = 0; i < 36; i++) {
+            const sx = hash(i * 17 + 3) * W, sy = hash(i * 29 + 7) * H;
+            const tw = 0.35 + 0.65 * Math.sin(t * 2.4 + i);
+            px(sx, sy, 1, 1, i % 5 === 0 ? `rgba(244,178,66,${tw})` : `rgba(180,196,255,${tw})`);
+          }
+          // Draw golden core + rotating mint-teal curved shield on BOTH flanks so center plaque stays crystal clear
+          [[24, H * 0.5, 1], [W - 24, H * 0.5, -1]].forEach(([cx, cy, dir]) => {
+            // Subtle dithered halo rings
+            for (let a = 0; a < 16; a++) {
+              const ang = (a / 16) * Math.PI * 2;
+              px(cx + Math.cos(ang) * 17, cy + Math.sin(ang) * 17, 1, 1, 'rgba(120,130,210,0.35)');
+            }
+            // Golden core sun
+            px(cx - 4, cy - 4, 8, 8, '#d97706');
+            px(cx - 3, cy - 3, 6, 6, '#f4b242');
+            px(cx - 2, cy - 2, 4, 4, '#fef08a');
+            px(cx - 1, cy - 1, 2, 2, '#ffffff');
+            // Orbiting curved mint-teal Bulwark shield arc
+            const baseA = t * 1.45 * dir;
+            for (let k = -5; k <= 5; k++) {
+              const ang = baseA + k * 0.14;
+              const sx = cx + Math.cos(ang) * 11;
+              const sy = cy + Math.sin(ang) * 11;
+              px(sx - 1, sy - 1, 2, 2, Math.abs(k) === 5 ? '#ffffff' : '#55b096');
+              if (Math.abs(k) < 4) px(sx, sy, 1, 1, '#a7f3d0');
+            }
+            // Incoming enemy crimson projectile deflected at shield edge!
+            const pProg = (t * 0.85 + (dir > 0 ? 0 : 0.5)) % 1;
+            const shotA = baseA;
+            const dist = 24 - pProg * 12;
+            const px0 = cx + Math.cos(shotA) * dist, py0 = cy + Math.sin(shotA) * dist;
+            px(px0 - 1, py0 - 1, 2, 2, pProg > 0.85 ? '#ffffff' : '#f43f5e');
+          });
+        } else if (motif === 'nexus-tank') {
+          // NEXUS TANK REMASTERED: stone courtyard tiles + green MK-IV pixel tank firing golden shells + glowing cyan Nexus Core crystal!
+          px(0, 0, W, H, '#141020');
+          for (let y = 0; y < H; y += 10) {
+            for (let x = 0; x < W; x += 10) {
+              px(x, y, 9, 9, ((x / 10 + y / 10) % 2 === 0) ? '#1b162a' : '#161224');
             }
           }
-          // Glowing ores / embers on flanks
-          const ores = [[12, 14, rim], [24, 42, acc2], [134, 16, rim], [142, 40, acc2], [18, 28, '#f59e0b']];
-          ores.forEach(([ox, oy, c], i) => {
-            const tw = 0.65 + 0.35 * Math.sin(t * 3 + i * 2);
-            px(ox, oy, 4, 3, c);
-            px(ox + 1, oy, 2, 1, `rgba(255,255,255,${tw})`);
-          });
-          const botX = ((t * 18) % (W + 16)) - 8;
-          px(botX, H - 11, 7, 5, rim); px(botX + 6, H - 10, 8, 2, 'rgba(255,240,150,0.35)');
-        } else if (motif === 'bulwark' || motif === 'tank' || motif === 'sandbox') {
-          for (let i = 0; i < 20; i++) {
-            const x = hash(i * 19) * W, y = hash(i * 29) * H;
-            px(x, y, 2, 2, i % 2 === 0 ? `${rim}55` : `${acc2}44`);
+          // Gold arena border trim
+          px(2, 2, W - 4, 1, '#f4b242'); px(2, H - 3, W - 4, 1, '#f4b242');
+          // Left flank: Green MK-IV armored pixel tank
+          const ty = Math.round(H * 0.5 + Math.sin(t * 1.4) * 7);
+          px(10, ty - 7, 14, 3, '#1e293b'); px(10, ty + 4, 14, 3, '#1e293b'); // treads
+          px(11, ty - 5, 12, 10, '#2d9448'); px(12, ty - 4, 10, 8, '#46c864'); // hull
+          px(14, ty - 2, 6, 4, '#166534'); // turret
+          px(19, ty - 1, 9, 2, '#86efac'); // cannon barrel
+          // Firing golden plasma shells across courtyard
+          for (let k = 0; k < 2; k++) {
+            const sx = 29 + ((t * 46 + k * 28) % 44);
+            px(sx, ty - 1, 4, 2, '#facc15'); px(sx + 3, ty - 1, 1, 2, '#ffffff');
           }
-          // Animated glowing core/projectile bursts on left & right flanks
-          const cx = 22, cy = H * 0.5;
-          px(cx - 5, cy - 5, 10, 10, rim);
-          px(cx - 2, cy - 2, 4, 4, '#ffffff');
-          const shotX = cx + 8 + ((t * 54) % (W - 44));
-          px(shotX, cy - 1, 6, 2, acc2);
-          px(W - 22, cy - 6 + Math.sin(t * 2.5) * 6, 8, 12, acc2);
+          // Right flank: Glowing Cyan X-shaped Nexus Core crystal + approaching red enemies
+          const nx = W - 22, ny = Math.round(H * 0.5);
+          const pulse = 0.65 + 0.35 * Math.sin(t * 3.8);
+          px(nx - 9, ny - 9, 18, 18, `rgba(56,216,240,${0.16 * pulse})`);
+          px(nx - 6, ny - 2, 12, 4, '#0ea5e9'); px(nx - 2, ny - 6, 4, 12, '#0ea5e9');
+          px(nx - 4, ny - 4, 8, 8, '#38d8f0'); px(nx - 2, ny - 2, 4, 4, '#e0fbff');
+          // Approaching enemy magenta/crimson bot
+          const ex = W - 40 + Math.sin(t * 2) * 3, ey = 14 + Math.cos(t * 1.7) * 4;
+          px(ex, ey, 6, 5, '#e11d48'); px(ex + 1, ey + 1, 2, 2, '#fef08a');
+        } else if (motif === 'nexus-maze') {
+          // NEXUS MAZE: dark labyrinth walls + green pixel tank casting a sweeping cyan raycast vision cone revealing TNT-with-legs, pink burst tank & purple spider!
+          px(0, 0, W, H, '#0f0c15');
+          // Maze stone wall segments
+          const walls = [[4, 4, 28, 6], [4, H - 10, 32, 6], [44, 4, 8, 16], [W - 44, 4, 40, 6], [W - 40, H - 10, 36, 6], [W - 14, 18, 8, 22]];
+          walls.forEach(([wx, wy, ww, wh]) => {
+            px(wx, wy, ww, wh, '#2a2236');
+            px(wx, wy, ww, 2, '#4b3d59');
+          });
+          // Sweeping cyan raycast vision cone from left tank
+          const tx = 20, ty = Math.round(H * 0.52);
+          const sweep = Math.sin(t * 1.1) * 0.28;
+          ctx.save();
+          ctx.fillStyle = 'rgba(56,216,240,0.22)';
+          ctx.beginPath();
+          ctx.moveTo(tx + 4, ty);
+          ctx.lineTo(tx + Math.cos(sweep - 0.38) * 115, ty + Math.sin(sweep - 0.38) * 115);
+          ctx.lineTo(tx + Math.cos(sweep + 0.38) * 115, ty + Math.sin(sweep + 0.38) * 115);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          // Player green pixel tank on left
+          px(tx - 5, ty - 4, 10, 8, '#2d9448'); px(tx - 4, ty - 3, 8, 6, '#46c864');
+          px(tx + 2, ty - 1, 7, 2, '#86efac');
+          // Right flank: iconic TNT-with-legs runner + pink mini tank + purple spider!
+          const tntX = W - 34 + Math.sin(t * 3.2) * 3, tntY = 20;
+          px(tntX, tntY, 7, 7, '#dc2626'); px(tntX, tntY + 2, 7, 2, '#f8fafc'); // TNT label stripe
+          px(tntX + 1, tntY + 7, 2, 3, '#1e293b'); px(tntX + 4, tntY + 7, 2, 3, '#1e293b'); // legs!
+          // Pink strafing 3-burst tank
+          const pkY = H - 24 + Math.cos(t * 2.4) * 3;
+          px(W - 32, pkY, 8, 6, '#ec4899'); px(W - 36, pkY + 2, 4, 2, '#f9a8d4');
+          // Purple spider
+          const spX = W - 20, spY = 32 + Math.sin(t * 4) * 2;
+          px(spX, spY, 5, 4, '#9333ea'); px(spX - 2, spY + 1, 9, 1, '#c084fc'); px(spX + 1, spY + 1, 1, 1, '#ef4444');
+        } else if (motif === 'sandbox') {
+          // PIXEL TOYBOX: dark brick toybox room + hanging ceiling lamp cone + pyramid of terracotta pots, bouncing ball, green slime, yellow duck & mini-rocket!
+          px(0, 0, W, H, '#1b1521');
+          for (let r = 0; r < H; r += 6) {
+            const off = (r % 12 === 0) ? 0 : 6;
+            for (let c = -6; c < W; c += 12) px(c + off + 1, r + 1, 10, 4, '#241c2c');
+          }
+          // Floor wood plank
+          px(0, H - 5, W, 5, '#3b2c26'); px(0, H - 5, W, 1, '#6b4f42');
+          // Hanging ceiling lamp + warm golden light cone on left flank
+          px(23, 0, 2, 6, '#64748b'); px(20, 6, 8, 2, '#e2e8f0'); px(22, 8, 4, 2, '#fef08a');
+          ctx.fillStyle = 'rgba(254,240,138,0.12)';
+          ctx.beginPath(); ctx.moveTo(21, 9); ctx.lineTo(27, 9); ctx.lineTo(44, H - 5); ctx.lineTo(4, H - 5); ctx.closePath(); ctx.fill();
+          // Stacked pyramid of terracotta pots under lamp
+          const drawPot = (x, y) => { px(x, y, 6, 1, '#e07a47'); px(x + 1, y + 1, 4, 5, '#b4532a'); px(x + 2, y + 2, 1, 3, '#f59e6c'); };
+          drawPot(14, H - 11); drawPot(21, H - 11); drawPot(28, H - 11);
+          drawPot(17, H - 17); drawPot(24, H - 17);
+          drawPot(21, H - 23);
+          // Bouncing red ball + green slime on left
+          const by = H - 9 - Math.abs(Math.sin(t * 3.8)) * 18;
+          px(7, by, 4, 4, '#ef4444'); px(8, by, 1, 1, '#fecaca');
+          px(37, H - 10, 6, 5, '#4ade80'); px(38, H - 9, 2, 1, '#bbf7d0');
+          // Right flank: cute pixel yellow duck + launching mini-rocket with fiery exhaust!
+          px(W - 36, H - 10, 6, 5, '#facc15'); px(W - 31, H - 8, 2, 1, '#f97316'); px(W - 32, H - 9, 1, 1, '#111');
+          const ry = H - 12 - ((t * 28) % (H - 10));
+          px(W - 18, ry, 4, 7, '#f8fafc'); px(W - 18, ry - 2, 4, 2, '#ef4444'); px(W - 19, ry + 5, 6, 2, '#ef4444');
+          px(W - 17, ry + 7, 2, 3, '#f97316'); px(W - 17, ry + 10, 2, 2, '#fde047');
+        } else if (motif === 'roguelike-quiz') {
+          // SPIRE & BASEMENT (TBOI & STS2 Quiz): warm dark leather basement + Isaac item pedestal with floating gold coin/heart on left + Slay the Spire cyan card fan on right!
+          px(0, 0, W, H, '#17110e');
+          const gL = ctx.createRadialGradient(24, H * 0.45, 2, 24, H * 0.45, 24);
+          gL.addColorStop(0, 'rgba(224,90,71,0.28)'); gL.addColorStop(1, 'rgba(23,17,14,0)');
+          ctx.fillStyle = gL; ctx.fillRect(0, 0, 52, H);
+          // Left: Isaac stone item pedestal + bobbing gold pixel coin + crimson heart
+          px(13, H - 18, 22, 3, '#9ca3af'); px(15, H - 15, 18, 7, '#4b5563'); px(14, H - 18, 20, 1, '#e5e7eb');
+          const bob = Math.round(Math.sin(t * 2.6) * 2);
+          px(19, 13 + bob, 10, 10, '#d97706'); px(20, 14 + bob, 8, 8, '#facc15'); px(23, 15 + bob, 2, 6, '#92400e');
+          // Tiny Isaac red heart top-left
+          px(8, 8, 3, 2, '#ef4444'); px(12, 8, 3, 2, '#ef4444'); px(8, 10, 7, 2, '#ef4444'); px(10, 12, 3, 2, '#dc2626');
+          // Right: Slay the Spire cyan card fan + energy orb
+          const gR = ctx.createRadialGradient(W - 24, H * 0.5, 2, W - 24, H * 0.5, 24);
+          gR.addColorStop(0, 'rgba(56,189,248,0.25)'); gR.addColorStop(1, 'rgba(23,17,14,0)');
+          ctx.fillStyle = gR; ctx.fillRect(W - 52, 0, 52, H);
+          px(W - 34, 15, 13, 18, '#1e293b'); px(W - 34, 15, 13, 1, '#38bdf8'); px(W - 32, 18, 9, 6, '#0284c7');
+          px(W - 22, 22, 13, 18, '#1e293b'); px(W - 22, 22, 13, 1, '#f2be5c'); px(W - 20, 25, 9, 6, '#e05a47');
+          // Glowing Spire orb
+          px(W - 14, 8, 5, 5, '#38bdf8'); px(W - 13, 9, 2, 2, '#e0f2fe');
+        } else if (motif === 'ai-quiz') {
+          // AI QUIZ: midnight navy + sweeping cyan/magenta glitch scanline + pixel-art potion card on left + split REAL|AI card on right!
+          px(0, 0, W, H, '#070917');
+          // Subtle cyber grid
+          for (let x = 0; x < W; x += 12) px(x, 0, 1, H, 'rgba(87,240,255,0.07)');
+          for (let y = 0; y < H; y += 12) px(0, y, W, 1, 'rgba(244,63,151,0.07)');
+          // Left card: Pixel Art potion icon frame (just like the real AI Quiz card!)
+          px(7, 10, 26, H - 20, '#111638');
+          px(7, 10, 26, 1, '#38f2ff'); px(7, H - 11, 26, 1, '#38f2ff');
+          px(17, 16, 6, 3, '#c2814c'); // cork
+          px(14, 19, 12, 12, '#e2e8f0'); px(15, 21, 10, 9, '#06b6d4'); px(16, 22, 4, 4, '#a5f3fc'); // cyan potion
+          px(12, H - 17, 16, 2, '#38f2ff');
+          // Right card: magenta/cyan glitchy AI detector frame
+          px(W - 33, 10, 26, H - 20, '#111638');
+          px(W - 33, 10, 26, 1, '#f43f97'); px(W - 33, H - 11, 26, 1, '#f43f97');
+          // Glitchy "?" mark in cyan + magenta offset
+          const gx = W - 22, gy = 18;
+          px(gx - 1, gy, 6, 2, '#f43f97'); px(gx + 1, gy, 6, 2, '#57f0ff');
+          px(gx + 4, gy + 2, 2, 4, '#57f0ff'); px(gx + 1, gy + 5, 4, 2, '#f43f97');
+          px(gx + 1, gy + 7, 2, 3, '#ffffff'); px(gx + 1, gy + 12, 2, 2, '#57f0ff');
+          // Sweeping horizontal scanner beam
+          const scanY = Math.round(((t * 22) % (H - 8)) + 4);
+          px(0, scanY, W, 1, 'rgba(87,240,255,0.45)');
         } else {
-          // Dungeon / quiz / generic crisp pixel stars & glowing blocks
+          // Dungeon / generic crisp pixel stars & glowing blocks
           for (let i = 0; i < 26; i++) {
             const x = (hash(i * 17) * W + (i % 2 ? t * 4 : -t * 3) + W * 4) % W;
             const y = hash(i * 31) * H;
@@ -779,54 +1008,270 @@ window.LLCRifts = (() => {
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
         if (motif === 'obby') {
-          // Clean white Only Up obby: tilted geometric stone/bounce/ice climbing blocks + bouncing jelly!
-          const blocks = [
-            [0.08, 0.78, 56, 13, -0.14, '#787878'], [0.22, 0.52, 48, 12, 0.16, '#2ecc71'],
-            [0.12, 0.24, 44, 11, -0.08, '#9ad9f5'], [0.78, 0.74, 54, 13, 0.12, '#c99b6d'],
-            [0.88, 0.44, 48, 12, -0.18, '#2ecc71'], [0.76, 0.22, 42, 11, 0.08, '#787878'],
+          // AUTHENTIC ONLY UP: crisp white canvas, subtle 25m/50m height ticks, tilted dark-bordered grey stone slabs,
+          // iconic charcoal squishy square character wearing a brown cowboy hat & long bent stick-arms with cowboy boots,
+          // plus the classic vertical 0m–100m height meter on the right!
+          const sc = Math.min(W / 380, H / 150);
+          // Subtle horizontal altitude gridlines + "25m" / "50m" labels
+          ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+          ctx.lineWidth = 1;
+          [0.24, 0.56].forEach((uy, idx) => {
+            const ly = Math.round(H * uy) + 0.5;
+            ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.font = `700 ${Math.max(9, Math.round(10 * sc))}px Inter, sans-serif`;
+            ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+            ctx.fillText(idx === 0 ? '50m' : '25m', 10 * sc, ly - 2);
+          });
+          // Clean grey studio floor strip at bottom
+          ctx.fillStyle = '#efefef';
+          ctx.fillRect(0, H - 10 * sc, W, 10 * sc);
+          ctx.strokeStyle = '#222222'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, H - 10 * sc); ctx.lineTo(W, H - 10 * sc); ctx.stroke();
+
+          // Tilted dark-outlined grey stone slabs (left & right climbing course)
+          const slabs = [
+            [0.14, 0.80, 74, 15, -0.09],
+            [0.23, 0.44, 60, 14, 0.14],
+            [0.09, 0.19, 52, 13, -0.12],
+            [0.78, 0.72, 68, 15, 0.11],
+            [0.83, 0.34, 58, 14, -0.15],
           ];
-          blocks.forEach(([ux, uy, bw, bh, ang, col], i) => {
+          slabs.forEach(([ux, uy, sw, sh, ang]) => {
             ctx.save();
-            ctx.translate(W * ux, H * uy + Math.sin(t * 1.4 + i) * 3);
+            ctx.translate(W * ux, H * uy);
             ctx.rotate(ang);
-            ctx.fillStyle = col;
-            ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 4); ctx.fill();
-            ctx.strokeStyle = 'rgba(0,0,0,0.16)'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#848484';
+            ctx.strokeStyle = '#1f1f1f';
+            ctx.lineWidth = Math.max(1.8, 2.2 * sc);
+            ctx.fillRect(-sw * 0.5 * sc, -sh * 0.5 * sc, sw * sc, sh * sc);
+            ctx.strokeRect(-sw * 0.5 * sc, -sh * 0.5 * sc, sw * sc, sh * sc);
             ctx.restore();
           });
-          // Bouncing jelly character on left bounce pad
-          const jump = Math.abs(Math.sin(t * 3.1));
-          const jx = W * 0.22, jy = H * 0.52 - 14 - jump * 26;
-          const sx = 1 + (1 - jump) * 0.18, sy = 1 - (1 - jump) * 0.14;
-          ctx.save(); ctx.translate(jx, jy); ctx.scale(sx, sy);
-          ctx.fillStyle = '#2ecc71'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(-11, -10, 22, 20, 7); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -2, 3, 0, Math.PI * 2); ctx.arc(4, -2, 3, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-3, -2, 1.4, 0, Math.PI * 2); ctx.arc(5, -2, 1.4, 0, Math.PI * 2); ctx.fill();
+
+          // ICONIC ONLY UP COWBOY CHARACTER on left climbing slab!
+          const hop = Math.abs(Math.sin(t * 2.9));
+          const cx = W * 0.165 + Math.sin(t * 1.45) * 6 * sc;
+          const cy = H * 0.66 - hop * 16 * sc;
+          const reach = Math.sin(t * 5.8) * 4 * sc;
+          const bw = 20 * sc, bh = 18 * sc;
+          ctx.save();
+          ctx.translate(cx, cy);
+          // Two long bent dark stick-arms reaching out to grab slabs
+          ctx.strokeStyle = '#383838';
+          ctx.lineWidth = Math.max(3, 3.6 * sc);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          // Left arm
+          ctx.beginPath();
+          ctx.moveTo(-bw * 0.48, 0);
+          ctx.lineTo(-bw * 1.25, -4 * sc - reach * 0.5);
+          ctx.lineTo(-bw * 1.65, 11 * sc + hop * 4 * sc);
+          ctx.stroke();
+          // Right arm
+          ctx.beginPath();
+          ctx.moveTo(bw * 0.48, 0);
+          ctx.lineTo(bw * 1.25, -5 * sc + reach * 0.5);
+          ctx.lineTo(bw * 1.65, 10 * sc + hop * 3 * sc);
+          ctx.stroke();
+          // Tiny brown cowboy boots on the hands!
+          const drawBoot = (bx, by, flip) => {
+            ctx.save(); ctx.translate(bx, by); ctx.scale(flip, 1);
+            ctx.fillStyle = '#a8754a'; ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = Math.max(1, 1.2 * sc);
+            ctx.beginPath();
+            ctx.moveTo(-3 * sc, -5 * sc); ctx.lineTo(2.5 * sc, -5 * sc);
+            ctx.lineTo(2.5 * sc, 1 * sc); ctx.lineTo(6.5 * sc, 1.5 * sc);
+            ctx.lineTo(6.5 * sc, 4.5 * sc); ctx.lineTo(-3 * sc, 4.5 * sc);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          };
+          drawBoot(-bw * 1.72, 11.5 * sc + hop * 4 * sc, -1);
+          drawBoot(bw * 1.72, 10.5 * sc + hop * 3 * sc, 1);
+
+          // Charcoal squishy square torso
+          const sx = 1 + (1 - hop) * 0.10, sy = 1 - (1 - hop) * 0.08;
+          ctx.save(); ctx.scale(sx, sy);
+          ctx.fillStyle = '#3a3a3a'; ctx.strokeStyle = '#181818'; ctx.lineWidth = Math.max(1.4, 1.8 * sc);
+          ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          // Big googly white eyes looking up toward the summit
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(-4.3 * sc, -2.5 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.arc(4.3 * sc, -2.5 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111111';
+          ctx.beginPath(); ctx.arc(-3.5 * sc, -3.4 * sc, 1.7 * sc, 0, Math.PI * 2); ctx.arc(5.1 * sc, -3.4 * sc, 1.7 * sc, 0, Math.PI * 2); ctx.fill();
+          // Sculpted brown Cowboy Hat perched on top!
+          ctx.fillStyle = '#b0825a'; ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = Math.max(1.2, 1.5 * sc);
+          ctx.beginPath();
+          ctx.moveTo(-16 * sc, -bh * 0.48);
+          ctx.quadraticCurveTo(0, -bh * 0.20, 16 * sc, -bh * 0.52);
+          ctx.quadraticCurveTo(13 * sc, -bh * 0.72, 8 * sc, -bh * 0.68);
+          ctx.lineTo(6 * sc, -bh * 1.18);
+          ctx.quadraticCurveTo(0, -bh * 1.05, -6 * sc, -bh * 1.18);
+          ctx.lineTo(-8 * sc, -bh * 0.66);
+          ctx.quadraticCurveTo(-13 * sc, -bh * 0.70, -16 * sc, -bh * 0.48);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Dark leather hatband
+          ctx.fillStyle = '#5c391e';
+          ctx.fillRect(-7.5 * sc, -bh * 0.72, 15 * sc, 2.8 * sc);
           ctx.restore();
+          ctx.restore();
+
+          // RIGHT FLANK: Classic vertical black-outlined Height Meter (0m -> 100m)
+          const mx = W - 36 * sc, my = 28 * sc, mh = H - 56 * sc, mw = 8 * sc;
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#222222'; ctx.lineWidth = Math.max(1.2, 1.5 * sc);
+          ctx.fillRect(mx - mw * 0.5, my, mw, mh); ctx.strokeRect(mx - mw * 0.5, my, mw, mh);
+          // Rising altitude marker + red best line
+          const prog = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.85));
+          const markY = my + mh * (1 - prog);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(mx - mw * 0.85, my + mh * 0.22, mw * 1.7, 2 * sc);
+          ctx.fillStyle = '#111111'; ctx.fillRect(mx - mw * 0.75, markY - 2 * sc, mw * 1.5, 4 * sc);
+          // 100m & 0m crisp black labels
+          ctx.font = `800 ${Math.max(8, Math.round(8.5 * sc))}px Inter, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#111111';
+          ctx.fillText('100m', mx, my - 8 * sc);
+          ctx.fillText('0m', mx, my + mh + 9 * sc);
         } else if (motif === 'battle') {
-          // Little Guys Battle: blue vs red team dots charging on parchment field
-          ctx.strokeStyle = 'rgba(0,0,0,0.06)';
-          for (let x = 24; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-          for (let i = 0; i < 6; i++) {
-            const bx = W * (0.08 + (i % 3) * 0.06) + Math.sin(t * 2 + i) * 6;
-            const rx = W * (0.92 - (i % 3) * 0.06) - Math.sin(t * 2 + i) * 6;
-            const y = H * (0.22 + (i / 6) * 0.62);
-            ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(bx, y, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#d45448'; ctx.beginPath(); ctx.arc(rx, y, 5, 0, Math.PI * 2); ctx.fill();
+          // LITTLE GUYS BATTLE: warm parchment arena, subtle dot grid, vertical dashed center divider,
+          // cute blue bird-beaked little guys vs red little guys swinging swords & firing arrows!
+          const sc = Math.min(W / 380, H / 150);
+          ctx.fillStyle = 'rgba(0,0,0,0.065)';
+          for (let x = 14; x < W; x += 22) {
+            for (let y = 14; y < H; y += 22) ctx.fillRect(x, y, 1.6, 1.6);
           }
-        } else {
-          // LLC Cards: crisp black-and-white floating TCG card silhouettes on flanks
-          const cards = [[0.14, 0.5, -0.14], [0.22, 0.56, 0.06], [0.80, 0.48, -0.06], [0.87, 0.54, 0.14]];
-          cards.forEach(([ux, uy, ang], i) => {
-            ctx.save();
-            ctx.translate(W * ux, H * uy + Math.sin(t * 1.4 + i) * 3);
-            ctx.rotate(ang);
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 2;
-            ctx.fillRect(-16, -22, 32, 44); ctx.strokeRect(-16, -22, 32, 44);
-            ctx.fillStyle = '#111111'; ctx.fillRect(-11, -15, 22, 14);
+          // Vertical dashed battlefield divider
+          ctx.save();
+          ctx.strokeStyle = 'rgba(90,72,50,0.34)'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+          ctx.beginPath(); ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, H); ctx.stroke();
+          ctx.restore();
+
+          const drawGuy = (x, y, col, dir, phase) => {
+            const bob = Math.abs(Math.sin(t * 5.2 + phase)) * 3 * sc;
+            ctx.save(); ctx.translate(x, y - bob); ctx.scale(dir, 1);
+            // Soft shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.12)';
+            ctx.beginPath(); ctx.ellipse(0, 14 * sc + bob, 7 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill();
+            // Legs
+            ctx.strokeStyle = col; ctx.lineWidth = 2.6 * sc; ctx.lineCap = 'round';
+            const stride = Math.sin(t * 6 + phase) * 3.5 * sc;
+            ctx.beginPath(); ctx.moveTo(-2.5 * sc, 6 * sc); ctx.lineTo(-3 * sc - stride, 13 * sc);
+            ctx.moveTo(2.5 * sc, 6 * sc); ctx.lineTo(3 * sc + stride, 13 * sc); ctx.stroke();
+            // Cute pill body + round head
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.roundRect(-5.5 * sc, -4 * sc, 11 * sc, 12 * sc, 5 * sc); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, -8 * sc, 6.2 * sc, 0, Math.PI * 2); ctx.fill();
+            // Big white googly eye + tiny orange beak
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(2.5 * sc, -9 * sc, 2.5 * sc, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.arc(3.3 * sc, -9 * sc, 1.2 * sc, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.moveTo(5.6 * sc, -8.5 * sc); ctx.lineTo(9.8 * sc, -7 * sc); ctx.lineTo(5.6 * sc, -5.5 * sc); ctx.closePath(); ctx.fill();
+            // Little swinging sword!
+            const sw = Math.sin(t * 7 + phase) * 0.45;
+            ctx.save(); ctx.translate(5 * sc, 0); ctx.rotate(-0.55 + sw);
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.2 * sc;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 * sc, -7 * sc); ctx.stroke();
             ctx.restore();
+            ctx.restore();
+          };
+          // 3 Blue little guys on left flank vs 3 Red little guys on right flank
+          [[0.10, 0.30, 0], [0.19, 0.56, 1.4], [0.12, 0.78, 2.7]].forEach(([ux, uy, ph]) => {
+            drawGuy(W * ux + Math.sin(t * 1.8 + ph) * 6 * sc, H * uy, '#3b82f6', 1, ph);
           });
+          [[0.90, 0.30, 0.6], [0.81, 0.56, 2.0], [0.88, 0.78, 3.3]].forEach(([ux, uy, ph]) => {
+            drawGuy(W * ux - Math.sin(t * 1.8 + ph) * 6 * sc, H * uy, '#e04842', -1, ph);
+          });
+          // Flying arrows across the sky!
+          const aProg = (t * 0.75) % 1;
+          const ax = W * (0.20 + aProg * 0.60);
+          const ay = H * 0.26 - Math.sin(aProg * Math.PI) * 18 * sc;
+          ctx.strokeStyle = '#5c4028'; ctx.lineWidth = 1.8 * sc;
+          ctx.beginPath(); ctx.moveTo(ax - 7 * sc, ay + 1 * sc); ctx.lineTo(ax + 7 * sc, ay - 1 * sc); ctx.stroke();
+        } else if (motif === 'landry-phone') {
+          // LANDRY PHONE: vibrant Gartic Phone royal-purple canvas with doodle shapes, cute ghost avatar on left & white prompt card with yellow die on right!
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, '#4420cc'); g.addColorStop(1, '#240f78');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          const sc = Math.min(W / 380, H / 150);
+          // Floating subtle Gartic-style background stars & speech/sketch strokes
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 2 * sc; ctx.lineCap = 'round';
+          // Squiggly cyan & yellow doodle ribbons
+          ctx.strokeStyle = 'rgba(34,211,238,0.45)';
+          ctx.beginPath();
+          for (let x = 0; x < W * 0.30; x += 6) {
+            const y = H * 0.84 + Math.sin(x * 0.08 + t * 2.5) * 6 * sc;
+            if (x === 0) ctx.moveTo(x + 8, y); else ctx.lineTo(x + 8, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(250,204,21,0.45)';
+          ctx.beginPath();
+          for (let x = 0; x < W * 0.28; x += 6) {
+            const y = H * 0.16 + Math.cos(x * 0.09 + t * 2.2) * 5 * sc;
+            if (x === 0) ctx.moveTo(W * 0.70 + x, y); else ctx.lineTo(W * 0.70 + x, y);
+          }
+          ctx.stroke();
+          // Left flank: Cute circular Gartic avatar (Boo Ghost with rosy cheeks)
+          const ax = W * 0.14, ay = H * 0.48 + Math.sin(t * 1.9) * 3 * sc, ar = 21 * sc;
+          ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * sc;
+          ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2 * sc;
+          ctx.beginPath(); ctx.arc(ax, ay, ar * 0.66, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e1b4b';
+          ctx.beginPath(); ctx.arc(ax - 5 * sc, ay - 2 * sc, 2.3 * sc, 0, Math.PI * 2); ctx.arc(ax + 5 * sc, ay - 2 * sc, 2.3 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(ax, ay + 4 * sc, 2.6 * sc, 3.6 * sc, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(244,114,182,0.55)';
+          ctx.beginPath(); ctx.arc(ax - 8 * sc, ay + 2 * sc, 2.6 * sc, 0, Math.PI * 2); ctx.arc(ax + 8 * sc, ay + 2 * sc, 2.6 * sc, 0, Math.PI * 2); ctx.fill();
+          // Right flank: White telephone prompt bubble + yellow bouncing die!
+          const bx = W * 0.84, by = H * 0.54 + Math.cos(t * 1.7) * 3 * sc;
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(0.06);
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.4 * sc;
+          ctx.beginPath(); ctx.roundRect(-28 * sc, -17 * sc, 56 * sc, 34 * sc, 9 * sc); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#6366f1'; ctx.beginPath(); ctx.roundRect(-19 * sc, -8 * sc, 32 * sc, 5 * sc, 3 * sc); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(-19 * sc, 2 * sc, 22 * sc, 4 * sc, 2 * sc); ctx.fill();
+          // Yellow die badge on corner
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 1.8 * sc;
+          ctx.beginPath(); ctx.arc(22 * sc, 13 * sc, 8 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e1b4b';
+          ctx.beginPath(); ctx.arc(20 * sc, 11 * sc, 1.4 * sc, 0, Math.PI * 2); ctx.arc(24 * sc, 15 * sc, 1.4 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // LLC CARDS: hand-drawn black ink on crisp white — fanned doodle cards with cat silhouette, spiral & sparkle star!
+          const sc = Math.min(W / 380, H / 150);
+          const drawDoodleCard = (ux, uy, ang, kind, i) => {
+            ctx.save();
+            ctx.translate(W * ux, H * uy + Math.sin(t * 1.5 + i) * 3 * sc);
+            ctx.rotate(ang);
+            const cw = 30 * sc, ch = 40 * sc;
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = Math.max(2, 2.5 * sc);
+            ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 3 * sc); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#111111'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 1.8 * sc;
+            if (kind === 'cat') {
+              ctx.beginPath();
+              ctx.moveTo(-8 * sc, 10 * sc); ctx.lineTo(-8 * sc, -6 * sc); ctx.lineTo(-4 * sc, -12 * sc);
+              ctx.lineTo(-1 * sc, -6 * sc); ctx.lineTo(3 * sc, -6 * sc); ctx.lineTo(6 * sc, -12 * sc);
+              ctx.lineTo(8 * sc, -6 * sc); ctx.lineTo(8 * sc, 10 * sc); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(-4 * sc, -1 * sc, 2.2 * sc, 2.2 * sc); ctx.fillRect(2 * sc, -1 * sc, 2.2 * sc, 2.2 * sc);
+            } else if (kind === 'spiral') {
+              ctx.beginPath();
+              for (let a = 0; a < 14; a += 0.35) {
+                const rr = a * 0.65 * sc;
+                const sx = Math.cos(a) * rr, sy = Math.sin(a) * rr;
+                if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+              }
+              ctx.stroke();
+            } else {
+              // 4-point hand-drawn sparkle star
+              const r = 9 * sc;
+              ctx.beginPath();
+              ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0);
+              ctx.quadraticCurveTo(0, 0, 0, r); ctx.quadraticCurveTo(0, 0, -r, 0);
+              ctx.quadraticCurveTo(0, 0, 0, -r); ctx.closePath(); ctx.stroke();
+            }
+            ctx.restore();
+          };
+          drawDoodleCard(0.11, 0.52, -0.18, 'cat', 0);
+          drawDoodleCard(0.21, 0.48, 0.08, 'spiral', 1);
+          drawDoodleCard(0.79, 0.48, -0.08, 'star', 2);
+          drawDoodleCard(0.89, 0.52, 0.18, 'cat', 3);
         }
         break;
       }
@@ -1080,13 +1525,40 @@ window.LLCRifts = (() => {
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
         if (motif === 'tunnel') {
-          // Perspective: nested receding corridor frames
+          // Perspective: nested receding corridor frames + flanking rotating wireframe cube & isometric optical prism
           for (let i = 1; i <= 7; i++) {
             const s = Math.pow(((i + (t * 0.5) % 1) / 8), 1.5);
             ctx.strokeStyle = `rgba(232,199,131,${0.12 + s * 0.35})`;
             ctx.lineWidth = 1.2;
             ctx.strokeRect(W * (0.5 - s * 0.48), H * (0.5 - s * 0.46), W * s * 0.96, H * s * 0.92);
           }
+          // Left flank: glowing isometric pink/blue impossible block (matching Perspective's 'P'!)
+          const sc = Math.min(W / 380, H / 150);
+          const lx = W * 0.14, ly = H * 0.5 + Math.sin(t * 1.5) * 4 * sc, sz = 16 * sc;
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath(); ctx.moveTo(lx, ly - sz); ctx.lineTo(lx + sz * 0.9, ly - sz * 0.45); ctx.lineTo(lx, ly + sz * 0.1); ctx.lineTo(lx - sz * 0.9, ly - sz * 0.45); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f472b6';
+          ctx.beginPath(); ctx.moveTo(lx, ly + sz * 0.1); ctx.lineTo(lx + sz * 0.9, ly - sz * 0.45); ctx.lineTo(lx + sz * 0.9, ly + sz * 0.65); ctx.lineTo(lx, ly + sz * 1.15); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#60a5fa';
+          ctx.beginPath(); ctx.moveTo(lx, ly + sz * 0.1); ctx.lineTo(lx - sz * 0.9, ly - sz * 0.45); ctx.lineTo(lx - sz * 0.9, ly + sz * 0.65); ctx.lineTo(lx, ly + sz * 1.15); ctx.closePath(); ctx.fill();
+          // Right flank: rotating golden 3D wireframe cube
+          const rx = W * 0.86, ry = H * 0.5, rr = 14 * sc;
+          const ca = Math.cos(t * 0.8), sa = Math.sin(t * 0.8);
+          const pts = [];
+          for (let i = 0; i < 8; i++) {
+            const x = i & 1 ? 1 : -1, y = i & 2 ? 1 : -1, z = i & 4 ? 1 : -1;
+            const nx = x * ca - z * sa, nz = x * sa + z * ca;
+            const p = 1 / (2.7 - nz * 0.5);
+            pts.push([rx + nx * p * rr * 2.1, ry + (y * 0.85 + nz * 0.25) * p * rr * 2.1]);
+          }
+          ctx.strokeStyle = 'rgba(232,199,131,0.85)'; ctx.lineWidth = 1.4 * sc;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            for (let b = 1; b < 8; b <<= 1) {
+              if ((i & b) === 0) { ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i | b][0], pts[i | b][1]); }
+            }
+          }
+          ctx.stroke();
         } else if (motif === 'terrain') {
           // Smooth contour bands
           for (let l = 0; l < 4; l++) {
@@ -1240,6 +1712,36 @@ window.LLCRifts = (() => {
             ctx.fillStyle = col; ctx.fill();
             ctx.lineWidth = Math.max(1, 1.2 * sc); ctx.strokeStyle = INK; ctx.stroke();
           });
+        } else if (motif === 'rng') {
+          // TEST YOUR LUCK (RNG): deep black velvet + rotating golden/prismatic aura beams + mythic 4-point sparkles + signature warm pixel floor strip!
+          const cx = W * 0.5, cy = H * 0.46;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.32);
+          for (let i = 0; i < 14; i++) {
+            ctx.rotate(Math.PI / 7);
+            ctx.fillStyle = i % 3 === 0 ? 'rgba(250,204,21,0.18)' : i % 3 === 1 ? 'rgba(192,132,252,0.15)' : 'rgba(56,189,248,0.12)';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -W); ctx.lineTo(14, -W); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+          // Orbiting golden/prismatic rarity star-flares on flanks
+          const stars = [[0.13, 0.34, '#facc15', 11], [0.22, 0.70, '#c084fc', 8], [0.87, 0.36, '#fde047', 12], [0.78, 0.70, '#38bdf8', 8], [0.07, 0.62, '#f43f5e', 6.5]];
+          stars.forEach(([ux, uy, col, sz], i) => {
+            const sx = W * ux, sy = H * uy + Math.sin(t * 2.1 + i * 1.4) * 5;
+            const sr = sz * (0.78 + 0.24 * Math.sin(t * 3.2 + i * 2));
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+            ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+            ctx.quadraticCurveTo(sx, sy, sx, sy - sr); ctx.closePath(); ctx.fill();
+          });
+          // Signature Test Your Luck warm gold-brown pixel tiled floor strip at bottom
+          const tileSz = 7;
+          const fy = H - tileSz - 2;
+          for (let x = 0; x < W; x += tileSz) {
+            ctx.fillStyle = ((x / tileSz) | 0) % 2 === 0 ? '#3b2c1a' : '#2b2013';
+            ctx.fillRect(x, fy, tileSz - 1, tileSz);
+            ctx.fillStyle = '#5c4529';
+            ctx.fillRect(x, fy, tileSz - 1, 1.5);
+          }
         } else {
           // Sorcery / fallback: subtle orbital rings & glowing flank orbs
           ctx.strokeStyle = `${rim}33`; ctx.lineWidth = 1.2;

@@ -4,7 +4,7 @@
    Pages appear immediately on open, with cache fallback when offline.
    ========================================================================== */
 
-const CACHE_VERSION = 'llc-app-v100';
+const CACHE_VERSION = 'llc-app-v101';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
