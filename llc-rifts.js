@@ -249,6 +249,47 @@ window.LLCRifts = (() => {
         return `<span class="plaque-dot" style="background:${glow}"></span>`;
       case 'versus':
         return `<span class="plaque-vs"><i style="background:#3b82f6"></i><i style="background:#ef4444"></i></span>`;
+      /* ---- 20 Custom Offline Arcade Icons ---- */
+      case 'oa-slime':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M18 4 C26 4 31 11 31 19 C31 27 26 32 18 32 C10 32 5 27 5 19 C5 11 10 4 18 4 Z" fill="#10b981"/><ellipse cx="14" cy="12" rx="5.5" ry="2.8" transform="rotate(-24 14 12)" fill="#a7f3d0" opacity="0.88"/><circle cx="23" cy="22" r="2.2" fill="#fef08a"/><circle cx="14" cy="24" r="1.7" fill="#fef08a"/><circle cx="20" cy="17" r="1.5" fill="#fde047"/></svg>`;
+      case 'oa-knife':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="23" width="28" height="3" rx="1" fill="#f43f5e"/><rect x="4" y="26" width="28" height="3" rx="1" fill="#facc15"/><rect x="4" y="29" width="28" height="3" rx="1" fill="#38bdf8"/><path d="M10 21 L25 5 L30 9 L19 22 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/><path d="M25 5 L31 1 L34 4 L30 9 Z" fill="#334155"/></svg>`;
+      case 'oa-rhythm':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="4" width="6" height="28" rx="2" fill="#1e293b"/><rect x="11" y="4" width="6" height="28" rx="2" fill="#38bdf8"/><rect x="19" y="4" width="6" height="28" rx="2" fill="#1e293b"/><rect x="27" y="4" width="6" height="28" rx="2" fill="#f472b6"/><rect x="11" y="16" width="6" height="12" rx="2" fill="#ffffff" opacity="0.85"/><path d="M19 24 V10 L29 8 V19" fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="24" r="3" fill="#fde047"/><circle cx="27" cy="19" r="3" fill="#fde047"/></svg>`;
+      case 'oa-popit':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="8" fill="#1e1b2e" stroke="#f472b6" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="#f43f5e"/><circle cx="10.8" cy="10.6" r="1.6" fill="#fff" opacity="0.65"/><circle cx="24" cy="12" r="5" fill="#facc15"/><circle cx="22.8" cy="10.6" r="1.6" fill="#fff" opacity="0.65"/><circle cx="12" cy="24" r="5" fill="#4ade80"/><circle cx="10.8" cy="22.6" r="1.6" fill="#fff" opacity="0.65"/><circle cx="24" cy="24" r="5" fill="#38bdf8"/><circle cx="24" cy="24" r="3.2" fill="#0284c7"/></svg>`;
+      case 'oa-soap':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="5" y="13" width="22" height="18" rx="5" fill="#c084fc" stroke="#9333ea" stroke-width="1.6"/><line x1="5" y1="19" x2="27" y2="19" stroke="#f3e8ff" stroke-width="1.2" opacity="0.7"/><line x1="5" y1="25" x2="27" y2="25" stroke="#f3e8ff" stroke-width="1.2" opacity="0.7"/><path d="M22 14 C25 7 31 6 31 11 C31 14 27 14 27 11" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+      case 'oa-alchemy':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M14 5 H22 V12 L29 27 C30 29 28 32 25 32 H11 C8 32 6 29 7 27 L14 12 Z" fill="#1e293b" stroke="#eab308" stroke-width="2"/><path d="M10.5 22 H25.5 L28 28 C28.4 29.5 27 30.5 25 30.5 H11 C9 30.5 7.6 29.5 8 28 Z" fill="#f97316"/><circle cx="16" cy="26" r="2" fill="#fde047"/><circle cx="21" cy="24" r="1.4" fill="#fde047"/><rect x="13" y="3" width="10" height="3" rx="1.2" fill="#eab308"/></svg>`;
+      case 'oa-stack':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="25" width="28" height="6" rx="2" fill="#f43f5e"/><rect x="7" y="17" width="22" height="6" rx="2" fill="#fb923c"/><rect x="10" y="9" width="16" height="6" rx="2" fill="#facc15"/><rect x="13" y="3" width="10" height="4.5" rx="1.5" fill="#fde047"/></svg>`;
+      case 'oa-katana':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="18" r="11" fill="#f43f5e"/><path d="M18 7 A11 11 0 0 1 29 18 L18 18 Z" fill="#fb923c"/><line x1="4" y1="31" x2="32" y2="5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/><line x1="4" y1="31" x2="32" y2="5" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+      case 'oa-orbit':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="18" r="12" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.2"/><path d="M18 6 A12 12 0 0 1 29.5 14.5" fill="none" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/><circle cx="26" cy="9" r="3.6" fill="#ffffff"/><circle cx="18" cy="18" r="3.5" fill="#38bdf8"/></svg>`;
+      case 'oa-colorwheel':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M18 5 A13 13 0 0 1 31 18" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/><path d="M31 18 A13 13 0 0 1 18 31" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/><path d="M18 31 A13 13 0 0 1 5 18" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><path d="M5 18 A13 13 0 0 1 18 5" fill="none" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="18" r="4" fill="#ffffff"/></svg>`;
+      case 'oa-starburst':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M18 2 L22 14 L34 18 L22 22 L18 34 L14 22 L2 18 L14 14 Z" fill="#facc15"/><path d="M18 8 L20.5 15.5 L28 18 L20.5 20.5 L18 28 L15.5 20.5 L8 18 L15.5 15.5 Z" fill="#ffffff"/></svg>`;
+      case 'oa-keycap':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="5" width="28" height="26" rx="6" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="1.8"/><rect x="7" y="7" width="22" height="20" rx="4" fill="#0f172a"/><text x="18" y="22" text-anchor="middle" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#fde047">A</text></svg>`;
+      case 'oa-snake':
+        return `<svg viewBox="0 0 36 36" width="30" height="30" shape-rendering="crispEdges"><rect x="6" y="24" width="18" height="6" fill="#16a34a"/><rect x="18" y="14" width="6" height="10" fill="#22c55e"/><rect x="8" y="14" width="16" height="6" fill="#4ade80"/><rect x="8" y="6" width="6" height="8" fill="#86efac"/><rect x="10" y="8" width="2" height="2" fill="#052e16"/><rect x="24" y="6" width="6" height="6" fill="#f43f5e"/></svg>`;
+      case 'oa-bricks':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="5" width="13" height="5" rx="1.5" fill="#f43f5e"/><rect x="19" y="5" width="13" height="5" rx="1.5" fill="#fb923c"/><rect x="4" y="12" width="13" height="5" rx="1.5" fill="#facc15"/><rect x="19" y="12" width="13" height="5" rx="1.5" fill="#38bdf8"/><circle cx="22" cy="22" r="3" fill="#ffffff"/><rect x="9" y="28" width="18" height="4" rx="2" fill="#e2e8f0"/></svg>`;
+      case 'oa-wings':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M5 18 C8 9 16 11 18 16 C20 11 28 9 31 18 C27 21 22 20 18 24 C14 20 9 21 5 18 Z" fill="#818cf8"/><circle cx="18" cy="18" r="5.5" fill="#ffffff"/><circle cx="19.8" cy="17" r="1.8" fill="#1e1b4b"/></svg>`;
+      case 'oa-2048':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="7" fill="#eab308"/><text x="18" y="22.5" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="900" fill="#0f172a">2048</text></svg>`;
+      case 'oa-blocks':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="18" width="8" height="8" rx="2" fill="#38bdf8"/><rect x="14" y="18" width="8" height="8" rx="2" fill="#38bdf8"/><rect x="24" y="18" width="8" height="8" rx="2" fill="#38bdf8"/><rect x="14" y="8" width="8" height="8" rx="2" fill="#f43f5e"/><rect x="24" y="8" width="8" height="8" rx="2" fill="#facc15"/></svg>`;
+      case 'oa-cards':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="5" y="7" width="16" height="22" rx="3" transform="rotate(-10 13 18)" fill="#f472b6" stroke="#fff" stroke-width="1.5"/><rect x="15" y="6" width="16" height="22" rx="3" transform="rotate(8 23 17)" fill="#1e1b4b" stroke="#facc15" stroke-width="1.5"/><text x="23" y="21" text-anchor="middle" font-size="11" fill="#facc15">★</text></svg>`;
+      case 'oa-maze':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="4" y="4" width="28" height="28" rx="5" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/><path d="M11 4 V19 H20 M25 11 V26 H11 M18 32 V26" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="11" r="2.6" fill="#5eead4"/><circle cx="25" cy="25" r="2.6" fill="#facc15"/></svg>`;
+      case 'oa-mine':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="19" r="9" fill="#ef4444"/><line x1="18" y1="5" x2="18" y2="33" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="4" y1="19" x2="32" y2="19" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="8" y1="9" x2="28" y2="29" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><line x1="28" y1="9" x2="8" y2="29" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="16" r="2.5" fill="#fecaca"/></svg>`;
       default:
         return '';
     }
@@ -1068,6 +1109,490 @@ window.LLCRifts = (() => {
             ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.fill();
           });
         }
+        break;
+      }
+
+      /* ---- 20 Unique Offline Arcade Rift Scenes ---- */
+      case 'oa-slime': {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#07241c'); g.addColorStop(1, '#102e25');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // Squishy wobbling slime blobs flanking left & right
+        const blobs = [
+          [W * 0.16, H * 0.52, H * 0.44, '#10b981', '#6ee7b7', 0],
+          [W * 0.84, H * 0.50, H * 0.42, '#ec4899', '#f9a8d4', 2.1],
+          [W * 0.50, H * 0.86, H * 0.30, '#34d399', '#a7f3d0', 4.0],
+        ];
+        blobs.forEach(([bx, by, rad, cMain, cHi, ph]) => {
+          ctx.beginPath();
+          for (let i = 0; i <= 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            const r = rad * (1 + 0.11 * Math.sin(a * 3 + t * 2.2 + ph) + 0.06 * Math.cos(a * 5 - t * 1.6));
+            const px = bx + Math.cos(a) * r, py = by + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = cMain; ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(bx - rad * 0.25, by - rad * 0.28, rad * 0.32, rad * 0.14, -0.45, 0, Math.PI * 2);
+          ctx.fillStyle = cHi; ctx.globalAlpha = 0.65; ctx.fill(); ctx.globalAlpha = 1;
+        });
+        // Floating yellow/white foam beads & rising bubbles
+        for (let i = 0; i < 16; i++) {
+          const px = ((i * 67 + Math.sin(t + i) * 14) % W + W) % W;
+          const py = ((i * 41 + Math.cos(t * 1.2 + i) * 10) % H + H) % H;
+          ctx.beginPath(); ctx.arc(px, py, 3 + (i % 3), 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 ? '#fef08a' : '#ffffff';
+          ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+        }
+        break;
+      }
+
+      case 'oa-sand-cut': {
+        ctx.fillStyle = '#1b1612'; ctx.fillRect(0, 0, W, H);
+        const bands = ['#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a855f7'];
+        const padY = H * 0.12, blockH = H * 0.76;
+        const cutX = W * (0.14 + ((t * 0.22) % 0.74));
+        const bh = blockH / bands.length;
+        // Intact rainbow kinetic sand block on left/right of cut
+        for (let b = 0; b < bands.length; b++) {
+          const y = padY + b * bh;
+          ctx.fillStyle = bands[b];
+          ctx.fillRect(0, y, Math.max(0, cutX - 10), bh + 0.8);
+          ctx.fillRect(cutX + 10, y, W - cutX, bh + 0.8);
+          // Speckled sand grain highlights
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          for (let g = 0; g < 10; g++) {
+            const gx = ((g * 47 + b * 23) % W);
+            if (Math.abs(gx - cutX) > 12) ctx.fillRect(gx, y + ((g * 7) % Math.max(2, bh - 2)), 2.5, 2.5);
+          }
+        }
+        // Cascading crumbling sand grains right along the cut line
+        for (let i = 0; i < 24; i++) {
+          const prog = ((t * 1.4 + i * 0.19) % 1);
+          const gx = cutX + Math.sin(i * 4.1) * (6 + prog * 18);
+          const gy = padY + prog * blockH;
+          ctx.fillStyle = bands[i % bands.length];
+          ctx.fillRect(gx, gy, 3.5, 3.5);
+        }
+        // Gleaming slicing blade
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(cutX - 2, padY - 12, 4, blockH + 14);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(cutX + 1.5, padY - 12, 2, blockH + 14);
+        break;
+      }
+
+      case 'oa-rhythm': {
+        ctx.fillStyle = '#090b15'; ctx.fillRect(0, 0, W, H);
+        const lanes = 6;
+        const lw = W / lanes;
+        const laneCols = ['#38bdf8', '#f472b6', '#a78bfa', '#facc15', '#38bdf8', '#f472b6'];
+        for (let i = 0; i < lanes; i++) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, H); ctx.stroke();
+          // Falling illuminated tiles
+          const ty = ((t * 78 + i * 57) % (H + 56)) - 56;
+          const tg = ctx.createLinearGradient(0, ty, 0, ty + 48);
+          tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.35, laneCols[i]); tg.addColorStop(1, '#1e293b');
+          ctx.fillStyle = tg;
+          ctx.beginPath(); ctx.roundRect(i * lw + 5, ty, lw - 10, 46, 7); ctx.fill();
+        }
+        // Hit zone neon line + beat pulses
+        const hy = H * 0.78;
+        ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fillRect(0, hy - 12, W, 24);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
+        const pr = 10 + ((t * 40) % 26);
+        ctx.strokeStyle = `rgba(244,114,182,${1 - pr / 38})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(W * 0.18, hy, pr, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W * 0.82, hy, pr, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+
+      case 'oa-popit': {
+        ctx.fillStyle = '#181022'; ctx.fillRect(0, 0, W, H);
+        const rows = 4, cols = Math.max(7, Math.round(W / 38));
+        const rowCols = ['#f43f5e', '#fb923c', '#facc15', '#4ade80'];
+        const cw = W / cols, ch = H / rows;
+        const rad = Math.min(cw, ch) * 0.36;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cx = (c + 0.5) * cw, cy = (r + 0.5) * ch;
+            const popped = Math.sin(t * 2.2 - (c * 0.55 + r * 0.7)) > 0.35;
+            ctx.beginPath(); ctx.arc(cx, cy, popped ? rad * 0.84 : rad, 0, Math.PI * 2);
+            ctx.fillStyle = rowCols[r % rowCols.length];
+            ctx.globalAlpha = popped ? 0.45 : 0.92;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            if (!popped) {
+              ctx.beginPath(); ctx.arc(cx - rad * 0.28, cy - rad * 0.28, rad * 0.28, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,0.52)'; ctx.fill();
+            } else {
+              ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(cx, cy, rad * 0.76, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
+        }
+        break;
+      }
+
+      case 'oa-soap': {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#faf5ff'); g.addColorStop(1, '#f3e8ff');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // Scored pastel soap cube lines
+        ctx.strokeStyle = 'rgba(168,85,247,0.22)'; ctx.lineWidth = 1.2;
+        for (let x = 22; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 18; y < H; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        // Curly pastel soap ribbons swirling on flanks
+        const curlCols = ['#c084fc', '#f472b6', '#a855f7', '#fb7185'];
+        for (let i = 0; i < 14; i++) {
+          const side = i % 2 === 0 ? 0.14 : 0.86;
+          const cx = W * side + Math.sin(i * 2.4 + t * 0.9) * (W * 0.11);
+          const cy = ((i * 29 - t * 24) % (H + 24) + H + 24) % (H + 24) - 12;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.4 + i);
+          ctx.strokeStyle = curlCols[i % curlCols.length]; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 0, 8 + (i % 4) * 2.5, 0, Math.PI * 1.45); ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'oa-alchemy': {
+        ctx.fillStyle = '#120f0d'; ctx.fillRect(0, 0, W, H);
+        // Pixel sand dunes + water pool + crackling lava embers
+        const p = 4;
+        for (let x = 0; x < W; x += p) {
+          const sandH = Math.floor((H * 0.32 + Math.sin(x * 0.045) * H * 0.14) / p) * p;
+          ctx.fillStyle = x % 8 === 0 ? '#facc15' : '#eab308';
+          ctx.fillRect(x, H - sandH, p, sandH);
+          if (x > W * 0.34 && x < W * 0.66) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(x, H - Math.floor(H * 0.24 / p) * p, p, p * 3);
+          }
+        }
+        // Pouring golden sand stream + rising fire pixels
+        const streamX = Math.floor((W * 0.18) / p) * p;
+        for (let i = 0; i < 10; i++) {
+          const sy = Math.floor((((t * 48 + i * 11) % (H * 0.72))) / p) * p;
+          ctx.fillStyle = '#fde047'; ctx.fillRect(streamX + ((i % 3) - 1) * p, sy, p, p);
+        }
+        for (let i = 0; i < 14; i++) {
+          const fx = Math.floor((W * 0.80 + Math.sin(i * 3.1 + t * 4) * 14) / p) * p;
+          const fy = Math.floor((H * 0.78 - ((t * 36 + i * 9) % (H * 0.65))) / p) * p;
+          ctx.fillStyle = i % 2 ? '#f97316' : '#ef4444';
+          ctx.fillRect(fx, fy, p, p);
+        }
+        break;
+      }
+
+      case 'oa-stack': {
+        ctx.fillStyle = '#120e17'; ctx.fillRect(0, 0, W, H);
+        const layers = 7;
+        const bh = H / (layers + 1.4);
+        for (let i = 0; i < layers; i++) {
+          const bw = W * (0.84 - i * 0.06);
+          const bx = (W - bw) / 2;
+          const by = H - (i + 1) * (bh + 2);
+          ctx.fillStyle = `hsl(${335 + i * 16}, 82%, 58%)`;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 4); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(bx + 3, by + 2, bw - 6, 3);
+        }
+        // Active sliding top block
+        const topW = W * 0.36;
+        const slideX = W * 0.5 - topW * 0.5 + Math.sin(t * 2.4) * (W * 0.28);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.roundRect(slideX, 8, topW, bh, 4); ctx.fill();
+        break;
+      }
+
+      case 'oa-slice': {
+        ctx.fillStyle = '#091219'; ctx.fillRect(0, 0, W, H);
+        // Flying neon fruits/orbs on flanks
+        const fruits = [[0.14, 0.35, 16, '#f43f5e'], [0.22, 0.72, 13, '#facc15'], [0.84, 0.32, 15, '#4ade80'], [0.78, 0.70, 14, '#fb923c']];
+        fruits.forEach(([ux, uy, r, col], i) => {
+          const fx = W * ux, fy = H * uy + Math.sin(t * 2.2 + i * 1.4) * 12;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(fx, fy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(fx - r * 0.3, fy - r * 0.3, r * 0.25, 0, Math.PI * 2); ctx.fill();
+        });
+        // Sweeping glowing cyan katana slashes
+        const slashP = (t * 0.9) % 1;
+        ctx.save();
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.05, H * 0.85);
+        ctx.quadraticCurveTo(W * 0.5, H * (0.2 + slashP * 0.25), W * 0.95, H * 0.14);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.restore();
+        break;
+      }
+
+      case 'oa-orbit': {
+        ctx.fillStyle = '#0b0d17'; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * 0.42;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 1.45, 0, Math.PI * 2); ctx.stroke();
+        // Golden lock arc
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(cx, cy, R, -0.7, 0.4); ctx.stroke();
+        // Orbiting bright comet
+        const a = t * 2.1;
+        const ox = cx + Math.cos(a) * R, oy = cy + Math.sin(a) * R;
+        ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        break;
+      }
+
+      case 'oa-color-dash': {
+        ctx.fillStyle = '#0e0a17'; ctx.fillRect(0, 0, W, H);
+        const cols = ['#f43f5e', '#facc15', '#38bdf8', '#a855f7'];
+        [[W * 0.17, H * 0.5, H * 0.36, 1], [W * 0.83, H * 0.5, H * 0.36, -1]].forEach(([cx, cy, r, d]) => {
+          for (let s = 0; s < 4; s++) {
+            const a0 = t * 1.3 * d + s * Math.PI * 0.5;
+            ctx.beginPath(); ctx.arc(cx, cy, r, a0 + 0.08, a0 + Math.PI * 0.5 - 0.08);
+            ctx.strokeStyle = cols[s]; ctx.lineWidth = 9; ctx.stroke();
+          }
+          const by = cy + Math.sin(t * 3.1 * d) * 14;
+          ctx.fillStyle = cols[Math.floor(t) % 4];
+          ctx.beginPath(); ctx.arc(cx, by, 7, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+
+      case 'oa-rng': {
+        ctx.fillStyle = '#100d0a'; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.5;
+        // Spinning golden/violet aura rays
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.35);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillStyle = i % 2 ? 'rgba(250,204,21,0.16)' : 'rgba(192,132,252,0.14)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -W); ctx.lineTo(14, -W); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        // Floating 4-point rarity sparkles
+        const stars = [[0.14, 0.32, '#fde047'], [0.22, 0.72, '#c084fc'], [0.84, 0.34, '#38bdf8'], [0.88, 0.70, '#fde047']];
+        stars.forEach(([ux, uy, col], i) => {
+          const sx = W * ux, sy = H * uy + Math.sin(t * 2 + i) * 5;
+          const sr = 8 + Math.sin(t * 3 + i * 2) * 3;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.3, sy - sr * 0.3);
+          ctx.lineTo(sx + sr, sy); ctx.lineTo(sx + sr * 0.3, sy + sr * 0.3);
+          ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr * 0.3, sy + sr * 0.3);
+          ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.3, sy - sr * 0.3);
+          ctx.closePath(); ctx.fill();
+        });
+        break;
+      }
+
+      case 'oa-typefall': {
+        ctx.fillStyle = '#08101c'; ctx.fillRect(0, 0, W, H);
+        const chars = ['R', 'I', 'F', 'T', 'N', 'E', 'O', 'N', 'Z', 'A'];
+        ctx.font = '800 16px ui-monospace, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < 10; i++) {
+          const lx = W * (0.08 + i * 0.092);
+          const ly = ((t * 42 + i * 31) % (H + 28)) - 14;
+          ctx.fillStyle = i % 3 === 0 ? '#fde047' : '#38bdf8';
+          ctx.globalAlpha = 0.78;
+          ctx.fillText(chars[i], lx, ly);
+        }
+        ctx.globalAlpha = 1;
+        // Cyan laser beam zapping a falling letter
+        const tx = W * (0.08 + (Math.floor(t * 1.6) % 10) * 0.092);
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(W * 0.5, H); ctx.lineTo(tx, H * 0.36); ctx.stroke();
+        break;
+      }
+
+      case 'oa-snake': {
+        ctx.fillStyle = '#09140e'; ctx.fillRect(0, 0, W, H);
+        const g = 6;
+        ctx.strokeStyle = 'rgba(74,222,128,0.08)'; ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += g * 2) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        // Winding pixel snake across the card
+        const segs = 14;
+        for (let i = segs - 1; i >= 0; i--) {
+          const sx = Math.floor((((t * 28 - i * 6) % (W + 40) + W + 40) % (W + 40) - 20) / g) * g;
+          const sy = Math.floor((H * 0.5 + Math.sin((t * 2.2 - i * 0.38)) * (H * 0.28)) / g) * g;
+          ctx.fillStyle = i === 0 ? '#bbf7d0' : i % 2 ? '#4ade80' : '#22c55e';
+          ctx.fillRect(sx, sy, g - 1, g - 1);
+        }
+        // Pulsing crimson pixel apples
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(Math.floor(W * 0.82 / g) * g, Math.floor(H * 0.3 / g) * g, g, g);
+        ctx.fillRect(Math.floor(W * 0.16 / g) * g, Math.floor(H * 0.72 / g) * g, g, g);
+        break;
+      }
+
+      case 'oa-bricks': {
+        ctx.fillStyle = '#140e0b'; ctx.fillRect(0, 0, W, H);
+        const bCols = ['#f43f5e', '#fb923c', '#facc15', '#38bdf8'];
+        const cols = 8, bw = (W - 20) / cols, bh = 11;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < cols; c++) {
+            if ((r + c * 3) % 7 === 0) continue;
+            ctx.fillStyle = bCols[r];
+            ctx.beginPath(); ctx.roundRect(10 + c * bw + 2, 10 + r * (bh + 4), bw - 4, bh, 3); ctx.fill();
+          }
+        }
+        // Sliding paddle & bouncing energy ball
+        const px = W * 0.5 + Math.sin(t * 2.0) * (W * 0.3);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.roundRect(px - 34, H - 18, 68, 8, 99); ctx.fill();
+        const bx = W * 0.5 + Math.cos(t * 3.1) * (W * 0.36);
+        const by = H * 0.62 + Math.abs(Math.sin(t * 3.4)) * (H * 0.22);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'oa-flappy': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0d0f24'); g.addColorStop(1, '#1b1640');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // Scrolling neon gate pillars
+        for (let i = 0; i < 4; i++) {
+          const px = ((W - ((t * 54 + i * (W * 0.32)) % (W + 60))) + W + 60) % (W + 60) - 30;
+          const gapY = H * (0.34 + (i % 3) * 0.14);
+          ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
+          ctx.fillRect(px, 0, 24, gapY - 26); ctx.strokeRect(px, 0, 24, gapY - 26);
+          ctx.fillRect(px, gapY + 26, 24, H - gapY); ctx.strokeRect(px, gapY + 26, 24, H - gapY);
+        }
+        // Bobbing glowing flyer orb + stardust tail
+        const by = H * 0.5 + Math.sin(t * 4.2) * 14;
+        for (let k = 1; k <= 5; k++) {
+          ctx.fillStyle = `rgba(129,140,248,${0.6 - k * 0.1})`;
+          ctx.beginPath(); ctx.arc(W * 0.16 - k * 9, by + k * 2, 6 - k * 0.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(W * 0.16, by, 8, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'oa-2048': {
+        ctx.fillStyle = '#15120e'; ctx.fillRect(0, 0, W, H);
+        const tiles = [
+          [0.06, 0.12, '#334155', '2'], [0.22, 0.12, '#ea580c', '8'], [0.06, 0.56, '#dc2626', '64'], [0.22, 0.56, '#eab308', '256'],
+          [0.72, 0.12, '#16a34a', '512'], [0.86, 0.12, '#0284c7', '1024'], [0.72, 0.56, '#eab308', '2048'], [0.86, 0.56, '#f97316', '16'],
+        ];
+        const tw = Math.min(54, W * 0.13), th = H * 0.34;
+        ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        tiles.forEach(([ux, uy, col, txt], i) => {
+          const x = W * ux + Math.sin(t * 1.4 + i) * 3;
+          const y = H * uy;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.roundRect(x, y, tw, th, 8); ctx.fill();
+          ctx.fillStyle = col === '#eab308' ? '#0f172a' : '#ffffff';
+          ctx.fillText(txt, x + tw / 2, y + th / 2);
+        });
+        break;
+      }
+
+      case 'oa-blocks': {
+        ctx.fillStyle = '#0e1320'; ctx.fillRect(0, 0, W, H);
+        const sz = 18;
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += sz) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += sz) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        const clusters = [
+          { x: 18, y: 20, col: '#38bdf8', pts: [[0, 0], [1, 0], [2, 0], [1, 1]] },
+          { x: 26, y: H - 56, col: '#f43f5e', pts: [[0, 0], [1, 0], [0, 1], [1, 1]] },
+          { x: W - 82, y: 18, col: '#4ade80', pts: [[0, 0], [0, 1], [1, 1], [2, 1]] },
+          { x: W - 76, y: H - 48, col: '#facc15', pts: [[0, 0], [1, 0], [2, 0]] },
+        ];
+        clusters.forEach((cl, i) => {
+          const dy = Math.sin(t * 2 + i * 1.5) * 4;
+          ctx.fillStyle = cl.col;
+          cl.pts.forEach(([px, py]) => {
+            ctx.beginPath(); ctx.roundRect(cl.x + px * sz, cl.y + py * sz + dy, sz - 3, sz - 3, 4); ctx.fill();
+          });
+        });
+        break;
+      }
+
+      case 'oa-memory': {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#fff1f5'); g.addColorStop(1, '#fce7f3');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        const cards = [
+          [0.12, 0.48, '#f472b6', '★', 0],
+          [0.24, 0.54, '#a855f7', '☾', 1.5],
+          [0.76, 0.54, '#f43f5e', '◆', 3.0],
+          [0.88, 0.48, '#f59e0b', '✦', 4.5],
+        ];
+        ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        cards.forEach(([ux, uy, col, sym, ph]) => {
+          const cx = W * ux, cy = H * uy;
+          const flip = Math.cos(t * 1.6 + ph);
+          const cw = Math.max(4, Math.abs(flip) * 34);
+          ctx.fillStyle = flip > 0 ? '#ffffff' : col;
+          ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy - 24, cw, 48, 7); ctx.fill(); ctx.stroke();
+          if (flip > 0.25) {
+            ctx.fillStyle = col; ctx.fillText(sym, cx, cy + 1);
+          }
+        });
+        break;
+      }
+
+      case 'oa-maze': {
+        ctx.fillStyle = '#081214'; ctx.fillRect(0, 0, W, H);
+        const s = 12;
+        ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 2;
+        for (let r = 0; r < H / s; r++) {
+          for (let c = 0; c < W / s; c++) {
+            const h = (r * 31 + c * 17) % 5;
+            const x = c * s, y = r * s;
+            ctx.beginPath();
+            if (h < 2) { ctx.moveTo(x, y); ctx.lineTo(x + s, y); }
+            else if (h < 4) { ctx.moveTo(x, y); ctx.lineTo(x, y + s); }
+            ctx.stroke();
+          }
+        }
+        // Moving teal runner + warm torchlight halo + gold exit beacon
+        const rx = W * (0.18 + 0.14 * Math.sin(t * 1.3));
+        const ry = H * (0.5 + 0.22 * Math.cos(t * 1.1));
+        const rg = ctx.createRadialGradient(rx, ry, 2, rx, ry, 54);
+        rg.addColorStop(0, 'rgba(45,212,191,0.45)'); rg.addColorStop(1, 'rgba(8,18,20,0)');
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#5eead4'; ctx.beginPath(); ctx.arc(rx, ry, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * 0.85, H * 0.5, 6, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'oa-mines': {
+        ctx.fillStyle = '#120e12'; ctx.fillRect(0, 0, W, H);
+        const sz = 22, cols = Math.ceil(W / sz), rows = Math.ceil(H / sz);
+        const clues = { 1: '#60a5fa', 2: '#4ade80', 3: '#f87171' };
+        ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hash = (r * 13 + c * 7) % 11;
+            const x = c * sz + 2, y = r * sz + 2;
+            ctx.fillStyle = hash < 5 ? '#1e2230' : '#141722';
+            ctx.beginPath(); ctx.roundRect(x, y, sz - 4, sz - 4, 4); ctx.fill();
+            if (hash === 6 || hash === 7 || hash === 8) {
+              const num = hash - 5;
+              ctx.fillStyle = clues[num]; ctx.fillText(String(num), x + sz / 2 - 2, y + sz / 2 - 1);
+            } else if (hash === 9) {
+              ctx.fillStyle = '#ef4444'; ctx.fillText('⚑', x + sz / 2 - 2, y + sz / 2 - 1);
+            }
+          }
+        }
+        // Subtle pulsing red sonar ring on right
+        const sr = 8 + ((t * 28) % 34);
+        ctx.strokeStyle = `rgba(239,68,68,${1 - sr / 44})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(W * 0.84, H * 0.5, sr, 0, Math.PI * 2); ctx.stroke();
         break;
       }
 
