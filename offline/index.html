@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Offline Arcade — LLC</title>
+  <meta name="description" content="20 offline-ready iPhone games built into LLC — zero WiFi needed." />
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LLC" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="../manifest.webmanifest?v=28" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon-180.png" />
+  <link rel="stylesheet" href="arcade.css?v=28" />
+</head>
+<body>
+  <div class="arc-shell" id="arc-shell">
+    <header class="arc-bar" id="arc-bar">
+      <div class="arc-bar-left">
+        <a class="arc-pill-btn" id="arc-back" href="../" aria-label="Back to LLC">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>LLC</span>
+        </a>
+        <button type="button" class="arc-title-btn" id="arc-switcher-btn" aria-haspopup="dialog">
+          <span class="arc-game-title" id="arc-game-title">Offline Arcade</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="arc-bar-right">
+        <div class="arc-stat" id="arc-stat" hidden>
+          <span class="arc-stat-val" id="arc-score">0</span>
+          <span class="arc-stat-best" id="arc-best"></span>
+        </div>
+        <button type="button" class="arc-icon-btn" id="arc-mute" aria-label="Toggle sound" title="Sound">
+          <svg class="ic-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ic-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button type="button" class="arc-icon-btn" id="arc-reset" aria-label="Restart game" title="Restart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="arc-stage" id="arc-stage"></main>
+
+    <footer class="arc-controls" id="arc-controls" hidden></footer>
+  </div>
+
+  <!-- 20-Game Offline Switcher Sheet -->
+  <div class="arc-drawer-bg" id="arc-drawer-bg" hidden>
+    <div class="arc-drawer" role="dialog" aria-modal="true" aria-label="Switch Offline Game">
+      <div class="arc-drawer-handle"></div>
+      <div class="arc-drawer-head">
+        <div>
+          <h2>Offline Arcade</h2>
+          <p>20 games &middot; 100% no-WiFi ready</p>
+        </div>
+        <button type="button" class="arc-icon-btn" id="arc-drawer-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="arc-drawer-list" id="arc-drawer-list"></div>
+    </div>
+  </div>
+
+  <script src="audio.js?v=28"></script>
+  <script src="pack-asmr.js?v=28"></script>
+  <script src="pack-rhythm.js?v=28"></script>
+  <script src="pack-arcade.js?v=28"></script>
+  <script src="pack-puzzle.js?v=28"></script>
+  <script>
+    (() => {
+      const REG = window.LLC_OFFLINE_GAMES || {};
+      const ORDER = window.LLC_OFFLINE_ORDER || Object.keys(REG);
+      const BEST_KEY = 'llc-offline-best-v1';
+      const isEmbedded = window.self !== window.top;
+
+      if (isEmbedded) {
+        document.documentElement.classList.add('is-embedded');
+      }
+
+      const stage = document.getElementById('arc-stage');
+      const controls = document.getElementById('arc-controls');
+      const titleEl = document.getElementById('arc-game-title');
+      const statWrap = document.getElementById('arc-stat');
+      const scoreEl = document.getElementById('arc-score');
+      const bestEl = document.getElementById('arc-best');
+      const muteBtn = document.getElementById('arc-mute');
+      const resetBtn = document.getElementById('arc-reset');
+      const drawerBg = document.getElementById('arc-drawer-bg');
+      const drawerList = document.getElementById('arc-drawer-list');
+      const switcherBtn = document.getElementById('arc-switcher-btn');
+      const drawerClose = document.getElementById('arc-drawer-close');
+
+      let activeId = null;
+      let activeCleanup = null;
+      let activeReset = null;
+
+      function loadBests() {
+        try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (_) { return {}; }
+      }
+      function saveBest(id, val) {
+        const b = loadBests();
+        const prev = Number(b[id]) || 0;
+        if (val > prev) {
+          b[id] = val;
+          try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (_) {}
+          return val;
+        }
+        return prev;
+      }
+      function getBest(id) {
+        return Number(loadBests()[id]) || 0;
+      }
+
+      function syncMuteUI() {
+        muteBtn.classList.toggle('is-muted', window.ArcSFX.isMuted());
+      }
+      syncMuteUI();
+      muteBtn.addEventListener('click', () => {
+        window.ArcSFX.toggleMute();
+        syncMuteUI();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        window.ArcSFX.click();
+        if (typeof activeReset === 'function') activeReset();
+        else if (activeId) mountGame(activeId, false);
+      });
+
+      function openDrawer() {
+        drawerBg.hidden = false;
+        buildDrawer();
+      }
+      function closeDrawer() {
+        drawerBg.hidden = true;
+      }
+      switcherBtn.addEventListener('click', openDrawer);
+      drawerClose.addEventListener('click', closeDrawer);
+      drawerBg.addEventListener('click', (e) => {
+        if (e.target === drawerBg) closeDrawer();
+      });
+
+      const GROUPS = [
+        { key: 'asmr', label: 'Satisfying & Sensory' },
+        { key: 'rhythm', label: 'Rhythm & Timing' },
+        { key: 'arcade', label: 'Arcade & LLC Pocket' },
+        { key: 'puzzle', label: 'Puzzle & Chill' },
+      ];
+
+      function buildDrawer() {
+        drawerList.innerHTML = '';
+        const bests = loadBests();
+        for (const grp of GROUPS) {
+          const ids = ORDER.filter((id) => REG[id] && REG[id].group === grp.key);
+          if (!ids.length) continue;
+          const sec = document.createElement('section');
+          sec.className = 'arc-d-sec';
+          sec.innerHTML = `<div class="arc-d-head">${grp.label}</div><div class="arc-d-grid"></div>`;
+          const grid = sec.querySelector('.arc-d-grid');
+          for (const id of ids) {
+            const g = REG[id];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'arc-d-card' + (id === activeId ? ' is-current' : '');
+            btn.style.setProperty('--g-accent', g.accent || '#38bdf8');
+            const bVal = Number(bests[id]) || 0;
+            btn.innerHTML = `
+              <span class="arc-d-dot"></span>
+              <span class="arc-d-info">
+                <span class="arc-d-name">${g.title}</span>
+                <span class="arc-d-sub">${g.sub}${bVal > 0 ? ' · Best ' + bVal : ''}</span>
+              </span>
+            `;
+            btn.addEventListener('click', () => {
+              closeDrawer();
+              mountGame(id, true);
+            });
+            grid.appendChild(btn);
+          }
+          drawerList.appendChild(sec);
+        }
+      }
+
+      function createHiDPICanvas(container) {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'arc-canvas';
+        container.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        const state = { canvas, ctx, w: 300, h: 300, dpr: Math.min(window.devicePixelRatio || 1, 2) };
+        function resize() {
+          const r = container.getBoundingClientRect();
+          state.w = Math.max(100, Math.floor(r.width));
+          state.h = Math.max(100, Math.floor(r.height));
+          state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(state.w * state.dpr);
+          canvas.height = Math.floor(state.h * state.dpr);
+          ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        }
+        resize();
+        const ro = new ResizeObserver(resize);
+        ro.observe(container);
+        state.resize = resize;
+        state.destroy = () => ro.disconnect();
+        return state;
+      }
+
+      function mountGame(id, pushUrl) {
+        const game = REG[id] || REG[ORDER[0]];
+        if (!game) return;
+        const resolvedId = REG[id] ? id : ORDER[0];
+
+        if (typeof activeCleanup === 'function') {
+          try { activeCleanup(); } catch (_) {}
+        }
+        activeCleanup = null;
+        activeReset = null;
+        activeId = resolvedId;
+
+        stage.innerHTML = '';
+        controls.innerHTML = '';
+        controls.hidden = true;
+        statWrap.hidden = true;
+        scoreEl.textContent = '0';
+        bestEl.textContent = '';
+
+        titleEl.textContent = game.title;
+        document.title = `${game.title} — LLC Offline`;
+
+        if (pushUrl) {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('g', resolvedId);
+            history.replaceState(null, '', u.pathname + u.search);
+          } catch (_) {}
+        }
+
+        const api = {
+          id: resolvedId,
+          stage,
+          controls,
+          sfx: window.ArcSFX,
+          createCanvas: () => createHiDPICanvas(stage),
+          setScore(val, label) {
+            statWrap.hidden = false;
+            scoreEl.textContent = label != null ? String(label) : String(val);
+            if (typeof val === 'number' && !Number.isNaN(val)) {
+              const best = saveBest(resolvedId, val);
+              bestEl.textContent = best > 0 ? `Best ${best}` : '';
+            }
+          },
+          setStatus(text, sub) {
+            statWrap.hidden = false;
+            scoreEl.textContent = text;
+            bestEl.textContent = sub || '';
+          },
+          getBest: () => getBest(resolvedId),
+          saveBest: (val) => saveBest(resolvedId, val),
+          setControls(items) {
+            controls.innerHTML = '';
+            if (!items || !items.length) {
+              controls.hidden = true;
+              return;
+            }
+            controls.hidden = false;
+            for (const item of items) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'arc-ctrl-pill' + (item.active ? ' is-active' : '');
+              if (item.color) btn.style.setProperty('--pill-dot', item.color);
+              btn.innerHTML = (item.color ? '<span class="arc-ctrl-dot"></span>' : '') + `<span>${item.label}</span>`;
+              btn.addEventListener('click', () => {
+                window.ArcSFX.click();
+                if (item.radioGroup) {
+                  controls.querySelectorAll(`[data-rg="${item.radioGroup}"]`).forEach((b) => b.classList.remove('is-active'));
+                  btn.classList.add('is-active');
+                }
+                if (typeof item.onClick === 'function') item.onClick(btn);
+              });
+              if (item.radioGroup) btn.dataset.rg = item.radioGroup;
+              controls.appendChild(btn);
+            }
+          },
+          onReset(fn) {
+            activeReset = fn;
+          },
+        };
+
+        const cleanup = game.mount(api);
+        if (typeof cleanup === 'function') activeCleanup = cleanup;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const startId = params.get('g') || ORDER[0];
+      mountGame(startId, false);
+
+      // Register parent SW if opened directly
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+      }
+
+      window.LLCOfflineHost = { mountGame, openDrawer, getGames: () => ORDER };
+    })();
+  </script>
+</body>
+</html>
