@@ -15,6 +15,7 @@
 
   const CAT_COLORS = {
     games: 'var(--st-games)',
+    offline: 'var(--st-offline)',
     'ai-jam': 'var(--st-ai-jam)',
     projects: 'var(--st-projects)',
     maggie: 'var(--st-maggie)',

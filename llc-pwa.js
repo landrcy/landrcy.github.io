@@ -29,7 +29,7 @@
   if (isIOS) document.documentElement.classList.add('llc-ios');
 
   const path = window.location.pathname || '/';
-  const isSubpage = /^\/(newest|stats|archive|system|app)\b/.test(path);
+  const isSubpage = /^\/(newest|stats|archive|system|app|offline)\b/.test(path);
   const BASE = isSubpage ? '../' : '';
 
   const ALL_SITES = window.LLC_SITES || [];
@@ -630,8 +630,8 @@
         const meta = document.createElement('div');
         meta.className = 'llc-app-meta';
         meta.innerHTML = `
-          <span>LLC App &middot; V${window.LLC_VERSION || ''} ${isStandalone ? '&middot; Installed' : ''}</span>
-          <a href="${BASE}archive/" class="llc-text-btn">Archive</a>
+          <span>LLC V${window.LLC_VERSION || ''} &middot; 20 Offline Games Ready</span>
+          <a href="${BASE}offline/" class="llc-text-btn">Offline Arcade</a>
         `;
         body.appendChild(meta);
       }

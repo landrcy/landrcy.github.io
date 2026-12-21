@@ -4,7 +4,7 @@
    Pages appear immediately on open, with cache fallback when offline.
    ========================================================================== */
 
-const CACHE_VERSION = 'llc-app-v97';
+const CACHE_VERSION = 'llc-app-v98';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -24,6 +24,14 @@ const SHELL_ASSETS = [
   '/stats/stats.css',
   '/stats/stats.js',
   '/archive/',
+  '/offline/',
+  '/offline/index.html',
+  '/offline/arcade.css',
+  '/offline/audio.js',
+  '/offline/pack-asmr.js',
+  '/offline/pack-rhythm.js',
+  '/offline/pack-arcade.js',
+  '/offline/pack-puzzle.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -108,6 +116,10 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE_VERSION);
         const exact = await cache.match(request, { ignoreSearch: true });
         if (exact) return exact;
+        if (url.pathname.startsWith('/offline')) {
+          const off = await cache.match('/offline/index.html');
+          if (off) return off;
+        }
         if (request.mode === 'navigate') {
           const home = await cache.match('/index.html');
           if (home) return home;

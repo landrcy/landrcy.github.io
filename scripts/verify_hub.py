@@ -28,7 +28,7 @@ JS_FILES = [
     "stats/stats.js",
 ]
 
-EXPECTED_CATS = ["Games", "Two Week AI Game Jam", "Projects", "Maggie", "School", "Tools"]
+EXPECTED_CATS = ["Games", "Offline Arcade", "Two Week AI Game Jam", "Projects", "Maggie", "School", "Tools"]
 EXPECTED_SCHOOL = {
     "sat-desmos",
     "school-todo",

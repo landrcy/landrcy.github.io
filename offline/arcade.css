@@ -1,0 +1,415 @@
+/* ==========================================================================
+   offline/arcade.css — Zero-Dependency Full-Screen iPhone Offline Arcade UI
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0b0c10;
+  color: #f4f3ef;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.arc-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0b0c10;
+}
+
+/* Top HUD Bar */
+.arc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+  background: rgba(15, 16, 22, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+html.is-embedded .arc-bar {
+  padding-top: 8px;
+}
+
+html.is-embedded #arc-back {
+  display: none;
+}
+
+.arc-bar-left,
+.arc-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.arc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 11px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.arc-title-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f3ef;
+  font: 600 13.5px/1.1 -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.arc-game-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 145px;
+}
+
+.arc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+  padding: 0 4px;
+}
+
+.arc-stat-val {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.arc-stat-best {
+  font-size: 10px;
+  color: rgba(244, 243, 239, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-icon-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4f3ef;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.arc-icon-btn:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.arc-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.arc-icon-btn .ic-sound-off { display: none; }
+.arc-icon-btn.is-muted .ic-sound-on { display: none; }
+.arc-icon-btn.is-muted .ic-sound-off { display: block; color: #f87171; }
+
+/* Main Play Stage */
+.arc-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arc-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Bottom Controls Strip */
+.arc-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+  background: rgba(15, 16, 22, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.arc-controls::-webkit-scrollbar {
+  display: none;
+}
+
+.arc-ctrl-pill {
+  flex: 0 0 auto;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(244, 243, 239, 0.85);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arc-ctrl-pill.is-active {
+  background: #f4f3ef;
+  color: #0b0c10;
+  border-color: #f4f3ef;
+}
+
+.arc-ctrl-pill:active {
+  transform: scale(0.95);
+}
+
+.arc-ctrl-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pill-dot, #38bdf8);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* 20-Game Switcher Drawer */
+.arc-drawer-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.arc-drawer {
+  width: 100%;
+  max-width: 560px;
+  max-height: 84dvh;
+  background: #14161e;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.arc-drawer-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 10px auto 4px;
+}
+
+.arc-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.arc-drawer-head h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+.arc-drawer-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: rgba(244, 243, 239, 0.6);
+}
+
+.arc-drawer-list {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.arc-d-head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 243, 239, 0.52);
+  margin-bottom: 8px;
+}
+
+.arc-d-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.arc-d-card {
+  appearance: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f3ef;
+  cursor: pointer;
+}
+
+.arc-d-card.is-current {
+  border-color: var(--g-accent, #38bdf8);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.arc-d-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--g-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+.arc-d-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arc-d-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-d-sub {
+  font-size: 10.5px;
+  color: rgba(244, 243, 239, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Shared DOM Game Helpers (RNG, Memory, Mines, Pop-It, 2048, TypeFall) */
+.arc-panel-wrap {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow-y: auto;
+  touch-action: manipulation;
+}
+
+.arc-overlay-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(11, 12, 16, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  text-align: center;
+  padding: 20px;
+  z-index: 15;
+}
+
+.arc-overlay-msg h3 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.arc-overlay-msg p {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(244, 243, 239, 0.75);
+  max-width: 30ch;
+}
+
+.arc-big-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  background: #f4f3ef;
+  color: #0b0c10;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.arc-big-btn:active {
+  transform: scale(0.95);
+}
