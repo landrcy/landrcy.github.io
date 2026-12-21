@@ -1098,8 +1098,150 @@ window.LLCRifts = (() => {
             }
             ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
           }
+        } else if (motif === 'planets') {
+          // Planet Lab: tactile charcoal-outlined studio beaker on the left + ringed planet & black hole on the right!
+          const INK = '#1f2329';
+          const sc = Math.min(W / 320, H / 130);
+          // Soft pastel studio halos flanking the center wordmark
+          const gL = ctx.createRadialGradient(W * 0.16, H * 0.54, 4, W * 0.16, H * 0.54, H * 0.58);
+          gL.addColorStop(0, 'rgba(185,150,255,0.22)'); gL.addColorStop(1, 'rgba(185,150,255,0)');
+          ctx.fillStyle = gL; ctx.fillRect(0, 0, W, H);
+          const gR = ctx.createRadialGradient(W * 0.84, H * 0.52, 4, W * 0.84, H * 0.52, H * 0.58);
+          gR.addColorStop(0, 'rgba(110,214,255,0.22)'); gR.addColorStop(1, 'rgba(110,214,255,0)');
+          ctx.fillStyle = gR; ctx.fillRect(0, 0, W, H);
+
+          // Delicate dashed orbital arc connecting the bench
+          ctx.save();
+          ctx.setLineDash([5 * sc, 5 * sc]);
+          ctx.lineDashOffset = -t * 14 * sc;
+          ctx.strokeStyle = 'rgba(31,35,41,0.14)';
+          ctx.lineWidth = Math.max(1.2, 1.5 * sc);
+          ctx.beginPath();
+          ctx.ellipse(W * 0.5, H * 0.54, W * 0.42, H * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // LEFT: Charcoal-outlined Planet Lab beaker with swirling cosmic liquid & tiny Bunsen flame
+          ctx.save();
+          const bx = W * 0.145, by = H * 0.53 + Math.sin(t * 1.4) * 2.5 * sc;
+          ctx.translate(bx, by);
+          ctx.rotate(-0.1 + Math.sin(t * 1.8) * 0.04);
+          const bw = 24 * sc, bh = 30 * sc, rc = 7 * sc;
+          // Little flickering Bunsen flame underneath
+          const fl = (9 + Math.sin(t * 11) * 1.6) * sc;
+          ctx.beginPath();
+          ctx.moveTo(-8 * sc, bh * 0.62);
+          ctx.quadraticCurveTo(-5 * sc, bh * 0.62 - fl * 0.6, 0, bh * 0.62 - fl);
+          ctx.quadraticCurveTo(5 * sc, bh * 0.62 - fl * 0.6, 8 * sc, bh * 0.62);
+          ctx.closePath();
+          ctx.fillStyle = '#ff8547'; ctx.fill();
+          ctx.lineWidth = Math.max(1.5, 2 * sc); ctx.strokeStyle = INK; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-4 * sc, bh * 0.61);
+          ctx.quadraticCurveTo(0, bh * 0.61 - fl * 0.55, 4 * sc, bh * 0.61);
+          ctx.closePath();
+          ctx.fillStyle = '#ffe066'; ctx.fill();
+
+          function beakerPath() {
+            ctx.beginPath();
+            ctx.moveTo(-bw * 0.66, -bh * 0.56);
+            ctx.quadraticCurveTo(-bw * 0.52, -bh * 0.5, -bw * 0.5, -bh * 0.38);
+            ctx.lineTo(-bw * 0.5, bh * 0.46 - rc);
+            ctx.arcTo(-bw * 0.5, bh * 0.46, -bw * 0.5 + rc, bh * 0.46, rc);
+            ctx.lineTo(bw * 0.5 - rc, bh * 0.46);
+            ctx.arcTo(bw * 0.5, bh * 0.46, bw * 0.5, bh * 0.46 - rc, rc);
+            ctx.lineTo(bw * 0.5, -bh * 0.38);
+            ctx.quadraticCurveTo(bw * 0.52, -bh * 0.5, bw * 0.62, -bh * 0.54);
+          }
+          // Glass fill + swirling fluid clipped inside
+          ctx.save();
+          beakerPath(); ctx.closePath();
+          ctx.fillStyle = '#e5f1fb'; ctx.fill();
+          ctx.clip();
+          const sw = Math.sin(t * 2.5) * 3 * sc;
+          ctx.fillStyle = '#b494ff'; ctx.fillRect(-bw, -bh * 0.08, bw * 2, bh);
+          ctx.fillStyle = '#6fd2eb';
+          ctx.beginPath(); ctx.moveTo(-bw, 0 + sw); ctx.quadraticCurveTo(0, -6 * sc - sw, bw, 2 * sc + sw); ctx.lineTo(bw, bh); ctx.lineTo(-bw, bh); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ff7eb8';
+          ctx.beginPath(); ctx.moveTo(-bw, 6 * sc - sw); ctx.quadraticCurveTo(0, 12 * sc + sw, bw, 5 * sc - sw); ctx.lineTo(bw, bh); ctx.lineTo(-bw, bh); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffd86b';
+          ctx.beginPath(); ctx.moveTo(-bw, 11 * sc + sw * 0.6); ctx.quadraticCurveTo(0, 7 * sc, bw, 12 * sc); ctx.lineTo(bw, bh); ctx.lineTo(-bw, bh); ctx.closePath(); ctx.fill();
+          // Tiny rising bubbles
+          for (let b = 0; b < 3; b++) {
+            const prog = (t * 0.65 + b * 0.34) % 1;
+            const bux = (-5 + b * 5 + Math.sin(t * 3 + b) * 1.5) * sc;
+            const buy = (12 - prog * 18) * sc;
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.beginPath(); ctx.arc(bux, buy, (1.6 + (b % 2) * 0.6) * sc, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = Math.max(1, 1.1 * sc); ctx.strokeStyle = INK; ctx.stroke();
+          }
+          ctx.restore();
+          // Glass shine + bold charcoal outline
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.beginPath(); ctx.roundRect(-bw * 0.38, -bh * 0.3, 3.2 * sc, bh * 0.48, 1.6 * sc); ctx.fill();
+          beakerPath();
+          ctx.lineWidth = Math.max(2.2, 2.7 * sc); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-bw * 0.02, -bh * 0.55, bw * 0.62, 2.8 * sc, 0, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(1.8, 2.1 * sc); ctx.stroke();
+          ctx.restore();
+
+          // RIGHT: Charcoal-outlined Ringed Planet (back ring -> planet -> front ring)
+          ctx.save();
+          const px = W * 0.855, py = H * 0.52 + Math.cos(t * 1.3) * 3 * sc, pr = 17.5 * sc;
+          ctx.translate(px, py);
+          ctx.rotate(-0.24);
+          function drawRingHalf(front) {
+            ctx.save();
+            ctx.beginPath();
+            if (front) ctx.rect(-pr * 2.2, 0, pr * 4.4, pr * 2.2);
+            else ctx.rect(-pr * 2.2, -pr * 2.2, pr * 4.4, pr * 2.2 + 1);
+            ctx.clip();
+            ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.78, pr * 0.52, 0, 0, Math.PI * 2);
+            ctx.lineWidth = Math.max(4.5, 6.2 * sc); ctx.strokeStyle = INK; ctx.stroke();
+            ctx.lineWidth = Math.max(2.5, 3.2 * sc); ctx.strokeStyle = '#ffd86b'; ctx.stroke();
+            ctx.restore();
+          }
+          drawRingHalf(false);
+          // Planet body
+          ctx.save();
+          ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.fillStyle = '#4aa8f0'; ctx.fill(); ctx.clip();
+          ctx.fillStyle = '#67c275';
+          ctx.beginPath(); ctx.ellipse(-pr * 0.3 + Math.sin(t * 0.6) * pr * 0.25, -pr * 0.15, pr * 0.62, pr * 0.36, 0.25, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(pr * 0.45 + Math.sin(t * 0.6) * pr * 0.2, pr * 0.38, pr * 0.55, pr * 0.28, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath(); ctx.ellipse(-pr * 0.38, -pr * 0.42, pr * 0.24, pr * 0.12, -0.7, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(2.2, 2.7 * sc); ctx.strokeStyle = INK; ctx.stroke();
+          drawRingHalf(true);
+          ctx.restore();
+
+          // Mini Black Hole (upper right-mid) & Mini Golden Star (upper left-mid)
+          ctx.save();
+          const bhx = W * 0.72, bhy = H * 0.24 + Math.sin(t * 1.7 + 1) * 2.2 * sc, bhr = 7.2 * sc;
+          ctx.translate(bhx, bhy); ctx.rotate(0.22);
+          ctx.beginPath(); ctx.ellipse(0, 0, bhr * 2.05, bhr * 0.58, 0, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(3, 4.2 * sc); ctx.strokeStyle = INK; ctx.stroke();
+          ctx.lineWidth = Math.max(1.8, 2.3 * sc); ctx.strokeStyle = '#ff9f43'; ctx.stroke();
+          ctx.fillStyle = '#14151c'; ctx.beginPath(); ctx.arc(0, 0, bhr, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = Math.max(1.4, 1.8 * sc); ctx.strokeStyle = '#ffd86b'; ctx.stroke();
+          ctx.restore();
+
+          // Twinkling 4-point pastel stars
+          const stars = [[0.27, 0.25, '#ffd85c', 6.5], [0.76, 0.80, '#ff8ac4', 5.5], [0.25, 0.81, '#6ef7ff', 5.0], [0.93, 0.22, '#c9a7ff', 5.2]];
+          stars.forEach(([sx, sy, col, sz], idx) => {
+            const pulse = (0.75 + 0.28 * Math.sin(t * 3 + idx * 1.7)) * sz * sc;
+            const x0 = W * sx, y0 = H * sy;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 - pulse); ctx.quadraticCurveTo(x0, y0, x0 + pulse, y0);
+            ctx.quadraticCurveTo(x0, y0, x0, y0 + pulse); ctx.quadraticCurveTo(x0, y0, x0 - pulse, y0);
+            ctx.quadraticCurveTo(x0, y0, x0, y0 - pulse); ctx.closePath();
+            ctx.fillStyle = col; ctx.fill();
+            ctx.lineWidth = Math.max(1, 1.2 * sc); ctx.strokeStyle = INK; ctx.stroke();
+          });
         } else {
-          // Planets / Sorcery: subtle orbital rings & glowing flank orbs
+          // Sorcery / fallback: subtle orbital rings & glowing flank orbs
           ctx.strokeStyle = `${rim}33`; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.arc(W * 0.5, H * 0.5, H * 0.44, 0, Math.PI * 2); ctx.stroke();
           const orbs = [[0.14, 0.36, 16, rim], [0.20, 0.72, 10, acc2], [0.84, 0.34, 14, acc2], [0.88, 0.70, 11, rim]];
