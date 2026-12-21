@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Offline Arcade — LLC</title>
-  <meta name="description" content="20 offline-ready iPhone games built into LLC — zero WiFi needed." />
-  <meta name="theme-color" content="#0c0d10" />
+  <meta name="description" content="20 deeply crafted zero-WiFi iPhone games inside LLC." />
+  <meta name="theme-color" content="#0b0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="LLC" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="../manifest.webmanifest?v=28" />
+  <link rel="manifest" href="../manifest.webmanifest?v=30" />
   <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon-180.png" />
-  <link rel="stylesheet" href="arcade.css?v=28" />
+  <link rel="stylesheet" href="arcade.css?v=30" />
 </head>
 <body>
   <div class="arc-shell" id="arc-shell">
@@ -23,6 +23,7 @@
           <span>LLC</span>
         </a>
         <button type="button" class="arc-title-btn" id="arc-switcher-btn" aria-haspopup="dialog">
+          <span class="arc-title-dot" id="arc-title-dot"></span>
           <span class="arc-game-title" id="arc-game-title">Offline Arcade</span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -54,7 +55,7 @@
       <div class="arc-drawer-head">
         <div>
           <h2>Offline Arcade</h2>
-          <p>20 games &middot; 100% no-WiFi ready</p>
+          <p>20 handcrafted games &middot; 100% Airplane Mode ready</p>
         </div>
         <button type="button" class="arc-icon-btn" id="arc-drawer-close" aria-label="Close">&times;</button>
       </div>
@@ -62,25 +63,25 @@
     </div>
   </div>
 
-  <script src="audio.js?v=28"></script>
-  <script src="pack-asmr.js?v=28"></script>
-  <script src="pack-rhythm.js?v=28"></script>
-  <script src="pack-arcade.js?v=28"></script>
-  <script src="pack-puzzle.js?v=28"></script>
+  <script src="audio.js?v=30"></script>
+  <script src="engine.js?v=30"></script>
+  <script src="pack-asmr.js?v=30"></script>
+  <script src="pack-rhythm.js?v=30"></script>
+  <script src="pack-arcade.js?v=30"></script>
+  <script src="pack-puzzle.js?v=30"></script>
   <script>
     (() => {
       const REG = window.LLC_OFFLINE_GAMES || {};
       const ORDER = window.LLC_OFFLINE_ORDER || Object.keys(REG);
-      const BEST_KEY = 'llc-offline-best-v1';
+      const BEST_KEY = 'llc-offline-best-v2';
       const isEmbedded = window.self !== window.top;
+      if (isEmbedded) document.documentElement.classList.add('is-embedded');
 
-      if (isEmbedded) {
-        document.documentElement.classList.add('is-embedded');
-      }
-
+      const shell = document.getElementById('arc-shell');
       const stage = document.getElementById('arc-stage');
       const controls = document.getElementById('arc-controls');
       const titleEl = document.getElementById('arc-game-title');
+      const titleDot = document.getElementById('arc-title-dot');
       const statWrap = document.getElementById('arc-stat');
       const scoreEl = document.getElementById('arc-score');
       const bestEl = document.getElementById('arc-best');
@@ -108,43 +109,28 @@
         }
         return prev;
       }
-      function getBest(id) {
-        return Number(loadBests()[id]) || 0;
-      }
+      function getBest(id) { return Number(loadBests()[id]) || 0; }
 
-      function syncMuteUI() {
-        muteBtn.classList.toggle('is-muted', window.ArcSFX.isMuted());
-      }
+      function syncMuteUI() { muteBtn.classList.toggle('is-muted', window.ArcSFX.isMuted()); }
       syncMuteUI();
-      muteBtn.addEventListener('click', () => {
-        window.ArcSFX.toggleMute();
-        syncMuteUI();
-      });
-
+      muteBtn.addEventListener('click', () => { window.ArcSFX.toggleMute(); syncMuteUI(); });
       resetBtn.addEventListener('click', () => {
         window.ArcSFX.click();
         if (typeof activeReset === 'function') activeReset();
         else if (activeId) mountGame(activeId, false);
       });
 
-      function openDrawer() {
-        drawerBg.hidden = false;
-        buildDrawer();
-      }
-      function closeDrawer() {
-        drawerBg.hidden = true;
-      }
+      function openDrawer() { drawerBg.hidden = false; buildDrawer(); }
+      function closeDrawer() { drawerBg.hidden = true; }
       switcherBtn.addEventListener('click', openDrawer);
       drawerClose.addEventListener('click', closeDrawer);
-      drawerBg.addEventListener('click', (e) => {
-        if (e.target === drawerBg) closeDrawer();
-      });
+      drawerBg.addEventListener('click', (e) => { if (e.target === drawerBg) closeDrawer(); });
 
       const GROUPS = [
-        { key: 'asmr', label: 'Satisfying & Sensory' },
-        { key: 'rhythm', label: 'Rhythm & Timing' },
-        { key: 'arcade', label: 'Arcade & LLC Pocket' },
-        { key: 'puzzle', label: 'Puzzle & Chill' },
+        { key: 'asmr', label: 'Tactile & ASMR Studio' },
+        { key: 'rhythm', label: 'Rhythm & Reflex' },
+        { key: 'arcade', label: 'Arcade & LLC Originals' },
+        { key: 'puzzle', label: 'Puzzle & Roguelite' },
       ];
 
       function buildDrawer() {
@@ -171,10 +157,7 @@
                 <span class="arc-d-sub">${g.sub}${bVal > 0 ? ' · Best ' + bVal : ''}</span>
               </span>
             `;
-            btn.addEventListener('click', () => {
-              closeDrawer();
-              mountGame(id, true);
-            });
+            btn.addEventListener('click', () => { closeDrawer(); mountGame(id, true); });
             grid.appendChild(btn);
           }
           drawerList.appendChild(sec);
@@ -208,10 +191,7 @@
         const game = REG[id] || REG[ORDER[0]];
         if (!game) return;
         const resolvedId = REG[id] ? id : ORDER[0];
-
-        if (typeof activeCleanup === 'function') {
-          try { activeCleanup(); } catch (_) {}
-        }
+        if (typeof activeCleanup === 'function') { try { activeCleanup(); } catch (_) {} }
         activeCleanup = null;
         activeReset = null;
         activeId = resolvedId;
@@ -224,6 +204,9 @@
         bestEl.textContent = '';
 
         titleEl.textContent = game.title;
+        titleDot.style.background = game.accent || '#38bdf8';
+        shell.style.setProperty('--arc-accent', game.accent || '#38bdf8');
+        shell.dataset.surface = game.surface || 'dark';
         document.title = `${game.title} — LLC Offline`;
 
         if (pushUrl) {
@@ -239,6 +222,10 @@
           stage,
           controls,
           sfx: window.ArcSFX,
+          engine: window.ArcEngine,
+          juice: window.ArcEngine.createJuice(),
+          loadSave: (fallback) => window.ArcEngine.loadSave(resolvedId, fallback),
+          writeSave: (data) => window.ArcEngine.writeSave(resolvedId, data),
           createCanvas: () => createHiDPICanvas(stage),
           setScore(val, label) {
             statWrap.hidden = false;
@@ -257,12 +244,15 @@
           saveBest: (val) => saveBest(resolvedId, val),
           setControls(items) {
             controls.innerHTML = '';
-            if (!items || !items.length) {
-              controls.hidden = true;
-              return;
-            }
+            if (!items || !items.length) { controls.hidden = true; return; }
             controls.hidden = false;
             for (const item of items) {
+              if (item.sep) {
+                const sep = document.createElement('span');
+                sep.className = 'arc-ctrl-sep';
+                controls.appendChild(sep);
+                continue;
+              }
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'arc-ctrl-pill' + (item.active ? ' is-active' : '');
@@ -277,12 +267,11 @@
                 if (typeof item.onClick === 'function') item.onClick(btn);
               });
               if (item.radioGroup) btn.dataset.rg = item.radioGroup;
+              if (item.id) btn.id = item.id;
               controls.appendChild(btn);
             }
           },
-          onReset(fn) {
-            activeReset = fn;
-          },
+          onReset(fn) { activeReset = fn; },
         };
 
         const cleanup = game.mount(api);
@@ -290,14 +279,11 @@
       }
 
       const params = new URLSearchParams(window.location.search);
-      const startId = params.get('g') || ORDER[0];
-      mountGame(startId, false);
+      mountGame(params.get('g') || ORDER[0], false);
 
-      // Register parent SW if opened directly
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
       }
-
       window.LLCOfflineHost = { mountGame, openDrawer, getGames: () => ORDER };
     })();
   </script>
