@@ -1,0 +1,9 @@
+{
+  "name": "Japan Scout — Family Nearby Finder",
+  "short_name": "Japan Scout",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1015",
+  "theme_color": "#e63946",
+  "description": "Live GPS family discovery companion in Japan with hourly nearby picks within 1–2 miles."
+}
