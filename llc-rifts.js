@@ -2410,6 +2410,128 @@ window.LLCRifts = (() => {
         break;
       }
 
+      case 'brainrot-clicker': {
+        // Left: stark pure-white plain clicker screen + Tung Tung Tung Sahur whacking a button!
+        // Right: neon peak-overstimulation chaos (rainbow radial glow, soap cubes, 6-7, DVD badge, sparks!)
+        const splitX = W * 0.42;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Right chaos dimension clipped diagonally
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(splitX + 18, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H);
+        ctx.lineTo(splitX - 18, H);
+        ctx.closePath();
+        ctx.clip();
+
+        const cg = ctx.createLinearGradient(splitX, 0, W, H);
+        cg.addColorStop(0, '#1a0a2e');
+        cg.addColorStop(0.55, '#2b0d47');
+        cg.addColorStop(1, '#0c1c36');
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Neon glow blobs
+        const g1 = ctx.createRadialGradient(W * 0.78, H * 0.3, 4, W * 0.78, H * 0.3, H * 0.65);
+        g1.addColorStop(0, 'rgba(236,72,153,0.45)'); g1.addColorStop(1, 'rgba(236,72,153,0)');
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+        const g2 = ctx.createRadialGradient(W * 0.88, H * 0.78, 4, W * 0.88, H * 0.78, H * 0.55);
+        g2.addColorStop(0, 'rgba(56,189,248,0.4)'); g2.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+        // Pastel soap cubes tumbling on far right
+        const cubeCols = ['#f9a8d4', '#93c5fd', '#86efac', '#fde047', '#d8b4fe'];
+        for (let i = 0; i < 6; i++) {
+          const cx = W * (0.76 + (i % 3) * 0.075) + Math.sin(t * 2.1 + i) * 5;
+          const cy = ((t * 28 + i * 26) % (H + 24)) - 12;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 1.4 + i);
+          ctx.fillStyle = cubeCols[i % cubeCols.length];
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          ctx.lineWidth = 1;
+          ctx.fillRect(-6, -6, 12, 12);
+          ctx.strokeRect(-6, -6, 12, 12);
+          ctx.restore();
+        }
+
+        // Floating "6-7" & "BOOM!" badges + mini DVD pill on right flank
+        const dvdX = W * 0.78 + Math.sin(t * 1.7) * 18;
+        const dvdY = H * 0.24 + Math.cos(t * 1.3) * 10;
+        ctx.fillStyle = 'rgba(10,10,20,0.85)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(dvdX - 18, dvdY - 9, 36, 18, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '900 9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('DVD', dvdX, dvdY + 0.5);
+
+        ctx.save();
+        ctx.translate(W * 0.87, H * 0.72 + Math.sin(t * 3.6) * 5);
+        ctx.rotate(0.14 * Math.sin(t * 4));
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 18px Outfit, sans-serif';
+        ctx.fillText('6-7', 0, 0);
+        ctx.restore();
+        ctx.restore();
+
+        // Electric pink-gold rift seam tearing white -> chaos
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(splitX + 18, 0);
+        ctx.lineTo(splitX + 2, H * 0.35);
+        ctx.lineTo(splitX + 10, H * 0.55);
+        ctx.lineTo(splitX - 18, H);
+        ctx.stroke();
+
+        // LEFT: Plain white "Click me" button + animated Tung Tung Tung Sahur whacking it with bat!
+        const swing = Math.sin(t * 4.5);
+        const hit = swing > 0.78;
+        const bx = W * 0.21, by = H * 0.56 + (hit ? 2 : 0);
+        ctx.fillStyle = '#111111';
+        ctx.beginPath(); ctx.roundRect(bx - 27, by - 10, 54, 24, 7); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#111111'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx - 27, by - 13, 54, 23, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Click me', bx, by - 1.5);
+
+        // Tung Tung Tung Sahur wooden log character standing on far left swinging bat
+        const tx = W * 0.088, ty = H * 0.54;
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.fillStyle = '#b97a45';
+        ctx.strokeStyle = '#4e2c11'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-10, -21, 20, 38, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-3.5, -8, 3.1, 0, Math.PI * 2); ctx.arc(3.5, -8, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111111';
+        ctx.beginPath(); ctx.arc(-3, -8, 1.4, 0, Math.PI * 2); ctx.arc(4, -8, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#3b1d08'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, -1, 3.8, 0.2, Math.PI - 0.2); ctx.stroke();
+        // Wooden bat held forward toward the button (never blocking his eyes!)
+        ctx.save();
+        ctx.translate(10, 2);
+        ctx.rotate(0.2 + Math.max(0, swing) * 0.95);
+        ctx.fillStyle = '#e5b27a'; ctx.strokeStyle = '#5c3414'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(-2, -23, 5.5, 25, 2.5); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // BONK spark on hit
+        if (hit) {
+          ctx.fillStyle = '#f97316';
+          ctx.font = '900 10px monospace';
+          ctx.fillText('TUNG!', bx - 10, by - 22);
+        }
+        break;
+      }
+
       default:
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);

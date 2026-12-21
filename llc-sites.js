@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 102;
+window.LLC_VERSION = 103;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -336,6 +336,21 @@ window.LLC_SITES = [
     bg: '#16111a',
     accent2: '#69cfa3',
     card: { kind: 'plaque', main: 'ALEMBIC', sub: 'ALCHEMY SAND & HEAT', icon: 'alembic-flask', font: 'pixel', surface: 'dark' },
+  },
+  {
+    id: 'brainrot-clicker',
+    title: 'Brainrot Clicker',
+    url: 'https://landrcy.github.io/brainrot-clicker/',
+    category: 'games',
+    added: '2026-12-21',
+    pixel: false,
+    seed: 6767,
+    scene: 'brainrot-clicker',
+    rim: '#ec4899',
+    glow: '#fde047',
+    bg: '#120a1f',
+    accent2: '#38bdf8',
+    card: { kind: 'plaque', main: 'Brainrot Clicker', sub: '50 MEMES · MAX STIMULATION', icon: 'brainrot-clicker', font: 'sans', surface: 'dark' },
   },
   {
     id: 'rng',
