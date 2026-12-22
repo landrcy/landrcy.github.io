@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 104;
+window.LLC_VERSION = 105;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -336,6 +336,22 @@ window.LLC_SITES = [
     bg: '#16111a',
     accent2: '#69cfa3',
     card: { kind: 'plaque', main: 'ALEMBIC', sub: 'ALCHEMY SAND & HEAT', icon: 'alembic-flask', font: 'pixel', surface: 'dark' },
+  },
+  {
+    id: 'destruction',
+    title: 'Destruction',
+    url: 'https://landrcy.github.io/destruction/',
+    category: 'games',
+    added: '2026-12-22',
+    pixel: false,
+    seed: 6868,
+    scene: 'destruction',
+    rim: '#16171a',
+    glow: '#ef4444',
+    bg: '#f5f4ef',
+    accent2: '#ef4444',
+    light: true,
+    card: { kind: 'plaque', main: 'DESTRUCTION', sub: 'ISOMETRIC CITY SANDBOX', icon: 'cube', font: 'sans', surface: 'light' },
   },
   {
     id: 'brainrot-clicker',

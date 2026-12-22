@@ -2532,6 +2532,117 @@ window.LLCRifts = (() => {
         break;
       }
 
+      case 'destruction': {
+        // Minimalist architectural paper canvas + subtle isometric grid + outlined towers + pulsing vermilion shockwave & tumbling cubes
+        ctx.fillStyle = '#f5f4ef';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle isometric drafting grid
+        ctx.strokeStyle = 'rgba(22,23,26,0.065)';
+        ctx.lineWidth = 1;
+        for (let i = -8; i <= 14; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 28, 0);
+          ctx.lineTo(i * 28 + H * 1.7, H);
+          ctx.moveTo(i * 28, 0);
+          ctx.lineTo(i * 28 - H * 1.7, H);
+          ctx.stroke();
+        }
+
+        const drawIsoBox = (cx, by, bw, bd, bh, topC, leftC, rightC) => {
+          const hw = bw * 0.5;
+          const hd = bd * 0.5;
+          // Left face
+          ctx.beginPath();
+          ctx.moveTo(cx - hw, by - hd);
+          ctx.lineTo(cx, by);
+          ctx.lineTo(cx, by - bh);
+          ctx.lineTo(cx - hw, by - hd - bh);
+          ctx.closePath();
+          ctx.fillStyle = leftC; ctx.fill();
+          ctx.strokeStyle = '#16171a'; ctx.lineWidth = 1.25; ctx.stroke();
+          // Right face
+          ctx.beginPath();
+          ctx.moveTo(cx + hw, by - hd);
+          ctx.lineTo(cx, by);
+          ctx.lineTo(cx, by - bh);
+          ctx.lineTo(cx + hw, by - hd - bh);
+          ctx.closePath();
+          ctx.fillStyle = rightC; ctx.fill(); ctx.stroke();
+          // Top face
+          ctx.beginPath();
+          ctx.moveTo(cx, by - bh);
+          ctx.lineTo(cx + hw, by - hd - bh);
+          ctx.lineTo(cx, by - bd - bh);
+          ctx.lineTo(cx - hw, by - hd - bh);
+          ctx.closePath();
+          ctx.fillStyle = topC; ctx.fill(); ctx.stroke();
+        };
+
+        const cycle = (t * 0.42) % 1;
+        const impact = Math.max(0, (cycle - 0.36) / 0.64);
+        const shake = impact > 0 && impact < 0.25 ? Math.sin(t * 70) * 2.2 * (1 - impact * 4) : 0;
+
+        ctx.save();
+        ctx.translate(shake, shake * 0.5);
+
+        // Background minimalist towers on left & right flanks
+        drawIsoBox(W * 0.16, H * 0.88, 38, 22, 58, '#faf9f5', '#e9e7df', '#d7d4c9');
+        drawIsoBox(W * 0.28, H * 0.94, 30, 17, 36, '#f4f8fb', '#dce7ef', '#c4d5e3');
+        drawIsoBox(W * 0.85, H * 0.86, 40, 23, 66, '#f4f8fb', '#dce7ef', '#c4d5e3');
+        drawIsoBox(W * 0.72, H * 0.95, 32, 18, 42, '#fcf7f0', '#eee4d8', '#dfd1c1');
+
+        // Central collapsing tower on right-of-center
+        const tx = W * 0.78;
+        const ty = H * 0.76;
+        if (impact <= 0) {
+          drawIsoBox(tx, ty, 32, 18, 54, '#faf9f5', '#e9e7df', '#d7d4c9');
+          // Incoming artillery shell arc
+          const u = cycle / 0.36;
+          const sx = tx - 48 * (1 - u);
+          const sy = (ty - 50) - 68 * (1 - u * u);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(sx - 10, sy - 16); ctx.lineTo(sx, sy); ctx.stroke();
+          ctx.fillStyle = '#16171a';
+          ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Remaining broken stump + crisp crack
+          const stumpH = Math.max(12, 54 * (1 - Math.min(1, impact * 2.1)));
+          drawIsoBox(tx, ty, 32, 18, stumpH, '#e4e2da', '#d0cdc4', '#bdb9ae');
+          // Expanding vermilion shockwave ring
+          if (impact < 0.75) {
+            const sr = 10 + impact * 76;
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.globalAlpha = Math.max(0, 1 - impact / 0.75);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(tx, ty - 8, sr, sr * 0.56, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Tumbling outlined architectural debris cubes
+          for (let i = 0; i < 7; i++) {
+            const ang = (i / 7) * Math.PI * 2 + 0.4;
+            const d = impact * (18 + (i % 3) * 14);
+            const dx = tx + Math.cos(ang) * d;
+            const dy = ty - 28 + Math.sin(ang) * d * 0.5 + impact * impact * 42 - impact * 18;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(impact * (3 + i));
+            ctx.fillStyle = i % 2 === 0 ? '#faf9f5' : '#dce7ef';
+            ctx.strokeStyle = '#16171a';
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(-4.5, -4.5, 9, 9);
+            ctx.strokeRect(-4.5, -4.5, 9, 9);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+        break;
+      }
+
       default:
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
