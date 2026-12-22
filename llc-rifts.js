@@ -249,7 +249,9 @@ window.LLCRifts = (() => {
         return `<span class="plaque-dot" style="background:${glow}"></span>`;
       case 'versus':
         return `<span class="plaque-vs"><i style="background:#3b82f6"></i><i style="background:#ef4444"></i></span>`;
-      /* ---- Bespoke Game Icons ---- */
+      /* ---- Bespoke Game & Project Icons ---- */
+      case 'culture-ribbon':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="9" fill="#f8f6f1" stroke="#181715" stroke-width="1.6"/><path d="M18 7 C26 11 10 17 18 22 C26 27 12 29 18 31" fill="none" stroke="#181715" stroke-width="2.1" stroke-linecap="round"/><circle cx="18" cy="22" r="3.4" fill="#b84a27" stroke="#f8f6f1" stroke-width="1.3"/><circle cx="18" cy="11.5" r="2" fill="#f8f6f1" stroke="#181715" stroke-width="1.4"/></svg>`;
       case 'cowboy-obby':
         return `<svg viewBox="0 0 36 36" width="30" height="30"><path d="M5 12 Q18 16 31 12 Q28 9 24 10 L22 4 Q18 2 14 4 L12 10 Q8 9 5 12 Z" fill="#a87951" stroke="#3b2412" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="9" width="12" height="2.4" fill="#5e3a1f"/><rect x="10" y="13" width="16" height="14" rx="1.5" fill="#3a3a3a" stroke="#181818" stroke-width="1.6"/><circle cx="15" cy="18.5" r="2.7" fill="#fff"/><circle cx="21" cy="18.5" r="2.7" fill="#fff"/><circle cx="15.8" cy="18" r="1.3" fill="#111"/><circle cx="21.8" cy="18" r="1.3" fill="#111"/><path d="M10 19 L5 18 L3 26" fill="none" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 19 L31 18 L33 26" fill="none" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 26 H6 V30 H1 Z" fill="#9c6b43"/><path d="M30 26 H35 V30 H30 Z" fill="#9c6b43"/></svg>`;
       case 'alembic-flask':
@@ -2640,6 +2642,104 @@ window.LLCRifts = (() => {
           }
         }
         ctx.restore();
+        break;
+      }
+
+      case 'culture-of-your-life': {
+        // Warm cotton archival paper + dot register + smooth calligraphic twisting S-curve + gliding vermilion birthday stylus
+        ctx.fillStyle = '#f8f6f1';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle warm paper dot grid
+        ctx.fillStyle = 'rgba(24, 23, 21, 0.055)';
+        for (let gx = 12; gx < W; gx += 18) {
+          for (let gy = 10; gy < H; gy += 18) {
+            ctx.fillRect(gx, gy, 1.2, 1.2);
+          }
+        }
+
+        // Miniature floating editorial photo-card silhouettes flanking the left & right wings
+        const minis = [
+          { x: W * 0.07, y: H * 0.16, w: 46, h: 32, c: '#d8cfc0', bday: false },
+          { x: W * 0.18, y: H * 0.62, w: 48, h: 32, c: '#e8c4b5', bday: true },
+          { x: W * 0.77, y: H * 0.14, w: 48, h: 32, c: '#e8c4b5', bday: true },
+          { x: W * 0.85, y: H * 0.61, w: 46, h: 32, c: '#d8cfc0', bday: false },
+        ];
+        for (const m of minis) {
+          ctx.fillStyle = m.bday ? '#faf0ec' : '#ffffff';
+          ctx.strokeStyle = m.bday ? 'rgba(184, 74, 39, 0.48)' : 'rgba(24, 23, 21, 0.12)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(m.x, m.y, m.w, m.h, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = m.c;
+          ctx.beginPath(); ctx.roundRect(m.x + 3, m.y + 3, m.w - 6, 15, 3); ctx.fill();
+          ctx.fillStyle = m.bday ? 'rgba(184, 74, 39, 0.55)' : 'rgba(24, 23, 21, 0.22)';
+          ctx.fillRect(m.x + 4, m.y + 21, m.w * 0.6, 2.2);
+          ctx.fillStyle = 'rgba(24, 23, 21, 0.13)';
+          ctx.fillRect(m.x + 4, m.y + 26, m.w * 0.42, 1.8);
+        }
+
+        // Smooth sinusoidal twisting ribbon flowing across the entire banner
+        const ribbonY = (x) => H * 0.5 + Math.sin((x / W) * Math.PI * 3.4 - 0.6 + t * 0.35) * (H * 0.25);
+
+        // Faint full archival track
+        ctx.strokeStyle = 'rgba(24, 23, 21, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 4) {
+          const y = ribbonY(x);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Inked progress curve sweeping gently across time
+        const sweepX = ((t * 44) % (W + 80)) - 20;
+        const clampedX = Math.max(0, Math.min(W, sweepX));
+        ctx.strokeStyle = '#181715';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let x = 0; x <= clampedX; x += 4) {
+          const y = ribbonY(x);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Decade milestone nodes along the twisting curve + highlighted vermilion birthday nodes
+        const decades = [
+          { f: 0.12, lbl: '80s', bday: false },
+          { f: 0.28, lbl: '90s', bday: true },
+          { f: 0.50, lbl: '00s', bday: false },
+          { f: 0.72, lbl: '10s', bday: true },
+          { f: 0.88, lbl: '20s', bday: false },
+        ];
+        ctx.font = '600 9px monospace';
+        ctx.textAlign = 'center';
+        for (const d of decades) {
+          const nx = W * d.f;
+          const ny = ribbonY(nx);
+          if (d.bday) {
+            const pulse = 8 + Math.sin(t * 2.8 + d.f * 5) * 2.5;
+            ctx.fillStyle = 'rgba(184, 74, 39, 0.18)';
+            ctx.beginPath(); ctx.arc(nx, ny, pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#b84a27';
+            ctx.strokeStyle = '#f8f6f1';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillStyle = '#f8f6f1';
+            ctx.strokeStyle = '#181715';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(nx, ny, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = d.bday ? '#b84a27' : 'rgba(24, 23, 21, 0.5)';
+          ctx.fillText(d.lbl, nx, ny + (ny > H * 0.5 ? -10 : 15));
+        }
+
+        // Gliding vermilion ink stylus bead
+        const sy = ribbonY(clampedX);
+        ctx.fillStyle = '#b84a27';
+        ctx.strokeStyle = '#f8f6f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(clampedX, sy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         break;
       }
 
