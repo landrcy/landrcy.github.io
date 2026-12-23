@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 106;
+window.LLC_VERSION = 107;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -336,6 +336,21 @@ window.LLC_SITES = [
     bg: '#16111a',
     accent2: '#69cfa3',
     card: { kind: 'plaque', main: 'ALEMBIC', sub: 'ALCHEMY SAND & HEAT', icon: 'alembic-flask', font: 'pixel', surface: 'dark' },
+  },
+  {
+    id: '3d-studio',
+    title: '3D Dissection Studio',
+    url: 'https://landrcy.github.io/3d-studio/',
+    category: 'projects',
+    added: '2026-12-23',
+    pixel: false,
+    seed: 3861,
+    scene: '3d-studio',
+    rim: '#e5a93b',
+    glow: '#f6c768',
+    bg: '#0c0e13',
+    accent2: '#e53935',
+    card: { kind: 'plaque', main: '3D Dissection Studio', sub: 'INTERACTIVE 3D EXHIBITS', icon: 'dissect-3d', font: 'sans', surface: 'dark' },
   },
   {
     id: 'culture-of-your-life',

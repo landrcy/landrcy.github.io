@@ -250,6 +250,8 @@ window.LLCRifts = (() => {
       case 'versus':
         return `<span class="plaque-vs"><i style="background:#3b82f6"></i><i style="background:#ef4444"></i></span>`;
       /* ---- Bespoke Game & Project Icons ---- */
+      case 'dissect-3d':
+        return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="8.5" fill="#0d1017" stroke="#e5a93b" stroke-width="1.6"/><polygon points="18,6.5 27.5,11.8 18,17.1 8.5,11.8" fill="rgba(246,199,104,0.2)" stroke="#f6c768" stroke-width="1.4" stroke-linejoin="round"/><polyline points="9.5,18.2 18,23 26.5,18.2" fill="none" stroke="#e53935" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10.5,24.2 18,28.4 25.5,24.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="11.8" r="2.1" fill="#e5a93b"/></svg>`;
       case 'culture-ribbon':
         return `<svg viewBox="0 0 36 36" width="30" height="30"><rect x="3" y="3" width="30" height="30" rx="9" fill="#f8f6f1" stroke="#181715" stroke-width="1.6"/><path d="M18 7 C26 11 10 17 18 22 C26 27 12 29 18 31" fill="none" stroke="#181715" stroke-width="2.1" stroke-linecap="round"/><circle cx="18" cy="22" r="3.4" fill="#b84a27" stroke="#f8f6f1" stroke-width="1.3"/><circle cx="18" cy="11.5" r="2" fill="#f8f6f1" stroke="#181715" stroke-width="1.4"/></svg>`;
       case 'cowboy-obby':
@@ -2740,6 +2742,209 @@ window.LLCRifts = (() => {
         ctx.strokeStyle = '#f8f6f1';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(clampedX, sy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        break;
+      }
+
+      case '3d-studio': {
+        // Obsidian museum studio canvas + subtle CAD drafting grid + left exploded chronograph stack + right turbo/engine dissection
+        const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 8, W * 0.5, H * 0.5, W * 0.65);
+        grad.addColorStop(0, '#161b26');
+        grad.addColorStop(0.6, '#0e1118');
+        grad.addColorStop(1, '#080a0f');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle isometric CAD drafting grid
+        ctx.strokeStyle = 'rgba(229, 169, 59, 0.055)';
+        ctx.lineWidth = 1;
+        for (let gx = -H; gx < W + H; gx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0); ctx.lineTo(gx + H * 1.15, H);
+          ctx.moveTo(gx, 0); ctx.lineTo(gx - H * 1.15, H);
+          ctx.stroke();
+        }
+
+        // Subtle horizontal dissection axis guide line
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = 'rgba(229, 169, 59, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.05, H * 0.5);
+        ctx.lineTo(W * 0.95, H * 0.5);
+        ctx.stroke();
+        ctx.restore();
+
+        // Smooth breathing dissection factor (0 = assembled, 1 = exploded)
+        const explode = 0.5 - 0.5 * Math.cos(t * 1.15);
+
+        // ---- LEFT FLANK: Exploded Mechanical Chronograph Stack ----
+        const wx = W * 0.145;
+        const wy = H * 0.52;
+        const spread = 6 + explode * 15;
+        const drawIsoRing = (cx, cy, rx, ry, fill, stroke, lw) => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.4; ctx.stroke(); }
+        };
+
+        // Vertical explosion axis tick
+        ctx.strokeStyle = 'rgba(246, 199, 104, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + spread * 1.45);
+        ctx.lineTo(wx, wy - spread * 1.65);
+        ctx.stroke();
+
+        // Layer 1 (bottom): Brushed steel caseback ring
+        drawIsoRing(wx, wy + spread * 1.15, 25, 11.5, '#1e2430', '#94a3b8', 1.6);
+        drawIsoRing(wx, wy + spread * 1.15, 17, 7.6, '#0d1017', 'rgba(229,169,59,0.55)', 1);
+
+        // Layer 2: Spinning golden Co-Axial gear train wheel
+        const gy = wy + spread * 0.32;
+        ctx.save();
+        ctx.translate(wx, gy);
+        ctx.scale(1, 0.48);
+        ctx.rotate(t * 1.25);
+        ctx.fillStyle = '#d4a656';
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const teeth = 12;
+        for (let i = 0; i < teeth * 2; i++) {
+          const a = (i / (teeth * 2)) * Math.PI * 2;
+          const r = i % 2 === 0 ? 21 : 16.5;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#12151e';
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e5a93b'; ctx.lineWidth = 2;
+        for (let s = 0; s < 3; s++) {
+          const a = (s / 3) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 9.5, Math.sin(a) * 9.5); ctx.stroke();
+        }
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Layer 3: Matte black chronograph dial + 3 subdials + sweeping gold hand
+        const dy = wy - spread * 0.48;
+        drawIsoRing(wx, dy, 24, 11, '#11141c', '#cbd5e1', 1.6);
+        drawIsoRing(wx - 8, dy + 1, 4.4, 2.2, '#090b10', 'rgba(226,232,240,0.45)', 0.9);
+        drawIsoRing(wx + 8, dy + 1, 4.4, 2.2, '#090b10', 'rgba(226,232,240,0.45)', 0.9);
+        drawIsoRing(wx, dy + 4.8, 4.4, 2.2, '#090b10', 'rgba(226,232,240,0.45)', 0.9);
+        const handA = t * 1.8;
+        ctx.strokeStyle = '#f6c768';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(wx, dy);
+        ctx.lineTo(wx + Math.cos(handA) * 16, dy + Math.sin(handA) * 7.2);
+        ctx.stroke();
+
+        // Layer 4 (top): Domed sapphire crystal glare ring
+        const cyTop = wy - spread * 1.28;
+        drawIsoRing(wx, cyTop, 22, 9.8, 'rgba(186, 230, 253, 0.14)', 'rgba(224, 242, 254, 0.62)', 1.2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(wx, cyTop - 1, 15, 5.8, 0, Math.PI * 1.12, Math.PI * 1.72);
+        ctx.stroke();
+
+        // ---- RIGHT FLANK: Exploded DOHC Turbo & Valvetrain Schematic ----
+        const ex = W * 0.855;
+        const ey = H * 0.54;
+
+        // Floating wrinkle-red DOHC valve cover lifting with explode
+        const vcY = ey - 24 - explode * 13;
+        ctx.fillStyle = '#c8282b';
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(ex - 26, vcY - 8, 52, 14, 4);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(ex - 20, vcY - 4, 40, 1.8);
+        ctx.fillRect(ex - 20, vcY + 0.5, 40, 1.8);
+
+        // Twin spinning gold vernier cam gears beneath valve cover
+        const camY = ey - 3 - explode * 4;
+        for (const ox of [-12, 12]) {
+          ctx.save();
+          ctx.translate(ex + ox, camY);
+          ctx.rotate(ox < 0 ? t * 2.2 : -t * 2.2);
+          ctx.fillStyle = '#e5a93b';
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const r = i % 2 === 0 ? 10.5 : 8.2;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#b91c1c';
+          ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Bottom-right Archimedean spiral turbo compressor + spinning CNC impeller
+        const tbx = ex + 4;
+        const tby = ey + 21 + explode * 6;
+        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(tbx, tby, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111621';
+        ctx.beginPath(); ctx.arc(tbx, tby, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        ctx.translate(tbx, tby);
+        ctx.rotate(-t * 5.2);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.3;
+        for (let b = 0; b < 8; b++) {
+          const a = (b / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(Math.cos(a + 0.35) * 5, Math.sin(a + 0.35) * 5, Math.cos(a) * 8.6, Math.sin(a) * 8.6);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#f6c768';
+        ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Reciprocating aluminum piston beside turbo
+        const px = ex - 20;
+        const py = ey + 18 + Math.sin(t * 4.4) * 5 + explode * 5;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(px - 6.5, py - 7, 13, 12, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px - 6, py - 4, 12, 1.3);
+        ctx.fillRect(px - 6, py - 1.5, 12, 1.3);
+
+        // Crisp golden studio callout reticles on corners
+        ctx.strokeStyle = 'rgba(229, 169, 59, 0.42)';
+        ctx.lineWidth = 1.2;
+        const m = 9;
+        ctx.beginPath();
+        ctx.moveTo(m, m + 7); ctx.lineTo(m, m); ctx.lineTo(m + 7, m);
+        ctx.moveTo(W - m - 7, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + 7);
+        ctx.moveTo(m, H - m - 7); ctx.lineTo(m, H - m); ctx.lineTo(m + 7, H - m);
+        ctx.moveTo(W - m - 7, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - 7);
+        ctx.stroke();
+
+        // Subtle golden drifting studio dust motes
+        ctx.fillStyle = 'rgba(246, 199, 104, 0.32)';
+        for (let p = 0; p < 7; p++) {
+          const sx = ((p * 67 + t * 12) % W);
+          const sy2 = H * (0.18 + ((p * 37) % 64) / 100) + Math.sin(t * 1.5 + p) * 4;
+          ctx.beginPath(); ctx.arc(sx, sy2, 1.1, 0, Math.PI * 2); ctx.fill();
+        }
         break;
       }
 

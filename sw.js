@@ -9,7 +9,7 @@
       MapLibre, Google Fonts) used by individual sites.
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v106';
+const SHELL_CACHE = 'llc-shell-v107';
 const SITES_CACHE = 'llc-sites-v1';
 const CDN_CACHE = 'llc-cdn-v1';
 

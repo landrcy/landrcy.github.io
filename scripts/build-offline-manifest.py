@@ -249,8 +249,8 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
     world_urls = ['/world/' + url_quote_path(fp) for fp, _ in world_files]
 
     manifest = {
-        'version': 106,
-        'generatedAt': '2026-12-22',
+        'version': 107,
+        'generatedAt': '2026-12-23',
         'hubExtra': list(dict.fromkeys(sys_urls + world_urls)),
         'sites': out_sites,
     }
