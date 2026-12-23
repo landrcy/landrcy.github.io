@@ -13,6 +13,7 @@
   const FAV_KEY = 'llc-pwa-favorites-v1';
   const RECENT_KEY = 'llc-pwa-recents-v1';
   const PREF_VIEWER_KEY = 'llc-pwa-inapp-viewer-v1';
+  const PREF_AUTO_OFFLINE_KEY = 'llc-pwa-auto-offline-v1';
   const DISMISS_KEY = 'llc-pwa-install-dismissed-v1';
 
   const isStandalone =
@@ -34,12 +35,178 @@
 
   const ALL_SITES = window.LLC_SITES || [];
   const SITE_MAP = new Map(ALL_SITES.map((s) => [s.id, s]));
+  const OFFLINE_ARCADE_IDS = new Set(
+    ALL_SITES.filter((s) => s.category === 'offline').map((s) => s.id)
+  );
   const CAT_TITLES = Object.fromEntries(
     (window.LLC_CATEGORIES || []).map((c) => [c.id, c.title])
   );
 
   let deferredInstallPrompt = null;
   let swRegistration = null;
+
+  /* ---------------- Offline Vault State ---------------- */
+
+  const offlineState = {
+    readyIds: new Set(OFFLINE_ARCADE_IDS),
+    fullIds: new Set(OFFLINE_ARCADE_IDS),
+    siteStates: {},
+    totalManifestSites: 0,
+    cachedUrlCount: 0,
+    syncing: false,
+    syncMode: null,
+    syncSilent: false,
+    progress: null,
+    storageBytes: null,
+    offlineFilterOnly: false,
+    autoSyncTriggered: false,
+  };
+  let savedSheetRerender = null;
+  let activeViewerSiteId = null;
+
+  function isAutoOfflineEnabled() {
+    const saved = readJSON(PREF_AUTO_OFFLINE_KEY, null);
+    return typeof saved === 'boolean' ? saved : true;
+  }
+
+  function setAutoOfflineEnabled(val) {
+    writeJSON(PREF_AUTO_OFFLINE_KEY, !!val);
+  }
+
+  function isSiteOfflineReady(siteId) {
+    return OFFLINE_ARCADE_IDS.has(siteId) || offlineState.readyIds.has(siteId);
+  }
+
+  function isSiteFullOffline(siteId) {
+    return OFFLINE_ARCADE_IDS.has(siteId) || offlineState.fullIds.has(siteId);
+  }
+
+  function getOfflineCounts() {
+    const visibleSameOrigin = ALL_SITES.filter(
+      (s) => !s.hidden && isSameOriginSite(s.url)
+    );
+    const total = visibleSameOrigin.length;
+    let ready = 0;
+    let full = 0;
+    for (const s of visibleSameOrigin) {
+      if (isSiteOfflineReady(s.id)) ready++;
+      if (isSiteFullOffline(s.id)) full++;
+    }
+    return { ready, full, total };
+  }
+
+  function formatBytes(bytes) {
+    if (typeof bytes !== 'number' || !isFinite(bytes) || bytes <= 0) return '';
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(bytes >= 100 * 1024 * 1024 ? 0 : 1)} MB`;
+  }
+
+  async function refreshStorageEstimate() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est && typeof est.usage === 'number') {
+          offlineState.storageBytes = est.usage;
+        }
+      }
+    } catch (_) {}
+  }
+
+  function requestPersistentStorage() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function postToSW(msg) {
+    if (!('serviceWorker' in navigator)) return false;
+    const target =
+      navigator.serviceWorker.controller ||
+      (swRegistration && (swRegistration.active || swRegistration.waiting));
+    if (!target) return false;
+    try {
+      target.postMessage(msg);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function requestOfflineStatus() {
+    postToSW({ type: 'GET_OFFLINE_STATUS' });
+    refreshStorageEstimate();
+  }
+
+  function startOfflineSync(mode, silent) {
+    if (!navigator.onLine) {
+      if (!silent) showToast('Connect to Wi-Fi or data to save sites offline', null, null, 3000);
+      return;
+    }
+    requestPersistentStorage();
+    offlineState.syncing = true;
+    offlineState.syncMode = mode;
+    offlineState.syncSilent = !!silent;
+    postToSW({ type: 'CACHE_SITES', mode, silent: !!silent });
+    updateOfflineUI();
+  }
+
+  function cancelOfflineSync() {
+    postToSW({ type: 'CANCEL_CACHE' });
+    offlineState.syncing = false;
+    offlineState.progress = null;
+    updateOfflineUI();
+  }
+
+  function cacheSingleSiteOffline(site) {
+    if (!site) return;
+    if (!navigator.onLine) {
+      showToast('Connect online once to save full media for ' + site.title, null, null, 2800);
+      return;
+    }
+    requestPersistentStorage();
+    postToSW({
+      type: 'CACHE_ONE_SITE',
+      siteId: site.id,
+      entryUrl: site.url,
+      title: site.title,
+    });
+    showToast(`Saving ${site.title} for offline…`, null, null, 2400);
+  }
+
+  function applyOfflineStatusPayload(data) {
+    if (!data) return;
+    offlineState.readyIds = new Set([...OFFLINE_ARCADE_IDS, ...(data.readyIds || [])]);
+    offlineState.fullIds = new Set([...OFFLINE_ARCADE_IDS, ...(data.fullIds || [])]);
+    offlineState.siteStates = data.siteStates || {};
+    offlineState.totalManifestSites = data.totalManifestSites || 0;
+    offlineState.cachedUrlCount = data.cachedUrlCount || 0;
+    offlineState.syncing = !!data.syncing;
+    refreshStorageEstimate().then(updateOfflineUI);
+    updateOfflineUI();
+
+    // Auto-cache all 50 sites' core playable packs silently in the background on first visit!
+    if (
+      !offlineState.autoSyncTriggered &&
+      !offlineState.syncing &&
+      navigator.onLine &&
+      isAutoOfflineEnabled() &&
+      !(navigator.connection && navigator.connection.saveData)
+    ) {
+      const counts = getOfflineCounts();
+      if (counts.ready < counts.total) {
+        offlineState.autoSyncTriggered = true;
+        setTimeout(() => {
+          if (navigator.onLine && !offlineState.syncing) {
+            startOfflineSync('core', true);
+          }
+        }, 1800);
+      } else {
+        offlineState.autoSyncTriggered = true;
+      }
+    }
+  }
 
   /* ---------------- Storage Helpers ---------------- */
 
@@ -172,19 +339,57 @@
     const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      requestOfflineStatus();
       if (!hadController || refreshing) return;
       refreshing = true;
       showToast('LLC updated to latest version', 'Reload', () => window.location.reload(), 0);
+    });
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'OFFLINE_STATUS') {
+        applyOfflineStatusPayload(data);
+      } else if (data.type === 'OFFLINE_PROGRESS') {
+        offlineState.syncing = true;
+        offlineState.syncMode = data.mode;
+        offlineState.syncSilent = !!data.silent;
+        offlineState.progress = data;
+        updateOfflineUI();
+      } else if (data.type === 'OFFLINE_DONE') {
+        offlineState.syncing = false;
+        offlineState.progress = null;
+        if (data.status) applyOfflineStatusPayload(data.status);
+        const counts = getOfflineCounts();
+        if (!data.canceled) {
+          if (data.mode === 'full') {
+            showToast(`All ${counts.total} sites & full media saved offline`, null, null, 3400);
+          } else if (!data.silent) {
+            showToast(`${counts.ready} / ${counts.total} sites ready offline`, null, null, 3000);
+          } else if (counts.ready >= counts.total) {
+            showToast(`All ${counts.total} sites ready for offline`, null, null, 2800);
+          }
+        }
+      } else if (data.type === 'SITE_CACHE_PROGRESS') {
+        updateViewerOfflineButton(data.siteId, 'saving', data.done, data.total);
+      } else if (data.type === 'SITE_CACHE_DONE') {
+        if (data.status) applyOfflineStatusPayload(data.status);
+        updateViewerOfflineButton(data.siteId, 'saved');
+        showToast(`${data.title} saved for offline`, null, null, 2600);
+      }
     });
 
     navigator.serviceWorker
       .register(`${BASE}sw.js`, { scope: BASE || '/' })
       .then((reg) => {
         swRegistration = reg;
+        navigator.serviceWorker.ready.then(() => {
+          requestOfflineStatus();
+        });
         // Re-check for fresh updates whenever iPhone wakes the PWA from background
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible' && swRegistration) {
             swRegistration.update().catch(() => {});
+            requestOfflineStatus();
           }
         });
       })
@@ -366,10 +571,38 @@
     } catch (_) {}
   }
 
+  const OFFLINE_DL_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  const OFFLINE_OK_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+
+  function updateViewerOfflineButton(siteId, mode, done, total) {
+    if (!activeViewerEl || !siteId || activeViewerSiteId !== siteId) return;
+    const btn = activeViewerEl.querySelector('#llc-v-offline');
+    if (!btn) return;
+    const isFull = mode === 'saved' || isSiteFullOffline(siteId);
+    btn.classList.toggle('is-offline-saved', isFull);
+    btn.classList.toggle('is-offline-saving', mode === 'saving');
+    if (mode === 'saving') {
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      btn.title = `Saving offline… ${pct}%`;
+      btn.setAttribute('aria-label', `Saving offline ${pct}%`);
+    } else if (isFull) {
+      btn.innerHTML = OFFLINE_OK_SVG;
+      btn.title = 'Saved for offline — tap to refresh';
+      btn.setAttribute('aria-label', 'Saved for offline');
+    } else {
+      btn.innerHTML = OFFLINE_DL_SVG;
+      btn.title = 'Save full site for offline';
+      btn.setAttribute('aria-label', 'Save full site for offline');
+    }
+  }
+
   function closeWorldViewer() {
     if (!activeViewerEl) return;
     activeViewerEl.remove();
     activeViewerEl = null;
+    activeViewerSiteId = null;
     document.documentElement.classList.remove('llc-viewer-open');
     document.body.style.overflow = '';
     document.body.style.top = '';
@@ -387,6 +620,8 @@
     const resolved = resolveSiteUrl(rawUrl);
     if (!resolved) return;
 
+    activeViewerSiteId = siteId;
+
     const viewer = document.createElement('div');
     viewer.className = 'llc-viewer';
     viewer.id = 'llc-world-viewer';
@@ -395,6 +630,7 @@
     viewer.setAttribute('aria-label', title);
 
     const pinned = siteId ? getFavorites().includes(siteId) : false;
+    const savedFull = siteId ? isSiteFullOffline(siteId) : false;
 
     viewer.innerHTML = `
       <div class="llc-viewer-bar">
@@ -404,6 +640,11 @@
         </button>
         <div class="llc-viewer-title"></div>
         <div class="llc-viewer-tools">
+          ${
+            siteId && isSameOriginSite(rawUrl)
+              ? `<button type="button" class="llc-viewer-icon ${savedFull ? 'is-offline-saved' : ''}" id="llc-v-offline" aria-label="${savedFull ? 'Saved for offline' : 'Save full site for offline'}" title="${savedFull ? 'Saved for offline — tap to refresh' : 'Save full site for offline'}">${savedFull ? OFFLINE_OK_SVG : OFFLINE_DL_SVG}</button>`
+              : ''
+          }
           ${
             siteId
               ? `<button type="button" class="llc-viewer-icon ${pinned ? 'is-pinned' : ''}" id="llc-v-pin" aria-label="Pin world" title="Pin to Saved">${pinned ? STAR_FILLED_SVG : STAR_SVG}</button>`
@@ -433,6 +674,10 @@
     frame.addEventListener('load', () => {
       loader.classList.add('is-ready');
       applyIframeTapStability(frame);
+      if (siteId) {
+        offlineState.readyIds.add(siteId);
+        updateOfflineUI();
+      }
     });
     setTimeout(() => loader.classList.add('is-ready'), 2500);
 
@@ -447,6 +692,13 @@
     viewer.querySelector('#llc-v-pill').addEventListener('click', () => {
       viewer.classList.remove('is-collapsed');
     });
+
+    const offBtn = viewer.querySelector('#llc-v-offline');
+    if (offBtn && site) {
+      offBtn.addEventListener('click', () => {
+        cacheSingleSiteOffline(site);
+      });
+    }
 
     const pinBtn = viewer.querySelector('#llc-v-pin');
     if (pinBtn && siteId) {
@@ -474,8 +726,15 @@
 
   function launchSite(site, ev) {
     if (!site) return false;
+    const sameOrigin = isSameOriginSite(site.url);
+    if (!navigator.onLine && !sameOrigin) {
+      if (ev) ev.preventDefault();
+      showToast(`${site.title} needs internet (external link)`, null, null, 3000);
+      return true;
+    }
     recordRecent(site.id);
-    if (isInAppViewerEnabled() && isSameOriginSite(site.url)) {
+    // Keep same-origin worlds inside the LLC viewer when enabled OR whenever offline (prevents losing Back nav on iOS)
+    if ((isInAppViewerEnabled() || !navigator.onLine) && sameOrigin) {
       if (ev) ev.preventDefault();
       openWorldViewer(site);
       return true;
@@ -498,6 +757,7 @@
   /* ---------------- Bottom Sheets (Saved & Install) ---------------- */
 
   function closeSheets() {
+    savedSheetRerender = null;
     document.querySelectorAll('.llc-sheet-backdrop').forEach((el) => el.remove());
   }
 
@@ -538,6 +798,7 @@
     a.className = 'llc-saved-link';
     a.href = site.url;
     a.dataset.siteId = site.id;
+    const offReady = isSiteOfflineReady(site.id);
     a.innerHTML = `
       <span class="llc-saved-swatch" style="background:${site.bg || '#18181c'};color:${site.light ? '#111111' : '#f2f1ed'}"></span>
       <span class="llc-saved-info">
@@ -547,7 +808,8 @@
     `;
     a.querySelector('.llc-saved-swatch').textContent = (site.title || 'L').slice(0, 1).toUpperCase();
     a.querySelector('.llc-saved-name').textContent = site.title;
-    a.querySelector('.llc-saved-meta').textContent = CAT_TITLES[site.category] || site.category;
+    const catName = CAT_TITLES[site.category] || site.category;
+    a.querySelector('.llc-saved-meta').textContent = offReady ? `${catName} · Offline ready` : catName;
     a.addEventListener('click', () => closeSheets());
 
     const pinBtn = document.createElement('button');
@@ -565,14 +827,111 @@
     return li;
   }
 
+  function buildOfflineCard(onRefresh) {
+    const counts = getOfflineCounts();
+    const card = document.createElement('div');
+    card.className = 'llc-offline-card';
+    card.id = 'llc-offline-card';
+
+    const allCoreReady = counts.total > 0 && counts.ready >= counts.total;
+    const allFullReady = counts.total > 0 && counts.full >= counts.total;
+    const sizeTxt = formatBytes(offlineState.storageBytes);
+
+    let subText = '';
+    if (offlineState.syncing && offlineState.progress) {
+      const p = offlineState.progress;
+      const pct = p.totalFiles ? Math.min(100, Math.round((p.doneFiles / p.totalFiles) * 100)) : 0;
+      subText = `Saving ${p.currentTitle || 'sites'}… (${p.doneSites}/${p.totalSites} · ${pct}%)`;
+    } else if (allFullReady) {
+      subText = 'Every site and full media pack is saved on this device.';
+    } else if (allCoreReady) {
+      const heavyLeft = Math.max(0, counts.total - counts.full);
+      subText = `All ${counts.total} sites work offline now. ${heavyLeft} large photo/audio packs can also be pre-downloaded.`;
+    } else {
+      subText = 'Save all games, projects, and study tools to play with zero Wi-Fi.';
+    }
+
+    const pctBar =
+      offlineState.syncing && offlineState.progress && offlineState.progress.totalFiles
+        ? Math.min(100, Math.round((offlineState.progress.doneFiles / offlineState.progress.totalFiles) * 100))
+        : counts.total
+        ? Math.round((counts.ready / counts.total) * 100)
+        : 0;
+
+    card.innerHTML = `
+      <div class="llc-offline-head">
+        <span class="llc-offline-status">
+          <span class="llc-offline-dot ${allCoreReady ? 'is-ready' : offlineState.syncing ? 'is-syncing' : ''}" aria-hidden="true"></span>
+          <strong>${counts.ready} / ${counts.total} sites ready offline</strong>
+        </span>
+        ${sizeTxt ? `<span class="llc-offline-size">${sizeTxt}</span>` : ''}
+      </div>
+      <p class="llc-offline-sub"></p>
+      <div class="llc-offline-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar}">
+        <div class="llc-offline-bar-fill ${offlineState.syncing ? 'is-syncing' : ''}" style="width:${pctBar}%"></div>
+      </div>
+      <div class="llc-offline-btns"></div>
+    `;
+    card.querySelector('.llc-offline-sub').textContent = subText;
+
+    const btnRow = card.querySelector('.llc-offline-btns');
+    if (offlineState.syncing) {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'llc-offline-btn';
+      cancelBtn.textContent = 'Stop';
+      cancelBtn.addEventListener('click', () => {
+        cancelOfflineSync();
+        onRefresh();
+      });
+      btnRow.appendChild(cancelBtn);
+    } else {
+      const mainBtn = document.createElement('button');
+      mainBtn.type = 'button';
+      mainBtn.className = 'llc-offline-btn' + (!allCoreReady ? ' is-primary' : '');
+      if (!allCoreReady) {
+        mainBtn.textContent = 'Save All Sites Offline';
+        mainBtn.addEventListener('click', () => startOfflineSync('core', false));
+      } else if (!allFullReady) {
+        mainBtn.textContent = 'Download Full Media Packs';
+        mainBtn.addEventListener('click', () => startOfflineSync('full', false));
+      } else {
+        mainBtn.textContent = 'Verify & Refresh Offline';
+        mainBtn.addEventListener('click', () => startOfflineSync('full', false));
+      }
+      btnRow.appendChild(mainBtn);
+
+      if (offlineState.cachedUrlCount > 0) {
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'llc-offline-clear';
+        clearBtn.textContent = 'Clear';
+        clearBtn.title = 'Clear cached site files';
+        clearBtn.addEventListener('click', () => {
+          postToSW({ type: 'CLEAR_SITES_CACHE' });
+          offlineState.readyIds = new Set(OFFLINE_ARCADE_IDS);
+          offlineState.fullIds = new Set(OFFLINE_ARCADE_IDS);
+          offlineState.cachedUrlCount = 0;
+          showToast('Cleared offline site cache', null, null, 2400);
+          onRefresh();
+        });
+        btnRow.appendChild(clearBtn);
+      }
+    }
+    return card;
+  }
+
   function openSavedSheet() {
+    requestOfflineStatus();
     openSheet('LLC Library', (body) => {
       function render() {
         body.innerHTML = '';
         const favs = getFavorites();
         const favSet = new Set(favs);
         const recents = getRecents();
-        const visibleSites = ALL_SITES.filter((s) => !s.hidden);
+        const visibleSites = ALL_SITES.filter(
+          (s) => !s.hidden && (navigator.onLine || isSiteOfflineReady(s.id))
+        );
 
         // Quick Actions
         const actions = document.createElement('div');
@@ -608,6 +967,9 @@
         actions.appendChild(surpriseBtn);
         actions.appendChild(installOrUpdateBtn);
         body.appendChild(actions);
+
+        // Universal Offline Vault Card
+        body.appendChild(buildOfflineCard(render));
 
         // Pinned Favorites
         const favSec = document.createElement('div');
@@ -666,15 +1028,39 @@
         });
         body.appendChild(pref);
 
+        // Auto-save Offline Toggle
+        const autoPref = document.createElement('div');
+        autoPref.className = 'llc-pref-row';
+        const autoOn = isAutoOfflineEnabled();
+        autoPref.innerHTML = `
+          <div class="llc-pref-copy">
+            <span class="llc-pref-title">Auto-save sites for offline</span>
+            <span class="llc-pref-sub">Keeps every site cached on this device automatically</span>
+          </div>
+          <button type="button" class="llc-switch" role="switch" aria-checked="${autoOn}" aria-label="Auto-save sites for offline"></button>
+        `;
+        const autoSw = autoPref.querySelector('.llc-switch');
+        autoSw.addEventListener('click', () => {
+          const next = autoSw.getAttribute('aria-checked') !== 'true';
+          autoSw.setAttribute('aria-checked', String(next));
+          setAutoOfflineEnabled(next);
+          if (next && navigator.onLine && !offlineState.syncing) {
+            startOfflineSync('core', true);
+          }
+        });
+        body.appendChild(autoPref);
+
         // Footer App Meta
+        const counts = getOfflineCounts();
         const meta = document.createElement('div');
         meta.className = 'llc-app-meta';
         meta.innerHTML = `
-          <span>LLC V${window.LLC_VERSION || ''} &middot; 20 Offline Games Ready</span>
+          <span>LLC V${window.LLC_VERSION || ''} &middot; ${counts.ready} Sites Offline Ready</span>
           <a href="${BASE}offline/" class="llc-text-btn">Offline Arcade</a>
         `;
         body.appendChild(meta);
       }
+      savedSheetRerender = render;
       render();
     });
   }
@@ -894,6 +1280,91 @@
     links.appendChild(btn);
   }
 
+  /* ---------------- Offline Mode Banner & Cell Sync ---------------- */
+
+  function renderOfflineBanner() {
+    const dir = document.getElementById('directory');
+    if (!dir) return;
+    const isOff = !navigator.onLine;
+    document.documentElement.classList.toggle('llc-is-offline', isOff);
+
+    let bar = document.getElementById('llc-offline-banner');
+    if (!isOff) {
+      if (bar) bar.remove();
+      offlineState.offlineFilterOnly = false;
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'llc-offline-banner';
+      bar.className = 'llc-offline-banner';
+      bar.setAttribute('role', 'status');
+      const rail = document.getElementById('llc-quick-rail');
+      const filterBar = document.getElementById('hub-filter-bar');
+      const anchor = rail || filterBar || dir;
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+
+    const counts = getOfflineCounts();
+    bar.innerHTML = `
+      <span class="llc-offline-banner-copy">
+        <span class="llc-offline-dot is-ready" aria-hidden="true"></span>
+        <span><strong>Offline</strong> &middot; ${counts.ready} of ${counts.total} sites ready</span>
+      </span>
+      <button type="button" class="llc-offline-filter ${offlineState.offlineFilterOnly ? 'is-on' : ''}" id="llc-offline-only-btn">
+        ${offlineState.offlineFilterOnly ? 'Showing ready' : 'Ready only'}
+      </button>
+    `;
+    bar.querySelector('#llc-offline-only-btn').addEventListener('click', () => {
+      offlineState.offlineFilterOnly = !offlineState.offlineFilterOnly;
+      renderOfflineBanner();
+      syncOfflineCells();
+    });
+  }
+
+  function syncOfflineCells() {
+    const isOff = !navigator.onLine;
+    const cells = document.querySelectorAll('.rift-cell');
+    cells.forEach((cell) => {
+      const card = cell.querySelector('a.rift-card[data-site-id]');
+      if (!card) return;
+      const siteId = card.dataset.siteId;
+      const site = SITE_MAP.get(siteId);
+      const canOpenOffline = site && isSameOriginSite(site.url) && isSiteOfflineReady(siteId);
+
+      cell.classList.toggle('is-offline-unavailable', isOff && !canOpenOffline);
+      cell.classList.toggle('is-offline-hidden', isOff && offlineState.offlineFilterOnly && !canOpenOffline);
+
+      let badge = cell.querySelector('.llc-offline-need');
+      if (isOff && !canOpenOffline) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'llc-offline-need';
+          badge.textContent = 'Needs Wi-Fi';
+          cell.appendChild(badge);
+        }
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  }
+
+  function updateOfflineUI() {
+    renderOfflineBanner();
+    syncOfflineCells();
+    if (activeViewerSiteId) {
+      updateViewerOfflineButton(activeViewerSiteId);
+    }
+    if (typeof savedSheetRerender === 'function') {
+      const existingCard = document.getElementById('llc-offline-card');
+      if (existingCard && existingCard.parentNode) {
+        const nextCard = buildOfflineCard(savedSheetRerender);
+        existingCard.parentNode.replaceChild(nextCard, existingCard);
+      }
+    }
+  }
+
   /* ---------------- Observe Directory Re-renders ---------------- */
 
   function observeDirectory() {
@@ -901,20 +1372,26 @@
     if (!dir) return;
     const obs = new MutationObserver(() => {
       enhanceRiftCells();
+      syncOfflineCells();
     });
     obs.observe(dir, { childList: true });
     enhanceRiftCells();
+    syncOfflineCells();
   }
 
   /* ---------------- Online / Offline Feedback ---------------- */
 
   window.addEventListener('offline', () => {
-    showToast('Offline — browsing cached LLC', null, null, 3500);
+    const counts = getOfflineCounts();
+    updateOfflineUI();
+    showToast(`Offline — ${counts.ready} sites ready to play`, null, null, 3500);
   });
 
   window.addEventListener('online', () => {
+    updateOfflineUI();
     showToast('Back online — checking for updates', null, null, 2400);
     if (swRegistration) swRegistration.update().catch(() => {});
+    requestOfflineStatus();
   });
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -935,6 +1412,7 @@
     mountFooterInstallLink();
     observeDirectory();
     renderQuickRail();
+    renderOfflineBanner();
     if (isIOS && !isStandalone) {
       setTimeout(maybeShowInstallPill, 900);
     }
@@ -957,5 +1435,9 @@
     getFavorites,
     getRecents,
     checkForUpdates: manualUpdateCheck,
+    saveAllOffline: (mode = 'core') => startOfflineSync(mode, false),
+    saveSiteOffline: (siteId) => cacheSingleSiteOffline(SITE_MAP.get(siteId)),
+    getOfflineCounts,
+    isSiteOfflineReady,
   };
 })();
