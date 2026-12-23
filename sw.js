@@ -9,8 +9,8 @@
       MapLibre, Google Fonts) used by individual sites.
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v107';
-const SITES_CACHE = 'llc-sites-v1';
+const SHELL_CACHE = 'llc-shell-v108';
+const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 
 const SHELL_ASSETS = [
@@ -65,7 +65,7 @@ let activeSyncRunning = false;
 /* ---------------- Helpers ---------------- */
 
 function isStaticMedia(pathname) {
-  return /\.(?:png|jpg|jpeg|webp|gif|svg|ico|mp3|wav|ogg|m4a|woff|woff2|ttf|glb|gltf|wasm)$/i.test(
+  return /\.(?:png|jpg|jpeg|webp|gif|svg|ico|mp3|wav|ogg|m4a|woff|woff2|ttf|glb|gltf|bin|hdr|wasm)$/i.test(
     pathname
   );
 }
@@ -99,28 +99,52 @@ function normalizeVariants(urlStr) {
   return [...new Set(variants)];
 }
 
-async function matchVault(requestOrUrl) {
+async function matchVault(requestOrUrl, exactSearchFirst = false) {
   const urlStr = typeof requestOrUrl === 'string' ? requestOrUrl : requestOrUrl.url;
-  const variants = normalizeVariants(urlStr);
+  const u = new URL(urlStr, self.location.origin);
   const cacheNames = [SHELL_CACHE, SITES_CACHE];
 
+  // If caller passed a cache-busting query string (?v=...), check exact match first
+  if (exactSearchFirst && u.search) {
+    for (const name of cacheNames) {
+      const cache = await caches.open(name);
+      const exact = await cache.match(urlStr, { ignoreSearch: false });
+      if (exact && exact.ok) return exact;
+    }
+    return null;
+  }
+
+  const variants = normalizeVariants(urlStr);
   for (const name of cacheNames) {
     const cache = await caches.open(name);
     for (const v of variants) {
       const hit = await cache.match(v, { ignoreSearch: true });
-      if (hit) return hit;
+      if (hit && hit.ok) return hit;
     }
   }
   return null;
 }
 
-async function putInCache(cacheName, keyUrl, response) {
-  if (!response) return;
-  if (!response.ok && response.type !== 'opaque') return;
+/**
+ * IMPORTANT (iOS WebKit): Caller MUST pass an already-cloned Response (or a
+ * response that is not simultaneously handed to event.respondWith) so
+ * response.clone() is never called asynchronously after streaming starts.
+ */
+async function putClonedInCache(cacheName, keyUrl, clonedResponse) {
+  if (!clonedResponse) return;
+  if (!clonedResponse.ok && clonedResponse.type !== 'opaque') return;
   try {
     const cache = await caches.open(cacheName);
-    await cache.put(keyUrl, response.clone());
+    await cache.put(keyUrl, clonedResponse);
   } catch (_) {}
+}
+
+function safeClone(response) {
+  try {
+    return response ? response.clone() : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function fetchWithTimeout(request, init, timeoutMs) {
@@ -179,8 +203,8 @@ self.addEventListener('activate', (event) => {
           keys
             .filter(
               (key) =>
-                (key.startsWith('llc-app-') || key.startsWith('llc-shell-')) &&
-                key !== SHELL_CACHE
+                ((key.startsWith('llc-app-') || key.startsWith('llc-shell-')) && key !== SHELL_CACHE) ||
+                (key.startsWith('llc-sites-') && key !== SITES_CACHE)
             )
             .map((key) => caches.delete(key))
         )
@@ -200,7 +224,8 @@ async function loadManifest() {
   try {
     const res = await fetch('/offline-manifest.json', { cache: 'no-cache' });
     if (res && res.ok) {
-      await putInCache(SHELL_CACHE, '/offline-manifest.json', res);
+      const copy = safeClone(res);
+      await putClonedInCache(SHELL_CACHE, '/offline-manifest.json', copy);
       return await res.json();
     }
   } catch (_) {}
@@ -342,8 +367,9 @@ async function crawlFallbackUrls(entryUrl) {
   try {
     const res = await fetch(entryUrl, { cache: 'default' });
     if (!res || !res.ok) return discovered;
-    await putInCache(SITES_CACHE, entryUrl, res);
-    const html = await res.clone().text();
+    const copy = safeClone(res);
+    const html = await res.text();
+    await putClonedInCache(SITES_CACHE, entryUrl, copy);
     const base = new URL(entryUrl, self.location.origin);
     const re = /(?:src|href)\s*=\s*["']([^"'#]+)["']/gi;
     let m;
@@ -622,19 +648,26 @@ self.addEventListener('fetch', (event) => {
 
   const bucket = targetCacheForPath(url.pathname);
 
-  // 2. Same-origin static media (images, sprites, audio, fonts, wasm) -> cache-first + silent refresh
+  // 2. Same-origin static media (images, WebGL textures, HDRI, glTF, audio, fonts, wasm)
+  //    Cache-first + silent background refresh, ALWAYS cloning synchronously BEFORE returning res!
   if (isStaticMedia(url.pathname)) {
     event.respondWith(
-      matchVault(request).then(async (cached) => {
+      matchVault(request, true).then(async (cached) => {
         const netPromise = fetch(request)
           .then((res) => {
-            if (res && res.ok) {
-              putInCache(bucket, request.url, res);
+            const ct = (res && res.headers && res.headers.get('content-type')) || '';
+            if (res && res.ok && res.status === 200 && !ct.includes('text/html')) {
+              const copy = safeClone(res);
+              if (copy) event.waitUntil(putClonedInCache(bucket, request.url, copy));
             }
             return res;
           })
           .catch(() => null);
-        return cached || (await netPromise) || Response.error();
+        if (cached) {
+          event.waitUntil(netPromise);
+          return cached;
+        }
+        return (await netPromise) || Response.error();
       })
     );
     return;
@@ -648,8 +681,9 @@ self.addEventListener('fetch', (event) => {
         const res = cached
           ? await fetchWithTimeout(request, { cache: 'no-cache' }, 3500)
           : await fetch(request, { cache: 'no-cache' });
-        if (res && res.ok && res.type === 'basic') {
-          putInCache(bucket, request.url, res);
+        if (res && res.ok && (res.type === 'basic' || res.type === 'cors')) {
+          const copy = safeClone(res);
+          if (copy) event.waitUntil(putClonedInCache(bucket, request.url, copy));
         }
         return res;
       } catch (_) {

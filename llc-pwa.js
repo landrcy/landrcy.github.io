@@ -198,10 +198,10 @@
       if (counts.ready < counts.total) {
         offlineState.autoSyncTriggered = true;
         setTimeout(() => {
-          if (navigator.onLine && !offlineState.syncing) {
+          if (navigator.onLine && !offlineState.syncing && !activeViewerEl) {
             startOfflineSync('core', true);
           }
-        }, 1800);
+        }, 2400);
       } else {
         offlineState.autoSyncTriggered = true;
       }
