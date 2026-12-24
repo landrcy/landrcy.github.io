@@ -2,10 +2,15 @@
 """
 build-offline-manifest.py
 Generates /offline-manifest.json for the LLC iPhone PWA (landrcy.github.io).
-Inspects every same-origin site in llc-sites.js using either local repo folders
-or GitHub Pages source metadata via `gh api`, producing exact served URLs split
-into `core` (auto-cached silently in background so every site boots & plays
-offline) and `media` (heavy image/audio packs cached on visit or 1-tap Download All).
+Strict download priority order:
+  1. Games (games + ai-jam) — playable games first
+  2. Maggie (all Maggie worlds)
+  3. Solar System (/system/ + /world/)
+  4. Everything else (projects, school, tools)
+
+Splits each site into `core` (auto-cached in background so every site boots &
+plays offline while staying well inside iOS Safari's persistent cache budget)
+and `media` (optional full photo/audio packs).
 """
 
 import json
@@ -54,7 +59,6 @@ def should_include_file(rel_path: str, size: int) -> bool:
     ext = os.path.splitext(fname)[1].lower()
     if ext not in WEB_EXTS:
         return False
-    # Exclude huge single raw archives (>15MB) that would choke mobile cache
     if size > 15 * 1024 * 1024:
         return False
     return True
@@ -84,7 +88,6 @@ def collect_local_dir(folder: str):
 
 
 def collect_github_repo(repo: str):
-    """Query exact GitHub Pages branch/path so we only include live served files."""
     branch = 'main'
     subpath = ''
     try:
@@ -121,7 +124,6 @@ def collect_github_repo(repo: str):
         if should_include_file(p, sz):
             files.append((p, sz))
 
-    # Inspect root index.html via gh api for CDN deps
     cdns = set()
     index_path = f'{subpath}/index.html'.lstrip('/')
     try:
@@ -138,6 +140,15 @@ def collect_github_repo(repo: str):
     return files, sorted(cdns)
 
 
+def priority_of(category: str) -> tuple:
+    # 1 = Games (incl. AI Jam), 2 = Maggie, 3 = Solar System, 4 = Projects/School/Tools
+    if category in ('games', 'ai-jam'):
+        return (1, 'games')
+    if category == 'maggie':
+        return (2, 'maggie')
+    return (4, 'other')
+
+
 def main():
     sites_json = subprocess.check_output(['node', '-e', """
 const fs = require('fs'), vm = require('vm');
@@ -147,12 +158,11 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
 """], cwd=HUB_DIR, text=True)
     all_sites = json.loads(sites_json)
 
-    # Also inspect hub sub-pages (system/ solar system)
-    out_sites = {}
+    collected = []
     total_core_bytes = 0
     total_all_bytes = 0
 
-    for s in all_sites:
+    for idx, s in enumerate(all_sites):
         if s.get('hidden') or s.get('category') == 'offline':
             continue
         url = s['url']
@@ -165,27 +175,18 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         hub_sub = os.path.join(HUB_DIR, rel)
         local_repo = os.path.join(BASE_DIR, rel)
 
-        files = []
-        cdns = []
         if os.path.isdir(hub_sub):
             files, cdns = collect_local_dir(hub_sub)
         else:
-            # Always check GitHub Pages branch first for external repos so gh-pages/dist repos are exact
             local_ok = os.path.isdir(local_repo) and os.path.isfile(os.path.join(local_repo, 'index.html'))
             if local_ok:
                 files, cdns = collect_local_dir(local_repo)
             else:
                 files, cdns = collect_github_repo(rel.split('/')[0])
 
-        # Filter out non-index HTML duplicates if tiny? Keep all real served HTML/assets!
         files.sort(key=lambda x: (0 if x[0] == 'index.html' else 1, x[1], x[0]))
-
         tot_bytes = sum(sz for _, sz in files)
-        # Partition into `core` (auto-cached silently) vs `media` (full offline pack)
-        # Rule:
-        # - Always include entry prefix ("/<rel>/") and all code/CSS/JS/SVG/JSON <= 1.5MB in core
-        # - If total site size <= 3.5 MB and <= 140 files, include ALL its assets in core so it's 100% offline automatically!
-        # - Otherwise put essential code + up to 800KB of smallest assets in core, and the rest in media.
+
         core_urls = [prefix]
         media_urls = []
         core_bytes = 0
@@ -194,27 +195,24 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         for rel_fp, sz in files:
             full_url = prefix + url_quote_path(rel_fp)
             ext = os.path.splitext(rel_fp)[1].lower()
-            is_entry = (rel_fp == 'index.html')
-            is_code = (ext in CODE_EXTS) or (ext == '.json' and sz <= 1_800_000)
-            if is_entry:
-                # We already have prefix; also cache index.html explicitly only if needed?
-                # No need to duplicate — sw.js maps /repo/ <-> /repo/index.html seamlessly!
+            if rel_fp == 'index.html':
                 core_bytes += sz
                 continue
+            is_code = (ext in CODE_EXTS) or (ext == '.json' and sz <= 1_800_000)
             if include_all_in_core or is_code:
                 core_urls.append(full_url)
                 core_bytes += sz
             else:
                 media_urls.append(full_url)
 
-        # Deduplicate preserving order
         core_urls = list(dict.fromkeys(core_urls))
         media_urls = list(dict.fromkeys(media_urls))
 
         total_core_bytes += core_bytes
         total_all_bytes += tot_bytes
 
-        # Classify offline note for UI clarity (never blocking, purely informative)
+        prio_num, tier = priority_of(s.get('category', 'projects'))
+
         note = None
         if sid in ('landry-phone', 'nexus-maze'):
             note = 'multiplayer'
@@ -223,9 +221,15 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         elif sid in ('broward-campus-map', 'atlas'):
             note = 'map-tiles'
 
+        # Mark ultra-heavy archives (>25MB media, e.g. RNG 145MB) so bulk full-pack sync
+        # downloads them LAST (and never risks blowing iOS CacheStorage quota before Games/Maggie/Solar!)
+        heavy_archive = (tot_bytes - core_bytes) > 25 * 1024 * 1024
+
         entry_obj = {
             'id': sid,
             'title': s['title'],
+            'tier': tier,
+            'priority': prio_num,
             'entry': prefix,
             'core': core_urls,
             'coreKB': round(core_bytes / 1024),
@@ -237,21 +241,47 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
             entry_obj['cdns'] = cdns
         if note:
             entry_obj['note'] = note
+        if heavy_archive:
+            entry_obj['heavy'] = True
 
-        out_sites[sid] = entry_obj
-        print(f"{sid:22s} | core {len(core_urls):3d} ({core_bytes/1024:6.0f} KB) | media {len(media_urls):4d} ({(tot_bytes-core_bytes)/1024:7.0f} KB) | cdns {len(cdns)}")
+        # Sort within each priority tier: smaller/faster core sites first so sites come online rapidly!
+        collected.append((prio_num, 1 if heavy_archive else 0, len(core_urls), idx, entry_obj))
 
-    # Also include the Laverse Solar System (/system/) so the Solar tab works 100% offline!
-    sys_files, sys_cdns = collect_local_dir(os.path.join(HUB_DIR, 'system'))
-    sys_urls = ['/system/'] + ['/system/' + url_quote_path(fp) for fp, _ in sys_files if fp != 'index.html']
-    # Include shared root world assets used by hub & solar system
+    # Build Solar System as Priority 3 right between Maggie (2) and Other (4)!
+    sys_files, _ = collect_local_dir(os.path.join(HUB_DIR, 'system'))
     world_files, _ = collect_local_dir(os.path.join(HUB_DIR, 'world'))
-    world_urls = ['/world/' + url_quote_path(fp) for fp, _ in world_files]
+    solar_urls = ['/system/'] + ['/system/' + url_quote_path(fp) for fp, _ in sys_files if fp != 'index.html']
+    solar_urls += ['/world/' + url_quote_path(fp) for fp, _ in world_files]
+    solar_urls = list(dict.fromkeys(solar_urls))
+    solar_bytes = sum(sz for _, sz in sys_files) + sum(sz for _, sz in world_files)
+
+    # Sort all sites strictly by: Priority (1 Games -> 2 Maggie -> 4 Other), non-heavy first, fewer files first
+    collected.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+
+    out_sites = {}
+    order = []
+    for prio_num, _, _, _, obj in collected:
+        if prio_num > 3 and '__solar__' not in order:
+            order.append('__solar__')
+        out_sites[obj['id']] = obj
+        order.append(obj['id'])
+    if '__solar__' not in order:
+        order.append('__solar__')
 
     manifest = {
-        'version': 107,
+        'version': 109,
         'generatedAt': '2026-12-23',
-        'hubExtra': list(dict.fromkeys(sys_urls + world_urls)),
+        'order': order,
+        'solar': {
+            'id': '__solar__',
+            'title': 'Solar System',
+            'tier': 'solar',
+            'priority': 3,
+            'entry': '/system/',
+            'core': solar_urls,
+            'coreKB': round(solar_bytes / 1024),
+            'totalKB': round(solar_bytes / 1024),
+        },
         'sites': out_sites,
     }
 
@@ -259,8 +289,11 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
     with open(out_path, 'w') as f:
         json.dump(manifest, f, separators=(',', ':'))
 
-    print(f"\nWrote {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)")
-    print(f"Sites: {len(out_sites)} | Auto-Core total: {total_core_bytes/1024/1024:.2f} MB | Full Vault total: {total_all_bytes/1024/1024:.2f} MB")
+    print(f"Wrote {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)")
+    print("First 10 in priority order:", order[:10])
+    solar_idx = order.index('__solar__')
+    print(f"Games: {sum(1 for o in out_sites.values() if o['tier']=='games')} | Maggie: {sum(1 for o in out_sites.values() if o['tier']=='maggie')} | Solar pos: #{solar_idx+1} ({len(solar_urls)} files, {solar_bytes/1024/1024:.1f} MB) | Other: {sum(1 for o in out_sites.values() if o['tier']=='other')}")
+    print(f"Core total (incl. Solar): {(total_core_bytes+solar_bytes)/1024/1024:.2f} MB | Full total: {(total_all_bytes+solar_bytes)/1024/1024:.2f} MB")
 
 
 if __name__ == '__main__':

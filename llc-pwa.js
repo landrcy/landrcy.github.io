@@ -14,6 +14,8 @@
   const RECENT_KEY = 'llc-pwa-recents-v1';
   const PREF_VIEWER_KEY = 'llc-pwa-inapp-viewer-v1';
   const PREF_AUTO_OFFLINE_KEY = 'llc-pwa-auto-offline-v1';
+  const RESUME_SYNC_KEY = 'llc-pwa-resume-sync-v1';
+  const OFFLINE_SNAP_KEY = 'llc-pwa-offline-snap-v1';
   const DISMISS_KEY = 'llc-pwa-install-dismissed-v1';
 
   const isStandalone =
@@ -44,15 +46,54 @@
 
   let deferredInstallPrompt = null;
   let swRegistration = null;
+  let wakeLockSentinel = null;
 
   /* ---------------- Offline Vault State ---------------- */
 
+  function loadOfflineSnap() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_SNAP_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveOfflineSnap() {
+    try {
+      localStorage.setItem(
+        OFFLINE_SNAP_KEY,
+        JSON.stringify({
+          readyIds: [...offlineState.readyIds],
+          fullIds: [...offlineState.fullIds],
+          tiers: offlineState.tiers,
+          solarReady: offlineState.solarReady,
+          cachedUrlCount: offlineState.cachedUrlCount,
+        })
+      );
+    } catch (_) {}
+  }
+
+  const initialSnap = loadOfflineSnap();
   const offlineState = {
-    readyIds: new Set(OFFLINE_ARCADE_IDS),
-    fullIds: new Set(OFFLINE_ARCADE_IDS),
+    readyIds: new Set([
+      ...OFFLINE_ARCADE_IDS,
+      ...((initialSnap && Array.isArray(initialSnap.readyIds) && initialSnap.readyIds) || []),
+    ]),
+    fullIds: new Set([
+      ...OFFLINE_ARCADE_IDS,
+      ...((initialSnap && Array.isArray(initialSnap.fullIds) && initialSnap.fullIds) || []),
+    ]),
     siteStates: {},
+    tiers: (initialSnap && initialSnap.tiers) || {
+      games: { ready: 0, total: 21 },
+      maggie: { ready: 0, total: 6 },
+      solar: { ready: 0, total: 1 },
+      other: { ready: 0, total: 23 },
+    },
+    solarReady: !!(initialSnap && initialSnap.solarReady),
     totalManifestSites: 0,
-    cachedUrlCount: 0,
+    cachedUrlCount: (initialSnap && initialSnap.cachedUrlCount) || 0,
     syncing: false,
     syncMode: null,
     syncSilent: false,
@@ -60,9 +101,48 @@
     storageBytes: null,
     offlineFilterOnly: false,
     autoSyncTriggered: false,
+    quotaReached: false,
   };
   let savedSheetRerender = null;
   let activeViewerSiteId = null;
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel && document.visibilityState === 'visible') {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+        });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
+
+  function saveResumeIntent(mode) {
+    try {
+      if (mode) localStorage.setItem(RESUME_SYNC_KEY, JSON.stringify({ mode, ts: Date.now() }));
+      else localStorage.removeItem(RESUME_SYNC_KEY);
+    } catch (_) {}
+  }
+
+  function readResumeIntent() {
+    try {
+      const raw = localStorage.getItem(RESUME_SYNC_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      // Expire stale resume intents older than 48 hours
+      if (obj && obj.mode && Date.now() - (obj.ts || 0) < 48 * 3600 * 1000) return obj.mode;
+    } catch (_) {}
+    return null;
+  }
 
   function isAutoOfflineEnabled() {
     const saved = readJSON(PREF_AUTO_OFFLINE_KEY, null);
@@ -145,6 +225,10 @@
       return;
     }
     requestPersistentStorage();
+    if (!silent) {
+      acquireWakeLock();
+      saveResumeIntent(mode);
+    }
     offlineState.syncing = true;
     offlineState.syncMode = mode;
     offlineState.syncSilent = !!silent;
@@ -153,6 +237,8 @@
   }
 
   function cancelOfflineSync() {
+    saveResumeIntent(null);
+    releaseWakeLock();
     postToSW({ type: 'CANCEL_CACHE' });
     offlineState.syncing = false;
     offlineState.progress = null;
@@ -166,6 +252,7 @@
       return;
     }
     requestPersistentStorage();
+    acquireWakeLock();
     postToSW({
       type: 'CACHE_ONE_SITE',
       siteId: site.id,
@@ -180,30 +267,48 @@
     offlineState.readyIds = new Set([...OFFLINE_ARCADE_IDS, ...(data.readyIds || [])]);
     offlineState.fullIds = new Set([...OFFLINE_ARCADE_IDS, ...(data.fullIds || [])]);
     offlineState.siteStates = data.siteStates || {};
+    if (data.tiers) offlineState.tiers = data.tiers;
+    if (typeof data.solarReady === 'boolean') offlineState.solarReady = data.solarReady;
     offlineState.totalManifestSites = data.totalManifestSites || 0;
     offlineState.cachedUrlCount = data.cachedUrlCount || 0;
     offlineState.syncing = !!data.syncing;
+    offlineState.quotaReached = !!data.quotaReached;
+    saveOfflineSnap();
     refreshStorageEstimate().then(updateOfflineUI);
     updateOfflineUI();
 
-    // Auto-cache all 50 sites' core playable packs silently in the background on first visit!
-    if (
-      !offlineState.autoSyncTriggered &&
-      !offlineState.syncing &&
-      navigator.onLine &&
-      isAutoOfflineEnabled() &&
-      !(navigator.connection && navigator.connection.saveData)
-    ) {
-      const counts = getOfflineCounts();
-      if (counts.ready < counts.total) {
+    if (!offlineState.syncing && navigator.onLine) {
+      // 1. If the phone shut off or locked mid-download, seamlessly resume right where it stopped!
+      const resumeMode = readResumeIntent();
+      if (resumeMode && !offlineState.quotaReached) {
         offlineState.autoSyncTriggered = true;
         setTimeout(() => {
           if (navigator.onLine && !offlineState.syncing && !activeViewerEl) {
-            startOfflineSync('core', true);
+            showToast('Resuming offline download where it left off…', null, null, 2400);
+            startOfflineSync(resumeMode, false);
           }
-        }, 2400);
-      } else {
-        offlineState.autoSyncTriggered = true;
+        }, 700);
+        return;
+      }
+
+      // 2. Otherwise auto-cache Games -> Maggie -> Solar -> More silently in background!
+      if (
+        !offlineState.autoSyncTriggered &&
+        isAutoOfflineEnabled() &&
+        !(navigator.connection && navigator.connection.saveData)
+      ) {
+        const counts = getOfflineCounts();
+        const needsSolar = !offlineState.solarReady;
+        if (counts.ready < counts.total || needsSolar) {
+          offlineState.autoSyncTriggered = true;
+          setTimeout(() => {
+            if (navigator.onLine && !offlineState.syncing && !activeViewerEl) {
+              startOfflineSync('core', true);
+            }
+          }, 2200);
+        } else {
+          offlineState.autoSyncTriggered = true;
+        }
       }
     }
   }
@@ -285,9 +390,13 @@
     const u = resolveSiteUrl(rawUrl);
     if (!u) return false;
     if (u.origin === window.location.origin) return true;
-    // Allow framing landrcy.github.io links even when testing locally? No,
-    // only frame exact same origin so cross-origin framing stays safe.
     return false;
+  }
+
+  function canOpenInViewer(rawUrl) {
+    const u = resolveSiteUrl(rawUrl);
+    if (!u) return false;
+    return u.origin === window.location.origin || u.origin === 'https://rainbowroar14.github.io';
   }
 
   /* ---------------- Toast ---------------- */
@@ -354,15 +463,25 @@
         offlineState.syncMode = data.mode;
         offlineState.syncSilent = !!data.silent;
         offlineState.progress = data;
+        if (data.tiers) offlineState.tiers = data.tiers;
         updateOfflineUI();
       } else if (data.type === 'OFFLINE_DONE') {
         offlineState.syncing = false;
         offlineState.progress = null;
+        releaseWakeLock();
+        saveResumeIntent(null);
         if (data.status) applyOfflineStatusPayload(data.status);
         const counts = getOfflineCounts();
-        if (!data.canceled) {
+        if (data.quotaReached) {
+          showToast(
+            `Storage cap reached — ${counts.ready} priority sites kept safe`,
+            null,
+            null,
+            4000
+          );
+        } else if (!data.canceled) {
           if (data.mode === 'full') {
-            showToast(`All ${counts.total} sites & full media saved offline`, null, null, 3400);
+            showToast(`Games, Maggie, Solar & full packs saved offline`, null, null, 3400);
           } else if (!data.silent) {
             showToast(`${counts.ready} / ${counts.total} sites ready offline`, null, null, 3000);
           } else if (counts.ready >= counts.total) {
@@ -372,9 +491,17 @@
       } else if (data.type === 'SITE_CACHE_PROGRESS') {
         updateViewerOfflineButton(data.siteId, 'saving', data.done, data.total);
       } else if (data.type === 'SITE_CACHE_DONE') {
+        releaseWakeLock();
         if (data.status) applyOfflineStatusPayload(data.status);
         updateViewerOfflineButton(data.siteId, 'saved');
-        showToast(`${data.title} saved for offline`, null, null, 2600);
+        showToast(
+          data.quotaReached
+            ? `Storage cap reached while saving ${data.title}`
+            : `${data.title} saved for offline`,
+          null,
+          null,
+          2800
+        );
       }
     });
 
@@ -385,10 +512,11 @@
         navigator.serviceWorker.ready.then(() => {
           requestOfflineStatus();
         });
-        // Re-check for fresh updates whenever iPhone wakes the PWA from background
+        // Re-check for fresh updates & re-acquire wake lock if waking mid-sync
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && swRegistration) {
-            swRegistration.update().catch(() => {});
+          if (document.visibilityState === 'visible') {
+            if (swRegistration) swRegistration.update().catch(() => {});
+            if (offlineState.syncing && !offlineState.syncSilent) acquireWakeLock();
             requestOfflineStatus();
           }
         });
@@ -674,8 +802,9 @@
     frame.addEventListener('load', () => {
       loader.classList.add('is-ready');
       applyIframeTapStability(frame);
-      if (siteId) {
+      if (siteId && isSameOriginSite(rawUrl)) {
         offlineState.readyIds.add(siteId);
+        saveOfflineSnap();
         updateOfflineUI();
       }
     });
@@ -727,14 +856,14 @@
   function launchSite(site, ev) {
     if (!site) return false;
     const sameOrigin = isSameOriginSite(site.url);
+    const viewable = canOpenInViewer(site.url);
     if (!navigator.onLine && !sameOrigin) {
       if (ev) ev.preventDefault();
-      showToast(`${site.title} needs internet (external link)`, null, null, 3000);
+      showToast(`${site.title} needs internet (external site)`, null, null, 3000);
       return true;
     }
     recordRecent(site.id);
-    // Keep same-origin worlds inside the LLC viewer when enabled OR whenever offline (prevents losing Back nav on iOS)
-    if ((isInAppViewerEnabled() || !navigator.onLine) && sameOrigin) {
+    if ((isInAppViewerEnabled() && viewable) || (!navigator.onLine && sameOrigin)) {
       if (ev) ev.preventDefault();
       openWorldViewer(site);
       return true;
@@ -836,19 +965,26 @@
     const allCoreReady = counts.total > 0 && counts.ready >= counts.total;
     const allFullReady = counts.total > 0 && counts.full >= counts.total;
     const sizeTxt = formatBytes(offlineState.storageBytes);
+    const activeTier = offlineState.syncing && offlineState.progress ? offlineState.progress.tier : null;
+    const t = offlineState.tiers || {};
+    const gT = t.games || { ready: 0, total: 21 };
+    const mT = t.maggie || { ready: 0, total: 6 };
+    const sT = t.solar || { ready: offlineState.solarReady ? 1 : 0, total: 1 };
+    const oT = t.other || { ready: 0, total: 23 };
 
     let subText = '';
     if (offlineState.syncing && offlineState.progress) {
       const p = offlineState.progress;
       const pct = p.totalFiles ? Math.min(100, Math.round((p.doneFiles / p.totalFiles) * 100)) : 0;
       subText = `Saving ${p.currentTitle || 'sites'}… (${p.doneSites}/${p.totalSites} · ${pct}%)`;
+    } else if (offlineState.quotaReached) {
+      subText = 'Device storage cap reached — Games, Maggie & Solar are protected.';
     } else if (allFullReady) {
-      subText = 'Every site and full media pack is saved on this device.';
+      subText = 'Games, Maggie, Solar System & all other sites are saved on this device.';
     } else if (allCoreReady) {
-      const heavyLeft = Math.max(0, counts.total - counts.full);
-      subText = `All ${counts.total} sites work offline now. ${heavyLeft} large photo/audio packs can also be pre-downloaded.`;
+      subText = `All ${counts.total} sites work offline now. Order: Games → Maggie → Solar → More.`;
     } else {
-      subText = 'Save all games, projects, and study tools to play with zero Wi-Fi.';
+      subText = 'Priority order: 1. Games → 2. Maggie → 3. Solar System → 4. More. Resumes automatically if interrupted.';
     }
 
     const pctBar =
@@ -857,6 +993,9 @@
         : counts.total
         ? Math.round((counts.ready / counts.total) * 100)
         : 0;
+
+    const pillCls = (tierKey, done) =>
+      done ? 'is-done' : activeTier === tierKey ? 'is-active' : '';
 
     card.innerHTML = `
       <div class="llc-offline-head">
@@ -869,6 +1008,12 @@
       <p class="llc-offline-sub"></p>
       <div class="llc-offline-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctBar}">
         <div class="llc-offline-bar-fill ${offlineState.syncing ? 'is-syncing' : ''}" style="width:${pctBar}%"></div>
+      </div>
+      <div class="llc-offline-tiers" aria-label="Download priority order">
+        <span class="llc-tier-pill ${pillCls('games', gT.total > 0 && gT.ready >= gT.total)}"><strong>1. Games</strong><span>${gT.ready}/${gT.total}</span></span>
+        <span class="llc-tier-pill ${pillCls('maggie', mT.total > 0 && mT.ready >= mT.total)}"><strong>2. Maggie</strong><span>${mT.ready}/${mT.total}</span></span>
+        <span class="llc-tier-pill ${pillCls('solar', sT.ready >= 1)}"><strong>3. Solar</strong><span>${sT.ready >= 1 ? 'Ready' : '0/1'}</span></span>
+        <span class="llc-tier-pill ${pillCls('other', oT.total > 0 && oT.ready >= oT.total)}"><strong>4. More</strong><span>${oT.ready}/${oT.total}</span></span>
       </div>
       <div class="llc-offline-btns"></div>
     `;
@@ -890,7 +1035,7 @@
       mainBtn.type = 'button';
       mainBtn.className = 'llc-offline-btn' + (!allCoreReady ? ' is-primary' : '');
       if (!allCoreReady) {
-        mainBtn.textContent = 'Save All Sites Offline';
+        mainBtn.textContent = 'Save All (Games → Maggie → Solar)';
         mainBtn.addEventListener('click', () => startOfflineSync('core', false));
       } else if (!allFullReady) {
         mainBtn.textContent = 'Download Full Media Packs';
@@ -908,10 +1053,14 @@
         clearBtn.textContent = 'Clear';
         clearBtn.title = 'Clear cached site files';
         clearBtn.addEventListener('click', () => {
+          saveResumeIntent(null);
           postToSW({ type: 'CLEAR_SITES_CACHE' });
           offlineState.readyIds = new Set(OFFLINE_ARCADE_IDS);
           offlineState.fullIds = new Set(OFFLINE_ARCADE_IDS);
+          offlineState.solarReady = false;
           offlineState.cachedUrlCount = 0;
+          offlineState.quotaReached = false;
+          saveOfflineSnap();
           showToast('Cleared offline site cache', null, null, 2400);
           onRefresh();
         });

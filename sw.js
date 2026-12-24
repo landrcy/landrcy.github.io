@@ -1,15 +1,14 @@
 /* ==========================================================================
-   sw.js — LLC Universal Offline-First Service Worker (landrcy.github.io)
-   3-Bucket Architecture:
-   1. SHELL_CACHE (versioned): Hub UI, /offline/ (20 arcade games), /system/,
-      /stats/, /newest/, /archive/, and /offline-manifest.json.
-   2. SITES_CACHE (persistent): Every same-origin site under landrcy.github.io/*
-      so all 70+ sites survive hub updates and open seamlessly in Airplane Mode.
-   3. CDN_CACHE (persistent): Static external libraries & fonts (KaTeX, Matter.js,
-      MapLibre, Google Fonts) used by individual sites.
+   sw.js — LLC Priority Offline-First Service Worker (landrcy.github.io)
+   - Strict Download Priority: 1. Games -> 2. Maggie -> 3. Solar System -> 4. More
+   - High-throughput HTTP/2 pipelined queue (12 parallel workers, single cache scan)
+   - Persistent SITES_CACHE (llc-sites-v2) & CDN_CACHE (never wiped across hub updates)
+   - iOS WebKit safe synchronous Response.clone() for WebGL textures/HDRI/glTF
+   - iOS Quota Guard: catches QuotaExceededError & skips >25MB photo archives
+     during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v108';
+const SHELL_CACHE = 'llc-shell-v109';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 
@@ -61,6 +60,7 @@ const HUB_PREFIXES = ['/newest', '/stats', '/archive', '/offline', '/icons', '/a
 
 let cancelRequested = false;
 let activeSyncRunning = false;
+let quotaExceededFlag = false;
 
 /* ---------------- Helpers ---------------- */
 
@@ -104,7 +104,6 @@ async function matchVault(requestOrUrl, exactSearchFirst = false) {
   const u = new URL(urlStr, self.location.origin);
   const cacheNames = [SHELL_CACHE, SITES_CACHE];
 
-  // If caller passed a cache-busting query string (?v=...), check exact match first
   if (exactSearchFirst && u.search) {
     for (const name of cacheNames) {
       const cache = await caches.open(name);
@@ -126,8 +125,7 @@ async function matchVault(requestOrUrl, exactSearchFirst = false) {
 }
 
 /**
- * IMPORTANT (iOS WebKit): Caller MUST pass an already-cloned Response (or a
- * response that is not simultaneously handed to event.respondWith) so
+ * IMPORTANT (iOS WebKit): Always pass an already-cloned Response so
  * response.clone() is never called asynchronously after streaming starts.
  */
 async function putClonedInCache(cacheName, keyUrl, clonedResponse) {
@@ -136,7 +134,11 @@ async function putClonedInCache(cacheName, keyUrl, clonedResponse) {
   try {
     const cache = await caches.open(cacheName);
     await cache.put(keyUrl, clonedResponse);
-  } catch (_) {}
+  } catch (err) {
+    if (err && err.name === 'QuotaExceededError') {
+      quotaExceededFlag = true;
+    }
+  }
 }
 
 function safeClone(response) {
@@ -213,7 +215,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* ---------------- Offline Manifest & Vault Sync ---------------- */
+/* ---------------- Offline Manifest & Priority Queue ---------------- */
 
 async function loadManifest() {
   try {
@@ -255,15 +257,43 @@ function isUrlInSet(urlStr, pathSet) {
   return false;
 }
 
-async function computeOfflineStatus(manifestArg) {
+function getOrderedItems(manifest) {
+  if (!manifest || !manifest.sites) return [];
+  const order = Array.isArray(manifest.order) && manifest.order.length
+    ? manifest.order
+    : Object.keys(manifest.sites);
+  const out = [];
+  const seen = new Set();
+  for (const id of order) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (id === '__solar__' && manifest.solar) {
+      out.push(manifest.solar);
+    } else if (manifest.sites[id]) {
+      out.push(manifest.sites[id]);
+    }
+  }
+  for (const s of Object.values(manifest.sites)) {
+    if (!seen.has(s.id)) out.push(s);
+  }
+  return out;
+}
+
+async function computeOfflineStatus(manifestArg, preloadedSiteSet, preloadedShellSet) {
   const manifest = manifestArg || (await loadManifest());
-  const sitePaths = await getCachedKeySet(SITES_CACHE);
-  const shellPaths = await getCachedKeySet(SHELL_CACHE);
+  const sitePaths = preloadedSiteSet || (await getCachedKeySet(SITES_CACHE));
+  const shellPaths = preloadedShellSet || (await getCachedKeySet(SHELL_CACHE));
   const allLocal = new Set([...sitePaths, ...shellPaths]);
 
   const readyIds = [];
   const fullIds = [];
   const siteStates = {};
+  const tiers = {
+    games: { ready: 0, total: 0 },
+    maggie: { ready: 0, total: 0 },
+    solar: { ready: 0, total: 0 },
+    other: { ready: 0, total: 0 },
+  };
 
   if (manifest && manifest.sites) {
     for (const [id, site] of Object.entries(manifest.sites)) {
@@ -279,14 +309,22 @@ async function computeOfflineStatus(manifestArg) {
       }
 
       const entryReady = isUrlInSet(site.entry, allLocal);
-      const coreReady = entryReady && coreHave >= Math.max(1, Math.ceil(core.length * 0.8));
-      const fullReady = coreReady && (media.length === 0 || mediaHave >= Math.ceil(media.length * 0.85));
+      const coreReady = entryReady && coreHave >= Math.max(1, Math.ceil(core.length * 0.75));
+      const fullReady =
+        coreReady && (media.length === 0 || mediaHave >= Math.ceil(media.length * 0.85));
 
       if (coreReady) readyIds.push(id);
       if (fullReady) fullIds.push(id);
+
+      const t = tiers[site.tier] || tiers.other;
+      t.total++;
+      if (coreReady) t.ready++;
+
       siteStates[id] = {
         ready: coreReady,
         full: fullReady,
+        tier: site.tier || 'other',
+        heavy: !!site.heavy,
         coreHave,
         coreTotal: core.length,
         mediaHave,
@@ -297,44 +335,40 @@ async function computeOfflineStatus(manifestArg) {
     }
   }
 
+  let solarReady = false;
+  if (manifest && manifest.solar) {
+    const sCore = manifest.solar.core || ['/system/'];
+    let sHave = 0;
+    for (const u of sCore) {
+      if (isUrlInSet(u, allLocal)) sHave++;
+    }
+    solarReady = isUrlInSet('/system/', allLocal) && sHave >= Math.max(1, Math.ceil(sCore.length * 0.75));
+    tiers.solar.total = 1;
+    tiers.solar.ready = solarReady ? 1 : 0;
+  }
+
   return {
     type: 'OFFLINE_STATUS',
     readyIds,
     fullIds,
     siteStates,
+    tiers,
+    solarReady,
     totalManifestSites: manifest && manifest.sites ? Object.keys(manifest.sites).length : 0,
     cachedUrlCount: sitePaths.size,
     syncing: activeSyncRunning,
+    quotaReached: quotaExceededFlag,
   };
 }
 
-async function cacheUrlList(urls, cdns, onStep) {
-  const siteCache = await caches.open(SITES_CACHE);
-  const cdnCache = await caches.open(CDN_CACHE);
-  const existingLocal = await getCachedKeySet(SITES_CACHE);
-  const existingCdn = await getCachedKeySet(CDN_CACHE);
+/* ---------------- Blazing-Fast Pipelined Downloader ---------------- */
 
-  const tasks = [];
-  for (const u of urls || []) {
-    if (!isUrlInSet(u, existingLocal)) {
-      tasks.push({ url: u, isCdn: false });
-    } else if (onStep) {
-      onStep(true);
-    }
-  }
-  for (const c of cdns || []) {
-    if (!existingCdn.has(c)) {
-      tasks.push({ url: c, isCdn: true });
-    } else if (onStep) {
-      onStep(true);
-    }
-  }
-
-  const CONCURRENCY = 4;
+async function runPipelinedQueue(tasks, siteCache, cdnCache, existingLocal, existingCdn, onFileDone) {
+  const CONCURRENCY = 12;
   let idx = 0;
 
   async function worker() {
-    while (idx < tasks.length && !cancelRequested) {
+    while (idx < tasks.length && !cancelRequested && !quotaExceededFlag) {
       const item = tasks[idx++];
       try {
         if (item.isCdn) {
@@ -342,24 +376,33 @@ async function cacheUrlList(urls, cdns, onStep) {
             fetch(item.url, { mode: 'no-cors' })
           );
           if (res && (res.ok || res.type === 'opaque')) {
-            await cdnCache.put(item.url, res.clone());
+            try {
+              await cdnCache.put(item.url, res);
+              existingCdn.add(item.url);
+            } catch (e) {
+              if (e && e.name === 'QuotaExceededError') quotaExceededFlag = true;
+            }
           }
         } else {
           const res = await fetch(item.url, { cache: 'default' });
           if (res && res.ok) {
-            await siteCache.put(item.url, res.clone());
+            try {
+              await siteCache.put(item.url, res);
+              existingLocal.add(item.url);
+            } catch (e) {
+              if (e && e.name === 'QuotaExceededError') quotaExceededFlag = true;
+            }
           }
         }
       } catch (_) {}
-      if (onStep) onStep(false);
+      if (onFileDone) onFileDone(item);
     }
   }
 
-  const runners = [];
-  for (let i = 0; i < Math.min(CONCURRENCY, Math.max(1, tasks.length)); i++) {
-    runners.push(worker());
-  }
-  await Promise.all(runners);
+  const count = Math.min(CONCURRENCY, Math.max(1, tasks.length));
+  const workers = [];
+  for (let i = 0; i < count; i++) workers.push(worker());
+  await Promise.all(workers);
 }
 
 async function crawlFallbackUrls(entryUrl) {
@@ -391,78 +434,146 @@ async function handleCacheSites(payload) {
   if (activeSyncRunning) return;
   activeSyncRunning = true;
   cancelRequested = false;
+  quotaExceededFlag = false;
 
   const mode = payload.mode === 'full' ? 'full' : 'core';
   const silent = !!payload.silent;
   const manifest = await loadManifest();
 
   try {
-    if (!manifest || !manifest.sites) {
-      activeSyncRunning = false;
-      return;
-    }
+    if (!manifest || !manifest.sites) return;
 
-    const entries = Object.values(manifest.sites).filter((s) =>
+    const [siteCache, cdnCache, existingLocal, existingShell, existingCdn] = await Promise.all([
+      caches.open(SITES_CACHE),
+      caches.open(CDN_CACHE),
+      getCachedKeySet(SITES_CACHE),
+      getCachedKeySet(SHELL_CACHE),
+      getCachedKeySet(CDN_CACHE),
+    ]);
+    const allExistingLocal = new Set([...existingLocal, ...existingShell]);
+
+    const orderedItems = getOrderedItems(manifest).filter((item) =>
       Array.isArray(payload.siteIds) && payload.siteIds.length
-        ? payload.siteIds.includes(s.id)
+        ? payload.siteIds.includes(item.id)
         : true
     );
 
-    // Include hub extras (Solar System + shared world images) first during core sync
-    const hubExtra = Array.isArray(manifest.hubExtra) ? manifest.hubExtra : [];
-    let totalFiles = hubExtra.length;
-    for (const s of entries) {
-      totalFiles += (s.core ? s.core.length : 1) + (s.cdns ? s.cdns.length : 0);
-      if (mode === 'full' && s.media) totalFiles += s.media.length;
+    const tasks = [];
+    const seenTaskUrls = new Set();
+    const itemRemaining = new Map();
+    let totalFiles = 0;
+    let alreadyCachedFiles = 0;
+    let doneSites = 0;
+
+    const enqueueItemFiles = (item, includeMedia) => {
+      const urls = includeMedia ? (item.media || []) : (item.core || [item.entry]);
+      const cdns = includeMedia ? [] : (item.cdns || []);
+      let pendingForItem = itemRemaining.get(item.id) || 0;
+
+      for (const u of urls) {
+        if (seenTaskUrls.has(u)) continue;
+        seenTaskUrls.add(u);
+        totalFiles++;
+        if (isUrlInSet(u, allExistingLocal)) {
+          alreadyCachedFiles++;
+        } else {
+          pendingForItem++;
+          tasks.push({ url: u, isCdn: false, item });
+        }
+      }
+      for (const c of cdns) {
+        if (seenTaskUrls.has(c)) continue;
+        seenTaskUrls.add(c);
+        totalFiles++;
+        if (existingCdn.has(c)) {
+          alreadyCachedFiles++;
+        } else {
+          pendingForItem++;
+          tasks.push({ url: c, isCdn: true, item });
+        }
+      }
+      itemRemaining.set(item.id, pendingForItem);
+    };
+
+    for (const item of orderedItems) {
+      enqueueItemFiles(item, false);
     }
 
-    let doneFiles = 0;
+    if (mode === 'full') {
+      for (const item of orderedItems) {
+        if (item.media && item.media.length && !item.heavy) {
+          enqueueItemFiles(item, true);
+        }
+      }
+    }
+
+    const liveTiers = {
+      games: { ready: 0, total: 0 },
+      maggie: { ready: 0, total: 0 },
+      solar: { ready: 0, total: 0 },
+      other: { ready: 0, total: 0 },
+    };
+    for (const item of orderedItems) {
+      const tk = liveTiers[item.tier] ? item.tier : 'other';
+      liveTiers[tk].total++;
+      if ((itemRemaining.get(item.id) || 0) === 0) {
+        doneSites++;
+        liveTiers[tk].ready++;
+      }
+    }
+
+    let doneFiles = alreadyCachedFiles;
     let lastEmit = 0;
-    const emit = (currentTitle, doneSites, force) => {
+    const totalSites = orderedItems.length;
+
+    const emit = (item, force) => {
       const now = Date.now();
-      if (!force && now - lastEmit < 180) return;
+      if (!force && now - lastEmit < 160) return;
       lastEmit = now;
       broadcast({
         type: 'OFFLINE_PROGRESS',
         mode,
         silent,
+        tier: item ? item.tier : 'games',
+        tiers: liveTiers,
         doneSites,
-        totalSites: entries.length,
+        totalSites,
         doneFiles,
         totalFiles,
-        currentTitle,
+        currentTitle: item ? item.title || item.id : 'Checking…',
       });
     };
 
-    if (hubExtra.length && !cancelRequested) {
-      emit('Solar System & Hub', 0, true);
-      await cacheUrlList(hubExtra, [], () => {
-        doneFiles++;
-        emit('Solar System & Hub', 0, false);
-      });
+    if (tasks.length > 0) {
+      emit(tasks[0].item, true);
+      await runPipelinedQueue(
+        tasks,
+        siteCache,
+        cdnCache,
+        existingLocal,
+        existingCdn,
+        (finishedTask) => {
+          doneFiles++;
+          const id = finishedTask.item.id;
+          const rem = (itemRemaining.get(id) || 1) - 1;
+          itemRemaining.set(id, rem);
+          if (rem === 0) {
+            doneSites++;
+            const tk = liveTiers[finishedTask.item.tier] ? finishedTask.item.tier : 'other';
+            liveTiers[tk].ready = Math.min(liveTiers[tk].total, liveTiers[tk].ready + 1);
+          }
+          emit(finishedTask.item, rem === 0);
+        }
+      );
     }
 
-    let doneSites = 0;
-    for (const site of entries) {
-      if (cancelRequested) break;
-      const urls = [...(site.core || [site.entry])];
-      if (mode === 'full' && site.media) urls.push(...site.media);
-      const cdns = site.cdns || [];
-
-      emit(site.title || site.id, doneSites, true);
-      await cacheUrlList(urls, cdns, () => {
-        doneFiles++;
-        emit(site.title || site.id, doneSites, false);
-      });
-      doneSites++;
-    }
-
-    const status = await computeOfflineStatus(manifest);
+    const status = await computeOfflineStatus(manifest, existingLocal, existingShell);
     broadcast({
       type: 'OFFLINE_DONE',
       mode,
       silent,
       canceled: cancelRequested,
+      quotaReached: quotaExceededFlag,
       status,
     });
   } finally {
@@ -472,6 +583,7 @@ async function handleCacheSites(payload) {
 }
 
 async function handleCacheOneSite(payload) {
+  quotaExceededFlag = false;
   const siteId = payload.siteId;
   const entryUrl = payload.entryUrl;
   const manifest = await loadManifest();
@@ -490,35 +602,46 @@ async function handleCacheOneSite(payload) {
     urls = await crawlFallbackUrls(u.pathname);
   }
 
+  const [siteCache, cdnCache, existingLocal, existingShell, existingCdn] = await Promise.all([
+    caches.open(SITES_CACHE),
+    caches.open(CDN_CACHE),
+    getCachedKeySet(SITES_CACHE),
+    getCachedKeySet(SHELL_CACHE),
+    getCachedKeySet(CDN_CACHE),
+  ]);
+  const allExisting = new Set([...existingLocal, ...existingShell]);
+
+  const tasks = [];
   let done = 0;
   const total = urls.length + cdns.length;
-  broadcast({
-    type: 'SITE_CACHE_PROGRESS',
-    siteId,
-    title,
-    done: 0,
-    total,
-  });
 
-  await cacheUrlList(urls, cdns, () => {
-    done++;
-    if (done === total || done % 8 === 0) {
-      broadcast({
-        type: 'SITE_CACHE_PROGRESS',
-        siteId,
-        title,
-        done,
-        total,
-      });
-    }
-  });
+  for (const u of urls) {
+    if (isUrlInSet(u, allExisting)) done++;
+    else tasks.push({ url: u, isCdn: false });
+  }
+  for (const c of cdns) {
+    if (existingCdn.has(c)) done++;
+    else tasks.push({ url: c, isCdn: true });
+  }
 
-  const status = await computeOfflineStatus(manifest);
+  broadcast({ type: 'SITE_CACHE_PROGRESS', siteId, title, done, total });
+
+  if (tasks.length > 0) {
+    await runPipelinedQueue(tasks, siteCache, cdnCache, existingLocal, existingCdn, () => {
+      done++;
+      if (done === total || done % 10 === 0) {
+        broadcast({ type: 'SITE_CACHE_PROGRESS', siteId, title, done, total });
+      }
+    });
+  }
+
+  const status = await computeOfflineStatus(manifest, existingLocal, existingShell);
   broadcast({
     type: 'SITE_CACHE_DONE',
     siteId,
     title,
     total,
+    quotaReached: quotaExceededFlag,
     status,
   });
 }
@@ -556,6 +679,7 @@ self.addEventListener('message', (event) => {
   if (data.type === 'CLEAR_SITES_CACHE') {
     event.waitUntil(
       Promise.all([caches.delete(SITES_CACHE), caches.delete(CDN_CACHE)]).then(async () => {
+        quotaExceededFlag = false;
         const status = await computeOfflineStatus();
         broadcast(status);
       })
@@ -635,12 +759,17 @@ self.addEventListener('fetch', (event) => {
         const netPromise = fetch(request)
           .then((res) => {
             if (res && (res.ok || res.type === 'opaque')) {
-              cache.put(request, res.clone()).catch(() => {});
+              const copy = safeClone(res);
+              if (copy) event.waitUntil(cache.put(request, copy).catch(() => {}));
             }
             return res;
           })
           .catch(() => null);
-        return cached || (await netPromise) || Response.error();
+        if (cached) {
+          event.waitUntil(netPromise);
+          return cached;
+        }
+        return (await netPromise) || Response.error();
       })
     );
     return;
@@ -693,7 +822,6 @@ self.addEventListener('fetch', (event) => {
           if (off) return off;
         }
         if (request.mode === 'navigate') {
-          // If navigating directly to hub root or known hub tab, serve cached shell
           if (isHubAsset(url.pathname)) {
             const home = await matchVault('/index.html');
             if (home) return home;
