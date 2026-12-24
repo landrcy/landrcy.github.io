@@ -2,7 +2,7 @@
    llc-pwa.js — Native iPhone App Shell for LLC (landrcy.github.io)
    Provides:
    - Service worker registration + instant-update detection on resume
-   - Frosted iOS bottom tab bar across Explore, Newest, Saved, Stats, Solar
+   - Frosted iOS bottom tab bar across Explore, Arcade, Newest, Updates, Stats
    - Quick-pin Favorites + Recently Played persistence & quick-launch rail
    - Full-screen In-App World Viewer with collapsible "‹ LLC" bar for
      same-origin worlds in iOS standalone mode (never trapped without Back)
@@ -32,7 +32,7 @@
   if (isIOS) document.documentElement.classList.add('llc-ios');
 
   const path = window.location.pathname || '/';
-  const isSubpage = /^\/(newest|stats|archive|system|app|offline)\b/.test(path);
+  const isSubpage = /^\/(newest|updates|stats|archive|system|app|offline)\b/.test(path);
   const BASE = isSubpage ? '../' : '';
 
   const ALL_SITES = window.LLC_SITES || [];
@@ -643,14 +643,24 @@
       anchor.parentNode.insertBefore(rail, anchor);
     }
 
+    const isExploreMode =
+      !isSubpage && window.location.hash !== '#newest' && window.location.hash !== '#updates';
+    rail.hidden = !isExploreMode;
+
     const favs = getFavorites();
     const favSet = new Set(favs);
     const recents = getRecents().filter((id) => !favSet.has(id));
     const merged = [...favs, ...recents].slice(0, 10);
 
     if (!merged.length) {
-      rail.classList.remove('has-items');
-      rail.innerHTML = '';
+      rail.classList.add('has-items');
+      rail.innerHTML = `
+        <div class="llc-quick-head">
+          <span class="llc-quick-label">Saved &amp; Offline</span>
+          <button type="button" class="llc-quick-action" id="llc-quick-manage">Manage</button>
+        </div>
+      `;
+      rail.querySelector('#llc-quick-manage').addEventListener('click', openSavedSheet);
       return;
     }
 
@@ -1326,9 +1336,10 @@
   /* ---------------- Bottom Tab Bar ---------------- */
 
   function getActiveTab() {
+    if (path.startsWith('/offline')) return 'arcade';
     if (path.startsWith('/newest') || window.location.hash === '#newest') return 'newest';
+    if (path.startsWith('/updates') || window.location.hash === '#updates') return 'updates';
     if (path.startsWith('/stats')) return 'stats';
-    if (path.startsWith('/system')) return 'solar';
     return 'explore';
   }
 
@@ -1354,29 +1365,29 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span>Explore</span>
       </a>
+      <a class="llc-tab ${active === 'arcade' ? 'is-active' : ''}" data-tab="arcade" href="${BASE}offline/" ${active === 'arcade' ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="0.9" fill="currentColor"/><circle cx="18" cy="13" r="0.9" fill="currentColor"/></svg>
+        <span>Arcade</span>
+      </a>
       <a class="llc-tab ${active === 'newest' ? 'is-active' : ''}" data-tab="newest" href="${BASE}newest/" ${active === 'newest' ? 'aria-current="page"' : ''}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.3L20 10.5l-5.8 2.2L12 18l-2.2-5.3L4 10.5l5.8-2.2z"/></svg>
         <span>Newest</span>
       </a>
-      <button type="button" class="llc-tab" data-tab="saved" id="llc-tab-saved">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Saved</span>
-        <span class="llc-tab-badge" id="llc-saved-badge" hidden>0</span>
-      </button>
+      <a class="llc-tab ${active === 'updates' ? 'is-active' : ''}" data-tab="updates" href="${BASE}updates/" ${active === 'updates' ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Updates</span>
+      </a>
       <a class="llc-tab ${active === 'stats' ? 'is-active' : ''}" data-tab="stats" href="${BASE}stats/" ${active === 'stats' ? 'aria-current="page"' : ''}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span>Stats</span>
       </a>
-      <a class="llc-tab ${active === 'solar' ? 'is-active' : ''}" data-tab="solar" href="${BASE}system/" ${active === 'solar' ? 'aria-current="page"' : ''}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-24 12 12)"/></svg>
-        <span>Solar</span>
-      </a>
     `;
 
-    // Smooth instant tab switching on Home between Explore & Newest
+    // Smooth instant tab switching on Home between Explore, Newest & Updates
     if (isHome) {
       const exploreTab = nav.querySelector('[data-tab="explore"]');
       const newestTab = nav.querySelector('[data-tab="newest"]');
+      const updatesTab = nav.querySelector('[data-tab="updates"]');
       exploreTab.addEventListener('click', (e) => {
         const navAll = document.getElementById('nav-all');
         if (navAll) {
@@ -1395,20 +1406,24 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
+      updatesTab.addEventListener('click', (e) => {
+        const navUpdates = document.getElementById('nav-updates');
+        if (navUpdates) {
+          e.preventDefault();
+          navUpdates.click();
+          syncActiveTab('updates');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+      window.addEventListener('llc:modechange', (ev) => {
+        const m = ev && ev.detail && ev.detail.mode;
+        if (m === 'newest') syncActiveTab('newest');
+        else if (m === 'updates') syncActiveTab('updates');
+        else syncActiveTab('explore');
+      });
     }
 
-    // In standalone mode, open Solar System in the in-app viewer so the user always has a back button
-    const solarTab = nav.querySelector('[data-tab="solar"]');
-    solarTab.addEventListener('click', (e) => {
-      if (isInAppViewerEnabled() && !path.startsWith('/system')) {
-        e.preventDefault();
-        openWorldViewer(`${BASE}system/`, 'Laverse Solar System');
-      }
-    });
-
-    nav.querySelector('#llc-tab-saved').addEventListener('click', openSavedSheet);
     document.body.appendChild(nav);
-    syncTabBadge();
   }
 
   function syncActiveTab(tabName) {

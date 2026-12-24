@@ -24,10 +24,11 @@ jobs:
           ref: rng-board
           path: data
       - run: node src/.github/scripts/rng-board.mjs
+      - run: node src/.github/scripts/llc-board.mjs
       - name: Publish board.json
         working-directory: data
         run: |
-          git add board.json
+          git add board.json llc-board.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git -c user.name="rng-board" -c user.email="rng-board@users.noreply.github.com" commit -m "board update"
           git push

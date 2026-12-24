@@ -66,7 +66,7 @@
     </div>
   </div>
 
-  <script src="../llc-leaderboard.js?v=1"></script>
+  <script src="../llc-leaderboard.js?v=2"></script>
   <script src="audio.js?v=30"></script>
   <script src="engine.js?v=30"></script>
   <script src="pack-asmr.js?v=30"></script>
@@ -100,6 +100,7 @@
       let activeId = null;
       let activeCleanup = null;
       let activeReset = null;
+      let roundPeak = 0;
 
       function loadBests() {
         try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (_) { return {}; }
@@ -118,18 +119,27 @@
         return prev;
       }
       function getBest(id) { return Number(loadBests()[id]) || 0; }
+      function flushRoundRun() {
+        if (activeId && roundPeak > 0 && window.LLCLeaderboard) {
+          window.LLCLeaderboard.recordLocalRun(activeId, roundPeak, true);
+        }
+        roundPeak = 0;
+      }
 
       function syncMuteUI() { muteBtn.classList.toggle('is-muted', window.ArcSFX.isMuted()); }
       syncMuteUI();
       lbBtn.addEventListener('click', () => {
         window.ArcSFX.click();
         if (!activeId || !window.LLCLeaderboard) return;
+        const bestNow = Math.max(getBest(activeId), roundPeak);
+        if (roundPeak > 0) window.LLCLeaderboard.recordLocalRun(activeId, roundPeak, true);
         const g = REG[activeId];
-        window.LLCLeaderboard.openModal(activeId, g ? g.title : activeId, getBest(activeId));
+        window.LLCLeaderboard.openModal(activeId, g ? g.title : activeId, bestNow);
       });
       muteBtn.addEventListener('click', () => { window.ArcSFX.toggleMute(); syncMuteUI(); });
       resetBtn.addEventListener('click', () => {
         window.ArcSFX.click();
+        flushRoundRun();
         if (typeof activeReset === 'function') activeReset();
         else if (activeId) mountGame(activeId, false);
       });
@@ -205,6 +215,7 @@
         const game = REG[id] || REG[ORDER[0]];
         if (!game) return;
         const resolvedId = REG[id] ? id : ORDER[0];
+        flushRoundRun();
         if (typeof activeCleanup === 'function') { try { activeCleanup(); } catch (_) {} }
         activeCleanup = null;
         activeReset = null;
@@ -245,6 +256,11 @@
             statWrap.hidden = false;
             scoreEl.textContent = label != null ? String(label) : String(val);
             if (typeof val === 'number' && !Number.isNaN(val)) {
+              if (val === 0 && roundPeak > 0) {
+                flushRoundRun();
+              } else if (val > roundPeak) {
+                roundPeak = val;
+              }
               const best = saveBest(resolvedId, val);
               bestEl.textContent = best > 0 ? `Best ${best}` : '';
             }

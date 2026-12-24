@@ -384,74 +384,6 @@
     container.innerHTML = '';
     const sections = [];
 
-    // ---- Recently Updated category with short patch notes ----
-    const updates = Array.isArray(window.LLC_UPDATES) ? window.LLC_UPDATES : [];
-    if (updates.length) {
-      const upSec = document.createElement('section');
-      upSec.className = 'category-block is-updated-section';
-      upSec.dataset.cat = 'updated';
-      upSec.setAttribute('aria-labelledby', 'cat-updated');
-
-      const upHead = document.createElement('div');
-      upHead.className = 'category-head';
-      upHead.innerHTML = `<h2 class="category-title" id="cat-updated">Recently Updated</h2><div class="category-head-right"><button type="button" class="offline-toggle-btn" id="updated-toggle-btn" aria-expanded="true">Hide ▴</button><span class="category-count">${updates.length}</span></div>`;
-      const upCountEl = upHead.querySelector('.category-count');
-      const upToggleBtn = upHead.querySelector('#updated-toggle-btn');
-      upSec.appendChild(upHead);
-
-      const upGrid = document.createElement('ul');
-      upGrid.className = 'updates-grid';
-      const upCells = [];
-      for (const u of updates) {
-        const li = document.createElement('li');
-        li.className = 'update-cell';
-        li.dataset.search = `updated patch notes ${u.title} ${u.badge || ''} ${(u.notes || []).join(' ')}`.toLowerCase();
-        const card = document.createElement('a');
-        card.className = 'update-card';
-        card.href = u.url || '#';
-        if (u.id) card.dataset.siteId = u.id;
-        card.style.setProperty('--up-accent', u.accent || '#38bdf8');
-        const notesHtml = (u.notes || []).map((n) => `<li>${n}</li>`).join('');
-        card.innerHTML = `
-          <div class="update-card-top">
-            <span class="update-dot" aria-hidden="true"></span>
-            <strong class="update-title"></strong>
-            <span class="update-badge">${u.badge || 'UPDATED'}</span>
-            <span class="update-date">${u.date || ''}</span>
-          </div>
-          <ul class="update-notes">${notesHtml}</ul>
-        `;
-        card.querySelector('.update-title').textContent = u.title;
-        li.appendChild(card);
-        upGrid.appendChild(li);
-        upCells.push(li);
-      }
-
-      let upExpanded = true;
-      const setUpExpanded = (open) => {
-        upExpanded = Boolean(open);
-        upGrid.hidden = !upExpanded;
-        upToggleBtn.setAttribute('aria-expanded', String(upExpanded));
-        upToggleBtn.textContent = upExpanded ? 'Hide ▴' : 'Show ▾';
-      };
-      upToggleBtn.addEventListener('click', () => setUpExpanded(!upExpanded));
-
-      upSec.appendChild(upGrid);
-      container.appendChild(upSec);
-      sections.push({
-        id: 'updated',
-        title: 'Updated',
-        count: updates.length,
-        el: upSec,
-        countEl: upCountEl,
-        cells: upCells,
-        expand: setUpExpanded,
-        syncSearch: (hasQuery, shownCount) => {
-          if (hasQuery && shownCount > 0) setUpExpanded(true);
-        },
-      });
-    }
-
     for (const cat of CATEGORIES) {
       const items = VISIBLE_SITES
         .filter((s) => s.category === cat.id)
@@ -579,6 +511,51 @@
     ul.className = 'rift-grid';
     for (const site of sorted) ul.appendChild(buildRiftCell(site, true, assetBase));
     sec.appendChild(ul);
+    container.appendChild(sec);
+  }
+
+  function renderUpdates(container, assetBase) {
+    Rifts.reset();
+    removeFilterBar();
+    container.innerHTML = '';
+
+    const updates = Array.isArray(window.LLC_UPDATES) ? window.LLC_UPDATES : [];
+    const sec = document.createElement('section');
+    sec.className = 'category-block is-updated-section';
+    sec.dataset.cat = 'updates';
+    sec.setAttribute('aria-labelledby', 'cat-updates');
+
+    const head = document.createElement('div');
+    head.className = 'category-head';
+    head.innerHTML = `<h2 class="category-title" id="cat-updates">Updates</h2><span class="category-count">${updates.length}</span>`;
+    sec.appendChild(head);
+
+    const grid = document.createElement('ul');
+    grid.className = 'updates-grid';
+    for (const u of updates) {
+      const li = document.createElement('li');
+      li.className = 'update-cell';
+      const card = document.createElement('a');
+      card.className = 'update-card';
+      const rawUrl = u.url || '#';
+      card.href = rawUrl.startsWith('/') && assetBase ? assetBase + rawUrl.slice(1) : rawUrl;
+      if (u.id) card.dataset.siteId = u.id;
+      card.style.setProperty('--up-accent', u.accent || '#38bdf8');
+      const notesHtml = (u.notes || []).map((n) => `<li>${n}</li>`).join('');
+      card.innerHTML = `
+        <div class="update-card-top">
+          <span class="update-dot" aria-hidden="true"></span>
+          <strong class="update-title"></strong>
+          <span class="update-badge">${u.badge || 'UPDATED'}</span>
+          <span class="update-date">${u.date || ''}</span>
+        </div>
+        <ul class="update-notes">${notesHtml}</ul>
+      `;
+      card.querySelector('.update-title').textContent = u.title;
+      li.appendChild(card);
+      grid.appendChild(li);
+    }
+    sec.appendChild(grid);
     container.appendChild(sec);
   }
 
@@ -723,34 +700,54 @@
     const dir = document.getElementById('directory');
     const navAll = document.getElementById('nav-all');
     const navNewest = document.getElementById('nav-newest');
+    const navUpdates = document.getElementById('nav-updates');
     if (!dir) return;
+
+    function resolveHashMode() {
+      if (window.location.hash === '#newest') return 'newest';
+      if (window.location.hash === '#updates') return 'updates';
+      return defaultMode === 'newest' || defaultMode === 'updates' ? defaultMode : 'all';
+    }
 
     function setMode(mode, updateHash) {
       const isNewest = mode === 'newest';
+      const isUpdates = mode === 'updates';
+      const isAll = !isNewest && !isUpdates;
+
       if (isNewest) renderNewest(dir, assetBase);
+      else if (isUpdates) renderUpdates(dir, assetBase);
       else renderCategorized(dir, assetBase);
 
+      const quickRail = document.getElementById('llc-quick-rail');
+      if (quickRail) quickRail.hidden = !isAll;
+
       if (navAll) {
-        navAll.classList.toggle('active', !isNewest);
-        navAll.setAttribute('aria-current', !isNewest ? 'page' : 'false');
+        navAll.classList.toggle('active', isAll);
+        navAll.setAttribute('aria-current', isAll ? 'page' : 'false');
       }
       if (navNewest) {
         navNewest.classList.toggle('active', isNewest);
         navNewest.setAttribute('aria-current', isNewest ? 'page' : 'false');
       }
-      if (updateHash) {
-        history.replaceState(null, '', isNewest ? '#newest' : window.location.pathname);
+      if (navUpdates) {
+        navUpdates.classList.toggle('active', isUpdates);
+        navUpdates.setAttribute('aria-current', isUpdates ? 'page' : 'false');
       }
+      if (updateHash) {
+        const nextUrl = isNewest ? '#newest' : isUpdates ? '#updates' : window.location.pathname;
+        history.replaceState(null, '', nextUrl);
+      }
+      window.dispatchEvent(new CustomEvent('llc:modechange', { detail: { mode } }));
     }
 
-    const startMode = defaultMode === 'newest' || window.location.hash === '#newest' ? 'newest' : 'all';
-    setMode(startMode, false);
+    setMode(resolveHashMode(), false);
     mountSecretVault();
 
     if (defaultMode === 'all') {
       if (navAll) navAll.addEventListener('click', (e) => { e.preventDefault(); setMode('all', true); });
       if (navNewest) navNewest.addEventListener('click', (e) => { e.preventDefault(); setMode('newest', true); });
-      window.addEventListener('hashchange', () => setMode(window.location.hash === '#newest' ? 'newest' : 'all', false));
+      if (navUpdates) navUpdates.addEventListener('click', (e) => { e.preventDefault(); setMode('updates', true); });
+      window.addEventListener('hashchange', () => setMode(resolveHashMode(), false));
     }
   };
 })();

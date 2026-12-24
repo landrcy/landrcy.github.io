@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 113;
+window.LLC_VERSION = 114;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -20,10 +20,23 @@ window.LLC_CATEGORIES = [
 
 window.LLC_UPDATES = [
   {
+    id: 'battle',
+    title: 'LLC App, Leaderboards & Custom Mobile Controls',
+    url: 'https://landrcy.github.io/battle/',
+    badge: 'V114 · NEW',
+    date: 'Dec 24',
+    accent: '#22c55e',
+    notes: [
+      'New bottom navigation: Explore · Arcade · Newest · Updates · Stats (patch notes now live right here in Updates)',
+      'Fixed Global + Offline 🏆 Leaderboards with instant optimistic updates, live sync indicator & permanent score archiving',
+      'Custom game-by-game mobile controls: Little Guys Battle gets a 15-unit + brush strip (no arrows!), GD Wave gets a single Hold button, plus tailored pads for Cast, Bulwark, WAM, Mine & Stickman',
+    ],
+  },
+  {
     id: '3d-studio',
     title: '3D Dissection Studio (6 Exhibits)',
     url: 'https://landrcy.github.io/3d-studio/',
-    badge: 'V113 · NEW',
+    badge: 'V113',
     date: 'Dec 24',
     accent: '#e5a93b',
     notes: [
@@ -36,12 +49,12 @@ window.LLC_UPDATES = [
     id: 'offline-slice',
     title: 'Offline Arcade (All 20 Games)',
     url: '/offline/?g=offline-slice',
-    badge: 'V112 · NEW',
+    badge: 'V113',
     date: 'Dec 23',
     accent: '#38bdf8',
     notes: [
-      'Global + offline 🏆 Leaderboards added to all 20 games (and every game in LLC)',
       'Fixed 120Hz iPhone physics on Fruit Ninja & Color Bounce + Starfruit Fever, Blade Passives, Flow Combo & 5 Cosmic Zones',
+      'Every round now records cleanly into My Runs and auto-syncs your best to the live global board',
       'Smoothed difficulty & added shields/power-ups across Orbital Pulse, Flappy, Snake, Typefall & Bricks + Landscape phone mode',
     ],
   },
@@ -54,7 +67,7 @@ window.LLC_UPDATES = [
     accent: '#f59e0b',
     notes: [
       'Curated top 11 FFC games — school tools moved to School, duplicates & rough games tucked into bottom Hidden vault',
-      'Offline downloadable in the LLC app + automatic phone & landscape touch controls',
+      'Offline downloadable in the LLC app + custom per-game touch & landscape support',
       '23 brand-new animated card backgrounds tailored to each FFC site',
     ],
   },

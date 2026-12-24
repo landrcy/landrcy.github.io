@@ -8,7 +8,7 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v113';
+const SHELL_CACHE = 'llc-shell-v114';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 const FFC_ORIGIN = 'https://rainbowroar14.github.io';
@@ -35,6 +35,8 @@ const SHELL_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/newest/',
+  '/updates/',
+  '/updates/index.html',
   '/stats/',
   '/stats/stats.css',
   '/stats/stats.js',
@@ -61,7 +63,7 @@ const CDN_HOSTS = new Set([
   'fonts.gstatic.com',
 ]);
 
-const HUB_PREFIXES = ['/newest', '/stats', '/archive', '/offline', '/icons', '/app'];
+const HUB_PREFIXES = ['/newest', '/updates', '/stats', '/archive', '/offline', '/icons', '/app'];
 
 let cancelRequested = false;
 let activeSyncRunning = false;
@@ -97,8 +99,8 @@ function injectMobileShimHtml(html, rewriteFfc = false) {
   let out = rewriteFfc ? html.replace(/https?:\/\/rainbowroar14\.github\.io\//gi, '/ffc-app/') : html;
   if (out.includes('ffc-mobile.js')) return out;
   const shim =
-    '<link rel="stylesheet" href="/ffc-mobile.css?v=111" />' +
-    '<script src="/ffc-mobile.js?v=111"></script>';
+    '<link rel="stylesheet" href="/ffc-mobile.css?v=113" />' +
+    '<script src="/ffc-mobile.js?v=113"></script>';
   if (/<head[^>]*>/i.test(out)) {
     out = out.replace(/<head[^>]*>/i, (m) => m + '\n' + shim);
   } else {
