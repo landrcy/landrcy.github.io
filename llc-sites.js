@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 115;
+window.LLC_VERSION = 116;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -20,10 +20,23 @@ window.LLC_CATEGORIES = [
 
 window.LLC_UPDATES = [
   {
+    id: '3d-studio',
+    title: '3D Dissection Studio (8 Photorealistic Exhibits)',
+    url: 'https://landrcy.github.io/3d-studio/',
+    badge: 'V116 · NEW',
+    date: 'Dec 24',
+    accent: '#e5a93b',
+    notes: [
+      'Photorealistic reference overhauls on M6 Rangefinder Camera (bead-blasted satin chrome, real-photo jet-black vulcanite, stepped top deck, Summilux-M 50mm f/1.4) & Anatomical Human Heart (real-specimen macro epicardium, cobblestone adipose & 20+ branching coronaries)',
+      'NEW · High-Bypass Turbofan Jet Engine (33 separating aerospace assemblies, 2×2 carbon-weave cutaway nacelle, 20 titanium-edged fan blades, 9 blued-steel compressors, glowing ceramic combustor & Inconel chevron turbines)',
+      'NEW · Pro Wireless Controller X1 (34 hardware parts, matte pearl ABS & flush satin-black chin arch, cyan lightbars, Hall-effect gimbals, adaptive titanium triggers, gold-trace multilayer PCB & copper voice-coil haptics)',
+    ],
+  },
+  {
     id: 'offline-stack',
     title: 'Skyline Stack & Arcade 2-Column Browser',
     url: '/offline/?g=offline-stack',
-    badge: 'V115 · NEW',
+    badge: 'V115',
     date: 'Dec 24',
     accent: '#fb7185',
     notes: [
@@ -43,19 +56,6 @@ window.LLC_UPDATES = [
       'New bottom navigation: Explore · Arcade · Newest · Updates · Stats (patch notes now live right here in Updates)',
       'Fixed Global + Offline 🏆 Leaderboards with instant optimistic updates, live sync indicator & permanent score archiving',
       'Custom game-by-game mobile controls: Little Guys Battle gets a 15-unit + brush strip (no arrows!), GD Wave gets a single Hold button, plus tailored pads for Cast, Bulwark, WAM, Mine & Stickman',
-    ],
-  },
-  {
-    id: '3d-studio',
-    title: '3D Dissection Studio (6 Exhibits)',
-    url: 'https://landrcy.github.io/3d-studio/',
-    badge: 'V113',
-    date: 'Dec 24',
-    accent: '#e5a93b',
-    notes: [
-      'Added M6 35mm Rangefinder & 50mm f/1.4 Lens (27 separating parts, 6-element coated glass, live 9-blade iris & open-back 35mm film chamber)',
-      'Added Anatomical Human Heart (22 cardiac structures, wet myocardium PBR, 4 BPM-synced valves, SA→AV→Purkinje conduction & O₂/CO₂ blood flow)',
-      'Upgraded Turbo Engine to 30+ separating mechanical parts & Mosquito to 42+ separating anatomical structures & internal organs',
     ],
   },
   {
@@ -464,7 +464,7 @@ window.LLC_SITES = [
     glow: '#f6c768',
     bg: '#0c0e13',
     accent2: '#e53935',
-    card: { kind: 'plaque', main: '3D Dissection Studio', sub: '6 INTERACTIVE 3D EXHIBITS', icon: 'dissect-3d', font: 'sans', surface: 'dark' },
+    card: { kind: 'plaque', main: '3D Dissection Studio', sub: '8 INTERACTIVE 3D EXHIBITS', icon: 'dissect-3d', font: 'sans', surface: 'dark' },
   },
   {
     id: 'culture-of-your-life',
