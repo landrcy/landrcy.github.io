@@ -392,23 +392,50 @@
       o1.start(when); o2.start(when);
       o1.stop(when + dur + 0.03); o2.stop(when + dur + 0.03);
     } else if (patch === 'marimba') {
-      // Woody percussive resonant bar
+      // Concert rosewood marimba: warm resonant fundamental + 4th/10th bar overtones + yarn-mallet click
       const o1 = c.createOscillator();
       const o2 = c.createOscillator();
+      const o3 = c.createOscillator();
       const g2 = c.createGain();
+      const g3 = c.createGain();
       const env = c.createGain();
-      o1.type = 'sine'; o2.type = 'sine';
+      o1.type = 'sine';
+      o2.type = 'sine';
+      o3.type = 'triangle';
       o1.frequency.setValueAtTime(hz, when);
-      o2.frequency.setValueAtTime(hz * 4, when);
-      g2.gain.setValueAtTime(0.32, when);
-      g2.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+      o2.frequency.setValueAtTime(hz * 3.98, when);
+      o3.frequency.setValueAtTime(hz * 9.8, when);
+      g2.gain.setValueAtTime(0.36, when);
+      g2.gain.exponentialRampToValueAtTime(0.001, when + 0.065);
+      g3.gain.setValueAtTime(0.09, when);
+      g3.gain.exponentialRampToValueAtTime(0.001, when + 0.024);
       env.gain.setValueAtTime(0.0001, when);
-      env.gain.linearRampToValueAtTime(vol, when + 0.004);
+      env.gain.linearRampToValueAtTime(vol * 1.15, when + 0.003);
+      env.gain.exponentialRampToValueAtTime(vol * 0.42, when + Math.min(0.09, dur * 0.35));
       env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-      o1.connect(env); o2.connect(g2).connect(env);
-      route(c, env, 0.28, pan);
-      o1.start(when); o2.start(when);
-      o1.stop(when + dur + 0.02); o2.stop(when + dur + 0.02);
+      o1.connect(env);
+      o2.connect(g2).connect(env);
+      o3.connect(g3).connect(env);
+      route(c, env, 0.32, pan);
+      o1.start(when); o2.start(when); o3.start(when);
+      o1.stop(when + dur + 0.02); o2.stop(when + dur + 0.02); o3.stop(when + dur + 0.02);
+
+      // Soft wooden mallet transient (bandpass-filtered noise tap)
+      if (pinkBuf) {
+        const src = c.createBufferSource();
+        src.buffer = pinkBuf;
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(Math.min(4200, Math.max(700, hz * 2.6)), when);
+        bp.Q.value = 3.2;
+        const mg = c.createGain();
+        mg.gain.setValueAtTime(vol * 0.42, when);
+        mg.gain.exponentialRampToValueAtTime(0.0001, when + 0.018);
+        src.connect(bp).connect(mg);
+        route(c, mg, 0.14, pan);
+        src.start(when);
+        src.stop(when + 0.022);
+      }
     } else if (patch === 'celesta') {
       // Shimmering crystalline bell
       const o1 = c.createOscillator();

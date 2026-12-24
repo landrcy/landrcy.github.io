@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 114;
+window.LLC_VERSION = 115;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -20,10 +20,23 @@ window.LLC_CATEGORIES = [
 
 window.LLC_UPDATES = [
   {
+    id: 'offline-stack',
+    title: 'Skyline Stack & Arcade 2-Column Browser',
+    url: '/offline/?g=offline-stack',
+    badge: 'V115 · NEW',
+    date: 'Dec 24',
+    accent: '#fb7185',
+    notes: [
+      'Skyline Stack now features a warm concert rosewood marimba soundscape (ascending notes, streak chords & zone fanfare)',
+      '7 parallax altitude worlds as you climb: Ground & Meadow → City Skyline → Cloud Layer → Golden Sunset → Stratosphere → Aurora Orbit → Deep Space',
+      'Arcade tab now shows all 20 games as compact 2-across cards, and Offline Arcade is always visible on Explore',
+    ],
+  },
+  {
     id: 'battle',
     title: 'LLC App, Leaderboards & Custom Mobile Controls',
     url: 'https://landrcy.github.io/battle/',
-    badge: 'V114 · NEW',
+    badge: 'V114',
     date: 'Dec 24',
     accent: '#22c55e',
     notes: [

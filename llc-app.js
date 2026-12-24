@@ -400,7 +400,7 @@
 
       const isOffline = cat.id === 'offline';
       const isAiJam = cat.id === 'ai-jam';
-      const isCollapsible = isOffline || isAiJam;
+      const isCollapsible = isAiJam;
       const sec = document.createElement('section');
       sec.className = 'category-block' + (isCollapsible ? ' is-offline-section is-collapsed' : '');
       sec.dataset.cat = cat.id;
@@ -559,6 +559,29 @@
     container.appendChild(sec);
   }
 
+  function renderArcade(container, assetBase) {
+    Rifts.reset();
+    removeFilterBar();
+    container.innerHTML = '';
+
+    const items = VISIBLE_SITES.filter((s) => s.category === 'offline');
+    const sec = document.createElement('section');
+    sec.className = 'category-block';
+    sec.dataset.cat = 'offline';
+    sec.setAttribute('aria-labelledby', 'cat-arcade');
+
+    const head = document.createElement('div');
+    head.className = 'category-head';
+    head.innerHTML = `<h2 class="category-title" id="cat-arcade">Offline Arcade</h2><span class="category-count">${items.length}</span>`;
+    sec.appendChild(head);
+
+    const ul = document.createElement('ul');
+    ul.className = 'rift-grid is-compact-grid';
+    for (const site of items) ul.appendChild(buildRiftCell(site, false, assetBase));
+    sec.appendChild(ul);
+    container.appendChild(sec);
+  }
+
   function mountSecretVault() {
     if (!HIDDEN_SITES.length) return;
     const page = document.querySelector('.page');
@@ -699,22 +722,28 @@
     window.initLLCTheme();
     const dir = document.getElementById('directory');
     const navAll = document.getElementById('nav-all');
+    const navArcade = document.getElementById('nav-arcade');
     const navNewest = document.getElementById('nav-newest');
     const navUpdates = document.getElementById('nav-updates');
     if (!dir) return;
 
     function resolveHashMode() {
+      if (window.location.hash === '#arcade') return 'arcade';
       if (window.location.hash === '#newest') return 'newest';
       if (window.location.hash === '#updates') return 'updates';
-      return defaultMode === 'newest' || defaultMode === 'updates' ? defaultMode : 'all';
+      return defaultMode === 'arcade' || defaultMode === 'newest' || defaultMode === 'updates'
+        ? defaultMode
+        : 'all';
     }
 
     function setMode(mode, updateHash) {
+      const isArcade = mode === 'arcade';
       const isNewest = mode === 'newest';
       const isUpdates = mode === 'updates';
-      const isAll = !isNewest && !isUpdates;
+      const isAll = !isArcade && !isNewest && !isUpdates;
 
-      if (isNewest) renderNewest(dir, assetBase);
+      if (isArcade) renderArcade(dir, assetBase);
+      else if (isNewest) renderNewest(dir, assetBase);
       else if (isUpdates) renderUpdates(dir, assetBase);
       else renderCategorized(dir, assetBase);
 
@@ -725,6 +754,10 @@
         navAll.classList.toggle('active', isAll);
         navAll.setAttribute('aria-current', isAll ? 'page' : 'false');
       }
+      if (navArcade) {
+        navArcade.classList.toggle('active', isArcade);
+        navArcade.setAttribute('aria-current', isArcade ? 'page' : 'false');
+      }
       if (navNewest) {
         navNewest.classList.toggle('active', isNewest);
         navNewest.setAttribute('aria-current', isNewest ? 'page' : 'false');
@@ -734,7 +767,13 @@
         navUpdates.setAttribute('aria-current', isUpdates ? 'page' : 'false');
       }
       if (updateHash) {
-        const nextUrl = isNewest ? '#newest' : isUpdates ? '#updates' : window.location.pathname;
+        const nextUrl = isArcade
+          ? '#arcade'
+          : isNewest
+            ? '#newest'
+            : isUpdates
+              ? '#updates'
+              : window.location.pathname;
         history.replaceState(null, '', nextUrl);
       }
       window.dispatchEvent(new CustomEvent('llc:modechange', { detail: { mode } }));
@@ -745,6 +784,7 @@
 
     if (defaultMode === 'all') {
       if (navAll) navAll.addEventListener('click', (e) => { e.preventDefault(); setMode('all', true); });
+      if (navArcade) navArcade.addEventListener('click', (e) => { e.preventDefault(); setMode('arcade', true); });
       if (navNewest) navNewest.addEventListener('click', (e) => { e.preventDefault(); setMode('newest', true); });
       if (navUpdates) navUpdates.addEventListener('click', (e) => { e.preventDefault(); setMode('updates', true); });
       window.addEventListener('hashchange', () => setMode(resolveHashMode(), false));

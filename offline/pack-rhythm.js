@@ -1281,27 +1281,54 @@
       let windPhase = 0;
       let windStrength = 0;
 
-      // Ambient sky stars & clouds
-      const stars = Array.from({ length: 72 }, () => ({
+      // Ambient sky stars, clouds, city skyline & ground trees
+      const stars = Array.from({ length: 84 }, () => ({
         x: Math.random(),
-        y: Math.random() * 0.85,
-        r: 0.7 + Math.random() * 1.6,
+        y: Math.random() * 0.88,
+        r: 0.7 + Math.random() * 1.7,
         tw: Math.random() * Math.PI * 2,
       }));
-      const clouds = Array.from({ length: 7 }, (_, i) => ({
+      const clouds = Array.from({ length: 12 }, (_, i) => ({
         x: Math.random(),
-        y: 0.14 + (i / 7) * 0.52,
-        w: 70 + Math.random() * 90,
-        spd: 0.008 + Math.random() * 0.014,
+        y: 0.1 + (i / 12) * 0.68,
+        w: 64 + Math.random() * 88,
+        h: 18 + Math.random() * 14,
+        spd: 0.006 + Math.random() * 0.012,
+        layer: i % 2,
       }));
+      const skyline = Array.from({ length: 16 }, (_, i) => ({
+        x: i / 16 + (Math.random() - 0.5) * 0.02,
+        w: 0.048 + Math.random() * 0.042,
+        h: 70 + Math.random() * 130,
+        lit: Math.random() > 0.35,
+        seed: Math.floor(Math.random() * 999),
+      }));
+      const trees = Array.from({ length: 14 }, (_, i) => ({
+        x: (i + 0.5) / 14 + (Math.random() - 0.5) * 0.04,
+        s: 0.7 + Math.random() * 0.65,
+      }));
+      let shootingStar = null;
+      let zoneIdx = 0;
+      let zoneBanner = null; // { name, altM, life }
 
-      // Biome sky keyframes by altitude (layer count)
+      // 7 Altitude Levels: Ground -> City -> Clouds -> Sunset -> Stratosphere -> Aurora Orbit -> Deep Space
       const BIOMES = [
-        { alt: 0,  top: '#1f1638', mid: '#8e3b5a', bot: '#f59e6c', name: 'Golden Sunset' },
-        { alt: 12, top: '#110f2c', mid: '#3b1d5e', bot: '#9d4edd', name: 'Twilight' },
-        { alt: 26, top: '#050c1d', mid: '#0c283d', bot: '#125e66', name: 'Aurora Stratosphere' },
-        { alt: 42, top: '#03040a', mid: '#080b1c', bot: '#121536', name: 'Deep Space' },
+        { alt: 0,  top: '#38bdf8', mid: '#7dd3fc', bot: '#dcfce7', name: 'Ground & Meadow',    darkText: false },
+        { alt: 8,  top: '#1d4ed8', mid: '#38bdf8', bot: '#bae6fd', name: 'City Skyline',       darkText: false },
+        { alt: 17, top: '#1e40af', mid: '#60a5fa', bot: '#e0f2fe', name: 'Cloud Layer',        darkText: false },
+        { alt: 27, top: '#1f1638', mid: '#8e3b5a', bot: '#f59e6c', name: 'Golden Sunset',      darkText: false },
+        { alt: 37, top: '#0c1030', mid: '#2d1b54', bot: '#6d28d9', name: 'Stratosphere',       darkText: false },
+        { alt: 49, top: '#040a1a', mid: '#0b253c', bot: '#115e59', name: 'Aurora Orbit',       darkText: false },
+        { alt: 63, top: '#02030a', mid: '#070b1e', bot: '#151236', name: 'Deep Space',         darkText: false },
       ];
+
+      function getZoneIndex(alt) {
+        let idx = 0;
+        for (let i = 0; i < BIOMES.length; i++) {
+          if (alt >= BIOMES[i].alt) idx = i;
+        }
+        return idx;
+      }
 
       function getBiomeColors(alt) {
         let a = BIOMES[0], b = BIOMES[BIOMES.length - 1], t = 0;
@@ -1317,11 +1344,13 @@
           a = b = BIOMES[BIOMES.length - 1];
           t = 0;
         }
+        const curIdx = getZoneIndex(alt);
         return {
           top: lerpColor(a.top, b.top, t),
           mid: lerpColor(a.mid, b.mid, t),
           bot: lerpColor(a.bot, b.bot, t),
-          name: t > 0.5 ? b.name : a.name,
+          name: BIOMES[curIdx].name,
+          idx: curIdx,
         };
       }
 
@@ -1433,6 +1462,8 @@
         debris = [];
         shockwaves = [];
         camLayer = 0;
+        zoneIdx = 0;
+        zoneBanner = null;
         baseHue = (Math.floor(Math.random() * 360) + 12) % 360;
         stack = [{
           x: -START_SIZE / 2,
@@ -1446,15 +1477,40 @@
         api.setScore(0, '0');
       }
 
-      function playPerfectChord(streak) {
-        const scale = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86];
-        const root = scale[Math.min(scale.length - 1, streak - 1)];
+      // Concert rosewood marimba scale (C major pentatonic across 2.5 octaves)
+      const MARIMBA_SCALE = [55, 57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91];
+
+      function playMarimbaPlace(layer, pan = 0) {
         const now = api.sfx.now();
-        api.sfx.playInstrument(root, { patch: 'marimba', when: now, dur: 0.38, vol: 0.2, pan: -0.2 });
-        api.sfx.playInstrument(root + 7, { patch: 'celesta', when: now + 0.035, dur: 0.46, vol: 0.14, pan: 0.25 });
-        if (streak >= 5) {
-          api.sfx.playInstrument(root + 12, { patch: 'celesta', when: now + 0.075, dur: 0.55, vol: 0.16, pan: 0 });
+        const note = MARIMBA_SCALE[layer % 10];
+        api.sfx.playInstrument(note, { patch: 'marimba', when: now, dur: 0.34, vol: 0.22, pan });
+        // Subtle warm octave-down resonator body
+        api.sfx.playInstrument(note - 12, { patch: 'marimba', when: now, dur: 0.24, vol: 0.09, pan: pan * 0.4 });
+      }
+
+      function playPerfectChord(streak) {
+        const root = MARIMBA_SCALE[Math.min(MARIMBA_SCALE.length - 1, 2 + (streak - 1))];
+        const now = api.sfx.now();
+        api.sfx.playInstrument(root, { patch: 'marimba', when: now, dur: 0.44, vol: 0.24, pan: -0.18 });
+        api.sfx.playInstrument(root + 7, { patch: 'marimba', when: now + 0.032, dur: 0.46, vol: 0.16, pan: 0.22 });
+        if (streak >= 4) {
+          api.sfx.playInstrument(root + 12, { patch: 'celesta', when: now + 0.068, dur: 0.52, vol: 0.14, pan: 0 });
         }
+      }
+
+      function playZoneFanfare() {
+        const now = api.sfx.now();
+        [67, 72, 76, 79].forEach((m, i) => {
+          api.sfx.playInstrument(m, { patch: 'marimba', when: now + i * 0.065, dur: 0.42, vol: 0.17, pan: (i - 1.5) * 0.18 });
+        });
+      }
+
+      function playMarimbaFail() {
+        const now = api.sfx.now();
+        [60, 55, 48].forEach((m, i) => {
+          api.sfx.playInstrument(m, { patch: 'marimba', when: now + i * 0.095, dur: 0.42, vol: 0.2, pan: 0 });
+        });
+        api.sfx.haptic(20);
       }
 
       function drop() {
@@ -1543,7 +1599,7 @@
             if (mode === 'wind' && score > save.bestWind) { save.bestWind = score; api.writeSave(save); }
             juice.shake(9, 0.86);
             juice.flash('#f43f5e', 0.18);
-            api.sfx.fail();
+            playMarimbaFail();
             api.setScore(score, `Height ${score}`);
             return;
           }
@@ -1580,8 +1636,16 @@
           stack.push({ x: newX, z: newZ, w: newW, d: newD, layer: active.layer, hue: active.hue });
 
           score++;
-          api.sfx.playInstrument(55 + (score % 12) * 2, { patch: 'marimba', dur: 0.24, vol: 0.17, pan: clamp(pushSign * 0.35, -0.7, 0.7) });
+          playMarimbaPlace(score, clamp(pushSign * 0.32, -0.65, 0.65));
           juice.burst(debPt.x, debPt.y, `hsl(${active.hue},85%,68%)`, 8, { speed: 3.4, grav: 0.18, size: 3 });
+        }
+
+        // Check if we crossed into a new altitude zone!
+        const nextZone = getZoneIndex(score);
+        if (nextZone > zoneIdx) {
+          zoneIdx = nextZone;
+          zoneBanner = { name: BIOMES[zoneIdx].name, altM: score * 10, life: 1 };
+          playZoneFanfare();
         }
 
         if (mode === 'classic' && score > save.bestClassic) { save.bestClassic = score; api.writeSave(save); }
@@ -1666,75 +1730,232 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // Stars emerge above altitude 8
-        const starAlpha = clamp((camLayer - 6) / 18, 0, 1);
+        // --- LEVEL 7: Deep Space Cosmic Nebula & Shooting Stars (alt 48+) ---
+        const spaceAlpha = clamp((camLayer - 48) / 16, 0, 1);
+        if (spaceAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = spaceAlpha * 0.42;
+          const neb1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 12, w * 0.25, h * 0.3, w * 0.55);
+          neb1.addColorStop(0, '#7c3aed');
+          neb1.addColorStop(0.5, '#1e1b4b');
+          neb1.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = neb1;
+          ctx.fillRect(0, 0, w, h);
+
+          const neb2 = ctx.createRadialGradient(w * 0.82, h * 0.55, 10, w * 0.82, h * 0.55, w * 0.48);
+          neb2.addColorStop(0, '#ec4899');
+          neb2.addColorStop(0.55, '#312e81');
+          neb2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = neb2;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+
+          // Occasional shooting star in deep space
+          if (!shootingStar && Math.random() < dt * 0.28) {
+            shootingStar = { x: w * (0.15 + Math.random() * 0.7), y: h * (0.08 + Math.random() * 0.3), vx: 320, vy: 110, life: 1 };
+          }
+          if (shootingStar) {
+            shootingStar.x += shootingStar.vx * dt;
+            shootingStar.y += shootingStar.vy * dt;
+            shootingStar.life -= dt * 1.6;
+            if (shootingStar.life <= 0) {
+              shootingStar = null;
+            } else {
+              ctx.save();
+              ctx.strokeStyle = `rgba(255,255,255,${shootingStar.life * spaceAlpha * 0.9})`;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(shootingStar.x, shootingStar.y);
+              ctx.lineTo(shootingStar.x - 42, shootingStar.y - 14);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // --- LEVEL 5+: Twinkling Stars & Crescent Moon (alt 30+) ---
+        const starAlpha = clamp((camLayer - 30) / 14, 0, 1);
         if (starAlpha > 0.01) {
           for (const st of stars) {
-            const tw = 0.45 + 0.55 * Math.sin(now * 0.002 + st.tw);
-            ctx.fillStyle = `rgba(255,255,255,${starAlpha * tw * 0.85})`;
+            const tw = 0.45 + 0.55 * Math.sin(now * 0.0022 + st.tw);
+            ctx.fillStyle = `rgba(255,255,255,${starAlpha * tw * 0.88})`;
             ctx.beginPath();
-            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            ctx.arc(st.x * w, (st.y * h + camLayer * 1.4) % h, st.r, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Flowing Aurora Borealis ribbons in Stratosphere (alt 20..44)
-        const auroraAlpha = clamp(1 - Math.abs(camLayer - 32) / 14, 0, 1);
+        // Crescent Moon in Stratosphere / Aurora (alt 32..60)
+        const moonAlpha = clamp(1 - Math.abs(camLayer - 44) / 16, 0, 1);
+        if (moonAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = moonAlpha * 0.85;
+          const mx = w * 0.2, my = h * 0.2;
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(mx, my, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = biome.top;
+          ctx.beginPath();
+          ctx.arc(mx + 8, my - 4, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // --- LEVEL 6: Aurora Borealis & Orbital Satellite (alt 42..68) ---
+        const auroraAlpha = clamp(1 - Math.abs(camLayer - 54) / 14, 0, 1);
         if (auroraAlpha > 0.02) {
           ctx.save();
-          ctx.globalAlpha = auroraAlpha * 0.34;
+          ctx.globalAlpha = auroraAlpha * 0.36;
           for (let band = 0; band < 2; band++) {
-            const ag = ctx.createLinearGradient(0, h * 0.08, 0, h * 0.42);
+            const ag = ctx.createLinearGradient(0, h * 0.08, 0, h * 0.44);
             ag.addColorStop(0, 'rgba(52,211,153,0)');
             ag.addColorStop(0.5, band === 0 ? '#34d399' : '#a78bfa');
             ag.addColorStop(1, 'rgba(52,211,153,0)');
             ctx.fillStyle = ag;
             ctx.beginPath();
-            ctx.moveTo(0, h * 0.45);
+            ctx.moveTo(0, h * 0.46);
             for (let x = 0; x <= w; x += 24) {
               const wave = Math.sin(x * 0.012 + now * 0.0011 + band * 2.2) * 28 + Math.cos(x * 0.006 - now * 0.0007) * 16;
               ctx.lineTo(x, h * (0.2 + band * 0.06) + wave);
             }
-            ctx.lineTo(w, h * 0.45);
+            ctx.lineTo(w, h * 0.46);
             ctx.closePath();
             ctx.fill();
           }
           ctx.restore();
         }
 
-        // Distant ringed planet in Deep Space (alt 38+)
-        const spaceAlpha = clamp((camLayer - 36) / 10, 0, 1);
-        if (spaceAlpha > 0.02) {
+        // Distant Ringed Saturn Planet in Deep Space (alt 56+)
+        const planetAlpha = clamp((camLayer - 54) / 12, 0, 1);
+        if (planetAlpha > 0.02) {
           ctx.save();
-          ctx.globalAlpha = spaceAlpha * 0.72;
+          ctx.globalAlpha = planetAlpha * 0.82;
           const px = w * 0.78, py = h * 0.22;
-          const pg = ctx.createRadialGradient(px - 8, py - 8, 4, px, py, 28);
+          const pg = ctx.createRadialGradient(px - 8, py - 8, 4, px, py, 30);
           pg.addColorStop(0, '#c4b5fd');
           pg.addColorStop(1, '#312e81');
           ctx.fillStyle = pg;
           ctx.beginPath();
-          ctx.arc(px, py, 26, 0, Math.PI * 2);
+          ctx.arc(px, py, 27, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = 'rgba(253,224,71,0.55)';
-          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(253,224,71,0.62)';
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
-          ctx.ellipse(px, py, 46, 11, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(px, py, 48, 12, -0.28, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Soft drifting clouds at lower altitudes (alt < 26)
-        const cloudAlpha = clamp(1 - (camLayer - 8) / 18, 0, 0.32);
-        if (cloudAlpha > 0.01) {
-          ctx.fillStyle = `rgba(255,244,235,${cloudAlpha})`;
+        // --- LEVEL 4: Golden Sunset Sun Disk (alt 22..38) ---
+        const sunsetAlpha = clamp(1 - Math.abs(camLayer - 30) / 10, 0, 1);
+        if (sunsetAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = sunsetAlpha * 0.85;
+          const sx = w * 0.5, sy = h * 0.72 + (camLayer - 30) * 6;
+          const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 96);
+          sg.addColorStop(0, '#fef08a');
+          sg.addColorStop(0.38, '#fb923c');
+          sg.addColorStop(1, 'rgba(251,146,60,0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 96, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // --- LEVEL 3: Fluffy Parallax Cumulus Clouds (alt 0..38, richest in Cloud Layer 14..28) ---
+        const cloudVis = camLayer < 14
+          ? 0.36
+          : camLayer <= 28
+            ? 0.78
+            : clamp(0.78 * (1 - (camLayer - 28) / 12), 0, 0.78);
+        if (cloudVis > 0.02) {
+          const isSunset = camLayer > 24;
+          const cloudFill = isSunset
+            ? `rgba(254,215,170,${cloudVis * 0.75})`
+            : `rgba(255,255,255,${cloudVis})`;
           for (const c of clouds) {
-            c.x = (c.x + c.spd * dt * (mode === 'wind' ? 2.4 : 1)) % 1.25;
-            const cxp = (c.x - 0.12) * w;
-            const cyp = c.y * h + camLayer * 3;
+            c.x = (c.x + c.spd * dt * (mode === 'wind' ? 2.6 : 1)) % 1.3;
+            const cxp = (c.x - 0.15) * w;
+            const cyp = c.y * h + (camLayer - 18) * (c.layer === 0 ? 5.5 : 8.5);
+            if (cyp < -60 || cyp > h + 80) continue;
+            ctx.fillStyle = cloudFill;
             ctx.beginPath();
-            ctx.roundRect(cxp, cyp, c.w, 16, 8);
+            ctx.roundRect(cxp, cyp, c.w, c.h, c.h * 0.5);
+            ctx.arc(cxp + c.w * 0.3, cyp, c.h * 0.62, 0, Math.PI * 2);
+            ctx.arc(cxp + c.w * 0.62, cyp - c.h * 0.12, c.h * 0.74, 0, Math.PI * 2);
             ctx.fill();
           }
+        }
+
+        // --- LEVEL 2: Parallax City Skyline (alt 0..22, scrolls down as you rise) ---
+        const cityOffset = (camLayer - 5) * 14;
+        if (cityOffset < h * 0.65) {
+          const cityBaseY = h + 20 + Math.max(0, cityOffset);
+          const cityAlpha = clamp(1 - (camLayer - 13) / 9, 0, 0.9);
+          if (cityAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = cityAlpha;
+            for (const b of skyline) {
+              const bx = b.x * w;
+              const bw = b.w * w;
+              const by = cityBaseY - b.h;
+              ctx.fillStyle = camLayer > 10 ? '#1e293b' : '#334155';
+              ctx.fillRect(bx, by, bw, b.h + 40);
+              if (b.lit) {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+                const cols = Math.max(2, Math.floor(bw / 9));
+                for (let wy = by + 10; wy < cityBaseY - 12; wy += 13) {
+                  for (let wx = 0; wx < cols; wx++) {
+                    if (((b.seed + wy + wx * 7) % 3) !== 0) {
+                      ctx.fillRect(bx + 4 + wx * 8, wy, 4, 6);
+                    }
+                  }
+                }
+              }
+            }
+            ctx.restore();
+          }
+        }
+
+        // --- LEVEL 1: Ground & Meadow Hills + Pine Trees (alt 0..10, anchored under tower base!) ---
+        const groundY = baseY + 110 + camLayer * LAYER_H * 0.92;
+        if (groundY < h + 140) {
+          ctx.save();
+          // Rolling distant hills
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(0, h + 40);
+          for (let x = 0; x <= w; x += 24) {
+            const hy = groundY - 26 + Math.sin(x * 0.011) * 18 + Math.cos(x * 0.005) * 10;
+            ctx.lineTo(x, hy);
+          }
+          ctx.lineTo(w, h + 40);
+          ctx.closePath();
+          ctx.fill();
+
+          // Foreground rich meadow turf
+          const turf = ctx.createLinearGradient(0, groundY - 10, 0, h + 40);
+          turf.addColorStop(0, '#22c55e');
+          turf.addColorStop(1, '#15803d');
+          ctx.fillStyle = turf;
+          ctx.fillRect(0, groundY - 8, w, h - groundY + 60);
+
+          // Little stylized pine trees along the meadow horizon
+          for (const tr of trees) {
+            const tx = tr.x * w;
+            const ty = groundY - 8;
+            const th = 22 * tr.s;
+            ctx.fillStyle = '#14532d';
+            ctx.beginPath();
+            ctx.moveTo(tx, ty - th);
+            ctx.lineTo(tx - 9 * tr.s, ty);
+            ctx.lineTo(tx + 9 * tr.s, ty);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
         }
 
         // Wind drift gust streaks
@@ -1812,26 +2033,56 @@
           ctx.restore();
         }
 
-        // HUD: Giant clean score + Biome badge + Perfect Streak meter
+        // HUD: Giant clean score + Altitude meter & Biome badge + Perfect Streak meter
+        ctx.save();
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = 'rgba(255,255,255,0.97)';
         ctx.font = '900 58px -apple-system, sans-serif';
         ctx.fillText(String(score), cx, 70);
 
-        ctx.fillStyle = 'rgba(255,255,255,0.62)';
-        ctx.font = '700 11px -apple-system, sans-serif';
-        ctx.fillText(`${biome.name.toUpperCase()}${mode === 'wind' ? '  ·  WIND DRIFT' : ''}`, cx, 92);
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.font = '800 11.5px -apple-system, sans-serif';
+        ctx.fillText(`${score * 10}m  ·  ${biome.name.toUpperCase()}${mode === 'wind' ? '  ·  WIND' : ''}`, cx, 92);
+        ctx.restore();
 
         if (perfectStreak > 0 && !over) {
           const pips = Math.min(5, perfectStreak);
           const pillW = 128;
-          ctx.fillStyle = 'rgba(0,0,0,0.32)';
+          ctx.fillStyle = 'rgba(0,0,0,0.34)';
           ctx.beginPath();
           ctx.roundRect(cx - pillW / 2, 102, pillW, 22, 11);
           ctx.fill();
           ctx.fillStyle = perfectStreak >= 5 ? '#fde047' : '#ffffff';
           ctx.font = '800 11px -apple-system, sans-serif';
           ctx.fillText(perfectStreak >= 5 ? `★ EXPAND STREAK ${perfectStreak}x` : `STREAK ${'●'.repeat(pips)}${'○'.repeat(5 - pips)}`, cx, 117);
+        }
+
+        // Altitude Zone Level-Up Banner
+        if (zoneBanner) {
+          zoneBanner.life -= dt * 0.55;
+          if (zoneBanner.life <= 0) {
+            zoneBanner = null;
+          } else {
+            const a = clamp(zoneBanner.life * 2.2, 0, 1);
+            const yOff = (1 - Math.min(1, zoneBanner.life * 3)) * 8;
+            ctx.save();
+            ctx.globalAlpha = a;
+            ctx.fillStyle = 'rgba(10,14,26,0.72)';
+            ctx.beginPath();
+            ctx.roundRect(cx - 118, 130 - yOff, 236, 28, 14);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(253,224,71,0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.font = '800 11.5px -apple-system, sans-serif';
+            ctx.fillText(`↑ ${zoneBanner.name.toUpperCase()}  ·  ${zoneBanner.altM}m`, cx, 148 - yOff);
+            ctx.restore();
+          }
         }
 
         juice.drawFX(ctx, w, h);

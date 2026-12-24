@@ -32,7 +32,7 @@
   if (isIOS) document.documentElement.classList.add('llc-ios');
 
   const path = window.location.pathname || '/';
-  const isSubpage = /^\/(newest|updates|stats|archive|system|app|offline)\b/.test(path);
+  const isSubpage = /^\/(arcade|newest|updates|stats|archive|system|app|offline)\b/.test(path);
   const BASE = isSubpage ? '../' : '';
 
   const ALL_SITES = window.LLC_SITES || [];
@@ -644,7 +644,10 @@
     }
 
     const isExploreMode =
-      !isSubpage && window.location.hash !== '#newest' && window.location.hash !== '#updates';
+      !isSubpage &&
+      window.location.hash !== '#arcade' &&
+      window.location.hash !== '#newest' &&
+      window.location.hash !== '#updates';
     rail.hidden = !isExploreMode;
 
     const favs = getFavorites();
@@ -1336,7 +1339,7 @@
   /* ---------------- Bottom Tab Bar ---------------- */
 
   function getActiveTab() {
-    if (path.startsWith('/offline')) return 'arcade';
+    if (path.startsWith('/arcade') || path.startsWith('/offline') || window.location.hash === '#arcade') return 'arcade';
     if (path.startsWith('/newest') || window.location.hash === '#newest') return 'newest';
     if (path.startsWith('/updates') || window.location.hash === '#updates') return 'updates';
     if (path.startsWith('/stats')) return 'stats';
@@ -1365,7 +1368,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span>Explore</span>
       </a>
-      <a class="llc-tab ${active === 'arcade' ? 'is-active' : ''}" data-tab="arcade" href="${BASE}offline/" ${active === 'arcade' ? 'aria-current="page"' : ''}>
+      <a class="llc-tab ${active === 'arcade' ? 'is-active' : ''}" data-tab="arcade" href="${BASE}arcade/" ${active === 'arcade' ? 'aria-current="page"' : ''}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="0.9" fill="currentColor"/><circle cx="18" cy="13" r="0.9" fill="currentColor"/></svg>
         <span>Arcade</span>
       </a>
@@ -1383,41 +1386,29 @@
       </a>
     `;
 
-    // Smooth instant tab switching on Home between Explore, Newest & Updates
+    // Smooth instant tab switching on Home between Explore, Arcade, Newest & Updates
     if (isHome) {
-      const exploreTab = nav.querySelector('[data-tab="explore"]');
-      const newestTab = nav.querySelector('[data-tab="newest"]');
-      const updatesTab = nav.querySelector('[data-tab="updates"]');
-      exploreTab.addEventListener('click', (e) => {
-        const navAll = document.getElementById('nav-all');
-        if (navAll) {
-          e.preventDefault();
-          navAll.click();
-          syncActiveTab('explore');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-      newestTab.addEventListener('click', (e) => {
-        const navNewest = document.getElementById('nav-newest');
-        if (navNewest) {
-          e.preventDefault();
-          navNewest.click();
-          syncActiveTab('newest');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-      updatesTab.addEventListener('click', (e) => {
-        const navUpdates = document.getElementById('nav-updates');
-        if (navUpdates) {
-          e.preventDefault();
-          navUpdates.click();
-          syncActiveTab('updates');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
+      const bindHomeTab = (tabName, navId) => {
+        const el = nav.querySelector(`[data-tab="${tabName}"]`);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          const target = document.getElementById(navId);
+          if (target) {
+            e.preventDefault();
+            target.click();
+            syncActiveTab(tabName);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      };
+      bindHomeTab('explore', 'nav-all');
+      bindHomeTab('arcade', 'nav-arcade');
+      bindHomeTab('newest', 'nav-newest');
+      bindHomeTab('updates', 'nav-updates');
       window.addEventListener('llc:modechange', (ev) => {
         const m = ev && ev.detail && ev.detail.mode;
-        if (m === 'newest') syncActiveTab('newest');
+        if (m === 'arcade') syncActiveTab('arcade');
+        else if (m === 'newest') syncActiveTab('newest');
         else if (m === 'updates') syncActiveTab('updates');
         else syncActiveTab('explore');
       });

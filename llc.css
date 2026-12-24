@@ -1672,8 +1672,36 @@ html[data-theme="dark"] .rift-shard.is-dark { fill: #2c2d38; opacity: 0.92; }
     font-size: 14px;
   }
   .rift-grid.is-compact-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .rift-grid.is-compact-grid .rift-card {
+    height: 98px;
+  }
+  .rift-grid.is-compact-grid .rt-plaque {
+    padding: 5px 8px 5px 7px;
+    gap: 6px;
+    max-width: 90%;
+  }
+  .rift-grid.is-compact-grid .plaque-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .rift-grid.is-compact-grid .plaque-main {
+    font-size: 13px;
+  }
+  .rift-grid.is-compact-grid .plaque-sub {
+    display: none;
+  }
+  .rift-grid.is-compact-grid .llc-pin-btn {
+    width: 24px;
+    height: 24px;
+    top: 4px;
+    right: 4px;
+  }
+  .rift-grid.is-compact-grid .llc-pin-btn svg {
+    width: 12px;
+    height: 12px;
   }
   .llc-rand-sheet {
     padding: 18px 16px 16px;

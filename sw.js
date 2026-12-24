@@ -8,7 +8,7 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v114';
+const SHELL_CACHE = 'llc-shell-v115';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 const FFC_ORIGIN = 'https://rainbowroar14.github.io';
@@ -34,6 +34,8 @@ const SHELL_ASSETS = [
   '/icons/apple-touch-icon-180.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/arcade/',
+  '/arcade/index.html',
   '/newest/',
   '/updates/',
   '/updates/index.html',
@@ -63,7 +65,7 @@ const CDN_HOSTS = new Set([
   'fonts.gstatic.com',
 ]);
 
-const HUB_PREFIXES = ['/newest', '/updates', '/stats', '/archive', '/offline', '/icons', '/app'];
+const HUB_PREFIXES = ['/arcade', '/newest', '/updates', '/stats', '/archive', '/offline', '/icons', '/app'];
 
 let cancelRequested = false;
 let activeSyncRunning = false;
