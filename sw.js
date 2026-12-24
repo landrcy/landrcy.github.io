@@ -8,7 +8,7 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v110';
+const SHELL_CACHE = 'llc-shell-v111';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 const FFC_ORIGIN = 'https://rainbowroar14.github.io';
@@ -23,6 +23,7 @@ const SHELL_ASSETS = [
   '/llc-pwa.css',
   '/llc-sites.js',
   '/llc-stats.js',
+  '/llc-leaderboard.js',
   '/llc-rifts.js',
   '/llc-app.js',
   '/llc-pwa.js',
@@ -86,11 +87,18 @@ function targetCacheForPath(pathname) {
   return isHubAsset(pathname) ? SHELL_CACHE : SITES_CACHE;
 }
 
-function injectFfcMobileHtml(html) {
+function shouldInjectMobileShim(pathname) {
+  if (isHubAsset(pathname)) return false;
+  if (pathname.startsWith('/system') || pathname.startsWith('/world')) return false;
+  return true;
+}
+
+function injectMobileShimHtml(html, rewriteFfc = false) {
+  let out = rewriteFfc ? html.replace(/https?:\/\/rainbowroar14\.github\.io\//gi, '/ffc-app/') : html;
+  if (out.includes('ffc-mobile.js')) return out;
   const shim =
-    '<link rel="stylesheet" href="/ffc-mobile.css?v=110" />' +
-    '<script src="/ffc-mobile.js?v=110"></script>';
-  let out = html.replace(/https?:\/\/rainbowroar14\.github\.io\//gi, '/ffc-app/');
+    '<link rel="stylesheet" href="/ffc-mobile.css?v=111" />' +
+    '<script src="/ffc-mobile.js?v=111"></script>';
   if (/<head[^>]*>/i.test(out)) {
     out = out.replace(/<head[^>]*>/i, (m) => m + '\n' + shim);
   } else {
@@ -113,7 +121,7 @@ async function fetchFfcUpstream(localPathWithSearch, timeoutMs = 0) {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
   if (ct.includes('text/html')) {
     const rawHtml = await res.text();
-    const enhanced = injectFfcMobileHtml(rawHtml);
+    const enhanced = injectMobileShimHtml(rawHtml, true);
     return new Response(enhanced, {
       status: res.status,
       statusText: res.statusText,
@@ -905,16 +913,37 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cached = await matchVault(request);
       try {
-        const res = cached
+        let res = cached
           ? await fetchWithTimeout(request, { cache: 'no-cache' }, 3500)
           : await fetch(request, { cache: 'no-cache' });
         if (res && res.ok && (res.type === 'basic' || res.type === 'cors')) {
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (ct.includes('text/html') && shouldInjectMobileShim(url.pathname)) {
+            const rawHtml = await res.text();
+            const enhanced = injectMobileShimHtml(rawHtml, false);
+            res = new Response(enhanced, {
+              status: res.status,
+              statusText: res.statusText,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          }
           const copy = safeClone(res);
           if (copy) event.waitUntil(putClonedInCache(bucket, request.url, copy));
         }
         return res;
       } catch (_) {
-        if (cached) return cached;
+        if (cached) {
+          const ct = (cached.headers.get('content-type') || '').toLowerCase();
+          if (ct.includes('text/html') && shouldInjectMobileShim(url.pathname)) {
+            const rawHtml = await cached.text();
+            return new Response(injectMobileShimHtml(rawHtml, false), {
+              status: cached.status,
+              statusText: cached.statusText,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          }
+          return cached;
+        }
         if (url.pathname.startsWith('/offline')) {
           const off = await matchVault('/offline/index.html');
           if (off) return off;

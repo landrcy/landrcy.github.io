@@ -4195,7 +4195,7 @@
           ctx.fillText('Tap to glide through the Rift', cv.w / 2, cv.h * 0.66);
           ctx.font = '500 12px sans-serif';
           ctx.fillStyle = 'rgba(255,255,255,0.6)';
-          ctx.fillText('Collect Golden Rings (+3 ◆) · 5 Gates = Aegis Shield', cv.w / 2, cv.h * 0.66 + 22);
+          ctx.fillText('Collect Golden Rings (+3 ◆) · 4 Gates = Aegis Shield', cv.w / 2, cv.h * 0.66 + 22);
         }
 
         juice.drawFX(ctx, cv.w, cv.h);

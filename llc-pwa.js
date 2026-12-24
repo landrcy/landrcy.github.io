@@ -89,7 +89,7 @@
       games: { ready: 0, total: 21 },
       maggie: { ready: 0, total: 6 },
       solar: { ready: 0, total: 1 },
-      ffc: { ready: 0, total: 34 },
+      ffc: { ready: 0, total: 13 },
       other: { ready: 0, total: 23 },
     },
     solarReady: !!(initialSnap && initialSnap.solarReady),
@@ -788,6 +788,11 @@
         <div class="llc-viewer-title"></div>
         <div class="llc-viewer-tools">
           ${
+            siteId && !siteId.startsWith('offline-')
+              ? `<button type="button" class="llc-viewer-icon" id="llc-v-lb" aria-label="Leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></button>`
+              : ''
+          }
+          ${
             siteId && isSameOriginSite(rawUrl)
               ? `<button type="button" class="llc-viewer-icon ${savedFull ? 'is-offline-saved' : ''}" id="llc-v-offline" aria-label="${savedFull ? 'Saved for offline' : 'Save full site for offline'}" title="${savedFull ? 'Saved for offline — tap to refresh' : 'Save full site for offline'}">${savedFull ? OFFLINE_OK_SVG : OFFLINE_DL_SVG}</button>`
               : ''
@@ -840,6 +845,17 @@
     viewer.querySelector('#llc-v-pill').addEventListener('click', () => {
       viewer.classList.remove('is-collapsed');
     });
+
+    const lbBtn = viewer.querySelector('#llc-v-lb');
+    if (lbBtn && siteId) {
+      lbBtn.addEventListener('click', () => {
+        if (window.LLCLeaderboard) {
+          const runs = window.LLCLeaderboard.getLocalRuns(siteId);
+          const best = runs.length ? runs[0].score : 0;
+          window.LLCLeaderboard.openModal(siteId, title, best, { allowManual: true });
+        }
+      });
+    }
 
     const offBtn = viewer.querySelector('#llc-v-offline');
     if (offBtn && site) {

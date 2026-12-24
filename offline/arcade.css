@@ -379,3 +379,34 @@ html.is-embedded #arc-back { display: none; }
 }
 
 .arc-big-btn:active { transform: scale(0.95); }
+
+/* ---- Landscape Phone Mode (maximize widescreen game stage!) ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .arc-bar {
+    padding: 4px max(12px, env(safe-area-inset-right, 12px)) 4px max(12px, env(safe-area-inset-left, 12px));
+    gap: 6px;
+  }
+  .arc-pill-btn,
+  .arc-title-btn {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .arc-icon-btn {
+    width: 29px;
+    height: 29px;
+    font-size: 15px;
+  }
+  .arc-icon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .arc-controls {
+    padding: 4px max(12px, env(safe-area-inset-right, 12px)) max(4px, env(safe-area-inset-bottom, 4px)) max(12px, env(safe-area-inset-left, 12px));
+    gap: 5px;
+  }
+  .arc-ctrl-pill {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+}
+

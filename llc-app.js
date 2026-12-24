@@ -384,6 +384,74 @@
     container.innerHTML = '';
     const sections = [];
 
+    // ---- Recently Updated category with short patch notes ----
+    const updates = Array.isArray(window.LLC_UPDATES) ? window.LLC_UPDATES : [];
+    if (updates.length) {
+      const upSec = document.createElement('section');
+      upSec.className = 'category-block is-updated-section';
+      upSec.dataset.cat = 'updated';
+      upSec.setAttribute('aria-labelledby', 'cat-updated');
+
+      const upHead = document.createElement('div');
+      upHead.className = 'category-head';
+      upHead.innerHTML = `<h2 class="category-title" id="cat-updated">Recently Updated</h2><div class="category-head-right"><button type="button" class="offline-toggle-btn" id="updated-toggle-btn" aria-expanded="true">Hide ▴</button><span class="category-count">${updates.length}</span></div>`;
+      const upCountEl = upHead.querySelector('.category-count');
+      const upToggleBtn = upHead.querySelector('#updated-toggle-btn');
+      upSec.appendChild(upHead);
+
+      const upGrid = document.createElement('ul');
+      upGrid.className = 'updates-grid';
+      const upCells = [];
+      for (const u of updates) {
+        const li = document.createElement('li');
+        li.className = 'update-cell';
+        li.dataset.search = `updated patch notes ${u.title} ${u.badge || ''} ${(u.notes || []).join(' ')}`.toLowerCase();
+        const card = document.createElement('a');
+        card.className = 'update-card';
+        card.href = u.url || '#';
+        if (u.id) card.dataset.siteId = u.id;
+        card.style.setProperty('--up-accent', u.accent || '#38bdf8');
+        const notesHtml = (u.notes || []).map((n) => `<li>${n}</li>`).join('');
+        card.innerHTML = `
+          <div class="update-card-top">
+            <span class="update-dot" aria-hidden="true"></span>
+            <strong class="update-title"></strong>
+            <span class="update-badge">${u.badge || 'UPDATED'}</span>
+            <span class="update-date">${u.date || ''}</span>
+          </div>
+          <ul class="update-notes">${notesHtml}</ul>
+        `;
+        card.querySelector('.update-title').textContent = u.title;
+        li.appendChild(card);
+        upGrid.appendChild(li);
+        upCells.push(li);
+      }
+
+      let upExpanded = true;
+      const setUpExpanded = (open) => {
+        upExpanded = Boolean(open);
+        upGrid.hidden = !upExpanded;
+        upToggleBtn.setAttribute('aria-expanded', String(upExpanded));
+        upToggleBtn.textContent = upExpanded ? 'Hide ▴' : 'Show ▾';
+      };
+      upToggleBtn.addEventListener('click', () => setUpExpanded(!upExpanded));
+
+      upSec.appendChild(upGrid);
+      container.appendChild(upSec);
+      sections.push({
+        id: 'updated',
+        title: 'Updated',
+        count: updates.length,
+        el: upSec,
+        countEl: upCountEl,
+        cells: upCells,
+        expand: setUpExpanded,
+        syncSearch: (hasQuery, shownCount) => {
+          if (hasQuery && shownCount > 0) setUpExpanded(true);
+        },
+      });
+    }
+
     for (const cat of CATEGORIES) {
       const items = VISIBLE_SITES
         .filter((s) => s.category === cat.id)
@@ -399,8 +467,10 @@
       if (!items.length) continue;
 
       const isOffline = cat.id === 'offline';
+      const isAiJam = cat.id === 'ai-jam';
+      const isCollapsible = isOffline || isAiJam;
       const sec = document.createElement('section');
-      sec.className = 'category-block' + (isOffline ? ' is-offline-section is-collapsed' : '');
+      sec.className = 'category-block' + (isCollapsible ? ' is-offline-section is-collapsed' : '');
       sec.dataset.cat = cat.id;
       sec.setAttribute('aria-labelledby', `cat-${cat.id}`);
 
@@ -424,7 +494,7 @@
       let expandFn = null;
       let syncSearchFn = null;
 
-      if (isOffline) {
+      if (isCollapsible) {
         let userExpanded = false;
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
@@ -435,7 +505,9 @@
         const shelf = document.createElement('button');
         shelf.type = 'button';
         shelf.className = 'offline-collapsed-shelf';
-        shelf.innerHTML = `<span>${items.length} zero-WiFi mini-games cached for offline play</span><strong>Show All &#9662;</strong>`;
+        shelf.innerHTML = isAiJam
+          ? `<span>Two Week AI Game Jam — experimental AI-built game prototypes (${items.length})</span><strong>Open Area &#9662;</strong>`
+          : `<span>${items.length} zero-WiFi mini-games cached for offline play (now with Leaderboards)</span><strong>Show All &#9662;</strong>`;
 
         const applyExpanded = (open) => {
           sec.classList.toggle('is-collapsed', !open);
@@ -617,6 +689,32 @@
           window.LLCStats.recordThemeToggle();
         }
       });
+    }
+
+    const header = document.querySelector('.site-header');
+    if (header && !document.getElementById('hub-refresh-btn')) {
+      const refBtn = document.createElement('button');
+      refBtn.type = 'button';
+      refBtn.id = 'hub-refresh-btn';
+      refBtn.className = 'refresh-toggle';
+      refBtn.setAttribute('aria-label', 'Refresh site & check for updates');
+      refBtn.title = 'Refresh & check for updates';
+      refBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span class="refresh-toggle-label">Refresh</span>
+      `;
+      refBtn.addEventListener('click', async () => {
+        if (refBtn.classList.contains('is-spinning')) return;
+        refBtn.classList.add('is-spinning');
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await Promise.race([reg.update(), new Promise((r) => setTimeout(r, 900))]);
+          }
+        } catch (_) {}
+        window.location.reload();
+      });
+      header.prepend(refBtn);
     }
   };
 

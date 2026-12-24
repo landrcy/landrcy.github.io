@@ -1686,3 +1686,167 @@ html[data-theme="dark"] .rift-shard.is-dark { fill: #2c2d38; opacity: 0.92; }
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Main Header Refresh Button (left mirror of Dark/Light toggle)
+   ========================================================================== */
+.refresh-toggle {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.refresh-toggle:hover,
+.refresh-toggle:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.refresh-toggle:active {
+  transform: scale(0.95);
+}
+
+.refresh-toggle svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.refresh-toggle.is-spinning svg {
+  animation: llcRefreshSpin 0.65s linear infinite;
+}
+
+@keyframes llcRefreshSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 540px) {
+  .refresh-toggle,
+  .theme-toggle {
+    padding: 7px 9px;
+    gap: 0;
+  }
+  .refresh-toggle-label,
+  .theme-toggle-label {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Recently Updated Patch-Notes Cards
+   ========================================================================== */
+.updates-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.update-cell {
+  min-width: 0;
+}
+
+.update-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: var(--surface-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+}
+
+.update-card:hover,
+.update-card:focus-visible {
+  border-color: var(--up-accent, var(--ink));
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.update-card-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.update-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--up-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+.update-title {
+  font-family: var(--ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: auto;
+}
+
+.update-badge {
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--up-accent, #38bdf8) 15%, transparent);
+  color: var(--up-accent, #38bdf8);
+  border: 1px solid color-mix(in srgb, var(--up-accent, #38bdf8) 36%, transparent);
+}
+
+.update-date {
+  font-family: var(--ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.update-notes {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+  .updates-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+

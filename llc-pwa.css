@@ -1335,3 +1335,27 @@ html[data-theme="dark"] .llc-offline-filter.is-on {
     animation: none !important;
   }
 }
+
+/* ---- Landscape Phone Mode for In-App Viewer (maximize widescreen play) ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .llc-viewer-bar {
+    min-height: 36px;
+    padding: 3px max(12px, env(safe-area-inset-right, 12px)) 3px max(12px, env(safe-area-inset-left, 12px));
+  }
+  .llc-viewer-back {
+    padding: 4px 9px 4px 6px;
+    font-size: 12px;
+  }
+  .llc-viewer-title {
+    font-size: 13px;
+  }
+  .llc-viewer-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .llc-viewer-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+

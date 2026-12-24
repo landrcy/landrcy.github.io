@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ffc-mobile.js — Universal Phone-Friendly Runtime for FFC (rainbowroar14)
-   Injected at the top of <head> by sw.js for /ffc-app/* pages:
-   1. Enforces mobile viewport & zero horizontal overflow
-   2. Scales oversized canvases proportionally to fit iPhone screens cleanly
-   3. Bridges touch -> mouse events on canvas games lacking touch listeners
-   4. Auto-detects keyboard-driven games & provides a sleek toggleable
-      floating D-pad + Jump/Action touch controller on mobile/touch devices
+   ffc-mobile.js — Universal Mobile & Landscape Runtime for LLC + FFC Games
+   Injected at the top of <head> by sw.js:
+   1. Enforces mobile viewport & zero horizontal overflow (portrait + landscape)
+   2. Scales oversized canvases proportionally on load, resize & orientationchange
+   3. Shows a sleek dismissible "Turn phone sideways" pill for widescreen games
+   4. Bridges touch -> mouse events on canvas games lacking touch listeners
+   5. Auto-mounts ergonomic D-pad + Action touch controls for keyboard games
    ========================================================================== */
 (() => {
   if (window.__FFC_MOBILE_SHIM__) return;
@@ -14,6 +14,43 @@
   let hasKeyListeners = false;
   let hasTouchListeners = false;
   let hasMouseCanvasListeners = false;
+
+  // Games that play significantly better in landscape when you turn your phone sideways
+  const LANDSCAPE_PATTERNS = [
+    /\/liep\b/i,
+    /\/nexus-maze\b/i,
+    /\/binding-of-ashaad\b/i,
+    /\/terra\b/i,
+    /\/escape-ca\b/i,
+    /\/bulwark\b/i,
+    /\/tboiq\b/i,
+    /\/wam\b/i,
+    /\/the-void\b/i,
+    /\/sea-of-thought\b/i,
+    /\/cast\b/i,
+    /\/mine\b/i,
+    /\/the-cottage\b/i,
+    /\/stickman\b/i,
+    /\/deepsea\b/i,
+    /\/onlineclash\b/i,
+    /\/slaythespire\b/i,
+    /\/pc\b/i,
+    /\/computer\b/i,
+    /unblocked(?:3|6|7|10|15|16|17)\b/i,
+  ];
+
+  function prefersLandscape() {
+    const p = window.location.pathname || '';
+    if (LANDSCAPE_PATTERNS.some((re) => re.test(p))) return true;
+    // Also detect any explicitly wide game canvas (>= 1.45 aspect ratio)
+    const cvs = document.querySelectorAll('canvas');
+    for (const cv of cvs) {
+      if (cv.width >= 480 && cv.height >= 220 && cv.width / cv.height >= 1.45) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   // 1. Sniff event registrations BEFORE page scripts execute
   const origAdd = EventTarget.prototype.addEventListener;
@@ -33,7 +70,7 @@
   };
 
   const isTouchOrNarrow = () =>
-    window.innerWidth <= 900 ||
+    Math.min(window.innerWidth, window.innerHeight) <= 900 ||
     'ontouchstart' in window ||
     (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
 
@@ -54,29 +91,30 @@
     }
   }
 
-  // 3. Scale any canvas whose CSS box overflows the mobile viewport
+  // 3. Scale any canvas whose CSS box overflows the mobile viewport (portrait OR landscape)
   function fitCanvases() {
     if (!isTouchOrNarrow()) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     if (!vw || !vh) return;
-    const canvases = document.querySelectorAll('canvas');
-    canvases.forEach((cv) => {
+    document.querySelectorAll('canvas').forEach((cv) => {
       if (cv.dataset.ffcNoFit === '1') return;
-      const rect = cv.getBoundingClientRect();
-      const natW = cv.width || rect.width || 0;
-      const natH = cv.height || rect.height || 0;
+      const natW = cv.width || 0;
+      const natH = cv.height || 0;
       if (natW < 80 || natH < 80) return;
 
-      // Only intervene when the canvas overflows the screen width or height
-      if (rect.width > vw + 2 || rect.height > vh + 2) {
+      // Remember original inline intent only once; re-fit cleanly on rotation
+      const rect = cv.getBoundingClientRect();
+      const shouldFit = rect.width > vw + 2 || rect.height > vh + 2 || cv.dataset.ffcFitted === '1';
+      if (shouldFit) {
         const aspect = natW / natH;
-        let targetW = Math.min(rect.width, vw);
+        let targetW = Math.min(Math.max(natW, vw), vw);
         let targetH = targetW / aspect;
         if (targetH > vh) {
           targetH = vh;
           targetW = targetH * aspect;
         }
+        cv.dataset.ffcFitted = '1';
         cv.style.width = `${Math.floor(targetW)}px`;
         cv.style.height = `${Math.floor(targetH)}px`;
         cv.style.maxWidth = '100vw';
@@ -85,7 +123,34 @@
     });
   }
 
-  // 4. Bridge touch events to mouse events on canvas games that only listen for mouse
+  // 4. Dismissible "Turn phone sideways" hint pill for landscape-preferred games in portrait
+  let rotateHintMounted = false;
+  function maybeMountRotateHint() {
+    if (rotateHintMounted || !isTouchOrNarrow()) return;
+    if (window.innerWidth >= window.innerHeight) return; // already landscape
+    if (window.innerWidth > 600) return; // tablet/desktop
+    if (!prefersLandscape()) return;
+
+    const dismissKey = 'llc-rot-dismiss:' + window.location.pathname;
+    try { if (sessionStorage.getItem(dismissKey) === '1') return; } catch (_) {}
+
+    rotateHintMounted = true;
+    const pill = document.createElement('div');
+    pill.className = 'llc-rotate-hint';
+    pill.setAttribute('role', 'status');
+    pill.innerHTML = `
+      <span class="llc-rotate-icon" aria-hidden="true">📱</span>
+      <span>Turn phone sideways for widescreen</span>
+      <button type="button" class="llc-rotate-close" aria-label="Dismiss">&times;</button>
+    `;
+    pill.querySelector('.llc-rotate-close').addEventListener('click', () => {
+      pill.hidden = true;
+      try { sessionStorage.setItem(dismissKey, '1'); } catch (_) {}
+    });
+    document.body.appendChild(pill);
+  }
+
+  // 5. Bridge touch events to mouse events on canvas games that only listen for mouse
   function attachTouchToMouseBridge() {
     if (!isTouchOrNarrow()) return;
     document.querySelectorAll('canvas').forEach((cv) => {
@@ -147,9 +212,13 @@
     });
   }
 
-  // 5. Synthetic keyboard event dispatcher (fires both Arrow + WASD pairs cleanly!)
+  // 6. Synthetic keyboard event dispatcher (fires both Arrow + WASD pairs cleanly!)
   function dispatchKey(type, spec) {
-    const targets = [document.activeElement && document.activeElement !== document.body ? document.activeElement : null, document, window].filter(Boolean);
+    const targets = [
+      document.activeElement && document.activeElement !== document.body ? document.activeElement : null,
+      document,
+      window,
+    ].filter(Boolean);
     const ev = new KeyboardEvent(type, {
       key: spec.key,
       code: spec.code,
@@ -181,7 +250,7 @@
 
   function hasNativeVirtualControls() {
     return !!document.querySelector(
-      '[id*="dpad" i], [class*="dpad" i], [id*="joystick" i], [class*="joystick" i], [id*="touch-controls" i], [class*="touch-controls" i], [class*="mobile-controls" i]'
+      '[id*="dpad" i], [class*="dpad" i], [id*="joystick" i], [class*="joystick" i], [id*="joy-" i], [class*="joy-" i], [id*="touch-controls" i], [class*="touch-controls" i], [class*="mobile-controls" i], [class*="mobile-pad" i]'
     );
   }
 
@@ -273,13 +342,24 @@
       }
     });
 
-    // Auto-hide dock when typing in a real text input
     origAdd.call(document, 'focusin', () => {
       if (isTextFormFocused()) {
         dock.hidden = true;
         toggle.classList.remove('is-open');
       }
     });
+
+    const isPortrait = window.innerWidth < window.innerHeight;
+    const visibleButtons = Array.from(
+      document.querySelectorAll('button:not(.ffc-key):not(.ffc-pad-toggle):not(.llc-rotate-close)')
+    ).filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    if (isPortrait && visibleButtons.length >= 3) {
+      dock.hidden = true;
+      toggle.classList.remove('is-open');
+    }
 
     document.body.appendChild(dock);
     document.body.appendChild(toggle);
@@ -292,10 +372,12 @@
     setTimeout(() => {
       fitCanvases();
       attachTouchToMouseBridge();
+      maybeMountRotateHint();
       maybeMountGamepad();
     }, 350);
     setTimeout(() => {
       fitCanvases();
+      maybeMountRotateHint();
       maybeMountGamepad();
     }, 1200);
   }
@@ -308,9 +390,15 @@
   origAdd.call(window, 'load', () => {
     fitCanvases();
     attachTouchToMouseBridge();
+    maybeMountRotateHint();
     maybeMountGamepad();
   });
-  origAdd.call(window, 'resize', () => {
-    setTimeout(fitCanvases, 60);
-  });
+  const onViewportChange = () => {
+    setTimeout(() => {
+      fitCanvases();
+      maybeMountRotateHint();
+    }, 90);
+  };
+  origAdd.call(window, 'resize', onViewportChange);
+  origAdd.call(window, 'orientationchange', onViewportChange);
 })();
