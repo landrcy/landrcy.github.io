@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 117;
+window.LLC_VERSION = 118;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -21,14 +21,27 @@ window.LLC_CATEGORIES = [
 window.LLC_UPDATES = [
   {
     id: 'destruction',
+    title: 'Destruction (Tether, Fault Line & Engine Boost)',
+    url: 'https://landrcy.github.io/destruction/',
+    badge: 'V118 · NEW',
+    date: 'Dec 24',
+    accent: '#ef4444',
+    notes: [
+      'NEW WEAPON · Tether (F): drag a hydraulic demolition cable between two skyscrapers to tension-pull and slam both towers head-on into each other with sparks, recoil & TETHER COLLISION callouts',
+      'NEW WEAPON · Fault Line (G): sketch a freehand tectonic ground fissure across downtown that rips progressively along your stroke, splitting buildings cleanly in two and shoving halves apart',
+      'Major lag & bug overhaul: spatial-sector O(1) raycasting, collision & weapon queries across the 360×360 world, frustum-culled city base & ripples, cached scorch shading, and fixed Rewind tape overwriting while idle',
+    ],
+  },
+  {
+    id: 'destruction-world',
     title: 'Destruction (Huge 360×360 World & Taipei 101)',
     url: 'https://landrcy.github.io/destruction/',
-    badge: 'V117 · NEW',
+    badge: 'V117',
     date: 'Dec 24',
     accent: '#ef4444',
     notes: [
       'Huge 360×360 procedural world: dense downtown skyscrapers & toggleable 41-story Taipei 101 centerpiece surrounded by mid-rise town, leafy suburbs, 3 scenic rivers with cruising boats, and vast countryside farmsteads & silos',
-      'Cohesive whole-building toppling physics with reinforced bases (no one-shotting), smooth outer-silhouette outlines until impact, 3D debris collisions, billowing dust & fixed realistic fall speeds',
+      'Cohesive whole-building toppling physics with reinforced bases (no one-shotting), smooth outer-silhouette outlines until parts separate, 3D debris collisions, billowing dust & fixed realistic fall speeds',
       'Interactive 160×160 World Map with click/drag panning, PAN mode toggle (H), zoom/recenter controls & O(visible) spatial sector culling for lag-free play',
     ],
   },

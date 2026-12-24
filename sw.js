@@ -8,7 +8,7 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v117';
+const SHELL_CACHE = 'llc-shell-v118';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 const FFC_ORIGIN = 'https://rainbowroar14.github.io';
