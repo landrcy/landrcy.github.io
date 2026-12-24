@@ -89,7 +89,7 @@
       games: { ready: 0, total: 21 },
       maggie: { ready: 0, total: 6 },
       solar: { ready: 0, total: 1 },
-      ffc: { ready: 0, total: 13 },
+      ffc: { ready: 0, total: 11 },
       other: { ready: 0, total: 23 },
     },
     solarReady: !!(initialSnap && initialSnap.solarReady),

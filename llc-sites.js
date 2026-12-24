@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 111;
+window.LLC_VERSION = 112;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -23,7 +23,7 @@ window.LLC_UPDATES = [
     id: 'offline-slice',
     title: 'Offline Arcade (All 20 Games)',
     url: '/offline/?g=offline-slice',
-    badge: 'V111 · NEW',
+    badge: 'V112 · NEW',
     date: 'Dec 23',
     accent: '#38bdf8',
     notes: [
@@ -36,11 +36,11 @@ window.LLC_UPDATES = [
     id: 'ffc-games',
     title: 'FFC · Finley Collection',
     url: 'https://rainbowroar14.github.io/FinleyChang.com-Unblocked25/',
-    badge: 'V111',
+    badge: 'V112',
     date: 'Dec 23',
     accent: '#f59e0b',
     notes: [
-      'Curated top 13 FFC games — school tools moved to School, duplicates & rough games tucked into bottom Hidden vault',
+      'Curated top 11 FFC games — school tools moved to School, duplicates & rough games tucked into bottom Hidden vault',
       'Offline downloadable in the LLC app + automatic phone & landscape touch controls',
       '23 brand-new animated card backgrounds tailored to each FFC site',
     ],
@@ -1519,6 +1519,7 @@ window.LLC_SITES = [
     title: 'Not A Robot',
     url: 'https://rainbowroar14.github.io/FinleyChang.com-Unblocked18/',
     category: 'ffc',
+    hidden: true,
     added: '2026-05-28',
     pixel: false,
     seed: 8015,
@@ -1599,6 +1600,7 @@ window.LLC_SITES = [
     title: 'The Job Application',
     url: 'https://rainbowroar14.github.io/FinleyChang.com-Unblocked1/',
     category: 'ffc',
+    hidden: true,
     added: '2026-05-19',
     pixel: false,
     seed: 8020,
