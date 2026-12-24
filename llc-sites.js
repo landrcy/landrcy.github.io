@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 119;
+window.LLC_VERSION = 120;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -21,9 +21,22 @@ window.LLC_CATEGORIES = [
 window.LLC_UPDATES = [
   {
     id: 'destruction',
+    title: 'Destruction (Ice Bomb, Gravity Bomb & Hyper-Tether)',
+    url: 'https://landrcy.github.io/destruction/',
+    badge: 'V120 · NEW',
+    date: 'Dec 24',
+    accent: '#ef4444',
+    notes: [
+      'NEW WEAPON · Ice Bomb (I): flash-freezes buildings, chunks & debris into brittle glacier crystal (3.5× shatter damage!), freezes fires & pauses falling chunks mid-air before snapping them into glittering ice shards',
+      'NEW WEAPON · Gravity Bomb (V): deploys a rising anti-gravity ring dome that rips entire skyscrapers, rubble, cars & boats straight into the sky, suspends them at apex, then slams everything down at hyper-gravity',
+      'UPGRADED · Tether (F): pull strength, cable thickness, shear depth & lateral whip now scale dynamically up to 3.8× MAX the further you stretch between anchors, complete with a live midpoint multiplier gauge',
+    ],
+  },
+  {
+    id: 'destruction-engine',
     title: 'Destruction (Tether, Fault Line & Engine Boost)',
     url: 'https://landrcy.github.io/destruction/',
-    badge: 'V118 · NEW',
+    badge: 'V118',
     date: 'Dec 24',
     accent: '#ef4444',
     notes: [
