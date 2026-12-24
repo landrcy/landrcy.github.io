@@ -1407,7 +1407,7 @@
         const nextLayer = stack.length;
         const axis = nextLayer % 2 === 1 ? 'x' : 'z';
         const hue = (baseHue + nextLayer * 11) % 360;
-        const baseSpd = Math.min(250, 128 + score * 3.8);
+        const baseSpd = Math.min(220, 102 + score * 2.1);
         const swing = START_SIZE * 1.18;
         const dir = (nextLayer % 4 < 2) ? 1 : -1;
 
@@ -1467,7 +1467,7 @@
         const topPos = axis === 'x' ? top.x : top.z;
         const size = axis === 'x' ? active.w : active.d;
         const diff = pos - topPos;
-        const perfectTol = 6.5;
+        const perfectTol = score < 10 ? 9.0 : 7.0;
 
         const cx = cv.w / 2;
         const baseY = cv.h * 0.66;
@@ -1795,14 +1795,15 @@
           drawIsoBlock(active.x, active.z, active.w, active.d, active.layer - camLayer, LAYER_H, active.hue, cx, baseY, 1, true);
         }
 
-        // Render rotating tumbling sliced overhangs
+        // Render rotating tumbling sliced overhangs (frame-rate independent!)
+        const debStep = dt * 60;
         for (let i = debris.length - 1; i >= 0; i--) {
           const d = debris[i];
-          d.vy += 0.42;
-          d.sx += d.vx;
-          d.sy += d.vy;
-          d.rot += d.vrot;
-          d.alpha -= 0.012;
+          d.vy += 0.42 * debStep;
+          d.sx += d.vx * debStep;
+          d.sy += d.vy * debStep;
+          d.rot += d.vrot * debStep;
+          d.alpha -= 0.012 * debStep;
           if (d.sy > h + 160 || d.alpha <= 0) { debris.splice(i, 1); continue; }
           ctx.save();
           ctx.translate(d.sx, d.sy);
@@ -1887,10 +1888,10 @@
       });
 
       const BLADES = [
-        { id: 'steel',  label: 'Steel',  unlock: 0,   core: '#ffffff', edge: '#cbd5e1', glow: '#94a3b8', dot: '#e2e8f0' },
-        { id: 'plasma', label: 'Plasma', unlock: 30,  core: '#e0f2fe', edge: '#22d3ee', glow: '#06b6d4', dot: '#22d3ee' },
-        { id: 'sakura', label: 'Sakura', unlock: 80,  core: '#fff1f2', edge: '#fb7185', glow: '#f472b6', dot: '#f472b6' },
-        { id: 'solar',  label: 'Solar',  unlock: 150, core: '#fef9c3', edge: '#f97316', glow: '#ef4444', dot: '#f97316' },
+        { id: 'steel',  label: 'Steel',  unlock: 0,   perk: 'Balanced · 10% Crit',      core: '#ffffff', edge: '#cbd5e1', glow: '#94a3b8', dot: '#e2e8f0' },
+        { id: 'plasma', label: 'Plasma', unlock: 30,  perk: 'Wide Arc · Chain Zap',     core: '#e0f2fe', edge: '#22d3ee', glow: '#06b6d4', dot: '#22d3ee' },
+        { id: 'sakura', label: 'Sakura', unlock: 80,  perk: '+1.5s Slow-Mo · Floaty',   core: '#fff1f2', edge: '#fb7185', glow: '#f472b6', dot: '#f472b6' },
+        { id: 'solar',  label: 'Solar',  unlock: 150, perk: 'Scorch Blitz +2 · 18% Crit', core: '#fef9c3', edge: '#f97316', glow: '#ef4444', dot: '#f97316' },
       ];
 
       let mode = 'arcade'; // 'arcade' | 'zen'
@@ -1903,8 +1904,9 @@
       let lives = 3;
       let zenTimer = 60;
       let slowMoTimer = 0;
+      let feverTimer = 0;
       let over = false;
-      let spawnT = 0.35;
+      let spawnT = 0.45;
       let swiping = false;
       let lastPt = null;
 
@@ -1943,50 +1945,74 @@
         lives = 3;
         zenTimer = 60;
         slowMoTimer = 0;
+        feverTimer = 0;
         over = false;
-        spawnT = 0.25;
+        spawnT = 0.35;
         blitzCount = 0;
         blitzTimer = 0;
         api.setScore(0, '0');
       }
 
       function spawnWave() {
-        const difficulty = mode === 'zen' ? Math.min(1, (60 - zenTimer) / 50) : Math.min(1, score / 90);
-        const count = 2 + Math.floor(Math.random() * (2 + difficulty * 2.2));
+        const difficulty = mode === 'zen' ? Math.min(1, (60 - zenTimer) / 55) : Math.min(1, score / 140);
+        // Gentle opening: 1-2 fruits early, ramping smoothly up to 4-5 later (and juicy bursts during Golden Fever!)
+        const minCount = feverTimer > 0 ? 3 : (score < 8 ? 1 : 2);
+        const maxExtra = feverTimer > 0 ? 2 : (score < 8 ? 1 : Math.floor(1 + difficulty * 2.5));
+        const count = minCount + Math.floor(Math.random() * (maxExtra + 1));
+
+        const blade = currentBlade();
+        const grav = blade.id === 'sakura' ? 0.175 : 0.195;
+        let bombsInWave = 0;
+        const usedX = [];
+
         for (let i = 0; i < count; i++) {
           const roll = Math.random();
           let kind = 'watermelon';
-          if (mode === 'arcade' && score >= 4 && roll < 0.14 + difficulty * 0.07) {
+          // Fair bombs: never before score 12, never during Fever, max 1 per wave, well-separated from fruits
+          if (mode === 'arcade' && feverTimer <= 0 && score >= 12 && bombsInWave === 0 && roll < 0.08 + difficulty * 0.06) {
             kind = 'bomb';
-          } else if (roll > 0.93 && !frenzyOrb && score >= 6) {
+            bombsInWave++;
+          } else if (mode === 'arcade' && lives < 3 && roll > 0.94) {
+            kind = 'heart';
+          } else if (roll > 0.92 && feverTimer <= 0.5 && score >= 10) {
+            kind = 'starfruit';
+          } else if (roll > 0.90 && !frenzyOrb && score >= 8) {
             kind = 'pomegranate';
-          } else if (roll > 0.85 && slowMoTimer <= 0.5) {
+          } else if (roll > 0.83 && slowMoTimer <= 0.5) {
             kind = 'ice';
-          } else if (roll > 0.74) {
+          } else if (roll > 0.72) {
             kind = 'dragonfruit';
           } else if (roll > 0.38) {
             kind = 'lime';
           }
 
-          const x = 52 + Math.random() * Math.max(40, cv.w - 104);
-          const vx = ((cv.w / 2 - x) / Math.max(200, cv.w)) * (3.2 + Math.random() * 2.4) + (Math.random() - 0.5) * 1.4;
-          const peakH = cv.h * (0.64 + Math.random() * 0.22);
-          const grav = 0.27;
+          // Space objects out horizontally so bombs never spawn overlapping a fruit
+          let x = 56 + Math.random() * Math.max(40, cv.w - 112);
+          for (let tries = 0; tries < 6; tries++) {
+            const tooClose = usedX.some((ux) => Math.abs(ux - x) < (kind === 'bomb' ? 84 : 46));
+            if (!tooClose) break;
+            x = 56 + Math.random() * Math.max(40, cv.w - 112);
+          }
+          usedX.push(x);
+
+          const vx = ((cv.w / 2 - x) / Math.max(220, cv.w)) * (2.4 + Math.random() * 1.8) + (Math.random() - 0.5) * 0.9;
+          const peakH = cv.h * (0.60 + Math.random() * 0.20);
           const vy = -Math.sqrt(2 * grav * peakH);
 
-          const radiusMap = { watermelon: 30, dragonfruit: 27, lime: 23, ice: 25, pomegranate: 28, bomb: 25 };
-          const juiceMap = { watermelon: '#ef4444', dragonfruit: '#f472b6', lime: '#84cc16', ice: '#38bdf8', pomegranate: '#be123c', bomb: '#f97316' };
+          const radiusMap = { watermelon: 32, dragonfruit: 28, lime: 25, ice: 27, pomegranate: 29, starfruit: 28, heart: 26, bomb: 24 };
+          const juiceMap = { watermelon: '#ef4444', dragonfruit: '#f472b6', lime: '#84cc16', ice: '#38bdf8', pomegranate: '#be123c', starfruit: '#facc15', heart: '#fb7185', bomb: '#f97316' };
 
           targets.push({
             kind,
             x,
-            y: cv.h + 34 + i * 18,
+            y: cv.h + 36 + i * 24,
             vx,
             vy,
+            grav,
             r: radiusMap[kind],
             juiceCol: juiceMap[kind],
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.11,
+            vrot: (Math.random() - 0.5) * 0.08,
             sliced: false,
             sparkT: Math.random() * 10,
           });
@@ -1995,32 +2021,138 @@
 
       function flushBlitz() {
         if (blitzCount >= 3) {
-          const bonus = blitzCount * 2;
+          const blade = currentBlade();
+          const solarBonus = blade.id === 'solar' ? 2 : 0;
+          const feverMult = feverTimer > 0 ? 2 : 1;
+          const bonus = (blitzCount * 2 + solarBonus) * feverMult;
           score += bonus;
           api.setScore(score, String(score));
-          juice.hitstop(50);
+          juice.hitstop(45);
           juice.shake(7.5, 0.85);
           juice.flash('#fde047', 0.16);
-          juice.popup(clamp(blitzX, 70, cv.w - 70), clamp(blitzY - 18, 60, cv.h - 80), `${blitzCount}x BLITZ! +${bonus}`, '#fde047', 22);
+          juice.popup(clamp(blitzX, 74, cv.w - 74), clamp(blitzY - 18, 60, cv.h - 80), `${blitzCount}x BLITZ! +${bonus}`, '#fde047', 22);
           api.sfx.fanfare(0);
         }
         blitzCount = 0;
         blitzTimer = 0;
       }
 
+      function sliceFruitTarget(t, slashAngle, speed, isChain) {
+        t.sliced = true;
+        const blade = currentBlade();
+        const pan = clamp((t.x / cv.w) * 1.6 - 0.8, -0.8, 0.8);
+        const feverMult = feverTimer > 0 ? 2 : 1;
+
+        if (t.kind === 'pomegranate') {
+          frenzyOrb = {
+            x: clamp(t.x, 70, cv.w - 70),
+            y: clamp(t.y, 90, cv.h * 0.56),
+            r: 38,
+            timer: 2.5,
+            hits: 1,
+            hitCooldown: 0.065,
+            scale: 1.28,
+          };
+          score += 2 * feverMult;
+          save.totalSlices++;
+          api.setScore(score, String(score));
+          api.sfx.katanaSlash(4, pan);
+          juice.popup(frenzyOrb.x, frenzyOrb.y - 44, 'FRENZY! SLASH FAST!', '#fb7185', 19);
+          juice.flash('#fb7185', 0.16);
+          return;
+        }
+
+        if (t.kind === 'starfruit') {
+          feverTimer = 5.5;
+          score += 4;
+          save.totalSlices++;
+          api.setScore(score, String(score));
+          api.sfx.fanfare(0);
+          juice.flash('#fde047', 0.24);
+          juice.burst(t.x, t.y, ['#fde047', '#f59e0b', '#ffffff'], 24, { speed: 6, grav: 0.1, size: 4.5 });
+          juice.popup(t.x, t.y - 24, 'GOLDEN FEVER 2x!', '#fde047', 20);
+          addSplatter(t.x, t.y, '#facc15', t.r);
+          return;
+        }
+
+        if (t.kind === 'heart') {
+          lives = Math.min(3, lives + 1);
+          score += 2;
+          save.totalSlices++;
+          api.setScore(score, String(score));
+          api.sfx.playInstrument(81, { patch: 'celesta', dur: 0.55, vol: 0.2, pan });
+          juice.flash('#fb7185', 0.18);
+          juice.burst(t.x, t.y, ['#fb7185', '#fda4af', '#ffffff'], 18, { speed: 5, grav: 0.08, size: 4 });
+          juice.popup(t.x, t.y - 24, '+1 LIFE ♥', '#fda4af', 19);
+          addSplatter(t.x, t.y, '#fb7185', t.r);
+          return;
+        }
+
+        // Regular / Special Fruit Slice + Critical Slice chance!
+        const critChance = blade.id === 'solar' ? 0.18 : 0.10;
+        const isCrit = !isChain && speed > 18 && Math.random() < critChance;
+        const basePts = t.kind === 'dragonfruit' ? 3 : 1;
+        const pts = (basePts + (isCrit ? 4 : 0)) * feverMult;
+        score += pts;
+        save.totalSlices++;
+        blitzCount++;
+        blitzTimer = 0.22;
+        blitzX = t.x;
+        blitzY = t.y;
+
+        if (t.kind === 'ice') {
+          slowMoTimer = blade.id === 'sakura' ? 5.8 : 4.3;
+          juice.flash('#38bdf8', 0.25);
+          juice.popup(t.x, t.y - 24, 'BULLET-TIME!', '#7dd3fc', 20);
+          api.sfx.playInstrument(84, { patch: 'celesta', dur: 0.7, vol: 0.22, pan });
+          api.sfx.playInstrument(79, { patch: 'celesta', when: api.sfx.now() + 0.06, dur: 0.7, vol: 0.18, pan });
+        } else if (isCrit) {
+          juice.popup(t.x, t.y - 24, `CRIT! +${pts}`, '#fde047', 19);
+          juice.flash('#fde047', 0.12);
+        } else if (t.kind === 'dragonfruit') {
+          juice.popup(t.x, t.y - 22, `+${pts} GOLDEN!`, '#fde047', 17);
+        } else if (isChain) {
+          juice.popup(t.x, t.y - 18, `ZAP! +${pts}`, '#22d3ee', 15);
+        }
+
+        api.sfx.katanaSlash(blitzCount, pan);
+        api.setScore(score, String(score));
+        addSplatter(t.x, t.y, t.juiceCol, t.r);
+        juice.burst(t.x, t.y, [t.juiceCol, '#ffffff'], 14, { speed: 5.0, grav: 0.16, size: 3.8 });
+
+        const nx = -Math.sin(slashAngle);
+        const ny = Math.cos(slashAngle);
+        halves.push(
+          { x: t.x, y: t.y, vx: t.vx + nx * 2.6, vy: t.vy + ny * 2.6 - 1.0, r: t.r, kind: t.kind, side: -1, rot: slashAngle, vrot: -0.09 },
+          { x: t.x, y: t.y, vx: t.vx - nx * 2.6, vy: t.vy - ny * 2.6 - 1.0, r: t.r, kind: t.kind, side: 1, rot: slashAngle, vrot: 0.09 }
+        );
+
+        // Plasma Blade Passive: chain-lightning to 1 nearby unsliced fruit (never hits bombs!)
+        if (!isChain && blade.id === 'plasma') {
+          for (const other of targets) {
+            if (!other.sliced && other.kind !== 'bomb' && Math.hypot(other.x - t.x, other.y - t.y) < 125) {
+              sliceFruitTarget(other, slashAngle, 0, true);
+              break;
+            }
+          }
+        }
+      }
+
       function sliceSegment(x1, y1, x2, y2) {
         if (over) return;
+        const blade = currentBlade();
         const slashAngle = Math.atan2(y2 - y1, x2 - x1);
         const speed = Math.hypot(x2 - x1, y2 - y1);
+        const reachBonus = blade.id === 'plasma' ? 22 : 14;
 
         // Check active Frenzy Pomegranate first (multi-slice hits!)
         if (frenzyOrb) {
           const d = distToSegment(frenzyOrb.x, frenzyOrb.y, x1, y1, x2, y2);
-          if (d < frenzyOrb.r + 16 && frenzyOrb.hitCooldown <= 0 && speed > 4) {
-            frenzyOrb.hitCooldown = 0.065;
+          if (d < frenzyOrb.r + 18 && frenzyOrb.hitCooldown <= 0 && speed > 3) {
+            frenzyOrb.hitCooldown = 0.06;
             frenzyOrb.hits++;
             frenzyOrb.scale = 1.24;
-            score += 2;
+            score += feverTimer > 0 ? 4 : 2;
             save.totalSlices++;
             api.setScore(score, String(score));
             const pan = clamp((frenzyOrb.x / cv.w) * 1.6 - 0.8, -0.8, 0.8);
@@ -2035,71 +2167,31 @@
         for (const t of targets) {
           if (t.sliced) continue;
           const d = distToSegment(t.x, t.y, x1, y1, x2, y2);
-          if (d < t.r + 13) {
-            t.sliced = true;
-            const pan = clamp((t.x / cv.w) * 1.6 - 0.8, -0.8, 0.8);
-
+          // Forgiving tighter bomb hitbox (0.72x radius) vs generous fruit hitbox (r + reachBonus)!
+          const hitRadius = t.kind === 'bomb' ? t.r * 0.72 : t.r + reachBonus;
+          if (d < hitRadius) {
             if (t.kind === 'bomb') {
-              over = true;
-              juice.hitstop(90);
-              juice.shake(15, 0.86);
-              juice.flash('#ffffff', 0.55);
-              juice.burst(t.x, t.y, ['#f97316', '#fde047', '#ef4444', '#ffffff'], 38, { speed: 7.5, grav: 0.12, size: 5.5 });
+              t.sliced = true;
+              lives--;
+              blitzCount = 0;
+              juice.hitstop(75);
+              juice.shake(14, 0.86);
+              juice.flash('#f97316', 0.42);
+              juice.burst(t.x, t.y, ['#f97316', '#fde047', '#ef4444', '#ffffff'], 34, { speed: 7.2, grav: 0.12, size: 5.2 });
               api.sfx.explosion(true);
-              saveProgress();
+              if (lives <= 0) {
+                over = true;
+                saveProgress();
+              } else {
+                juice.popup(t.x, t.y - 24, 'BOMB! -1 LIFE', '#f87171', 19);
+                // Knock away other active bombs so a single swipe never double-hits
+                for (const b of targets) {
+                  if (b.kind === 'bomb') b.sliced = true;
+                }
+              }
               return;
             }
-
-            if (t.kind === 'pomegranate') {
-              frenzyOrb = {
-                x: clamp(t.x, 70, cv.w - 70),
-                y: clamp(t.y, 90, cv.h * 0.58),
-                r: 36,
-                timer: 2.2,
-                hits: 1,
-                hitCooldown: 0.08,
-                scale: 1.28,
-              };
-              score += 2;
-              save.totalSlices++;
-              api.setScore(score, String(score));
-              api.sfx.katanaSlash(4, pan);
-              juice.popup(frenzyOrb.x, frenzyOrb.y - 44, 'FRENZY! SLASH FAST!', '#fb7185', 19);
-              juice.flash('#fb7185', 0.16);
-              continue;
-            }
-
-            // Regular / Special Fruit Slice
-            const pts = t.kind === 'dragonfruit' ? 3 : 1;
-            score += pts;
-            save.totalSlices++;
-            blitzCount++;
-            blitzTimer = 0.16;
-            blitzX = t.x;
-            blitzY = t.y;
-
-            if (t.kind === 'ice') {
-              slowMoTimer = 4.0;
-              juice.flash('#38bdf8', 0.25);
-              juice.popup(t.x, t.y - 24, 'BULLET-TIME!', '#7dd3fc', 20);
-              api.sfx.playInstrument(84, { patch: 'celesta', dur: 0.7, vol: 0.22, pan });
-              api.sfx.playInstrument(79, { patch: 'celesta', when: api.sfx.now() + 0.06, dur: 0.7, vol: 0.18, pan });
-            } else if (t.kind === 'dragonfruit') {
-              juice.popup(t.x, t.y - 22, '+3 GOLDEN!', '#fde047', 17);
-            }
-
-            api.sfx.katanaSlash(blitzCount, pan);
-            api.setScore(score, String(score));
-            addSplatter(t.x, t.y, t.juiceCol, t.r);
-            juice.burst(t.x, t.y, [t.juiceCol, '#ffffff'], 14, { speed: 5.2, grav: 0.18, size: 3.8 });
-
-            // Split halves perpendicular to slash angle
-            const nx = -Math.sin(slashAngle);
-            const ny = Math.cos(slashAngle);
-            halves.push(
-              { x: t.x, y: t.y, vx: t.vx + nx * 2.8, vy: t.vy + ny * 2.8 - 1.2, r: t.r, kind: t.kind, side: -1, rot: slashAngle, vrot: -0.11 },
-              { x: t.x, y: t.y, vx: t.vx - nx * 2.8, vy: t.vy - ny * 2.8 - 1.2, r: t.r, kind: t.kind, side: 1, rot: slashAngle, vrot: 0.11 }
-            );
+            sliceFruitTarget(t, slashAngle, speed, false);
           }
         }
       }
@@ -2134,7 +2226,6 @@
           ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, 0, t.r - 1, 0, Math.PI * 2); ctx.stroke();
         } else if (t.kind === 'dragonfruit') {
-          // Golden glowing dragonfruit
           ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16;
           const dg = ctx.createRadialGradient(-6, -6, 3, 0, 0, t.r);
           dg.addColorStop(0, '#fde047');
@@ -2143,7 +2234,6 @@
           ctx.fillStyle = dg;
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill();
           ctx.shadowBlur = 0;
-          // Lime scales
           ctx.fillStyle = '#a3e635';
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * Math.PI * 2;
@@ -2151,6 +2241,29 @@
             ctx.arc(Math.cos(a) * (t.r - 2), Math.sin(a) * (t.r - 2), 4.5, 0, Math.PI * 2);
             ctx.fill();
           }
+        } else if (t.kind === 'starfruit') {
+          ctx.shadowColor = '#fde047'; ctx.shadowBlur = 20;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+            const rr = i % 2 === 0 ? t.r + 3 : t.r * 0.52;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.shadowBlur = 0;
+        } else if (t.kind === 'heart') {
+          ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 16;
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.moveTo(0, t.r * 0.72);
+          ctx.bezierCurveTo(-t.r * 1.15, t.r * 0.1, -t.r * 0.95, -t.r * 0.95, 0, -t.r * 0.35);
+          ctx.bezierCurveTo(t.r * 0.95, -t.r * 0.95, t.r * 1.15, t.r * 0.1, 0, t.r * 0.72);
+          ctx.fill();
+          ctx.strokeStyle = '#ffe4e6'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.shadowBlur = 0;
         } else if (t.kind === 'lime') {
           ctx.fillStyle = '#4d7c0f';
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill();
@@ -2186,13 +2299,11 @@
           ctx.fillStyle = pg;
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill();
           ctx.shadowBlur = 0;
-          // Crown
           ctx.fillStyle = '#fda4af';
           ctx.beginPath();
           ctx.moveTo(-8, -t.r + 3); ctx.lineTo(-5, -t.r - 7); ctx.lineTo(0, -t.r - 2); ctx.lineTo(5, -t.r - 7); ctx.lineTo(8, -t.r + 3);
           ctx.closePath(); ctx.fill();
         } else if (t.kind === 'bomb') {
-          // Iron Spark Bomb with animated burning fuse
           const bg = ctx.createRadialGradient(-7, -7, 3, 0, 0, t.r);
           bg.addColorStop(0, '#475569');
           bg.addColorStop(0.65, '#1e293b');
@@ -2201,11 +2312,9 @@
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.6; ctx.stroke();
 
-          // Red danger cross
           ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(8, 8); ctx.moveTo(8, -8); ctx.lineTo(-8, 8); ctx.stroke();
 
-          // Braided wick + sputtering sparks
           ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(0, -t.r); ctx.quadraticCurveTo(8, -t.r - 10, 14, -t.r - 13); ctx.stroke();
           const pulse = 5 + Math.sin(now * 0.04 + t.sparkT) * 3;
@@ -2215,8 +2324,7 @@
           ctx.beginPath(); ctx.arc(15 + (Math.random() - 0.5) * 10, -t.r - 14 + (Math.random() - 0.5) * 10, 2.5, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Specular highlight for fruits
-        if (t.kind !== 'bomb' && t.kind !== 'ice') {
+        if (t.kind !== 'bomb' && t.kind !== 'ice' && t.kind !== 'starfruit' && t.kind !== 'heart') {
           ctx.fillStyle = 'rgba(255,255,255,0.32)';
           ctx.beginPath();
           ctx.ellipse(-t.r * 0.32, -t.r * 0.34, t.r * 0.28, t.r * 0.16, -0.6, 0, Math.PI * 2);
@@ -2351,6 +2459,7 @@
       function frame(now) {
         const dtMs = Math.min(50, now - lastT);
         const dt = dtMs / 1000;
+        const step60 = dt * 60;
         lastT = now;
         const frozen = juice.step(dtMs);
 
@@ -2359,6 +2468,7 @@
 
         if (!over && !frozen) {
           if (slowMoTimer > 0) slowMoTimer = Math.max(0, slowMoTimer - dt);
+          if (feverTimer > 0) feverTimer = Math.max(0, feverTimer - dt);
           if (blitzTimer > 0) {
             blitzTimer -= dt;
             if (blitzTimer <= 0) flushBlitz();
@@ -2378,7 +2488,7 @@
           if (frenzyOrb) {
             frenzyOrb.timer -= dt;
             frenzyOrb.hitCooldown = Math.max(0, frenzyOrb.hitCooldown - dt);
-            frenzyOrb.scale += (1 - frenzyOrb.scale) * 0.2;
+            frenzyOrb.scale += (1 - frenzyOrb.scale) * Math.min(1, 0.2 * step60);
             if (frenzyOrb.timer <= 0) {
               juice.burst(frenzyOrb.x, frenzyOrb.y, ['#fb7185', '#fde047', '#ffffff'], 32, { speed: 7, grav: 0.14, size: 4.8 });
               juice.shake(9, 0.85);
@@ -2394,18 +2504,19 @@
           spawnT -= dt * timeScale;
           if (spawnT <= 0 && !frenzyOrb) {
             spawnWave();
-            spawnT = Math.max(0.75, 1.48 - score * 0.008);
+            spawnT = feverTimer > 0 ? 0.62 : Math.max(0.88, 1.64 - score * 0.005);
           }
 
           for (let i = targets.length - 1; i >= 0; i--) {
             const t = targets[i];
-            t.vy += 0.27 * timeScale;
-            t.x += t.vx * timeScale;
-            t.y += t.vy * timeScale;
-            t.rot += t.vrot * timeScale;
+            t.vy += (t.grav || 0.195) * timeScale * step60;
+            t.x += t.vx * timeScale * step60;
+            t.y += t.vy * timeScale * step60;
+            t.rot += t.vrot * timeScale * step60;
             if (t.sliced) { targets.splice(i, 1); continue; }
             if (t.y > h + 65 && t.vy > 0) {
-              if (mode === 'arcade' && t.kind !== 'bomb' && t.kind !== 'ice' && t.kind !== 'pomegranate') {
+              const isBonus = t.kind === 'bomb' || t.kind === 'ice' || t.kind === 'pomegranate' || t.kind === 'starfruit' || t.kind === 'heart';
+              if (mode === 'arcade' && !isBonus) {
                 lives--;
                 juice.shake(7, 0.85);
                 juice.flash('#ef4444', 0.2);
@@ -2445,7 +2556,7 @@
 
         // Warm dojo center lantern vignette
         const vig = ctx.createRadialGradient(w / 2, h * 0.45, 30, w / 2, h * 0.45, Math.max(w, h) * 0.72);
-        vig.addColorStop(0, 'rgba(251,191,36,0.08)');
+        vig.addColorStop(0, feverTimer > 0 ? 'rgba(250,204,21,0.16)' : 'rgba(251,191,36,0.08)');
         vig.addColorStop(1, 'rgba(0,0,0,0.45)');
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, w, h);
@@ -2468,6 +2579,15 @@
           ctx.restore();
         }
 
+        // Golden Fever vignette overlay
+        if (feverTimer > 0) {
+          const fv = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.74);
+          fv.addColorStop(0, 'rgba(250,204,21,0)');
+          fv.addColorStop(1, `rgba(250,204,21,${Math.min(0.24, feverTimer * 0.09)})`);
+          ctx.fillStyle = fv;
+          ctx.fillRect(0, 0, w, h);
+        }
+
         // Frosty Bullet-Time slow-mo overlay
         if (slowMoTimer > 0) {
           const frost = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.7);
@@ -2488,7 +2608,7 @@
           ctx.strokeStyle = '#fda4af';
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.arc(0, 0, frenzyOrb.r + 12, -Math.PI / 2, -Math.PI / 2 + (frenzyOrb.timer / 2.2) * Math.PI * 2);
+          ctx.arc(0, 0, frenzyOrb.r + 12, -Math.PI / 2, -Math.PI / 2 + (frenzyOrb.timer / 2.5) * Math.PI * 2);
           ctx.stroke();
           drawTarget({ x: 0, y: 0, r: frenzyOrb.r, kind: 'pomegranate', rot: now * 0.004, sparkT: 0 }, now);
           ctx.restore();
@@ -2498,10 +2618,10 @@
         for (let i = halves.length - 1; i >= 0; i--) {
           const hf = halves[i];
           if (!frozen) {
-            hf.vy += 0.34 * timeScale;
-            hf.x += hf.vx * timeScale;
-            hf.y += hf.vy * timeScale;
-            hf.rot += hf.vrot * timeScale;
+            hf.vy += 0.26 * timeScale * step60;
+            hf.x += hf.vx * timeScale * step60;
+            hf.y += hf.vy * timeScale * step60;
+            hf.rot += hf.vrot * timeScale * step60;
           }
           drawHalf(hf);
           if (hf.y > h + 70) halves.splice(i, 1);
@@ -2510,10 +2630,10 @@
         // Blade special particles (petals / embers / plasma sparks)
         for (let i = petals.length - 1; i >= 0; i--) {
           const p = petals[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += 0.12;
-          p.life -= 0.035;
+          p.x += p.vx * step60;
+          p.y += p.vy * step60;
+          p.rot += 0.12 * step60;
+          p.life -= 0.035 * step60;
           if (p.life <= 0) { petals.splice(i, 1); continue; }
           ctx.save();
           ctx.globalAlpha = p.life;
@@ -2531,7 +2651,7 @@
         // Glowing tapered Katana blade trail
         const blade = currentBlade();
         for (let i = trail.length - 1; i >= 0; i--) {
-          trail[i].life -= 0.085;
+          trail[i].life -= 0.085 * step60;
           if (trail[i].life <= 0) trail.splice(i, 1);
         }
         if (trail.length > 1) {
@@ -2566,7 +2686,7 @@
           ctx.font = '800 18px -apple-system, sans-serif';
           for (let i = 0; i < 3; i++) {
             ctx.fillStyle = i < lives ? '#f43f5e' : 'rgba(255,255,255,0.2)';
-            ctx.fillText('✦', 16 + i * 22, 30);
+            ctx.fillText('♥', 16 + i * 22, 30);
           }
         } else {
           ctx.fillStyle = zenTimer <= 10 ? '#f43f5e' : '#34d399';
@@ -2575,12 +2695,18 @@
         }
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(255,255,255,0.52)';
+        ctx.fillStyle = 'rgba(255,255,255,0.58)';
         ctx.font = '700 11px -apple-system, sans-serif';
-        ctx.fillText(`${blade.label.toUpperCase()} BLADE · ${save.totalSlices} SLICES`, w - 14, 26);
+        ctx.fillText(`${blade.label.toUpperCase()} · ${blade.perk}`, w - 14, 24);
+        let hudY = 40;
+        if (feverTimer > 0) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(`FEVER 2x · ${feverTimer.toFixed(1)}s`, w - 14, hudY);
+          hudY += 15;
+        }
         if (slowMoTimer > 0) {
           ctx.fillStyle = '#7dd3fc';
-          ctx.fillText(`SLOW-MO ${slowMoTimer.toFixed(1)}s`, w - 14, 42);
+          ctx.fillText(`SLOW-MO ${slowMoTimer.toFixed(1)}s`, w - 14, hudY);
         }
 
         juice.drawFX(ctx, w, h);
@@ -2633,9 +2759,9 @@
       const save = api.loadSave({ bests: {} });
 
       const CHAPTERS = [
-        { id: 'chill',     label: 'Chill',     baseSpd: 1.95, span: 0.68, drift: 0.0,  accent: '#38bdf8', glow: '#0ea5e9' },
-        { id: 'pulse',     label: 'Pulse',     baseSpd: 2.55, span: 0.56, drift: 0.22, accent: '#facc15', glow: '#f59e0b' },
-        { id: 'supernova', label: 'Supernova', baseSpd: 3.15, span: 0.46, drift: 0.52, accent: '#f43f5e', glow: '#fb923c' },
+        { id: 'chill',     label: 'Chill',     baseSpd: 1.65, span: 0.76, drift: 0.0,  accent: '#38bdf8', glow: '#0ea5e9' },
+        { id: 'pulse',     label: 'Pulse',     baseSpd: 2.15, span: 0.64, drift: 0.18, accent: '#facc15', glow: '#f59e0b' },
+        { id: 'supernova', label: 'Supernova', baseSpd: 2.65, span: 0.54, drift: 0.40, accent: '#f43f5e', glow: '#fb923c' },
       ];
 
       // Ambient 4-chord evolving progression (Cmaj9 -> Am9 -> Fmaj9 -> G13)
@@ -2651,9 +2777,11 @@
       let dir = 1;
       let ringIdx = 1; // 0 = Inner, 1 = Middle, 2 = Outer
       let visualRing = 1;
-      let speed = 2.2;
+      let speed = 1.65;
       let score = 0;
       let streak = 0;
+      let shields = 1; // Start with 1 Orbital Shield; recharge +1 every 5 streak (max 2)
+      let shieldCharge = 0;
       let over = false;
       let pulsarPulse = 0;
       let cometTrail = [];
@@ -2692,35 +2820,35 @@
 
       function spawnNextTarget() {
         const ch = CHAPTERS[chapIdx];
-        const feverMult = streak >= 8 ? 1.18 : 1.0;
-        speed = Math.min(5.2, (ch.baseSpd + score * 0.032) * feverMult);
-        const span = Math.max(0.30, ch.span - score * 0.0045);
+        const feverMult = streak >= 8 ? 1.12 : 1.0;
+        speed = Math.min(3.9, (ch.baseSpd + score * 0.015) * feverMult);
+        const span = Math.max(0.38, ch.span - score * 0.0024);
 
         const roll = Math.random();
-        const ahead = 1.35 + Math.random() * 2.1;
+        const ahead = 1.45 + Math.random() * 2.0;
         const a1 = normA(angle + dir * ahead);
 
-        if (score >= 2 && roll < 0.28) {
+        if (score >= 4 && roll < 0.28) {
           // Orbit Transfer Gate to an adjacent ring
           const choices = ringIdx === 0 ? [1] : ringIdx === 2 ? [1] : [0, 2];
           const destRing = choices[Math.floor(Math.random() * choices.length)];
           target = {
             type: 'transfer',
             angle: a1,
-            span: span * 1.08,
+            span: span * 1.12,
             destRing,
             drift: 0,
           };
-        } else if (score >= 1 && roll < 0.56) {
+        } else if (score >= 3 && roll < 0.54) {
           // Twin Pulse Nodes (hit node 1, then quick sequential node 2!)
-          const gap = 0.62 + Math.random() * 0.34;
+          const gap = 0.74 + Math.random() * 0.34;
           target = {
             type: 'twin',
             angle: a1,
             angle2: normA(a1 + dir * gap),
-            span: span * 0.92,
+            span: span * 0.96,
             stage: 0, // 0 = first node, 1 = second node
-            drift: ch.drift * 0.4,
+            drift: ch.drift * 0.35,
           };
         } else {
           // Classic Golden Lock Arc
@@ -2728,7 +2856,7 @@
             type: 'lock',
             angle: a1,
             span,
-            drift: ch.drift * (Math.random() < 0.5 ? 1 : -1),
+            drift: score >= 6 ? ch.drift * (Math.random() < 0.5 ? 1 : -1) : 0,
           };
         }
       }
@@ -2752,6 +2880,8 @@
         visualRing = 1;
         score = 0;
         streak = 0;
+        shields = 1;
+        shieldCharge = 0;
         over = false;
         pulsarPulse = 0;
         cometTrail = [];
@@ -2780,10 +2910,18 @@
         const targetA = (target.type === 'twin' && target.stage === 1) ? target.angle2 : target.angle;
         const diff = angDiff(angle, targetA);
 
-        if (diff <= target.span * 0.58) {
-          const isPerfect = diff <= target.span * 0.24;
+        if (diff <= target.span * 0.62) {
+          const isPerfect = diff <= target.span * 0.26;
           pulsarPulse = 1;
           streak++;
+          if (shields < 2) {
+            shieldCharge++;
+            if (shieldCharge >= 5) {
+              shieldCharge = 0;
+              shields++;
+              juice.popup(cx, cy - radii[0] - 12, 'SHIELD CHARGED ◈', '#38bdf8', 15);
+            }
+          }
 
           if (target.type === 'twin' && target.stage === 0) {
             // Hit first of Twin Pulse Nodes — keep same direction for quick follow-up!
@@ -2835,8 +2973,21 @@
           api.setScore(score, String(score));
           api.sfx.haptic(8);
           spawnNextTarget();
+        } else if (shields > 0) {
+          // Orbital Shield absorbs the miss!
+          shields--;
+          streak = 0;
+          shieldCharge = 0;
+          pulsarPulse = 1;
+          juice.shake(6, 0.85);
+          juice.flash('#38bdf8', 0.22);
+          juice.burst(px, py, ['#38bdf8', '#bae6fd', '#ffffff'], 20, { speed: 5.2, grav: 0, size: 3.8 });
+          juice.popup(px, py - 20, 'SHIELD SAVED!', '#38bdf8', 16);
+          api.sfx.playInstrument(52, { patch: 'celesta', dur: 0.35, vol: 0.16 });
+          api.sfx.haptic(14);
+          spawnNextTarget();
         } else {
-          // Missed the lock arc
+          // Missed the lock arc with no shield left
           over = true;
           juice.shake(10, 0.85);
           juice.flash('#f43f5e', 0.25);
@@ -2871,6 +3022,7 @@
       function frame(now) {
         const dtMs = Math.min(50, now - lastT);
         const dt = dtMs / 1000;
+        const step60 = dt * 60;
         lastT = now;
         juice.step(dtMs);
 
@@ -2884,7 +3036,7 @@
           // Keep linear velocity balanced across inner/outer rings
           const ringScale = ringIdx === 0 ? 1.12 : ringIdx === 2 ? 0.90 : 1.0;
           angle = normA(angle + dir * speed * ringScale * dt);
-          visualRing += (ringIdx - visualRing) * 0.18;
+          visualRing += (ringIdx - visualRing) * Math.min(1, 0.18 * step60);
 
           if (target && target.drift) {
             target.angle = normA(target.angle + target.drift * dt);
@@ -2894,7 +3046,7 @@
           // Collect stardust orbs along active ring
           for (const sd of stardust) {
             if (sd.collected || sd.ring !== ringIdx) continue;
-            if (angDiff(angle, sd.angle) < 0.16) {
+            if (angDiff(angle, sd.angle) < 0.18) {
               sd.collected = true;
               score += isFever ? 2 : 1;
               api.setScore(score, String(score));
@@ -2914,7 +3066,7 @@
           cometTrail.push({ x: px, y: py, life: 1 });
           if (cometTrail.length > 22) cometTrail.shift();
         }
-        pulsarPulse *= 0.9;
+        pulsarPulse *= Math.pow(0.9, step60);
 
         // --- RENDER DEEP COSMIC OBSERVATORY ---
         ctx.save();
@@ -3075,7 +3227,7 @@
         // Comet glowing tail
         for (let i = 0; i < cometTrail.length; i++) {
           const ct = cometTrail[i];
-          ct.life *= 0.89;
+          ct.life *= Math.pow(0.89, step60);
           const frac = i / cometTrail.length;
           ctx.fillStyle = isFever ? `rgba(253,224,71,${frac * 0.65})` : `rgba(255,255,255,${frac * 0.5})`;
           ctx.beginPath();
@@ -3083,8 +3235,15 @@
           ctx.fill();
         }
 
-        // Comet head
+        // Comet head + Orbital Shield ring
         ctx.save();
+        if (shields > 0) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 14.5 + Math.sin(now * 0.01) * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.shadowColor = isFever ? '#fde047' : '#ffffff';
         ctx.shadowBlur = 18;
         ctx.fillStyle = '#ffffff';
@@ -3110,10 +3269,13 @@
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 32px -apple-system, sans-serif';
-        ctx.fillText(String(score), cx, cy - 3);
+        ctx.fillText(String(score), cx, cy - 5);
         ctx.font = '700 10px -apple-system, sans-serif';
         ctx.fillStyle = isFever ? '#fde047' : 'rgba(255,255,255,0.56)';
-        ctx.fillText(isFever ? 'WARP 2x' : `${streak}x STREAK`, cx, cy + 18);
+        ctx.fillText(isFever ? 'WARP 2x' : `${streak}x STREAK`, cx, cy + 15);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 11px -apple-system, sans-serif';
+        ctx.fillText(shields > 0 ? '◈'.repeat(shields) : `${shieldCharge}/5 ◈`, cx, cy + 29);
 
         // Top subtle target prompt
         ctx.textBaseline = 'alphabetic';
@@ -3176,6 +3338,13 @@
       });
 
       const PALETTE = ['#38bdf8', '#f43f5e', '#facc15', '#a855f7'];
+      const ZONES = [
+        { name: 'NEBULA DRIFT',  top: '#060714', mid: '#0e0a20', bot: '#160d29', accent: '#38bdf8' },
+        { name: 'SOLAR CORONA',  top: '#18090c', mid: '#261015', bot: '#1d1208', accent: '#fb923c' },
+        { name: 'PRISM RIFT',    top: '#06151c', mid: '#0c1f2e', bot: '#120d2a', accent: '#22d3ee' },
+        { name: 'EVENT HORIZON', top: '#14061a', mid: '#22092e', bot: '#090716', accent: '#e879f9' },
+        { name: 'ASTRAL APEX',   top: '#161306', mid: '#211907', bot: '#110a1f', accent: '#facc15' },
+      ];
       const TRAILS = [
         { id: 'comet',   label: 'Comet',   unlock: 0,  dot: '#38bdf8' },
         { id: 'rainbow', label: 'Rainbow', unlock: 10, dot: '#f472b6' },
@@ -3187,14 +3356,19 @@
       let camY = 0;
       let obstacles = [];
       let switchers = [];
-      let collectibles = []; // type: 'star' | 'shield' | 'feather'
+      let collectibles = []; // type: 'star' | 'shield' | 'feather' | 'magnet'
       let trailPts = [];
       let score = 0;
+      let clearedCount = 0;
+      let flowCombo = 0;
+      let flowTimer = 0;
+      let zoneIdx = 0;
       let runStars = 0;
       let started = false;
       let over = false;
       let shieldTimer = 0;
       let featherTimer = 0;
+      let magnetTimer = 0;
       let nextSpawnY = 0;
       let obstacleCount = 0;
 
@@ -3208,33 +3382,42 @@
 
       function spawnObstacleAt(y) {
         const idx = obstacleCount++;
-        // Cycle cleanly across all 5 distinct obstacle archetypes!
-        const types = ['ring', 'doubleRing', 'slider', 'cross', 'diamond'];
-        const type = idx === 0 ? 'ring' : types[idx % types.length];
-        const spdBase = (1.1 + Math.min(1.4, idx * 0.065)) * (idx % 2 === 0 ? 1 : -1);
+        // Smooth progressive onboarding: rings first -> slider & diamond -> cross -> spacious harmonic doubleRing
+        let type = 'ring';
+        if (idx < 3) {
+          type = 'ring';
+        } else if (idx < 6) {
+          type = ['ring', 'slider', 'diamond'][idx % 3];
+        } else if (idx < 9) {
+          type = ['ring', 'slider', 'diamond', 'cross'][idx % 4];
+        } else {
+          type = ['ring', 'slider', 'diamond', 'cross', 'doubleRing'][idx % 5];
+        }
+        const spdBase = (0.78 + Math.min(0.95, idx * 0.025)) * (idx % 2 === 0 ? 1 : -1);
 
         if (type === 'ring') {
-          obstacles.push({ type, y, r: 74, thick: 13, angle: Math.random() * Math.PI * 2, speed: spdBase, passed: false });
+          obstacles.push({ type, y, r: 82, thick: 12, angle: Math.random() * Math.PI * 2, speed: spdBase, passed: false });
         } else if (type === 'doubleRing') {
+          // Spacious 32px clearance between outer and inner rings + harmonic half-speed counter-rotation
           obstacles.push({
             type,
             y,
-            rOuter: 86,
-            rInner: 58,
-            thick: 11,
+            rOuter: 94,
+            rInner: 62,
+            thick: 10,
             angle: 0,
-            angle2: Math.PI / 2,
-            speed: spdBase * 0.85,
-            speed2: -spdBase * 1.05,
+            angle2: 0,
+            speed: spdBase * 0.78,
+            speed2: -spdBase * 0.39,
             passed: false,
           });
         } else if (type === 'slider') {
           obstacles.push({
             type,
             y,
-            thick: 14,
+            thick: 13,
             offset: Math.random() * 320,
-            speed: (115 + Math.min(95, idx * 6)) * (idx % 2 === 0 ? 1 : -1),
+            speed: (74 + Math.min(72, idx * 2.8)) * (idx % 2 === 0 ? 1 : -1),
             passed: false,
           });
         } else if (type === 'cross') {
@@ -3242,22 +3425,22 @@
           obstacles.push({
             type,
             y,
-            offsetX: side * 44,
-            armLen: 72,
-            thick: 13,
+            offsetX: side * 52,
+            armLen: 68,
+            thick: 12,
             angle: Math.random() * Math.PI * 2,
-            speed: spdBase * 1.1,
+            speed: spdBase * 0.92,
             passed: false,
           });
         } else {
-          // Pulsing Diamond Chamber
+          // Gentle Pulsing Diamond Chamber
           obstacles.push({
             type: 'diamond',
             y,
-            baseR: 76,
-            thick: 13,
+            baseR: 84,
+            thick: 12,
             angle: Math.PI / 4,
-            speed: spdBase * 0.9,
+            speed: spdBase * 0.82,
             pulsePhase: Math.random() * Math.PI * 2,
             passed: false,
           });
@@ -3266,17 +3449,18 @@
         // Collectible Prism Star inside or just above obstacle
         collectibles.push({
           type: 'star',
-          y: type === 'slider' ? y - 42 : y,
+          y: type === 'slider' ? y - 46 : y,
           taken: false,
           bob: Math.random() * Math.PI * 2,
         });
 
-        // Color switcher + occasional Rainbow Shield or Slow-Mo Feather between obstacles
-        const midY = y - 148;
-        if (idx % 4 === 2) {
+        // Color switcher + rotating Shield / Slow-Mo Feather / Magnet Star powerup between obstacles
+        const midY = y - 160;
+        if (idx % 3 === 1) {
+          const pTypes = ['shield', 'feather', 'magnet'];
           collectibles.push({
-            type: idx % 8 === 2 ? 'shield' : 'feather',
-            y: midY + 42,
+            type: pTypes[Math.floor(idx / 3) % pTypes.length],
+            y: midY + 48,
             taken: false,
             bob: Math.random() * Math.PI * 2,
           });
@@ -3299,16 +3483,21 @@
         collectibles = [];
         trailPts = [];
         score = 0;
+        clearedCount = 0;
+        flowCombo = 0;
+        flowTimer = 0;
+        zoneIdx = 0;
         runStars = 0;
         started = false;
         over = false;
         shieldTimer = 0;
         featherTimer = 0;
+        magnetTimer = 0;
         obstacleCount = 0;
-        nextSpawnY = startY - 220;
+        nextSpawnY = startY - 230;
         for (let i = 0; i < 6; i++) {
           spawnObstacleAt(nextSpawnY);
-          nextSpawnY -= 295;
+          nextSpawnY -= 320;
         }
         api.setScore(0, '0');
       }
@@ -3316,8 +3505,8 @@
       function hop() {
         if (over) { reset(); return; }
         started = true;
-        orb.vy = -7.6;
-        orb.squash = 1.32;
+        orb.vy = -7.2;
+        orb.squash = 1.3;
         const m = 60 + orb.colorIdx * 4;
         api.sfx.playInstrument(m, { patch: 'marimba', dur: 0.16, vol: 0.14 });
         juice.burst(cv.w / 2, orb.y - camY + 8, PALETTE[orb.colorIdx], 5, { speed: 2.4, grav: 0.12, size: 2.5, angle: Math.PI / 2, spread: 1.2 });
@@ -3344,36 +3533,48 @@
         return Math.floor(norm / (Math.PI / 2)) % 4;
       }
 
+      // Forgiving ±0.14 rad seam grace so brushing a boundary by 1px never unfairly kills the player
+      function angleMatchesColor(a, colorIdx, grace = 0.14) {
+        return (
+          segmentColorAtAngle(a) === colorIdx ||
+          segmentColorAtAngle(a - grace) === colorIdx ||
+          segmentColorAtAngle(a + grace) === colorIdx
+        );
+      }
+
       function checkObstacleCollision(ob, cx) {
         if (shieldTimer > 0) return false;
         const oy = orb.y;
-        const or = orb.r - 2;
+        const or = orb.r - 4; // Forgiving inner core hurtbox
 
         if (ob.type === 'ring') {
           const dy = oy - ob.y;
           const dist = Math.abs(dy);
-          if (Math.abs(dist - ob.r) < ob.thick * 0.5 + or) {
+          if (Math.abs(dist - ob.r) < ob.thick * 0.48 + or) {
             const hitAngle = dy >= 0 ? Math.PI / 2 : Math.PI * 1.5;
-            const seg = segmentColorAtAngle(hitAngle - ob.angle);
-            if (seg !== orb.colorIdx) return true;
+            if (!angleMatchesColor(hitAngle - ob.angle, orb.colorIdx)) return true;
           }
         } else if (ob.type === 'doubleRing') {
           const dy = oy - ob.y;
           const dist = Math.abs(dy);
           const hitAngle = dy >= 0 ? Math.PI / 2 : Math.PI * 1.5;
-          if (Math.abs(dist - ob.rOuter) < ob.thick * 0.5 + or) {
-            if (segmentColorAtAngle(hitAngle - ob.angle) !== orb.colorIdx) return true;
+          if (Math.abs(dist - ob.rOuter) < ob.thick * 0.48 + or) {
+            if (!angleMatchesColor(hitAngle - ob.angle, orb.colorIdx)) return true;
           }
-          if (Math.abs(dist - ob.rInner) < ob.thick * 0.5 + or) {
-            if (segmentColorAtAngle(hitAngle - ob.angle2) !== orb.colorIdx) return true;
+          if (Math.abs(dist - ob.rInner) < ob.thick * 0.48 + or) {
+            if (!angleMatchesColor(hitAngle - ob.angle2, orb.colorIdx)) return true;
           }
         } else if (ob.type === 'slider') {
-          if (Math.abs(oy - ob.y) < ob.thick * 0.5 + or) {
-            const segW = Math.max(82, cv.w / 4);
+          if (Math.abs(oy - ob.y) < ob.thick * 0.48 + or) {
+            const segW = Math.max(88, cv.w / 4);
             const cycle = segW * 4;
-            const rel = (((cx - ob.offset) % cycle) + cycle) % cycle;
-            const seg = Math.floor(rel / segW) % 4;
-            if (seg !== orb.colorIdx) return true;
+            const seamPx = 10;
+            const checkX = (px) => Math.floor((((px - ob.offset) % cycle) + cycle) % cycle / segW) % 4;
+            if (
+              checkX(cx) !== orb.colorIdx &&
+              checkX(cx - seamPx) !== orb.colorIdx &&
+              checkX(cx + seamPx) !== orb.colorIdx
+            ) return true;
           }
         } else if (ob.type === 'cross') {
           const ox = cx + ob.offsetX;
@@ -3381,23 +3582,27 @@
             const a = ob.angle + k * (Math.PI / 2);
             const x2 = ox + Math.cos(a) * ob.armLen;
             const y2 = ob.y + Math.sin(a) * ob.armLen;
-            if (distToSegment(cx, oy, ox, ob.y, x2, y2) < ob.thick * 0.5 + or) {
+            if (distToSegment(cx, oy, ox, ob.y, x2, y2) < ob.thick * 0.45 + or) {
               if (k !== orb.colorIdx) return true;
             }
           }
         } else if (ob.type === 'diamond') {
-          const rNow = ob.baseR + Math.sin(ob.pulsePhase) * 11;
+          const rNow = ob.baseR + Math.sin(ob.pulsePhase) * 9;
           const pts = [];
           for (let k = 0; k < 4; k++) {
             const a = ob.angle + k * (Math.PI / 2);
             pts.push({ x: cx + Math.cos(a) * rNow, y: ob.y + Math.sin(a) * rNow });
           }
+          let hitWrong = false;
+          let hitRight = false;
           for (let k = 0; k < 4; k++) {
             const p1 = pts[k], p2 = pts[(k + 1) % 4];
-            if (distToSegment(cx, oy, p1.x, p1.y, p2.x, p2.y) < ob.thick * 0.5 + or) {
-              if (k !== orb.colorIdx) return true;
+            if (distToSegment(cx, oy, p1.x, p1.y, p2.x, p2.y) < ob.thick * 0.46 + or) {
+              if (k === orb.colorIdx) hitRight = true;
+              else hitWrong = true;
             }
           }
+          if (hitWrong && !hitRight) return true;
         }
         return false;
       }
@@ -3445,35 +3650,47 @@
       function frame(now) {
         const dtMs = Math.min(50, now - lastT);
         const dt = dtMs / 1000;
+        const step60 = dt * 60;
         lastT = now;
         const frozen = juice.step(dtMs);
 
         const w = cv.w, h = cv.h;
         const cx = w / 2;
-        const obTimeScale = featherTimer > 0 ? 0.52 : 1.0;
+        const obTimeScale = featherTimer > 0 ? 0.5 : 1.0;
 
         if (!over && !frozen) {
           if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
           if (featherTimer > 0) featherTimer = Math.max(0, featherTimer - dt);
+          if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+          if (flowTimer > 0) {
+            flowTimer -= dt;
+            if (flowTimer <= 0) flowCombo = 0;
+          }
 
           if (started) {
-            orb.vy += 0.34;
-            orb.y += orb.vy;
-            orb.squash += (1 - orb.squash) * 0.18;
+            // 120Hz ProMotion frame-rate-independent gravity & motion
+            orb.vy = Math.min(10.5, orb.vy + 0.27 * step60);
+            orb.y += orb.vy * step60;
+            orb.squash += (1 - orb.squash) * Math.min(1, 0.18 * step60);
 
             // Camera smoothly follows orb upward
             const desiredCam = orb.y - h * 0.56;
-            if (desiredCam < camY) camY += (desiredCam - camY) * 0.18;
+            if (desiredCam < camY) camY += (desiredCam - camY) * Math.min(1, 0.16 * step60);
 
-            // Fall below camera floor
-            if (orb.y - camY > h + 30) {
+            // Safety bounce before clearing obstacle #1 so waiting for ring alignment never kills you
+            if (clearedCount === 0 && orb.y - camY > h - 34 && orb.vy > 0) {
+              orb.y = camY + h - 34;
+              orb.vy = -6.6;
+              orb.squash = 1.25;
+              juice.burst(cx, h - 24, PALETTE[orb.colorIdx], 6, { speed: 2.2, grav: 0.1, size: 2.5 });
+            } else if (orb.y - camY > h + 30) {
               triggerDeath();
             }
 
             // Spawn ahead infinitely
-            while (nextSpawnY > camY - 520) {
+            while (nextSpawnY > camY - 560) {
               spawnObstacleAt(nextSpawnY);
-              nextSpawnY -= 295;
+              nextSpawnY -= 320;
             }
           }
 
@@ -3489,12 +3706,27 @@
               ob.offset += ob.speed * dt * obTimeScale;
             } else if (ob.type === 'diamond') {
               ob.angle += ob.speed * dt * obTimeScale;
-              ob.pulsePhase += dt * 3.0 * obTimeScale;
+              ob.pulsePhase += dt * 2.5 * obTimeScale;
             }
 
-            if (!ob.passed && orb.y < ob.y - 24) {
+            if (!ob.passed && orb.y < ob.y - 26) {
               ob.passed = true;
-              score++;
+              clearedCount++;
+              flowCombo = Math.min(4, flowTimer > 0 ? flowCombo + 1 : 1);
+              flowTimer = 5.2;
+              const pts = flowCombo;
+              score += pts;
+              if (flowCombo >= 2) {
+                juice.popup(cx + 44, orb.y - camY - 12, `FLOW x${flowCombo}! +${pts}`, '#fde047', 14);
+              }
+              const nextZone = Math.min(ZONES.length - 1, Math.floor(clearedCount / 10));
+              if (nextZone > zoneIdx) {
+                zoneIdx = nextZone;
+                const z = ZONES[zoneIdx];
+                juice.flash(z.accent, 0.18);
+                juice.popup(cx, h * 0.34, `ZONE ${zoneIdx + 1}: ${z.name}`, z.accent, 19);
+                api.sfx.fanfare(0);
+              }
               api.setScore(score, String(score));
             }
 
@@ -3510,7 +3742,7 @@
           for (let i = switchers.length - 1; i >= 0; i--) {
             const sw = switchers[i];
             sw.rot += dt * 2.8;
-            if (!sw.taken && Math.abs(orb.y - sw.y) < 22) {
+            if (!sw.taken && Math.abs(orb.y - sw.y) < 26) {
               sw.taken = true;
               let nextC = Math.floor(Math.random() * 4);
               if (nextC === orb.colorIdx) nextC = (nextC + 1) % 4;
@@ -3521,35 +3753,45 @@
             if (sw.y - camY > h + 120) switchers.splice(i, 1);
           }
 
-          // Stars & Powerups
+          // Stars & Powerups (with Magnet Star pull!)
           for (let i = collectibles.length - 1; i >= 0; i--) {
             const c = collectibles[i];
             c.bob += dt * 4;
-            if (!c.taken && Math.abs(orb.y - c.y) < 24) {
+            if (!c.taken && magnetTimer > 0 && Math.abs(orb.y - c.y) < 165) {
+              c.y += (orb.y - c.y) * Math.min(1, 0.18 * step60);
+            }
+            if (!c.taken && Math.abs(orb.y - c.y) < 28) {
               c.taken = true;
               const sy = c.y - camY;
               if (c.type === 'star') {
                 runStars++;
                 save.stars++;
-                score += 2;
+                const starPts = 2 * Math.max(1, flowCombo);
+                score += starPts;
                 api.writeSave(save);
                 api.setScore(score, String(score));
                 api.sfx.playInstrument(79 + (runStars % 5) * 2, { patch: 'celesta', dur: 0.32, vol: 0.17 });
                 juice.burst(cx, sy, ['#fde047', '#ffffff'], 12, { speed: 4.5, grav: 0.05, size: 3.4 });
-                juice.popup(cx, sy - 18, '+1 ★', '#fde047', 16);
+                juice.popup(cx, sy - 18, `+1 ★ (+${starPts})`, '#fde047', 16);
                 syncControls();
               } else if (c.type === 'shield') {
-                shieldTimer = 4.0;
+                shieldTimer = 5.0;
                 api.sfx.fanfare(0);
                 juice.flash('#c084fc', 0.18);
                 juice.burst(cx, sy, PALETTE, 20, { speed: 5.5, grav: 0, size: 4 });
-                juice.popup(cx, sy - 20, 'RAINBOW SHIELD!', '#fde047', 18);
+                juice.popup(cx, sy - 20, 'RAINBOW SHIELD 5s!', '#fde047', 18);
               } else if (c.type === 'feather') {
-                featherTimer = 4.0;
+                featherTimer = 5.0;
                 api.sfx.playInstrument(86, { patch: 'celesta', dur: 0.55, vol: 0.18 });
                 juice.flash('#38bdf8', 0.15);
                 juice.burst(cx, sy, ['#7dd3fc', '#ffffff'], 16, { speed: 4.2, grav: 0.03, size: 3.5 });
-                juice.popup(cx, sy - 20, 'SLOW-MO FEATHER!', '#7dd3fc', 17);
+                juice.popup(cx, sy - 20, 'SLOW-MO FEATHER 5s!', '#7dd3fc', 17);
+              } else if (c.type === 'magnet') {
+                magnetTimer = 6.0;
+                api.sfx.playInstrument(81, { patch: 'celesta', dur: 0.45, vol: 0.18 });
+                juice.flash('#f472b6', 0.16);
+                juice.burst(cx, sy, ['#f472b6', '#fde047', '#ffffff'], 16, { speed: 4.6, grav: 0, size: 3.6 });
+                juice.popup(cx, sy - 20, 'STAR MAGNET 6s!', '#f472b6', 17);
               }
             }
             if (c.y - camY > h + 120) collectibles.splice(i, 1);
@@ -3558,17 +3800,18 @@
           // Record orb trail points
           trailPts.push({ x: cx, y: orb.y, col: PALETTE[orb.colorIdx], life: 1, hue: (now * 0.28) % 360 });
           if (trailPts.length > 22) trailPts.shift();
-          for (const tp of trailPts) tp.life *= 0.92;
+          for (const tp of trailPts) tp.life *= Math.pow(0.92, step60);
         }
 
-        // --- RENDER PARALLAX STARLIGHT VOID ---
+        // --- RENDER DYNAMIC COSMIC ZONE STARLIGHT VOID ---
         ctx.save();
         juice.applyCamera(ctx);
 
+        const zone = ZONES[zoneIdx];
         const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#060714');
-        bg.addColorStop(0.55, '#0e0a20');
-        bg.addColorStop(1, '#160d29');
+        bg.addColorStop(0, zone.top);
+        bg.addColorStop(0.55, zone.mid);
+        bg.addColorStop(1, zone.bot);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
@@ -3616,7 +3859,7 @@
               ctx.stroke();
             }
           } else if (ob.type === 'slider') {
-            const segW = Math.max(82, w / 4);
+            const segW = Math.max(88, w / 4);
             const cycle = segW * 4;
             const startOff = ((ob.offset % cycle) + cycle) % cycle - cycle;
             for (let x = startOff; x < w + segW; x += segW) {
@@ -3641,7 +3884,7 @@
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.arc(ox, sy, 8, 0, Math.PI * 2); ctx.fill();
           } else if (ob.type === 'diamond') {
-            const rNow = ob.baseR + Math.sin(ob.pulsePhase) * 11;
+            const rNow = ob.baseR + Math.sin(ob.pulsePhase) * 9;
             const pts = [];
             for (let k = 0; k < 4; k++) {
               const a = ob.angle + k * (Math.PI / 2);
@@ -3681,7 +3924,7 @@
           ctx.restore();
         }
 
-        // Collectible Prism Stars & Powerups (Shield / Slow-Mo Feather)
+        // Collectible Prism Stars & Powerups (Shield / Slow-Mo Feather / Star Magnet)
         for (const c of collectibles) {
           if (c.taken) continue;
           const sy = c.y - camY + Math.sin(c.bob) * 4;
@@ -3707,6 +3950,13 @@
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('◈', 0, 1);
+          } else if (c.type === 'magnet') {
+            ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 14;
+            ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(0, -1, 10, Math.PI, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-10, -1); ctx.lineTo(-10, 8); ctx.moveTo(10, -1); ctx.lineTo(10, 8); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-12, 5, 4, 4); ctx.fillRect(8, 5, 4, 4);
           } else {
             ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
             ctx.fillStyle = '#bae6fd';
@@ -3752,6 +4002,16 @@
           ctx.translate(cx, sy);
           ctx.scale(2 - orb.squash, orb.squash);
 
+          if (magnetTimer > 0) {
+            ctx.strokeStyle = 'rgba(244,114,182,0.55)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(0, 0, orb.r + 14 + Math.sin(now * 0.015) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
           if (shieldTimer > 0) {
             ctx.strokeStyle = `hsl(${(now * 0.4) % 360}, 95%, 68%)`;
             ctx.lineWidth = 3.5;
@@ -3779,24 +4039,37 @@
         ctx.fillStyle = '#fde047';
         ctx.font = '800 14px -apple-system, sans-serif';
         ctx.fillText(`★ ${save.stars}`, 14, 28);
+        ctx.fillStyle = zone.accent;
+        ctx.font = '700 10px -apple-system, sans-serif';
+        ctx.fillText(zone.name, 14, 44);
+        if (flowCombo >= 2) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(`FLOW x${flowCombo}`, 14, 58);
+        }
 
-        if (shieldTimer > 0 || featherTimer > 0) {
+        if (shieldTimer > 0 || featherTimer > 0 || magnetTimer > 0) {
           ctx.textAlign = 'right';
+          ctx.font = '800 12px -apple-system, sans-serif';
           let py = 28;
           if (shieldTimer > 0) {
             ctx.fillStyle = '#fde047';
             ctx.fillText(`SHIELD ${shieldTimer.toFixed(1)}s`, w - 14, py);
-            py += 18;
+            py += 16;
           }
           if (featherTimer > 0) {
             ctx.fillStyle = '#7dd3fc';
             ctx.fillText(`SLOW-MO ${featherTimer.toFixed(1)}s`, w - 14, py);
+            py += 16;
+          }
+          if (magnetTimer > 0) {
+            ctx.fillStyle = '#f472b6';
+            ctx.fillText(`MAGNET ${magnetTimer.toFixed(1)}s`, w - 14, py);
           }
         }
 
         if (!started && !over) {
           ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
           ctx.font = '700 15px -apple-system, sans-serif';
           ctx.fillText('Tap to Ascend through Matching Color', cx, h * 0.85);
         }
@@ -3813,7 +4086,7 @@
           ctx.fillText(`Score ${score}`, cx, h / 2 - 22);
           ctx.fillStyle = '#fde047';
           ctx.font = '700 14px -apple-system, sans-serif';
-          ctx.fillText(`Best ${save.best}  ·  +${runStars} ★ Banked (${save.stars} Total)`, cx, h / 2 + 10);
+          ctx.fillText(`Best ${save.best}  ·  ${zone.name}  ·  +${runStars} ★`, cx, h / 2 + 10);
           ctx.fillStyle = 'rgba(255,255,255,0.75)';
           ctx.font = '600 15px -apple-system, sans-serif';
           ctx.fillText('Tap anywhere to ascend again', cx, h / 2 + 46);

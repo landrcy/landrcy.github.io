@@ -8,9 +8,11 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v109';
+const SHELL_CACHE = 'llc-shell-v110';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
+const FFC_ORIGIN = 'https://rainbowroar14.github.io';
+const FFC_PREFIX = '/ffc-app/';
 
 const SHELL_ASSETS = [
   '/',
@@ -24,6 +26,8 @@ const SHELL_ASSETS = [
   '/llc-rifts.js',
   '/llc-app.js',
   '/llc-pwa.js',
+  '/ffc-mobile.css',
+  '/ffc-mobile.js',
   '/space.css',
   '/space-shapes.js',
   '/icons/apple-touch-icon-180.png',
@@ -72,7 +76,7 @@ function isStaticMedia(pathname) {
 
 function isHubAsset(pathname) {
   if (pathname === '/' || pathname === '/index.html') return true;
-  if (/^\/(?:llc-|sw\.js|manifest\.webmanifest|offline-manifest\.json|space)/.test(pathname)) {
+  if (/^\/(?:llc-|ffc-mobile\.|sw\.js|manifest\.webmanifest|offline-manifest\.json|space)/.test(pathname)) {
     return true;
   }
   return HUB_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
@@ -80,6 +84,46 @@ function isHubAsset(pathname) {
 
 function targetCacheForPath(pathname) {
   return isHubAsset(pathname) ? SHELL_CACHE : SITES_CACHE;
+}
+
+function injectFfcMobileHtml(html) {
+  const shim =
+    '<link rel="stylesheet" href="/ffc-mobile.css?v=110" />' +
+    '<script src="/ffc-mobile.js?v=110"></script>';
+  let out = html.replace(/https?:\/\/rainbowroar14\.github\.io\//gi, '/ffc-app/');
+  if (/<head[^>]*>/i.test(out)) {
+    out = out.replace(/<head[^>]*>/i, (m) => m + '\n' + shim);
+  } else {
+    out = shim + '\n' + out;
+  }
+  return out;
+}
+
+async function fetchFfcUpstream(localPathWithSearch, timeoutMs = 0) {
+  const u = new URL(localPathWithSearch, self.location.origin);
+  const upstreamPath = u.pathname.startsWith('/ffc-app')
+    ? u.pathname.slice('/ffc-app'.length) || '/'
+    : u.pathname;
+  const upstreamUrl = FFC_ORIGIN + upstreamPath + u.search;
+  const opts = { mode: 'cors', cache: 'default' };
+  const res = timeoutMs > 0
+    ? await fetchWithTimeout(upstreamUrl, opts, timeoutMs)
+    : await fetch(upstreamUrl, opts);
+  if (!res || !res.ok) return res;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) {
+    const rawHtml = await res.text();
+    const enhanced = injectFfcMobileHtml(rawHtml);
+    return new Response(enhanced, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-LLC-FFC-Mobile': '1',
+      },
+    });
+  }
+  return res;
 }
 
 function normalizeVariants(urlStr) {
@@ -292,6 +336,7 @@ async function computeOfflineStatus(manifestArg, preloadedSiteSet, preloadedShel
     games: { ready: 0, total: 0 },
     maggie: { ready: 0, total: 0 },
     solar: { ready: 0, total: 0 },
+    ffc: { ready: 0, total: 0 },
     other: { ready: 0, total: 0 },
   };
 
@@ -384,7 +429,10 @@ async function runPipelinedQueue(tasks, siteCache, cdnCache, existingLocal, exis
             }
           }
         } else {
-          const res = await fetch(item.url, { cache: 'default' });
+          const isFfc = typeof item.url === 'string' && item.url.startsWith(FFC_PREFIX);
+          const res = isFfc
+            ? await fetchFfcUpstream(item.url)
+            : await fetch(item.url, { cache: 'default' });
           if (res && res.ok) {
             try {
               await siteCache.put(item.url, res);
@@ -408,7 +456,10 @@ async function runPipelinedQueue(tasks, siteCache, cdnCache, existingLocal, exis
 async function crawlFallbackUrls(entryUrl) {
   const discovered = [entryUrl];
   try {
-    const res = await fetch(entryUrl, { cache: 'default' });
+    const isFfc = typeof entryUrl === 'string' && entryUrl.startsWith(FFC_PREFIX);
+    const res = isFfc
+      ? await fetchFfcUpstream(entryUrl)
+      : await fetch(entryUrl, { cache: 'default' });
     if (!res || !res.ok) return discovered;
     const copy = safeClone(res);
     const html = await res.text();
@@ -511,6 +562,7 @@ async function handleCacheSites(payload) {
       games: { ready: 0, total: 0 },
       maggie: { ready: 0, total: 0 },
       solar: { ready: 0, total: 0 },
+      ffc: { ready: 0, total: 0 },
       other: { ready: 0, total: 0 },
     };
     for (const item of orderedItems) {
@@ -771,6 +823,52 @@ self.addEventListener('fetch', (event) => {
         }
         return (await netPromise) || Response.error();
       })
+    );
+    return;
+  }
+
+  // 1b. Same-origin /ffc-app/* proxy -> rainbowroar14.github.io with mobile shim + SITES_CACHE
+  if (url.pathname.startsWith(FFC_PREFIX)) {
+    const localKey = url.pathname + url.search;
+    if (isStaticMedia(url.pathname)) {
+      event.respondWith(
+        matchVault(request, true).then(async (cached) => {
+          const netPromise = fetchFfcUpstream(localKey)
+            .then((res) => {
+              const ct = (res && res.headers && res.headers.get('content-type')) || '';
+              if (res && res.ok && res.status === 200 && !ct.includes('text/html')) {
+                const copy = safeClone(res);
+                if (copy) event.waitUntil(putClonedInCache(SITES_CACHE, request.url, copy));
+              }
+              return res;
+            })
+            .catch(() => null);
+          if (cached) {
+            event.waitUntil(netPromise);
+            return cached;
+          }
+          return (await netPromise) || Response.error();
+        })
+      );
+      return;
+    }
+
+    event.respondWith(
+      (async () => {
+        const cached = await matchVault(request);
+        try {
+          const res = await fetchFfcUpstream(localKey, cached ? 3500 : 0);
+          if (res && res.ok) {
+            const copy = safeClone(res);
+            if (copy) event.waitUntil(putClonedInCache(SITES_CACHE, request.url, copy));
+          }
+          return res;
+        } catch (_) {
+          if (cached) return cached;
+          if (request.mode === 'navigate') return buildOfflineRescueResponse(url);
+          return Response.error();
+        }
+      })()
     );
     return;
   }

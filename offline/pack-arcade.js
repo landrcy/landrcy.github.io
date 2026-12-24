@@ -1214,18 +1214,23 @@
         let kind = 'scout';
         let list = SCOUT_WORDS;
         let col = '#38bdf8';
-        let spd = 34 + wave * 3.4;
+        let spd = 24 + wave * 1.9;
 
-        if (wave >= 2 && roll < 0.24) {
+        if (wave >= 2 && enemies.length >= 2 && roll > 0.88 && !enemies.some((e) => e.kind === 'emp')) {
+          kind = 'emp';
+          list = SCOUT_WORDS;
+          col = '#facc15';
+          spd = 26 + wave * 1.6;
+        } else if (wave >= 3 && roll < 0.22) {
           kind = 'splitter';
           list = SPLITTER_WORDS;
           col = '#c084fc';
-          spd = 29 + wave * 2.6;
-        } else if (wave >= 2 && roll < 0.54) {
+          spd = 21 + wave * 1.6;
+        } else if (wave >= 2 && roll < 0.50) {
           kind = 'cruiser';
           list = CRUISER_WORDS;
           col = '#fb923c';
-          spd = 22 + wave * 2.1;
+          spd = 17 + wave * 1.4;
         }
 
         const text = pickUniqueWord(list);
@@ -1236,7 +1241,7 @@
           idx: 0,
           x: margin + Math.random() * Math.max(20, w - margin * 2),
           y: -24,
-          vx: (Math.random() - 0.5) * (kind === 'scout' ? 18 : 6),
+          vx: (Math.random() - 0.5) * (kind === 'scout' ? 14 : 6),
           spd,
           col,
           hitFlash: 0,
@@ -1262,19 +1267,23 @@
 
       function destroyEnemy(e, fromEmp = false) {
         const mult = 1 + Math.min(7, Math.floor(combo / 4));
-        const pts = (e.kind === 'boss' ? 300 : e.kind === 'cruiser' ? 90 : e.kind === 'splitter' ? 70 : 40) * mult;
+        const pts = (e.kind === 'boss' ? 300 : e.kind === 'emp' ? 120 : e.kind === 'cruiser' ? 90 : e.kind === 'splitter' ? 70 : 40) * mult;
         score += pts;
         api.setScore(score, String(score));
-        empCharge = Math.min(100, empCharge + (fromEmp ? 0 : 9));
+        empCharge = Math.min(100, empCharge + (fromEmp ? 0 : 12));
 
         juice.burst(e.x, e.y, [e.col, '#ffffff', '#facc15'], e.kind === 'boss' ? 46 : 20, {
           speed: e.kind === 'boss' ? 8 : 5.4,
           grav: 0.08,
           shape: 'rect',
         });
-        juice.popup(e.x, e.y - 12, `+${pts}`, e.col, e.kind === 'boss' ? 24 : 16);
+        juice.popup(e.x, e.y - 12, e.kind === 'emp' ? `GOLDEN EMP! +${pts}` : `+${pts}`, e.col, e.kind === 'boss' ? 24 : 16);
 
         if (e.kind === 'boss') {
+          if (shieldHp < 5) {
+            shieldHp++;
+            juice.popup(w / 2, h - 76, '+1 CITY SHIELD REPAIRED!', '#4ade80', 16);
+          }
           juice.shake(14, 0.88);
           juice.hitstop(80);
           juice.flash('#f43f5e', 0.35);
@@ -1288,6 +1297,12 @@
         enemies = enemies.filter((x) => x !== e);
         if (lockedEnemy === e) lockedEnemy = null;
 
+        if (e.kind === 'emp' && !fromEmp) {
+          empCharge = 100;
+          fireEMP();
+          return;
+        }
+
         // Splitter Drone splits into 2 short mini-drones (unless EMP vaporized it!)
         if (e.kind === 'splitter' && !fromEmp) {
           [-1, 1].forEach((dir) => {
@@ -1297,8 +1312,8 @@
               idx: 0,
               x: clamp(e.x + dir * 48, 42, w - 42),
               y: Math.max(20, e.y - 10),
-              vx: dir * 24,
-              spd: 42 + wave * 2.8,
+              vx: dir * 20,
+              spd: 30 + wave * 1.8,
               col: '#e879f9',
               hitFlash: 0,
             });
@@ -1432,7 +1447,7 @@
         killsInWave = 0;
         killsNeeded = 6;
         combo = 0;
-        shieldHp = 4;
+        shieldHp = 5;
         shieldHitFlash = 0;
         empCharge = 0;
         over = false;
@@ -1528,11 +1543,11 @@
           ctx.fill();
           ctx.stroke();
         } else {
-          // Scout / Mini Dart
-          const sz = e.kind === 'mini' ? 10 : 14;
-          ctx.fillStyle = rgba(e.col, 0.28);
+          // Scout / Mini / Golden EMP Dart
+          const sz = e.kind === 'mini' ? 10 : e.kind === 'emp' ? 16 : 14;
+          ctx.fillStyle = rgba(e.col, e.kind === 'emp' ? 0.36 : 0.28);
           ctx.strokeStyle = col;
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = e.kind === 'emp' ? 2.4 : 1.8;
           ctx.beginPath();
           ctx.moveTo(0, sz);
           ctx.lineTo(sz * 0.85, -sz * 0.7);
@@ -1586,7 +1601,7 @@
           spawnT += dt;
           const isBossWave = wave % 5 === 0;
           const maxOnScreen = isBossWave ? 1 : Math.min(5, 2 + Math.floor(wave / 2));
-          const spawnCd = Math.max(1.05, 2.5 - wave * 0.14);
+          const spawnCd = Math.max(1.35, 2.9 - wave * 0.09);
           if (spawnT >= spawnCd && enemies.length < maxOnScreen) {
             spawnT = 0;
             spawnEnemy();
@@ -1859,6 +1874,9 @@
       let over = false;
       let boosting = false;
       let magnetTimer = 0;
+      let ghostTimer = 0;
+      let eatChain = 0;
+      let chainTimer = 0;
       let floorPulse = 0;
       let stepAcc = 0;
       let hazardTimer = 0;
@@ -1994,6 +2012,9 @@
         over = false;
         boosting = false;
         magnetTimer = 0;
+        ghostTimer = 0;
+        eatChain = 0;
+        chainTimer = 0;
         floorPulse = 0;
         stepAcc = 0;
         hazardTimer = 2.5;
@@ -2079,9 +2100,9 @@
         let ny = snake[0].y + dir.y;
         let warped = false;
 
-        // Check walls
+        // Check walls (Portal Warp OR Phase Ghost wraps harmlessly!)
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
-          if (mode === 'portal') {
+          if (mode === 'portal' || ghostTimer > 0) {
             nx = (nx + COLS) % COLS;
             ny = (ny + ROWS) % ROWS;
             warped = true;
@@ -2114,16 +2135,16 @@
           }
         }
 
-        // Solid hazard collision
-        if (hazards.some((hz) => hz.warn <= 0 && hz.x === nx && hz.y === ny)) {
+        // Solid hazard collision (ignored in Phase Ghost mode!)
+        if (ghostTimer <= 0 && hazards.some((hz) => hz.warn <= 0 && hz.x === nx && hz.y === ny)) {
           triggerDeath();
           return;
         }
 
-        // Self collision (tail tip is safe unless growing)
+        // Self collision (tail tip is safe unless growing; ignored in Phase Ghost mode!)
         const eatingIdx = apples.findIndex((a) => a.x === nx && a.y === ny);
         const bodyCheck = eatingIdx >= 0 ? snake : snake.slice(0, -1);
-        if (bodyCheck.some((s) => s.x === nx && s.y === ny)) {
+        if (ghostTimer <= 0 && bodyCheck.some((s) => s.x === nx && s.y === ny)) {
           triggerDeath();
           return;
         }
@@ -2150,34 +2171,46 @@
           const item = apples.splice(eatenIdx, 1)[0];
           const sp = cellToScreen(nx, ny);
           floorPulse = 1;
+          eatChain = chainTimer > 0 ? Math.min(4, eatChain + 1) : 1;
+          chainTimer = 4.6;
 
           if (item.kind === 'normal') {
-            score += 1;
+            score += eatChain;
             save.totalApples++;
             api.sfx.score(score, 'marimba');
             juice.burst(sp.x, sp.y, ['#f43f5e', '#fb7185', '#fef08a'], 12, { speed: 4, grav: 0.04 });
+            if (eatChain >= 2) juice.popup(sp.x, sp.y - 12, `CHAIN x${eatChain}! +${eatChain}`, '#fde047', 14);
             spawnApple('normal');
           } else if (item.kind === 'gold') {
-            score += 3;
+            const gPts = 3 * eatChain;
+            score += gPts;
             save.totalApples += 3;
             api.sfx.fanfare(0);
             juice.burst(sp.x, sp.y, ['#facc15', '#fef08a', '#ffffff'], 24, { speed: 5.5, grav: 0.03 });
-            juice.popup(sp.x, sp.y - 12, '+3 GOLD!', '#fde047', 16);
+            juice.popup(sp.x, sp.y - 12, `+${gPts} GOLD!`, '#fde047', 16);
           } else if (item.kind === 'gem') {
-            score += 5;
+            const dPts = 5 * eatChain;
+            score += dPts;
             save.totalApples += 2;
             api.sfx.fanfare(1);
             juice.burst(sp.x, sp.y, ['#22d3ee', '#38bdf8', '#ffffff'], 26, { speed: 6, grav: 0.02, shape: 'rect' });
-            juice.popup(sp.x, sp.y - 12, '+5 GEM!', '#7dd3fc', 17);
+            juice.popup(sp.x, sp.y - 12, `+${dPts} GEM!`, '#7dd3fc', 17);
           } else if (item.kind === 'magnet') {
             magnetTimer = 8.5;
-            score += 1;
+            score += eatChain;
             snake.pop();
             api.sfx.playInstrument(76, { patch: 'celesta', dur: 0.38, vol: 0.18 });
             juice.burst(sp.x, sp.y, ['#38bdf8', '#818cf8', '#ffffff'], 22, { speed: 5, shape: 'ring' });
             juice.popup(sp.x, sp.y - 12, 'MAGNET!', '#38bdf8', 16);
+          } else if (item.kind === 'ghost') {
+            ghostTimer = 6.0;
+            score += 2 * eatChain;
+            snake.pop();
+            api.sfx.playInstrument(83, { patch: 'celesta', dur: 0.45, vol: 0.19 });
+            juice.burst(sp.x, sp.y, ['#a5f3fc', '#67e8f9', '#ffffff'], 22, { speed: 5, shape: 'ring' });
+            juice.popup(sp.x, sp.y - 12, 'PHASE GHOST 6s!', '#67e8f9', 16);
           } else if (item.kind === 'shrink') {
-            score += 1;
+            score += eatChain;
             const trim = Math.min(4, Math.max(0, snake.length - 4));
             for (let k = 0; k < trim + 1; k++) snake.pop();
             prevSnake = prevSnake.slice(0, snake.length);
@@ -2217,8 +2250,8 @@
         const t = now / 1000;
         const frozen = juice.step(dtMs);
 
-        const baseInterval = Math.max(0.072, 0.138 - score * 0.0014);
-        const stepInterval = boosting ? baseInterval * 0.56 : baseInterval;
+        const baseInterval = Math.max(0.088, 0.168 - score * 0.0008);
+        const stepInterval = boosting ? baseInterval * 0.58 : baseInterval;
 
         if (!over && !frozen && skinModal.hidden) {
           stepAcc += dt;
@@ -2229,16 +2262,22 @@
           }
 
           if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+          if (ghostTimer > 0) ghostTimer = Math.max(0, ghostTimer - dt);
+          if (chainTimer > 0) {
+            chainTimer -= dt;
+            if (chainTimer <= 0) eatChain = 0;
+          }
           if (floorPulse > 0) floorPulse = Math.max(0, floorPulse - dt * 2.4);
 
           // Powerup spawning
           powerupTimer -= dt;
           if (powerupTimer <= 0) {
-            powerupTimer = 7 + Math.random() * 5;
+            powerupTimer = 6.5 + Math.random() * 4.5;
             if (apples.length < 3) {
               const r = Math.random();
-              if (r < 0.42) spawnApple('gold');
-              else if (r < 0.72) spawnApple('magnet');
+              if (r < 0.34) spawnApple('gold');
+              else if (r < 0.58) spawnApple('magnet');
+              else if (r < 0.80) spawnApple('ghost');
               else if (snake.length >= 7) spawnApple('shrink');
               else spawnApple('gold');
             }
@@ -2433,6 +2472,24 @@
             ctx.beginPath();
             ctx.arc(0, 0, cell * 0.22, 0.2, Math.PI * 1.4);
             ctx.stroke();
+          } else if (a.kind === 'ghost') {
+            ctx.fillStyle = 'rgba(103,232,249,0.88)';
+            ctx.shadowColor = '#67e8f9';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(0, -1, cell * 0.36, Math.PI, 0);
+            ctx.lineTo(cell * 0.36, cell * 0.32);
+            ctx.lineTo(cell * 0.12, cell * 0.18);
+            ctx.lineTo(-cell * 0.12, cell * 0.32);
+            ctx.lineTo(-cell * 0.36, cell * 0.18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-cell * 0.12, -cell * 0.06, cell * 0.07, 0, Math.PI * 2);
+            ctx.arc(cell * 0.12, -cell * 0.06, cell * 0.07, 0, Math.PI * 2);
+            ctx.fill();
           } else if (a.kind === 'shrink') {
             ctx.fillStyle = '#e879f9';
             ctx.shadowColor = '#e879f9';
@@ -2478,11 +2535,13 @@
         }
 
         // Render continuous tapered slithering body from tail to head
+        ctx.save();
+        if (ghostTimer > 0) ctx.globalAlpha = 0.56 + 0.18 * Math.sin(t * 14);
         for (let i = pts.length - 1; i >= 0; i--) {
           const p = pts[i];
           const frac = 1 - i / Math.max(1, pts.length);
           const rad = cell * (0.22 + frac * 0.24);
-          const segCol = lerpHex(skin.body2, skin.body1, frac);
+          const segCol = ghostTimer > 0 ? '#67e8f9' : lerpHex(skin.body2, skin.body1, frac);
 
           // Draw smooth capsule connector to next segment if not warped
           if (i > 0 && !pts[i - 1].jump && !p.jump) {
@@ -2501,12 +2560,13 @@
 
           // Bioluminescent dorsal spine dot
           if (i > 0 && i % 2 === 0) {
-            ctx.fillStyle = rgba(skin.head, 0.42);
+            ctx.fillStyle = ghostTimer > 0 ? 'rgba(255,255,255,0.65)' : rgba(skin.head, 0.42);
             ctx.beginPath();
             ctx.arc(p.x, p.y, Math.max(1.4, rad * 0.34), 0, Math.PI * 2);
             ctx.fill();
           }
         }
+        ctx.restore();
 
         // Expressive Snake Head with apple-tracking eyes & tongue
         if (pts.length) {
@@ -2803,18 +2863,18 @@
 
       function attachBall() {
         launched = false;
-        const spd = 5.4 + Math.min(2.6, stageNum * 0.32);
-        balls = [{ x: paddle.x, y: cv.h - 60, vx: spd * 0.45, vy: -spd, r: 7.5, speed: spd, trail: [] }];
+        const spd = 4.65 + Math.min(2.2, stageNum * 0.24);
+        balls = [{ x: paddle.x, y: cv.h - 60, vx: spd * 0.42, vy: -spd, r: 7.5, speed: spd, trail: [] }];
       }
 
       function reset() {
         stageNum = 1;
         score = 0;
-        lives = 3;
+        lives = 4;
         combo = 0;
         over = false;
         timers = { fire: 0, laser: 0, wide: 0, slow: 0 };
-        paddle.baseW = clamp(cv.w * 0.26, 76, 108);
+        paddle.baseW = clamp(cv.w * 0.28, 82, 114);
         paddle.w = paddle.baseW;
         paddle.x = cv.w / 2;
         paddle.targetX = cv.w / 2;
@@ -2825,9 +2885,9 @@
       }
 
       function spawnCapsule(x, y) {
-        if (Math.random() > 0.24) return;
+        if (Math.random() > 0.30) return;
         const p = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
-        capsules.push({ x, y, vy: 2.35, ...p });
+        capsules.push({ x, y, vy: 2.15, ...p });
       }
 
       function destroyBrick(br, fromChain = false) {
@@ -3592,27 +3652,27 @@
       }
 
       function spawnGate() {
-        const gap = Math.max(122, Math.min(158, cv.h * 0.28 - score * 0.45));
+        const gap = Math.max(134, Math.min(176, cv.h * 0.31 - score * 0.28));
         const margin = 74;
         const baseCy = margin + gap / 2 + Math.random() * Math.max(40, cv.h - margin * 2 - gap);
-        const bobAmp = score >= 4 && Math.random() < 0.48 ? Math.min(34, 14 + score * 0.45) : 0;
+        const bobAmp = score >= 7 && Math.random() < 0.42 ? Math.min(30, 12 + (score - 7) * 0.35) : 0;
         const g = {
           x: cv.w + 48,
           baseCy,
           cy: baseCy,
           gap,
           bobAmp,
-          bobSpd: 1.4 + Math.random() * 0.9,
+          bobSpd: 1.2 + Math.random() * 0.75,
           bobPhase: Math.random() * Math.PI * 2,
           passed: false,
         };
         gates.push(g);
 
-        // Chance for Golden Bonus Ring floating between gates in a risky high/low spot
-        if (Math.random() < 0.45) {
-          const offset = (Math.random() < 0.5 ? -1 : 1) * (gap * 0.44 + 18);
+        // Chance for Golden Bonus Ring floating between gates (grants Shards + Shield Charge!)
+        if (Math.random() < 0.52) {
+          const offset = (Math.random() < 0.5 ? -1 : 1) * (gap * 0.34 + 12);
           const ry = clamp(baseCy + offset, 58, cv.h - 72);
-          rings.push({ x: cv.w + 48 + 110, y: ry, r: 16, got: false });
+          rings.push({ x: cv.w + 48 + 114, y: ry, r: 17, got: false });
         }
       }
 
@@ -3637,7 +3697,7 @@
         if (!hangar.hidden) return;
         if (over) { reset(); return; }
         started = true;
-        bird.vy = -7.3;
+        bird.vy = -6.85;
         const gl = getGlider();
         const bx = cv.w * 0.28;
         juice.burst(bx - 10, bird.y + 4, [gl.trail, '#ffffff'], 6, { speed: 2.6, grav: 0.04, angle: Math.PI, spread: 0.9 });
@@ -3675,11 +3735,11 @@
 
       function handleCollision() {
         const bx = cv.w * 0.28;
-        if (shieldCharge >= 5) {
+        if (shieldCharge >= 4) {
           // Auto-save with Shield Shatter VFX!
           shieldCharge = 0;
-          bird.invuln = 1.35;
-          bird.vy = -6.2;
+          bird.invuln = 1.5;
+          bird.vy = -5.8;
           bird.y = clamp(bird.y, 60, cv.h - 90);
           juice.shake(12, 0.86);
           juice.hitstop(65);
@@ -3802,7 +3862,7 @@
         }
 
         // Shield bubble when full
-        if (shieldCharge >= 5) {
+        if (shieldCharge >= 4) {
           ctx.strokeStyle = `rgba(56,189,248,${0.65 + 0.3 * Math.sin(t * 8)})`;
           ctx.fillStyle = 'rgba(56,189,248,0.16)';
           ctx.lineWidth = 2.2;
@@ -3828,7 +3888,7 @@
         const frozen = juice.step(dtMs);
 
         const bx = cv.w * 0.28;
-        const speed = 2.95 + Math.min(1.5, score * 0.035);
+        const speed = 2.45 + Math.min(1.4, score * 0.022);
         const targetBiomeFloat = Math.floor(score / 8);
         biomeBlend += (targetBiomeFloat - biomeBlend) * Math.min(1, dt * 1.8);
         const bIdx0 = Math.floor(biomeBlend) % BIOMES.length;
@@ -3858,14 +3918,14 @@
           }
 
           if (started) {
-            bird.vy += 0.36 * scale60;
+            bird.vy = Math.min(9.5, bird.vy + 0.31 * scale60);
             bird.y += bird.vy * scale60;
             trail.push({ x: bx, y: bird.y });
             if (trail.length > 18) trail.shift();
             for (const tp of trail) tp.x -= speed * scale60;
 
             distSinceGate += speed * scale60;
-            const gateSpacing = Math.max(198, Math.min(235, cv.w * 0.62));
+            const gateSpacing = Math.max(212, Math.min(248, cv.w * 0.65));
             if (distSinceGate >= gateSpacing || !gates.length) {
               distSinceGate = 0;
               spawnGate();
@@ -3888,9 +3948,9 @@
                 syncHangarPill();
                 api.setScore(score, String(score));
 
-                if (shieldCharge < 5) {
+                if (shieldCharge < 4) {
                   shieldCharge++;
-                  if (shieldCharge === 5) {
+                  if (shieldCharge === 4) {
                     api.sfx.fanfare(0);
                     juice.popup(bx, bird.y - 26, 'AEGIS SHIELD READY!', '#38bdf8', 15);
                   }
@@ -3904,9 +3964,9 @@
                 }
               }
 
-              // Hitbox check
-              if (bird.invuln <= 0 && Math.abs(bx - g.x) < 26 + 11) {
-                if (bird.y - 11 < g.cy - g.gap / 2 || bird.y + 11 > g.cy + g.gap / 2) {
+              // Forgiving hitbox check
+              if (bird.invuln <= 0 && Math.abs(bx - g.x) < 24 + 9) {
+                if (bird.y - 9 < g.cy - g.gap / 2 || bird.y + 9 > g.cy + g.gap / 2) {
                   handleCollision();
                 }
               }
@@ -3914,20 +3974,25 @@
               if (g.x < -70) gates.splice(i, 1);
             }
 
-            // Golden Bonus Rings
+            // Golden Bonus Rings (grant +3 Shards AND +1 Aegis Shield Charge!)
             for (let i = rings.length - 1; i >= 0; i--) {
               const rg = rings[i];
               rg.x -= speed * scale60;
-              if (!rg.got && Math.hypot(bx - rg.x, bird.y - rg.y) < rg.r + 14) {
+              if (!rg.got && Math.hypot(bx - rg.x, bird.y - rg.y) < rg.r + 16) {
                 rg.got = true;
                 runShards += 3;
                 save.shards += 3;
+                let ringMsg = '+3 SHARDS!';
+                if (shieldCharge < 4) {
+                  shieldCharge++;
+                  ringMsg = shieldCharge === 4 ? 'SHIELD READY! +3◆' : '+3◆ · +1 SHIELD';
+                }
                 api.writeSave(save);
                 syncHangarPill();
                 api.sfx.playInstrument(81, { patch: 'celesta', dur: 0.35, vol: 0.18 });
                 api.sfx.playInstrument(88, { patch: 'celesta', when: api.sfx.now() + 0.06, dur: 0.4, vol: 0.16 });
                 juice.burst(rg.x, rg.y, ['#fde047', '#f59e0b', '#ffffff'], 20, { speed: 5 });
-                juice.popup(rg.x, rg.y - 16, '+3 SHARDS!', '#fde047', 16);
+                juice.popup(rg.x, rg.y - 16, ringMsg, '#fde047', 16);
               }
               if (rg.x < -40 || rg.got) rings.splice(i, 1);
             }
@@ -4094,15 +4159,15 @@
         ctx.fillText(String(score), cv.w / 2, 16);
         ctx.shadowBlur = 0;
 
-        // 5-segment Shield Meter top-left
+        // 4-segment Shield Meter top-left
         ctx.textAlign = 'left';
         ctx.font = '800 10px sans-serif';
-        ctx.fillStyle = shieldCharge >= 5 ? '#38bdf8' : 'rgba(255,255,255,0.65)';
-        ctx.fillText(shieldCharge >= 5 ? 'SHIELD ACTIVE' : 'SHIELD', 12, 14);
-        for (let i = 0; i < 5; i++) {
-          ctx.fillStyle = i < shieldCharge ? (shieldCharge >= 5 ? '#38bdf8' : '#818cf8') : 'rgba(255,255,255,0.16)';
+        ctx.fillStyle = shieldCharge >= 4 ? '#38bdf8' : 'rgba(255,255,255,0.65)';
+        ctx.fillText(shieldCharge >= 4 ? 'SHIELD ACTIVE' : 'SHIELD', 12, 14);
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = i < shieldCharge ? (shieldCharge >= 4 ? '#38bdf8' : '#818cf8') : 'rgba(255,255,255,0.16)';
           ctx.beginPath();
-          ctx.roundRect(12 + i * 16, 28, 13, 6, 3);
+          ctx.roundRect(12 + i * 18, 28, 15, 6, 3);
           ctx.fill();
         }
 

@@ -2982,6 +2982,773 @@ window.LLCRifts = (() => {
         break;
       }
 
+      /* ======================== 23 BESPOKE FFC (RAINBOWROAR14) SCENES ======================== */
+      case 'ffc-geo': {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, bg);
+        g.addColorStop(1, site.light ? '#e0f2fe' : '#0b2230');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Subtle topo/cartography grid
+        ctx.strokeStyle = site.light ? 'rgba(15,118,110,0.11)' : 'rgba(56,189,248,0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 26 * sc) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 26 * sc) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        // Rotating wireframe globes on flanks
+        for (const [gx, gy, r] of [[W * 0.14, H * 0.54, 44 * sc], [W * 0.86, H * 0.48, 38 * sc]]) {
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.strokeStyle = rim;
+          ctx.globalAlpha = 0.34;
+          ctx.lineWidth = 1.4 * sc;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          for (let i = -2; i <= 2; i++) {
+            const ry = r * Math.sin((i / 3) * 1.15);
+            const rx = Math.sqrt(Math.max(1, r * r - ry * ry));
+            ctx.beginPath(); ctx.ellipse(0, ry, rx, rx * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          for (let m = 0; m < 4; m++) {
+            const phase = ((t * 0.35 + m * 0.25) % 1) * Math.PI;
+            ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(Math.cos(phase)) * r, r, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          // Pulsing map pin dots
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = acc2;
+          for (let k = 0; k < 3; k++) {
+            const a = t * 0.5 + k * 2.1;
+            const px0 = Math.cos(a) * r * 0.55, py0 = Math.sin(a * 1.3) * r * 0.45;
+            ctx.beginPath(); ctx.arc(px0, py0, 3 * sc, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'ffc-crest-hub': {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        g.addColorStop(0, '#1e1b4b');
+        g.addColorStop(0.6, bg);
+        g.addColorStop(1, '#060714');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Flowing golden/violet aurora ribbon
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 18 * sc;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 14) {
+          const y = H * 0.5 + Math.sin(x * 0.015 + t * 1.2) * 26 * sc;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        // Orbiting gilded rings on left/right flanks
+        for (const [cx, cy, r, dir] of [[W * 0.14, H * 0.5, 42 * sc, 1], [W * 0.86, H * 0.5, 42 * sc, -1]]) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 0.4 * dir);
+          ctx.strokeStyle = rim;
+          ctx.globalAlpha = 0.48;
+          ctx.lineWidth = 1.6 * sc;
+          ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.45, 0.4, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.82, r * 0.36, -0.6, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = glow;
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath(); ctx.arc(Math.cos(t * 1.5) * r, Math.sin(t * 1.5) * r * 0.45, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // Starfield
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 59 + site.seed) % W), sy = ((i * 37) % H);
+          ctx.globalAlpha = 0.3 + 0.5 * Math.sin(t * 2 + i);
+          ctx.fillRect(sx, sy, 1.8 * sc, 1.8 * sc);
+        }
+        ctx.globalAlpha = 1;
+        break;
+      }
+
+      case 'ffc-deepsea': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0ea5e9');
+        g.addColorStop(0.28, '#0369a1');
+        g.addColorStop(0.75, '#082f49');
+        g.addColorStop(1, '#041424');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        // Sunbeam caustics from water surface
+        for (let i = 0; i < 5; i++) {
+          const bx = W * (0.12 + i * 0.2) + Math.sin(t * 0.7 + i) * 14;
+          const beam = ctx.createLinearGradient(bx, 0, bx + 18, H * 0.85);
+          beam.addColorStop(0, 'rgba(186,230,253,0.22)');
+          beam.addColorStop(1, 'rgba(186,230,253,0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(bx - 6, 0); ctx.lineTo(bx + 14, 0); ctx.lineTo(bx + 36, H); ctx.lineTo(bx - 16, H);
+          ctx.closePath(); ctx.fill();
+        }
+        // Coral seabed silhouette
+        ctx.fillStyle = '#04182a';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 12) {
+          ctx.lineTo(x, H - 14 - Math.sin(x * 0.08) * 6 - Math.cos(x * 0.19) * 5);
+        }
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        // Pixel coral fronds + swaying kelp
+        const kelpCols = ['#14b8a6', '#f43f5e', '#fb923c', '#22d3ee'];
+        for (let i = 0; i < 8; i++) {
+          const kx = W * (0.06 + i * 0.125);
+          ctx.strokeStyle = kelpCols[i % kelpCols.length];
+          ctx.lineWidth = Math.max(2, H * 0.035);
+          ctx.beginPath();
+          ctx.moveTo(kx, H);
+          ctx.quadraticCurveTo(kx + Math.sin(t * 2 + i) * 8, H * 0.78, kx + Math.sin(t * 2 + i + 1) * 6, H * 0.65);
+          ctx.stroke();
+        }
+        // Swimming neon fish
+        for (let f = 0; f < 6; f++) {
+          const dir = f % 2 === 0 ? 1 : -1;
+          const fx = ((t * (18 + f * 5) * dir + f * 63) % (W + 40) + (W + 40)) % (W + 40) - 20;
+          const fy = H * (0.24 + (f * 0.11)) + Math.sin(t * 3 + f) * 4;
+          ctx.fillStyle = f % 3 === 0 ? '#fde047' : f % 3 === 1 ? '#fb7185' : '#67e8f9';
+          px(fx, fy, 7, 4, ctx.fillStyle);
+          px(fx - dir * 4, fy + 1, 3, 2, ctx.fillStyle);
+        }
+        // Rising bubbles
+        ctx.fillStyle = 'rgba(224,242,254,0.55)';
+        for (let b = 0; b < 10; b++) {
+          const bx = (b * 43 + 11) % W;
+          const by = H - ((t * (22 + (b % 3) * 8) + b * 29) % H);
+          ctx.beginPath(); ctx.arc(bx, by, 1.5 + (b % 2), 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'ffc-stickman': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#18181b');
+        g.addColorStop(0.65, '#27171c');
+        g.addColorStop(1, '#111114');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Dojo floor line + crimson moon
+        ctx.fillStyle = 'rgba(244,63,94,0.18)';
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.36, 46 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, H * 0.80, W, H * 0.20);
+        ctx.strokeStyle = 'rgba(244,63,94,0.55)';
+        ctx.lineWidth = 2 * sc;
+        ctx.beginPath(); ctx.moveTo(0, H * 0.80); ctx.lineTo(W, H * 0.80); ctx.stroke();
+        // Two animated sparring stickmen on left & right flanks
+        const drawStick = (cx, cy, dir, col, ph) => {
+          ctx.save();
+          ctx.translate(cx, cy + Math.abs(Math.sin(ph)) * -10 * sc);
+          ctx.strokeStyle = col; ctx.fillStyle = col;
+          ctx.lineWidth = 3 * sc; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, -34 * sc, 6.5 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, -27 * sc); ctx.lineTo(0, -8 * sc);
+          // Legs
+          ctx.moveTo(0, -8 * sc); ctx.lineTo(-9 * dir * sc, 10 * sc);
+          ctx.moveTo(0, -8 * sc); ctx.lineTo(11 * dir * sc, 10 * sc - Math.sin(ph) * 6 * sc);
+          // Arms + sword/kick
+          ctx.moveTo(0, -22 * sc); ctx.lineTo(14 * dir * sc, -26 * sc + Math.cos(ph * 2) * 8 * sc);
+          ctx.moveTo(0, -22 * sc); ctx.lineTo(-10 * dir * sc, -14 * sc);
+          ctx.stroke();
+          // Kinetic slash arc
+          ctx.strokeStyle = glow;
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 2.4 * sc;
+          ctx.beginPath();
+          ctx.arc(10 * dir * sc, -22 * sc, 18 * sc, -0.8, 0.9);
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawStick(W * 0.16, H * 0.74, 1, '#f8fafc', t * 4.2);
+        drawStick(W * 0.84, H * 0.74, -1, '#fb7185', t * 4.2 + 1.8);
+        break;
+      }
+
+      case 'ffc-lobby': {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, bg);
+        g.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Arcade pixel grid floor
+        ctx.strokeStyle = 'rgba(129,140,248,0.16)';
+        ctx.lineWidth = 1;
+        const step = 20 * sc;
+        const off = (t * 18) % step;
+        for (let x = -step + off; x < W + step; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        // Floating glowing gamepad / cartridge silhouettes on flanks
+        for (const [cx, cy, col, rot] of [[W * 0.14, H * 0.48, rim, -0.14], [W * 0.86, H * 0.52, acc2, 0.14]]) {
+          ctx.save();
+          ctx.translate(cx, cy + Math.sin(t * 2 + cx) * 5 * sc);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2 * sc;
+          ctx.beginPath(); ctx.roundRect(-24 * sc, -14 * sc, 48 * sc, 28 * sc, 10 * sc); ctx.fill(); ctx.stroke();
+          // D-pad + buttons
+          ctx.fillStyle = col;
+          ctx.fillRect(-15 * sc, -2 * sc, 10 * sc, 4 * sc);
+          ctx.fillRect(-12 * sc, -5 * sc, 4 * sc, 10 * sc);
+          ctx.beginPath(); ctx.arc(10 * sc, -3 * sc, 3 * sc, 0, Math.PI * 2); ctx.arc(15 * sc, 3 * sc, 3 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'ffc-sticky': {
+        // Warm corkboard backdrop with colorful pinned sticky notes
+        ctx.fillStyle = '#f5e6c8';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(180,130,70,0.12)';
+        for (let i = 0; i < 65; i++) {
+          ctx.fillRect((i * 47) % W, (i * 29) % H, 3, 2);
+        }
+        const sc = H / 160;
+        const notes = [
+          [0.09, 0.24, '#fef08a', -0.09, '#ef4444'],
+          [0.19, 0.68, '#fbcfe8', 0.07, '#3b82f6'],
+          [0.82, 0.26, '#bae6fd', 0.08, '#10b981'],
+          [0.90, 0.70, '#bbf7d0', -0.07, '#f59e0b'],
+        ];
+        notes.forEach(([nx, ny, col, rot, pin], idx) => {
+          ctx.save();
+          ctx.translate(W * nx, H * ny + Math.sin(t * 1.4 + idx) * 2 * sc);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.fillRect(-19 * sc, -17 * sc, 40 * sc, 40 * sc);
+          ctx.fillStyle = col;
+          ctx.fillRect(-20 * sc, -20 * sc, 40 * sc, 40 * sc);
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.fillRect(-13 * sc, -6 * sc, 24 * sc, 2.5 * sc);
+          ctx.fillRect(-13 * sc, 1 * sc, 18 * sc, 2.5 * sc);
+          ctx.fillRect(-13 * sc, 8 * sc, 21 * sc, 2.5 * sc);
+          ctx.fillStyle = pin;
+          ctx.beginPath(); ctx.arc(0, -15 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        break;
+      }
+
+      case 'ffc-rng': {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 6, W * 0.5, H * 0.5, Math.max(W, H) * 0.7);
+        g.addColorStop(0, '#3b0764');
+        g.addColorStop(0.55, '#161124');
+        g.addColorStop(1, '#090612');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Spinning golden luck rays
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.rotate(t * 0.35);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(250,204,21,0.11)' : 'rgba(168,85,247,0.09)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14 * sc, -W); ctx.lineTo(14 * sc, -W); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        // Floating rarity stars & prism diamonds on flanks
+        const cols = ['#fde047', '#38bdf8', '#f472b6', '#c084fc'];
+        for (let i = 0; i < 10; i++) {
+          const sx = i < 5 ? W * (0.06 + i * 0.045) : W * (0.76 + (i - 5) * 0.045);
+          const sy = H * (0.2 + ((i * 23) % 60) / 100) + Math.sin(t * 2.4 + i) * 6 * sc;
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(t + i);
+          ctx.fillRect(-3.5 * sc, -3.5 * sc, 7 * sc, 7 * sc);
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'ffc-sprout': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0f3322');
+        g.addColorStop(0.65, '#0b2217');
+        g.addColorStop(1, '#1a140d');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        // Ground mound
+        ctx.fillStyle = '#2b2015';
+        ctx.fillRect(0, H * 0.80, W, H * 0.20);
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, H * 0.77, W, H * 0.05);
+        // Swaying pixel trees on flanks
+        for (const [tx, s] of [[W * 0.14, 1], [W * 0.86, 0.88]]) {
+          const sway = Math.sin(t * 1.8 + tx) * 3;
+          px(tx - 3 * s, H * 0.48, 6 * s, H * 0.30, '#78350f');
+          px(tx - 16 * s + sway, H * 0.32, 32 * s, 16 * s, '#16a34a');
+          px(tx - 11 * s + sway, H * 0.22, 22 * s, 12 * s, '#22c55e');
+          px(tx - 6 * s + sway, H * 0.16, 12 * s, 8 * s, '#4ade80');
+        }
+        // Floating sunlit pollen motes
+        ctx.fillStyle = '#bbf7d0';
+        for (let i = 0; i < 12; i++) {
+          const mx = (i * 31 + t * 10) % W;
+          const my = H * 0.2 + ((i * 19) % Math.round(H * 0.55)) + Math.sin(t * 2 + i) * 4;
+          px(mx, my, 2, 2, '#bbf7d0');
+        }
+        break;
+      }
+
+      case 'ffc-mango': {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        g.addColorStop(0, '#92400e');
+        g.addColorStop(0.5, '#451a03');
+        g.addColorStop(1, '#1c0b04');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Tropical golden sunbeams
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.rotate(t * 0.25);
+        for (let i = 0; i < 10; i++) {
+          ctx.rotate(Math.PI / 5);
+          ctx.fillStyle = 'rgba(250,204,21,0.12)';
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16 * sc, -W); ctx.lineTo(16 * sc, -W); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        // Bouncing glossy mangoes on flanks
+        for (const [mx, my, ph] of [[W * 0.14, H * 0.52, 0], [W * 0.86, H * 0.50, 2.2]]) {
+          ctx.save();
+          ctx.translate(mx, my + Math.sin(t * 2.8 + ph) * 6 * sc);
+          ctx.rotate(Math.sin(t * 1.6 + ph) * 0.15);
+          const mg = ctx.createLinearGradient(-14 * sc, -18 * sc, 14 * sc, 18 * sc);
+          mg.addColorStop(0, '#fde047'); mg.addColorStop(0.55, '#f59e0b'); mg.addColorStop(1, '#ea580c');
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.ellipse(0, 0, 15 * sc, 20 * sc, 0.35, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.ellipse(6 * sc, -18 * sc, 9 * sc, 4 * sc, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        break;
+      }
+
+      case 'ffc-math': {
+        ctx.fillStyle = '#071411';
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Coordinate plane + axes
+        ctx.strokeStyle = 'rgba(16,185,129,0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 22 * sc) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 22 * sc) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(110,231,183,0.34)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5); ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, H); ctx.stroke();
+        // Glowing animated sine & cosine curves
+        for (const [col, freq, amp, ph] of [['#10b981', 0.025, 34, 0], ['#38bdf8', 0.036, 22, 1.5]]) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2 * sc;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 5) {
+            const y = H * 0.5 + Math.sin(x * freq + t * 2 + ph) * amp * sc;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        // Moving trace dot
+        const dx = ((t * 55) % W);
+        const dy = H * 0.5 + Math.sin(dx * 0.025 + t * 2) * 34 * sc;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(dx, dy, 4.5 * sc, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'ffc-physics': {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Perspective 3D lab floor
+        ctx.strokeStyle = 'rgba(56,189,248,0.16)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+          const y = H * (0.58 + i * 0.08);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        // Bouncing physics spheres + spinning wireframe cube
+        const balls = [
+          [0.12, '#38bdf8', 11, 2.5], [0.22, '#facc15', 8, 3.1],
+          [0.78, '#f43f5e', 9, 2.8], [0.89, '#4ade80', 12, 2.2],
+        ];
+        balls.forEach(([ux, col, r, spd], i) => {
+          const bx = W * ux + Math.sin(t * 1.1 + i) * 10 * sc;
+          const bounce = Math.abs(Math.sin(t * spd + i));
+          const by = H * 0.80 - bounce * H * 0.52;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(bx, by, r * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(bx - r * 0.3 * sc, by - r * 0.3 * sc, r * 0.28 * sc, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+
+      case 'ffc-retro-pc': {
+        ctx.fillStyle = '#0c2740';
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Classic retro desktop taskbar
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, H - 18 * sc, W, 18 * sc);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(4 * sc, H - 15 * sc, 34 * sc, 12 * sc);
+        // Floating retro OS window frames on flanks
+        for (const [wx, wy, ww, wh, bar] of [[W * 0.04, H * 0.14, 78 * sc, 54 * sc, '#1d4ed8'], [W * 0.72, H * 0.18, 86 * sc, 58 * sc, '#0f766e']]) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(wx, wy, ww, wh);
+          ctx.fillStyle = bar;
+          ctx.fillRect(wx + 2, wy + 2, ww - 4, 12 * sc);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(wx + 4, wy + 16 * sc, ww - 8, wh - 20 * sc);
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(wx + 9 * sc, wy + 24 * sc, ww * 0.55, 3 * sc);
+          ctx.fillRect(wx + 9 * sc, wy + 31 * sc, ww * 0.38, 3 * sc);
+        }
+        // Subtle CRT scanlines
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
+        for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+        break;
+      }
+
+      case 'ffc-blackhole': {
+        ctx.fillStyle = '#040308';
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Twinkling deep space stars
+        for (let i = 0; i < 34; i++) {
+          const sx = (i * 53 + site.seed) % W, sy = (i * 31) % H;
+          ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.55 * Math.sin(t * 2 + i)})`;
+          ctx.fillRect(sx, sy, 1.6 * sc, 1.6 * sc);
+        }
+        // Interstellar Gargantua event horizon + warped accretion disk
+        const cx = W * 0.5, cy = H * 0.5;
+        const halo = ctx.createRadialGradient(cx, cy, 22 * sc, cx, cy, 88 * sc);
+        halo.addColorStop(0, 'rgba(253,224,71,0.55)');
+        halo.addColorStop(0.35, 'rgba(249,115,22,0.28)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.18);
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 6 * sc;
+        ctx.beginPath(); ctx.ellipse(0, 0, 92 * sc, 18 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.5 * sc;
+        ctx.beginPath(); ctx.ellipse(0, 0, 74 * sc, 13 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#000000';
+        ctx.beginPath(); ctx.arc(0, 0, 26 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+        ctx.lineWidth = 2 * sc;
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+
+      case 'ffc-captcha': {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Clean paper form lines + animated CAPTCHA checkbox widgets on flanks
+        ctx.strokeStyle = 'rgba(15,23,42,0.08)';
+        ctx.lineWidth = 1;
+        for (let y = 18 * sc; y < H; y += 18 * sc) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        for (const [cx, cy, checked] of [[W * 0.13, H * 0.48, Math.sin(t * 1.5) > -0.2], [W * 0.87, H * 0.52, Math.cos(t * 1.5) > -0.2]]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.6 * sc;
+          ctx.beginPath(); ctx.roundRect(cx - 26 * sc, cy - 22 * sc, 52 * sc, 44 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = checked ? '#10b981' : rim;
+          ctx.lineWidth = 2.4 * sc;
+          ctx.strokeRect(cx - 12 * sc, cy - 12 * sc, 24 * sc, 24 * sc);
+          if (checked) {
+            ctx.beginPath();
+            ctx.moveTo(cx - 7 * sc, cy); ctx.lineTo(cx - 1 * sc, cy + 6 * sc); ctx.lineTo(cx + 9 * sc, cy - 6 * sc);
+            ctx.stroke();
+          }
+        }
+        break;
+      }
+
+      case 'ffc-wave': {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Corridor spikes along top & bottom
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        const spW = 24 * sc;
+        const shift = (t * 68) % spW;
+        for (let x = -spW - shift; x < W + spW; x += spW) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + spW * 0.5, 18 * sc); ctx.lineTo(x + spW, 0); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + spW * 0.5, H - 18 * sc); ctx.lineTo(x + spW, H); ctx.fill();
+        }
+        // Iconic Geometry-Dash zigzag wave trail!
+        ctx.save();
+        ctx.strokeStyle = rim;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 5 * sc;
+        ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        const seg = 34 * sc;
+        const off = (t * 85) % (seg * 2);
+        let idx = 0;
+        for (let x = -seg * 2 - off; x < W * 0.84; x += seg) {
+          const y = idx % 2 === 0 ? H * 0.28 : H * 0.72;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          idx++;
+        }
+        ctx.stroke();
+        // Glowing white inner wave core + dart head
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2 * sc;
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+
+      case 'ffc-terminal': {
+        ctx.fillStyle = '#050806';
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Cascading matrix / glitch bars & evil toggle switches
+        for (let c = 0; c < 18; c++) {
+          const x = (c + 0.5) * (W / 18);
+          const drop = ((t * (42 + (c % 4) * 14) + c * 37) % (H + 40)) - 20;
+          ctx.fillStyle = c % 5 === 0 ? acc2 : rim;
+          ctx.globalAlpha = 0.42;
+          ctx.fillRect(x, drop - 22 * sc, 2.5 * sc, 22 * sc);
+          ctx.globalAlpha = 0.85;
+          ctx.fillRect(x, drop, 2.5 * sc, 4 * sc);
+        }
+        ctx.globalAlpha = 1;
+        // Glitch scan bar
+        const gy = (t * 50) % H;
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(0, gy, W, 8 * sc);
+        break;
+      }
+
+      case 'ffc-escape': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#14080e');
+        g.addColorStop(1, bg);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Sweeping searchlight cones
+        for (const [bx, ph, col] of [[W * 0.16, 0, 'rgba(250,204,21,0.18)'], [W * 0.84, 2.1, 'rgba(239,68,68,0.18)']]) {
+          ctx.save();
+          ctx.translate(bx, H);
+          ctx.rotate(Math.sin(t * 1.4 + ph) * 0.55);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-28 * sc, -H * 1.2); ctx.lineTo(28 * sc, -H * 1.2); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        // Tactical radar pulse ring
+        const rr = ((t * 48) % 90) * sc;
+        ctx.strokeStyle = `rgba(239,68,68,${Math.max(0, 0.5 - rr / (110 * sc))})`;
+        ctx.lineWidth = 2 * sc;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.5, rr, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+
+      case 'ffc-plinko': {
+        ctx.fillStyle = '#091120';
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Peg pyramid across full width
+        ctx.fillStyle = 'rgba(226,232,240,0.55)';
+        for (let r = 0; r < 5; r++) {
+          const y = H * (0.18 + r * 0.15);
+          const cols = 10;
+          for (let c = 0; c < cols; c++) {
+            const x = ((c + (r % 2) * 0.5 + 0.5) / cols) * W;
+            ctx.beginPath(); ctx.arc(x, y, 2.6 * sc, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Glowing multiplier slots along bottom
+        const slotCols = ['#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a855f7'];
+        const sw = W / 6;
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = slotCols[i];
+          ctx.globalAlpha = 0.35;
+          ctx.fillRect(i * sw + 2, H - 14 * sc, sw - 4, 14 * sc);
+        }
+        ctx.globalAlpha = 1;
+        // Animated falling plinko balls
+        for (let b = 0; b < 5; b++) {
+          const p = (t * 0.55 + b * 0.21) % 1;
+          const bx = W * (0.14 + b * 0.18) + Math.sin(p * 18 + b) * 14 * sc;
+          const by = p * (H - 18 * sc);
+          ctx.fillStyle = slotCols[b % slotCols.length];
+          ctx.beginPath(); ctx.arc(bx, by, 5.5 * sc, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'ffc-clash': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0f0c24');
+        g.addColorStop(0.6, bg);
+        g.addColorStop(1, '#1a0a16');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Citadel spires silhouette along flanks
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.moveTo(0, H); ctx.lineTo(0, H * 0.35); ctx.lineTo(W * 0.08, H * 0.15); ctx.lineTo(W * 0.16, H * 0.42);
+        ctx.lineTo(W * 0.84, H * 0.42); ctx.lineTo(W * 0.92, H * 0.15); ctx.lineTo(W, H * 0.35); ctx.lineTo(W, H);
+        ctx.closePath(); ctx.fill();
+        // Glowing crossed sword / floating card accents on flanks
+        for (const [cx, dir] of [[W * 0.14, 1], [W * 0.86, -1]]) {
+          ctx.save();
+          ctx.translate(cx, H * 0.52 + Math.sin(t * 2.2 + dir) * 5 * sc);
+          ctx.rotate(dir * 0.22);
+          ctx.strokeStyle = rim;
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 2 * sc;
+          ctx.beginPath(); ctx.roundRect(-14 * sc, -20 * sc, 28 * sc, 40 * sc, 5 * sc); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(0, 0, 5 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // Rising crimson/gold battle embers
+        for (let i = 0; i < 16; i++) {
+          const ex = (i * 41 + Math.sin(t + i) * 14 + W) % W;
+          const ey = H - ((t * 28 + i * 27) % H);
+          ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#f43f5e';
+          ctx.fillRect(ex, ey, 2.5 * sc, 2.5 * sc);
+        }
+        break;
+      }
+
+      case 'ffc-town': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#bae6fd');
+        g.addColorStop(0.68, '#ecfdf5');
+        g.addColorStop(1, '#bbf7d0');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        // Rolling sunlit meadow
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(0, H); ctx.quadraticCurveTo(W * 0.25, H * 0.68, W * 0.5, H * 0.78);
+        ctx.quadraticCurveTo(W * 0.78, H * 0.86, W, H * 0.70); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        // Cozy cottages on left & right flanks
+        for (const [hx, roof, wall] of [[W * 0.11, '#ef4444', '#fff7ed'], [W * 0.85, '#f59e0b', '#fefce8']]) {
+          ctx.fillStyle = wall;
+          ctx.fillRect(hx - 16 * sc, H * 0.58, 32 * sc, 24 * sc);
+          ctx.fillStyle = roof;
+          ctx.beginPath(); ctx.moveTo(hx - 20 * sc, H * 0.59); ctx.lineTo(hx, H * 0.42); ctx.lineTo(hx + 20 * sc, H * 0.59); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(hx - 5 * sc, H * 0.65, 10 * sc, 8 * sc);
+        }
+        // Drifting clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        for (let c = 0; c < 3; c++) {
+          const cx = ((t * 14 + c * 150) % (W + 80)) - 40;
+          const cy = H * (0.16 + c * 0.08);
+          ctx.beginPath(); ctx.arc(cx, cy, 11 * sc, 0, Math.PI * 2); ctx.arc(cx + 12 * sc, cy - 3 * sc, 13 * sc, 0, Math.PI * 2); ctx.arc(cx + 24 * sc, cy, 10 * sc, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+
+      case 'ffc-undertale': {
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, W, H);
+        // Classic white RPG battle box border
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, Math.round(H * 0.04));
+        ctx.strokeRect(8, 8, W - 16, H - 16);
+        // Scrolling pixel white bone pillars along bottom/top edges
+        const off = (t * 28) % 24;
+        for (let x = 14 - off; x < W - 14; x += 24) {
+          if (x > 12 && x < W - 16) {
+            px(x, H - 22, 4, 12, '#ffffff');
+            px(x - 2, H - 24, 8, 3, '#ffffff');
+          }
+        }
+        // Floating glowing red SOUL hearts on left & right flanks
+        for (const [hx, hy, ph] of [[W * 0.16, H * 0.46, 0], [W * 0.84, H * 0.46, 1.8]]) {
+          const yy = hy + Math.sin(t * 3.5 + ph) * 5;
+          px(hx - 5, yy - 4, 4, 4, '#ef4444');
+          px(hx + 1, yy - 4, 4, 4, '#ef4444');
+          px(hx - 6, yy - 1, 12, 4, '#ef4444');
+          px(hx - 4, yy + 3, 8, 3, '#ef4444');
+          px(hx - 2, yy + 6, 4, 2, '#ef4444');
+        }
+        break;
+      }
+
+      case 'ffc-sand': {
+        ctx.fillStyle = '#120e0a';
+        ctx.fillRect(0, 0, W, H);
+        // Layered pixel falling-sand dunes (gold sand, cyan water, molten orange lava)
+        for (let x = 0; x < W; x += 4) {
+          const sandH = 14 + Math.sin(x * 0.06) * 8 + Math.cos(x * 0.13) * 5;
+          px(x, H - sandH, 4, sandH, '#eab308');
+          px(x, H - sandH, 4, 3, '#fde047');
+        }
+        // Water pool left + lava pool right
+        px(6, H - 12, W * 0.28, 12, '#0ea5e9');
+        px(W * 0.68, H - 11, W * 0.28, 11, '#f97316');
+        // Animated falling element streams
+        for (let s = 0; s < 3; s++) {
+          const sx = W * (0.16 + s * 0.34);
+          const col = s === 0 ? '#38bdf8' : s === 1 ? '#fde047' : '#fb923c';
+          for (let d = 0; d < 8; d++) {
+            const dy = ((t * 48 + d * 11 + s * 7) % (H - 16));
+            px(sx + Math.sin(dy * 0.2 + s) * 3, dy, 3, 3, col);
+          }
+        }
+        break;
+      }
+
+      case 'ffc-rider': {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0f051a');
+        g.addColorStop(0.52, '#280a38');
+        g.addColorStop(1, '#090616');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const sc = H / 160;
+        const hor = H * 0.56;
+        // Synthwave perspective highway grid
+        ctx.strokeStyle = 'rgba(236,72,153,0.42)';
+        ctx.lineWidth = 1.4 * sc;
+        for (let i = -5; i <= 5; i++) {
+          ctx.beginPath(); ctx.moveTo(W * 0.5 + i * 16 * sc, hor); ctx.lineTo(W * 0.5 + i * 84 * sc, H); ctx.stroke();
+        }
+        for (let r = 0; r < 6; r++) {
+          const frac = ((r / 6 + (t * 0.55) % (1 / 6)));
+          const y = hor + Math.pow(frac, 1.7) * (H - hor);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        // Glowing 7D portal rings on flanks
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.5 * sc;
+        ctx.beginPath(); ctx.ellipse(W * 0.14, H * 0.34, 24 * sc, 32 * sc, 0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#f472b6';
+        ctx.beginPath(); ctx.ellipse(W * 0.86, H * 0.34, 24 * sc, 32 * sc, -0.2, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+
       default:
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);

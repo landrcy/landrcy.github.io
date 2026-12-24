@@ -87,12 +87,12 @@ def collect_local_dir(folder: str):
     return files, sorted(cdns)
 
 
-def collect_github_repo(repo: str):
+def collect_github_repo(repo: str, owner: str = 'landrcy', extra_subpath: str = ''):
     branch = 'main'
     subpath = ''
     try:
         pg = json.loads(subprocess.check_output(
-            ['gh', 'api', f'repos/landrcy/{repo}/pages'],
+            ['gh', 'api', f'repos/{owner}/{repo}/pages'],
             text=True, stderr=subprocess.DEVNULL
         ))
         src = pg.get('source') or {}
@@ -103,9 +103,11 @@ def collect_github_repo(repo: str):
     except Exception:
         pass
 
+    full_sub = '/'.join(p for p in (subpath, extra_subpath.strip('/')) if p)
+
     try:
         tree = json.loads(subprocess.check_output(
-            ['gh', 'api', f'repos/landrcy/{repo}/git/trees/{branch}?recursive=1'],
+            ['gh', 'api', f'repos/{owner}/{repo}/git/trees/{branch}?recursive=1'],
             text=True, stderr=subprocess.DEVNULL
         ))
     except Exception:
@@ -117,19 +119,19 @@ def collect_github_repo(repo: str):
             continue
         p = item.get('path', '')
         sz = int(item.get('size', 0))
-        if subpath:
-            if not p.startswith(subpath + '/'):
+        if full_sub:
+            if not p.startswith(full_sub + '/'):
                 continue
-            p = p[len(subpath) + 1:]
+            p = p[len(full_sub) + 1:]
         if should_include_file(p, sz):
             files.append((p, sz))
 
     cdns = set()
-    index_path = f'{subpath}/index.html'.lstrip('/')
+    index_path = f'{full_sub}/index.html'.lstrip('/')
     try:
         raw_html = subprocess.check_output(
             ['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
-             f'repos/landrcy/{repo}/contents/{index_path}?ref={branch}'],
+             f'repos/{owner}/{repo}/contents/{index_path}?ref={branch}'],
             text=True, stderr=subprocess.DEVNULL
         )
         for m in CDN_PAT.findall(raw_html):
@@ -141,12 +143,14 @@ def collect_github_repo(repo: str):
 
 
 def priority_of(category: str) -> tuple:
-    # 1 = Games (incl. AI Jam), 2 = Maggie, 3 = Solar System, 4 = Projects/School/Tools
+    # 1 = Games (incl. AI Jam), 2 = Maggie, 3 = Solar System, 4 = FFC, 5 = Projects/School/Tools
     if category in ('games', 'ai-jam'):
         return (1, 'games')
     if category == 'maggie':
         return (2, 'maggie')
-    return (4, 'other')
+    if category == 'ffc':
+        return (4, 'ffc')
+    return (5, 'other')
 
 
 def main():
@@ -167,22 +171,31 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
             continue
         url = s['url']
         sid = s['id']
-        if not (url.startswith('/') or url.startswith('https://landrcy.github.io/')):
+        is_ffc_ext = url.startswith('https://rainbowroar14.github.io/')
+        if not (url.startswith('/') or url.startswith('https://landrcy.github.io/') or is_ffc_ext):
             continue
 
-        rel = url.replace('https://landrcy.github.io/', '').strip('/')
-        prefix = f'/{rel}/'
-        hub_sub = os.path.join(HUB_DIR, rel)
-        local_repo = os.path.join(BASE_DIR, rel)
-
-        if os.path.isdir(hub_sub):
-            files, cdns = collect_local_dir(hub_sub)
+        if is_ffc_ext:
+            rel = url.replace('https://rainbowroar14.github.io/', '').strip('/')
+            prefix = f'/ffc-app/{rel}/'
+            parts = rel.split('/', 1)
+            repo_name = parts[0]
+            extra_sub = parts[1] if len(parts) > 1 else ''
+            files, cdns = collect_github_repo(repo_name, owner='rainbowroar14', extra_subpath=extra_sub)
         else:
-            local_ok = os.path.isdir(local_repo) and os.path.isfile(os.path.join(local_repo, 'index.html'))
-            if local_ok:
-                files, cdns = collect_local_dir(local_repo)
+            rel = url.replace('https://landrcy.github.io/', '').strip('/')
+            prefix = f'/{rel}/'
+            hub_sub = os.path.join(HUB_DIR, rel)
+            local_repo = os.path.join(BASE_DIR, rel)
+
+            if os.path.isdir(hub_sub):
+                files, cdns = collect_local_dir(hub_sub)
             else:
-                files, cdns = collect_github_repo(rel.split('/')[0])
+                local_ok = os.path.isdir(local_repo) and os.path.isfile(os.path.join(local_repo, 'index.html'))
+                if local_ok:
+                    files, cdns = collect_local_dir(local_repo)
+                else:
+                    files, cdns = collect_github_repo(rel.split('/')[0], owner='landrcy')
 
         files.sort(key=lambda x: (0 if x[0] == 'index.html' else 1, x[1], x[0]))
         tot_bytes = sum(sz for _, sz in files)
@@ -214,14 +227,14 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         prio_num, tier = priority_of(s.get('category', 'projects'))
 
         note = None
-        if sid in ('landry-phone', 'nexus-maze'):
+        if sid in ('landry-phone', 'nexus-maze', 'ffc-online-clash', 'ffc-games'):
             note = 'multiplayer'
         elif sid == 'youtube':
             note = 'video-embed'
         elif sid in ('broward-campus-map', 'atlas'):
             note = 'map-tiles'
 
-        # Mark ultra-heavy archives (>25MB media, e.g. RNG 145MB) so bulk full-pack sync
+        # Mark ultra-heavy archives (>25MB media, e.g. RNG 145MB, PC 168MB) so bulk full-pack sync
         # downloads them LAST (and never risks blowing iOS CacheStorage quota before Games/Maggie/Solar!)
         heavy_archive = (tot_bytes - core_bytes) > 25 * 1024 * 1024
 
@@ -247,7 +260,7 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         # Sort within each priority tier: smaller/faster core sites first so sites come online rapidly!
         collected.append((prio_num, 1 if heavy_archive else 0, len(core_urls), idx, entry_obj))
 
-    # Build Solar System as Priority 3 right between Maggie (2) and Other (4)!
+    # Build Solar System as Priority 3 right between Maggie (2) and FFC (4)!
     sys_files, _ = collect_local_dir(os.path.join(HUB_DIR, 'system'))
     world_files, _ = collect_local_dir(os.path.join(HUB_DIR, 'world'))
     solar_urls = ['/system/'] + ['/system/' + url_quote_path(fp) for fp, _ in sys_files if fp != 'index.html']
@@ -255,7 +268,7 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
     solar_urls = list(dict.fromkeys(solar_urls))
     solar_bytes = sum(sz for _, sz in sys_files) + sum(sz for _, sz in world_files)
 
-    # Sort all sites strictly by: Priority (1 Games -> 2 Maggie -> 4 Other), non-heavy first, fewer files first
+    # Sort all sites strictly by: Priority (1 Games -> 2 Maggie -> 4 FFC -> 5 Other), non-heavy first, fewer files first
     collected.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
 
     out_sites = {}
@@ -269,7 +282,7 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         order.append('__solar__')
 
     manifest = {
-        'version': 109,
+        'version': 110,
         'generatedAt': '2026-12-23',
         'order': order,
         'solar': {
@@ -292,7 +305,7 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
     print(f"Wrote {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)")
     print("First 10 in priority order:", order[:10])
     solar_idx = order.index('__solar__')
-    print(f"Games: {sum(1 for o in out_sites.values() if o['tier']=='games')} | Maggie: {sum(1 for o in out_sites.values() if o['tier']=='maggie')} | Solar pos: #{solar_idx+1} ({len(solar_urls)} files, {solar_bytes/1024/1024:.1f} MB) | Other: {sum(1 for o in out_sites.values() if o['tier']=='other')}")
+    print(f"Games: {sum(1 for o in out_sites.values() if o['tier']=='games')} | Maggie: {sum(1 for o in out_sites.values() if o['tier']=='maggie')} | Solar pos: #{solar_idx+1} | FFC: {sum(1 for o in out_sites.values() if o['tier']=='ffc')} | Other: {sum(1 for o in out_sites.values() if o['tier']=='other')}")
     print(f"Core total (incl. Solar): {(total_core_bytes+solar_bytes)/1024/1024:.2f} MB | Full total: {(total_all_bytes+solar_bytes)/1024/1024:.2f} MB")
 
 

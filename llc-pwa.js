@@ -89,6 +89,7 @@
       games: { ready: 0, total: 21 },
       maggie: { ready: 0, total: 6 },
       solar: { ready: 0, total: 1 },
+      ffc: { ready: 0, total: 34 },
       other: { ready: 0, total: 23 },
     },
     solarReady: !!(initialSnap && initialSnap.solarReady),
@@ -256,7 +257,7 @@
     postToSW({
       type: 'CACHE_ONE_SITE',
       siteId: site.id,
-      entryUrl: site.url,
+      entryUrl: toFfcProxyPath(site.url) || site.url,
       title: site.title,
     });
     showToast(`Saving ${site.title} for offline…`, null, null, 2400);
@@ -378,6 +379,8 @@
 
   /* ---------------- URL Helpers ---------------- */
 
+  const FFC_ORIGIN = 'https://rainbowroar14.github.io';
+
   function resolveSiteUrl(rawUrl) {
     try {
       return new URL(rawUrl, window.location.href);
@@ -386,17 +389,32 @@
     }
   }
 
+  function toFfcProxyPath(rawUrl) {
+    const u = resolveSiteUrl(rawUrl);
+    if (!u || u.origin !== FFC_ORIGIN) return null;
+    return '/ffc-app' + u.pathname + u.search;
+  }
+
+  function toViewerHref(rawUrl) {
+    const u = resolveSiteUrl(rawUrl);
+    if (!u) return null;
+    if (u.origin === FFC_ORIGIN) {
+      const hasSW = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+      if (hasSW || !navigator.onLine) {
+        return window.location.origin + '/ffc-app' + u.pathname + u.search;
+      }
+    }
+    return u.href;
+  }
+
   function isSameOriginSite(rawUrl) {
     const u = resolveSiteUrl(rawUrl);
     if (!u) return false;
-    if (u.origin === window.location.origin) return true;
-    return false;
+    return u.origin === window.location.origin || u.origin === FFC_ORIGIN;
   }
 
   function canOpenInViewer(rawUrl) {
-    const u = resolveSiteUrl(rawUrl);
-    if (!u) return false;
-    return u.origin === window.location.origin || u.origin === 'https://rainbowroar14.github.io';
+    return isSameOriginSite(rawUrl);
   }
 
   /* ---------------- Toast ---------------- */
@@ -746,7 +764,8 @@
     const title = site ? site.title : fallbackTitle || 'LLC';
     const siteId = site ? site.id : null;
     const resolved = resolveSiteUrl(rawUrl);
-    if (!resolved) return;
+    const viewerHref = toViewerHref(rawUrl);
+    if (!resolved || !viewerHref) return;
 
     activeViewerSiteId = siteId;
 
@@ -792,7 +811,7 @@
       <button type="button" class="llc-viewer-pill" id="llc-v-pill" aria-label="Show LLC controls">&lsaquo; LLC</button>
       <div class="llc-viewer-frame-wrap">
         <div class="llc-viewer-loader" id="llc-v-loader">Opening&hellip;</div>
-        <iframe class="llc-viewer-frame" id="llc-v-frame" src="${resolved.href}" title="${title}" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write"></iframe>
+        <iframe class="llc-viewer-frame" id="llc-v-frame" src="${viewerHref}" title="${title}" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; clipboard-write"></iframe>
       </div>
     `;
 
@@ -813,7 +832,7 @@
     viewer.querySelector('#llc-v-back').addEventListener('click', closeWorldViewer);
     viewer.querySelector('#llc-v-reload').addEventListener('click', () => {
       loader.classList.remove('is-ready');
-      frame.src = resolved.href;
+      frame.src = viewerHref;
     });
     viewer.querySelector('#llc-v-hide').addEventListener('click', () => {
       viewer.classList.add('is-collapsed');
@@ -857,13 +876,15 @@
     if (!site) return false;
     const sameOrigin = isSameOriginSite(site.url);
     const viewable = canOpenInViewer(site.url);
+    const isFfc = !!toFfcProxyPath(site.url);
+    const isPhoneLike = window.innerWidth <= 900 || 'ontouchstart' in window;
     if (!navigator.onLine && !sameOrigin) {
       if (ev) ev.preventDefault();
       showToast(`${site.title} needs internet (external site)`, null, null, 3000);
       return true;
     }
     recordRecent(site.id);
-    if ((isInAppViewerEnabled() && viewable) || (!navigator.onLine && sameOrigin)) {
+    if ((isInAppViewerEnabled() && viewable) || (!navigator.onLine && sameOrigin) || (isFfc && isPhoneLike && navigator.serviceWorker && navigator.serviceWorker.controller)) {
       if (ev) ev.preventDefault();
       openWorldViewer(site);
       return true;
@@ -970,6 +991,7 @@
     const gT = t.games || { ready: 0, total: 21 };
     const mT = t.maggie || { ready: 0, total: 6 };
     const sT = t.solar || { ready: offlineState.solarReady ? 1 : 0, total: 1 };
+    const fT = t.ffc || { ready: 0, total: 34 };
     const oT = t.other || { ready: 0, total: 23 };
 
     let subText = '';
@@ -980,11 +1002,11 @@
     } else if (offlineState.quotaReached) {
       subText = 'Device storage cap reached — Games, Maggie & Solar are protected.';
     } else if (allFullReady) {
-      subText = 'Games, Maggie, Solar System & all other sites are saved on this device.';
+      subText = 'Games, Maggie, Solar System, FFC & all other sites are saved on this device.';
     } else if (allCoreReady) {
-      subText = `All ${counts.total} sites work offline now. Order: Games → Maggie → Solar → More.`;
+      subText = `All ${counts.total} sites (incl. FFC) work offline now. Order: Games → Maggie → Solar → FFC → More.`;
     } else {
-      subText = 'Priority order: 1. Games → 2. Maggie → 3. Solar System → 4. More. Resumes automatically if interrupted.';
+      subText = 'Priority order: 1. Games → 2. Maggie → 3. Solar → 4. FFC → 5. More. Resumes automatically if interrupted.';
     }
 
     const pctBar =
@@ -1013,7 +1035,8 @@
         <span class="llc-tier-pill ${pillCls('games', gT.total > 0 && gT.ready >= gT.total)}"><strong>1. Games</strong><span>${gT.ready}/${gT.total}</span></span>
         <span class="llc-tier-pill ${pillCls('maggie', mT.total > 0 && mT.ready >= mT.total)}"><strong>2. Maggie</strong><span>${mT.ready}/${mT.total}</span></span>
         <span class="llc-tier-pill ${pillCls('solar', sT.ready >= 1)}"><strong>3. Solar</strong><span>${sT.ready >= 1 ? 'Ready' : '0/1'}</span></span>
-        <span class="llc-tier-pill ${pillCls('other', oT.total > 0 && oT.ready >= oT.total)}"><strong>4. More</strong><span>${oT.ready}/${oT.total}</span></span>
+        <span class="llc-tier-pill ${pillCls('ffc', fT.total > 0 && fT.ready >= fT.total)}"><strong>4. FFC</strong><span>${fT.ready}/${fT.total}</span></span>
+        <span class="llc-tier-pill ${pillCls('other', oT.total > 0 && oT.ready >= oT.total)}"><strong>5. More</strong><span>${oT.ready}/${oT.total}</span></span>
       </div>
       <div class="llc-offline-btns"></div>
     `;
