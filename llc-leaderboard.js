@@ -1,26 +1,38 @@
 /* ==========================================================================
-   llc-leaderboard.js — Unified Live + Permanent Global Leaderboard Engine
+   llc-leaderboard.js — Unified Live + Offline Global Leaderboard Engine
    Works across all 20 Offline Arcade games AND every game opened inside LLC.
-   - Instant optimistic local display + personal run history in localStorage
-   - Live Global Sync via ntfy.sh (instant <1s) + permanent GitHub archive
-     (llc-board.json on rng-board branch) so high scores never expire
-   - Offline queue: queues scores with no Wi-Fi & flushes automatically online
+   - Live Global Sync via textdb.dev (per-game persistent JSON store with full
+     CORS support from landrcy.github.io, read-merge-write so players never
+     overwrite each other, top 60 scores per game)
+   - Offline-first: instant local display, personal run history in localStorage,
+     and automatic offline queue flush when back online
    ========================================================================== */
 
 (() => {
   if (window.LLCLeaderboard) return;
 
-  const TOPIC = 'https://ntfy.sh/llc-global-leaderboard-v1-landry';
-  const ARCHIVE_READ = 'https://raw.githubusercontent.com/landrcy/landrcy.github.io/rng-board/llc-board.json';
+  const API_BASE = 'https://textdb.dev/api/data/llc-lb-v2-landry-';
 
   const PID_KEY = 'llc-lb-pid-v1';
   const NAME_KEY = 'llc-lb-name-v1';
-  const CACHE_KEY = 'llc-lb-cache-v1';
+  const CACHE_KEY = 'llc-lb-cache-v2';
   const LOCAL_RUNS_KEY = 'llc-lb-runs-v1';
-  const QUEUE_KEY = 'llc-lb-queue-v1';
+  const QUEUE_KEY = 'llc-lb-queue-v2';
 
   const debounceTimers = new Map();
   let styleInjected = false;
+
+  function safeGameKey(gameId) {
+    return String(gameId || 'global')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '-')
+      .replace(/-+/g, '-')
+      .slice(0, 48);
+  }
+
+  function boardUrl(gameId) {
+    return API_BASE + safeGameKey(gameId);
+  }
 
   function readJSON(key, fallback) {
     try {
@@ -44,7 +56,7 @@
       const raw = (crypto && crypto.randomUUID)
         ? crypto.randomUUID().replace(/-/g, '')
         : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
-      id = raw.slice(0, 24);
+      id = raw.slice(0, 20);
       try { localStorage.setItem(PID_KEY, id); } catch (_) {}
     }
     return id;
@@ -70,13 +82,13 @@
     const cleaned = cleanName(raw);
     if (!cleaned) return getPlayerName();
     try { localStorage.setItem(NAME_KEY, cleaned); } catch (_) {}
-    // Also update cached player name across all games for this player immediately
     const pid = getPlayerId();
     const cache = readJSON(CACHE_KEY, {});
     let touched = false;
     for (const gid of Object.keys(cache)) {
       if (cache[gid] && cache[gid][pid]) {
         cache[gid][pid].n = cleaned;
+        cache[gid][pid].t = Date.now();
         touched = true;
       }
     }
@@ -111,26 +123,51 @@
     return Array.isArray(all[gameId]) ? all[gameId] : [];
   }
 
+  function sanitizeMap(rawObj) {
+    const out = {};
+    if (!rawObj || typeof rawObj !== 'object') return out;
+    for (const [pid, e] of Object.entries(rawObj)) {
+      if (!e || typeof e !== 'object') continue;
+      const cleanPid = String(pid).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+      const name = cleanName(e.n);
+      const sc = Math.floor(Number(e.s));
+      if (!cleanPid || !name || !Number.isFinite(sc) || sc <= 0 || sc > 1e12) continue;
+      out[cleanPid] = { n: name, s: sc, t: Number(e.t) || 0 };
+    }
+    return out;
+  }
+
+  function mergeMaps(baseMap, incomingMap) {
+    const merged = { ...baseMap };
+    for (const [pid, e] of Object.entries(incomingMap)) {
+      const prev = merged[pid];
+      if (!prev || e.s > prev.s || (e.s === prev.s && (e.t || 0) >= (prev.t || 0))) {
+        merged[pid] = e;
+      }
+    }
+    // Keep top 60 entries so the per-game board stays fast and compact
+    const top = Object.entries(merged)
+      .sort((a, b) => b[1].s - a[1].s || (a[1].t || 0) - (b[1].t || 0))
+      .slice(0, 60);
+    return Object.fromEntries(top);
+  }
+
   function mergeIntoCache(gameId, entry) {
     if (!gameId || !entry || !entry.p) return;
     const cache = readJSON(CACHE_KEY, {});
-    const map = (cache[gameId] && typeof cache[gameId] === 'object') ? cache[gameId] : {};
-    const prev = map[entry.p];
+    const cur = sanitizeMap(cache[gameId]);
     const nextScore = Math.floor(Number(entry.s) || 0);
     if (nextScore <= 0) return;
-    if (!prev || nextScore > prev.s || (nextScore === prev.s && entry.n && entry.n !== prev.n)) {
-      map[entry.p] = { n: entry.n, s: nextScore, t: entry.t || Date.now() };
-      cache[gameId] = map;
-      writeJSON(CACHE_KEY, cache);
-    }
+    const inc = { [entry.p]: { n: cleanName(entry.n) || getPlayerName(), s: nextScore, t: entry.t || Date.now() } };
+    cache[gameId] = mergeMaps(cur, inc);
+    writeJSON(CACHE_KEY, cache);
   }
 
   function getCachedGlobalRows(gameId) {
     const cache = readJSON(CACHE_KEY, {});
-    const map = (cache[gameId] && typeof cache[gameId] === 'object') ? cache[gameId] : {};
+    const map = sanitizeMap(cache[gameId]);
     return Object.entries(map)
       .map(([pid, e]) => ({ pid, name: e.n, score: Number(e.s) || 0, ts: e.t || 0 }))
-      .filter((r) => r.name && r.score > 0)
       .sort((a, b) => b.score - a.score || a.ts - b.ts);
   }
 
@@ -144,14 +181,40 @@
     }
   }
 
-  async function postPayload(payload) {
+  async function fetchRemoteMap(gameId) {
     try {
-      const res = await fetchWithTimeout(TOPIC, {
+      const res = await fetchWithTimeout(`${boardUrl(gameId)}?_t=${Date.now()}`, { cache: 'no-store' }, 8000);
+      if (!res || !res.ok) return { ok: false, map: {} };
+      const text = (await res.text()).trim();
+      if (!text) return { ok: true, map: {} };
+      let parsed = null;
+      try { parsed = JSON.parse(text); } catch (_) { return { ok: true, map: {} }; }
+      const raw = parsed && parsed.players && typeof parsed.players === 'object' ? parsed.players : parsed;
+      return { ok: true, map: sanitizeMap(raw) };
+    } catch (_) {
+      return { ok: false, map: {} };
+    }
+  }
+
+  async function pushEntryRemote(gameId, entry) {
+    try {
+      // Read-merge-write so concurrent players never overwrite each other
+      const remote = await fetchRemoteMap(gameId);
+      const cache = readJSON(CACHE_KEY, {});
+      const localMap = sanitizeMap(cache[gameId]);
+      const combined = mergeMaps(
+        mergeMaps(remote.map, localMap),
+        { [entry.p]: { n: cleanName(entry.n) || getPlayerName(), s: Math.floor(entry.s), t: entry.t || Date.now() } }
+      );
+      const res = await fetchWithTimeout(boardUrl(gameId), {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ v: 2, players: combined }),
       }, 8000);
-      return !!(res && res.ok);
+      if (!res || !res.ok) return false;
+      cache[gameId] = combined;
+      writeJSON(CACHE_KEY, cache);
+      return true;
     } catch (_) {
       return false;
     }
@@ -173,7 +236,7 @@
     const nextQueue = {};
     let allOk = true;
     for (const [gid, payload] of entries) {
-      const ok = await postPayload(payload);
+      const ok = await pushEntryRemote(gid, payload);
       if (!ok) {
         nextQueue[gid] = payload;
         allOk = false;
@@ -189,8 +252,6 @@
 
     recordLocalRun(gameId, num, immediate);
     const payload = {
-      v: 1,
-      g: String(gameId).slice(0, 48),
       p: getPlayerId(),
       n: getPlayerName(),
       s: num,
@@ -203,7 +264,7 @@
         queuePayload(gameId, payload);
         return false;
       }
-      const ok = await postPayload(payload);
+      const ok = await pushEntryRemote(gameId, payload);
       if (!ok) queuePayload(gameId, payload);
       return ok;
     };
@@ -220,7 +281,7 @@
         setTimeout(() => {
           debounceTimers.delete(gameId);
           doSend().then(resolve);
-        }, 900)
+        }, 800)
       );
     });
   }
@@ -229,73 +290,20 @@
     let liveOk = false;
     if (navigator.onLine) {
       await flushQueue().catch(() => {});
-      const bust = Math.floor(Date.now() / 5000);
-      const liveUrl = `${TOPIC}/json?poll=1&since=all&_t=${Date.now()}`;
-      const archUrl = `${ARCHIVE_READ}?t=${bust}`;
-
-      const [archRes, liveRes] = await Promise.allSettled([
-        fetchWithTimeout(archUrl, { cache: 'no-store' }, 7000).then((r) => (r.ok ? r.json() : null)),
-        fetchWithTimeout(liveUrl, { cache: 'no-store' }, 7000).then((r) => (r.ok ? r.text() : null)),
-      ]);
-
-      const cache = readJSON(CACHE_KEY, {});
-      let changed = false;
-
-      // 1. Merge permanent archived board.json first
-      const arch = archRes.status === 'fulfilled' ? archRes.value : null;
-      if (arch && arch.games && typeof arch.games === 'object') {
+      const remote = await fetchRemoteMap(gameId);
+      if (remote.ok) {
         liveOk = true;
-        for (const [g, players] of Object.entries(arch.games)) {
-          if (!players || typeof players !== 'object') continue;
-          if (!cache[g] || typeof cache[g] !== 'object') cache[g] = {};
-          for (const [p, entry] of Object.entries(players)) {
-            if (!entry) continue;
-            const name = cleanName(entry.n);
-            const sc = Math.floor(Number(entry.s) || 0);
-            if (!name || sc <= 0 || sc > 1e12) continue;
-            const prev = cache[g][p];
-            if (!prev || sc > prev.s || (sc === prev.s && (entry.t || 0) >= (prev.t || 0))) {
-              cache[g][p] = { n: name, s: sc, t: entry.t || Date.now() };
-              changed = true;
-            }
-          }
-        }
+        const cache = readJSON(CACHE_KEY, {});
+        const localMap = sanitizeMap(cache[gameId]);
+        cache[gameId] = mergeMaps(localMap, remote.map);
+        writeJSON(CACHE_KEY, cache);
       }
-
-      // 2. Merge live ntfy.sh events on top
-      const text = liveRes.status === 'fulfilled' ? liveRes.value : null;
-      if (typeof text === 'string') {
-        liveOk = true;
-        const lines = text.split('\n').filter(Boolean);
-        for (const line of lines) {
-          let ev;
-          try { ev = JSON.parse(line); } catch (_) { continue; }
-          if (!ev || ev.event !== 'message' || !ev.message) continue;
-          let msg;
-          try { msg = JSON.parse(ev.message); } catch (_) { continue; }
-          if (!msg || msg.v !== 1 || !msg.g || !msg.p || typeof msg.s !== 'number') continue;
-          const g = String(msg.g).slice(0, 48);
-          const name = cleanName(msg.n);
-          const sc = Math.floor(msg.s);
-          if (!name || !Number.isFinite(sc) || sc <= 0 || sc > 1e12) continue;
-          if (!cache[g] || typeof cache[g] !== 'object') cache[g] = {};
-          const prev = cache[g][msg.p];
-          const ts = msg.t || (ev.time ? ev.time * 1000 : Date.now());
-          if (!prev || sc > prev.s || (sc === prev.s && ts >= (prev.t || 0))) {
-            cache[g][msg.p] = { n: name, s: sc, t: ts };
-            changed = true;
-          }
-        }
-      }
-
-      if (changed) writeJSON(CACHE_KEY, cache);
     }
     return { rows: getCachedGlobalRows(gameId), liveOk };
   }
 
   window.addEventListener('online', () => { flushQueue().catch(() => {}); });
 
-  // Allow embedded same-origin/external games to post scores to parent viewer cleanly
   window.addEventListener('message', (ev) => {
     const d = ev && ev.data;
     if (!d || d.type !== 'LLC_SCORE' || !d.gameId) return;
@@ -452,7 +460,7 @@
     let statusMsg = '';
     let statusKind = '';
 
-    // Optimistically ensure the player's existing best is immediately visible in cache BEFORE rendering!
+    // Optimistically ensure the player's existing best is immediately visible in cache BEFORE rendering
     let needsSubmit = false;
     if (bestNum > 0) {
       recordLocalRun(gameId, bestNum, false);
@@ -598,17 +606,14 @@
       renderRows();
 
       if (pushBestFirst && bestNum > 0) {
-        const posted = await submitScore(gameId, bestNum, true);
-        if (posted) {
-          await new Promise((r) => setTimeout(r, 350));
-        }
+        await submitScore(gameId, bestNum, true);
       }
 
       const res = await fetchGlobalBoard(gameId);
       loading = false;
       globalRows = res.rows;
       if (navigator.onLine) {
-        statusMsg = res.liveOk ? 'Live Global Board · Synced' : 'Showing saved board (retrying online)';
+        statusMsg = res.liveOk ? 'Live Global Board · Synced ✓' : 'Saved locally (retrying online)';
         statusKind = res.liveOk ? 'ok' : 'warn';
       }
       if (document.body.contains(bg)) renderRows();
@@ -625,9 +630,12 @@
       flashBtn(saveNameBtn, 'Saved ✓', 'Save Tag');
       renderRows();
       if (bestNum > 0) {
+        statusMsg = 'Syncing tag live…';
+        statusKind = '';
+        renderRows();
         const ok = await submitScore(gameId, bestNum, true);
         if (document.body.contains(bg)) {
-          statusMsg = ok ? 'Tag synced live ✓' : 'Tag saved locally (will sync online)';
+          statusMsg = ok ? 'Tag synced live ✓' : 'Saved locally (auto-syncs online)';
           statusKind = ok ? 'ok' : 'warn';
           globalRows = getCachedGlobalRows(gameId);
           renderRows();

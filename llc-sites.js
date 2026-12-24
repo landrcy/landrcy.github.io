@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 118;
+window.LLC_VERSION = 119;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
