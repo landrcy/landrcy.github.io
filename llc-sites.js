@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 116;
+window.LLC_VERSION = 117;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -20,10 +20,23 @@ window.LLC_CATEGORIES = [
 
 window.LLC_UPDATES = [
   {
+    id: 'destruction',
+    title: 'Destruction (Huge 360×360 World & Taipei 101)',
+    url: 'https://landrcy.github.io/destruction/',
+    badge: 'V117 · NEW',
+    date: 'Dec 24',
+    accent: '#ef4444',
+    notes: [
+      'Huge 360×360 procedural world: dense downtown skyscrapers & toggleable 41-story Taipei 101 centerpiece surrounded by mid-rise town, leafy suburbs, 3 scenic rivers with cruising boats, and vast countryside farmsteads & silos',
+      'Cohesive whole-building toppling physics with reinforced bases (no one-shotting), smooth outer-silhouette outlines until impact, 3D debris collisions, billowing dust & fixed realistic fall speeds',
+      'Interactive 160×160 World Map with click/drag panning, PAN mode toggle (H), zoom/recenter controls & O(visible) spatial sector culling for lag-free play',
+    ],
+  },
+  {
     id: '3d-studio',
     title: '3D Dissection Studio (8 Photorealistic Exhibits)',
     url: 'https://landrcy.github.io/3d-studio/',
-    badge: 'V116 · NEW',
+    badge: 'V116',
     date: 'Dec 24',
     accent: '#e5a93b',
     notes: [
@@ -496,7 +509,7 @@ window.LLC_SITES = [
     bg: '#f5f4ef',
     accent2: '#ef4444',
     light: true,
-    card: { kind: 'plaque', main: 'DESTRUCTION', sub: 'ISOMETRIC CITY SANDBOX', icon: 'cube', font: 'sans', surface: 'light' },
+    card: { kind: 'plaque', main: 'DESTRUCTION', sub: 'ISOMETRIC WORLD SANDBOX', icon: 'cube', font: 'sans', surface: 'light' },
   },
   {
     id: 'brainrot-clicker',
