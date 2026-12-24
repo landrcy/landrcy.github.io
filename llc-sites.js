@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 112;
+window.LLC_VERSION = 113;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -19,6 +19,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: '3d-studio',
+    title: '3D Dissection Studio (6 Exhibits)',
+    url: 'https://landrcy.github.io/3d-studio/',
+    badge: 'V113 · NEW',
+    date: 'Dec 24',
+    accent: '#e5a93b',
+    notes: [
+      'Added M6 35mm Rangefinder & 50mm f/1.4 Lens (27 separating parts, 6-element coated glass, live 9-blade iris & open-back 35mm film chamber)',
+      'Added Anatomical Human Heart (22 cardiac structures, wet myocardium PBR, 4 BPM-synced valves, SA→AV→Purkinje conduction & O₂/CO₂ blood flow)',
+      'Upgraded Turbo Engine to 30+ separating mechanical parts & Mosquito to 42+ separating anatomical structures & internal organs',
+    ],
+  },
   {
     id: 'offline-slice',
     title: 'Offline Arcade (All 20 Games)',
@@ -417,7 +430,7 @@ window.LLC_SITES = [
     title: '3D Dissection Studio',
     url: 'https://landrcy.github.io/3d-studio/',
     category: 'projects',
-    added: '2026-12-23',
+    added: '2026-12-24',
     pixel: false,
     seed: 3861,
     scene: '3d-studio',
@@ -425,7 +438,7 @@ window.LLC_SITES = [
     glow: '#f6c768',
     bg: '#0c0e13',
     accent2: '#e53935',
-    card: { kind: 'plaque', main: '3D Dissection Studio', sub: 'INTERACTIVE 3D EXHIBITS', icon: 'dissect-3d', font: 'sans', surface: 'dark' },
+    card: { kind: 'plaque', main: '3D Dissection Studio', sub: '6 INTERACTIVE 3D EXHIBITS', icon: 'dissect-3d', font: 'sans', surface: 'dark' },
   },
   {
     id: 'culture-of-your-life',
