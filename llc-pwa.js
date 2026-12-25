@@ -352,6 +352,7 @@
     syncPinButtons();
     renderQuickRail();
     syncTabBadge();
+    window.dispatchEvent(new CustomEvent('llc:favorites-changed', { detail: { siteId, pinned } }));
     return pinned;
   }
 

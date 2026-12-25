@@ -379,14 +379,64 @@
     spinRaf = requestAnimationFrame(step);
   }
 
+  function getFavoriteIds() {
+    try {
+      const raw = localStorage.getItem('llc-pwa-favorites-v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   function renderCategorized(container, assetBase) {
     Rifts.reset();
     container.innerHTML = '';
     const sections = [];
+    const favIds = getFavoriteIds();
+    const favSet = new Set(favIds);
+
+    // Promote favorited worlds' full rift icons directly to the very top!
+    if (favIds.length) {
+      const favItems = favIds
+        .map((id) => VISIBLE_SITES.find((s) => s.id === id))
+        .filter(Boolean);
+      if (favItems.length) {
+        const sec = document.createElement('section');
+        sec.className = 'category-block is-favorites-section';
+        sec.dataset.cat = 'favorites';
+        sec.setAttribute('aria-labelledby', 'cat-favorites');
+
+        const head = document.createElement('div');
+        head.className = 'category-head';
+        head.innerHTML = `<h2 class="category-title" id="cat-favorites">★ Favorites</h2><div class="category-head-right"><span class="category-count">${favItems.length}</span></div>`;
+        const countEl = head.querySelector('.category-count');
+        sec.appendChild(head);
+
+        const ul = document.createElement('ul');
+        ul.className = 'rift-grid';
+        const cells = [];
+        for (const site of favItems) {
+          const li = buildRiftCell(site, false, assetBase);
+          ul.appendChild(li);
+          cells.push(li);
+        }
+        sec.appendChild(ul);
+        container.appendChild(sec);
+        sections.push({
+          id: 'favorites',
+          title: '★ Favorites',
+          count: favItems.length,
+          el: sec,
+          countEl,
+          cells,
+        });
+      }
+    }
 
     for (const cat of CATEGORIES) {
       const items = VISIBLE_SITES
-        .filter((s) => s.category === cat.id)
+        .filter((s) => s.category === cat.id && !favSet.has(s.id))
         .sort((a, b) => {
           const fa = a.featured ? 0 : 1;
           const fb = b.featured ? 0 : 1;
@@ -493,7 +543,12 @@
     removeFilterBar();
     container.innerHTML = '';
 
+    const favIds = getFavoriteIds();
+    const favOrder = new Map(favIds.map((id, i) => [id, i]));
     const sorted = VISIBLE_SITES.slice().sort((a, b) => {
+      const ia = favOrder.has(a.id) ? favOrder.get(a.id) : 9999;
+      const ib = favOrder.has(b.id) ? favOrder.get(b.id) : 9999;
+      if (ia !== ib) return ia - ib;
       if (a.added !== b.added) return (b.added || '').localeCompare(a.added || '');
       return (a.featured ? 0 : 1) - (b.featured ? 0 : 1);
     });
@@ -564,7 +619,15 @@
     removeFilterBar();
     container.innerHTML = '';
 
-    const items = VISIBLE_SITES.filter((s) => s.category === 'offline');
+    const favIds = getFavoriteIds();
+    const favOrder = new Map(favIds.map((id, i) => [id, i]));
+    const items = VISIBLE_SITES
+      .filter((s) => s.category === 'offline')
+      .sort((a, b) => {
+        const ia = favOrder.has(a.id) ? favOrder.get(a.id) : 9999;
+        const ib = favOrder.has(b.id) ? favOrder.get(b.id) : 9999;
+        return ia - ib;
+      });
     const sec = document.createElement('section');
     sec.className = 'category-block';
     sec.dataset.cat = 'offline';
@@ -779,15 +842,31 @@
       window.dispatchEvent(new CustomEvent('llc:modechange', { detail: { mode } }));
     }
 
-    setMode(resolveHashMode(), false);
+    let currentMode = resolveHashMode();
+    setMode(currentMode, false);
     mountSecretVault();
 
+    window.addEventListener('llc:favorites-changed', () => {
+      const activeSearch = document.getElementById('hub-search');
+      const prevQuery = activeSearch ? activeSearch.value : '';
+      const sy = window.scrollY;
+      setMode(currentMode, false);
+      if (prevQuery) {
+        const nextSearch = document.getElementById('hub-search');
+        if (nextSearch) {
+          nextSearch.value = prevQuery;
+          nextSearch.dispatchEvent(new Event('input'));
+        }
+      }
+      window.scrollTo(0, sy);
+    });
+
     if (defaultMode === 'all') {
-      if (navAll) navAll.addEventListener('click', (e) => { e.preventDefault(); setMode('all', true); });
-      if (navArcade) navArcade.addEventListener('click', (e) => { e.preventDefault(); setMode('arcade', true); });
-      if (navNewest) navNewest.addEventListener('click', (e) => { e.preventDefault(); setMode('newest', true); });
-      if (navUpdates) navUpdates.addEventListener('click', (e) => { e.preventDefault(); setMode('updates', true); });
-      window.addEventListener('hashchange', () => setMode(resolveHashMode(), false));
+      if (navAll) navAll.addEventListener('click', (e) => { e.preventDefault(); currentMode = 'all'; setMode('all', true); });
+      if (navArcade) navArcade.addEventListener('click', (e) => { e.preventDefault(); currentMode = 'arcade'; setMode('arcade', true); });
+      if (navNewest) navNewest.addEventListener('click', (e) => { e.preventDefault(); currentMode = 'newest'; setMode('newest', true); });
+      if (navUpdates) navUpdates.addEventListener('click', (e) => { e.preventDefault(); currentMode = 'updates'; setMode('updates', true); });
+      window.addEventListener('hashchange', () => { currentMode = resolveHashMode(); setMode(currentMode, false); });
     }
   };
 })();
