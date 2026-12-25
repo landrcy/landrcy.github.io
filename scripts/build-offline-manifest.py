@@ -282,8 +282,8 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         order.append('__solar__')
 
     manifest = {
-        'version': 120,
-        'generatedAt': '2026-12-24',
+        'version': 121,
+        'generatedAt': '2026-12-25',
         'order': order,
         'solar': {
             'id': '__solar__',

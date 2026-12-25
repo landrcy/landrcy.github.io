@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 120;
+window.LLC_VERSION = 121;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -21,9 +21,22 @@ window.LLC_CATEGORIES = [
 window.LLC_UPDATES = [
   {
     id: 'destruction',
+    title: 'Destruction (Megacity, 5 New Weapons, 3-Tab Dock & 3D Rubble)',
+    url: 'https://landrcy.github.io/destruction/',
+    badge: 'V121 · NEW',
+    date: 'Dec 25',
+    accent: '#ef4444',
+    notes: [
+      'BIGGER DOWNTOWN & LANDMARKS: 2.4× larger Downtown skyscraper core with Grand Suspension Bridge, Grand Stadium, Twin Skybridge Citadels, Water Towers & scattered regional towers/warehouses across Town, Suburbs & Countryside',
+      '5 NEW WEAPONS + 3-TAB DOCK (24 TOTAL): Mega Boulder, Laser Grid, Tornado, Chain Lightning & Implosion Bomb organized into a crisp DIRECT · HEAVY · EXOTIC 3-tab dock',
+      'TRUE 3D STACKING RUBBLE & CHAIN REACTIONS: collapsed cubes collide & pile 6+ stories high in crisp 3-tone isometric 3D, plus explosive Fuel Depots, arcing Power Substations & progressive fast-impact chunk crushing',
+    ],
+  },
+  {
+    id: 'destruction-cryo-grav',
     title: 'Destruction (Ice Bomb, Gravity Bomb & Hyper-Tether)',
     url: 'https://landrcy.github.io/destruction/',
-    badge: 'V120 · NEW',
+    badge: 'V120',
     date: 'Dec 24',
     accent: '#ef4444',
     notes: [
