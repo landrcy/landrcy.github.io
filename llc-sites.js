@@ -1397,7 +1397,7 @@ window.LLC_SITES = [
   {
     id: 'wam',
     title: 'W.A.M.',
-    url: 'https://landrcy.github.io/wam/',
+    url: 'https://landrcy.github.io/wam2/',
     category: 'games',
     added: '2026-10-27',
     pixel: true,
