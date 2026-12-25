@@ -266,6 +266,28 @@
       let songIdx = 0;
       let diffIdx = 0;
 
+      const cfg = api.setSettings([
+        { key: 'noteSpeed', label: 'Note Speed', sub: 'Scroll speed multiplier', type: 'select', default: '1', options: [
+          { value: '0.85', label: '0.85x Slow' },
+          { value: '1', label: '1.0x Classic' },
+          { value: '1.25', label: '1.25x Fast' },
+          { value: '1.45', label: '1.45x Hyper' },
+        ]},
+        { key: 'timing', label: 'Timing Window', sub: 'Hit forgiveness', type: 'select', default: 'classic', options: [
+          { value: 'forgiving', label: 'Forgiving' },
+          { value: 'classic', label: 'Classic' },
+          { value: 'strict', label: 'Strict Pro' },
+        ]},
+        { key: 'feverCombo', label: 'Fever Trigger', sub: 'Combo needed for 4x Fever', type: 'select', default: '20', options: [
+          { value: '12', label: '12 Combo' },
+          { value: '20', label: '20 Combo' },
+          { value: '30', label: '30 Combo' },
+        ]},
+        { key: 'haptics', label: 'Tap Haptics', sub: 'Vibrate on note hits', type: 'toggle', default: true },
+      ]);
+      const getTimingScale = () => (cfg.timing === 'forgiving' ? 1.3 : cfg.timing === 'strict' ? 0.78 : 1);
+      const getFeverNeed = () => Number(cfg.feverCombo) || 20;
+
       // Chart & runtime state
       let phase = 'ready'; // 'ready' | 'playing' | 'results'
       let chart = [];
@@ -576,7 +598,9 @@
           }
         }
 
-        if (best && bestDelta <= 0.145) {
+        const tScale = getTimingScale();
+        const feverNeed = getFeverNeed();
+        if (best && bestDelta <= 0.145 * tScale) {
           best.hit = true;
           combo++;
           if (combo > maxCombo) maxCombo = combo;
@@ -585,13 +609,13 @@
           let label = 'GREAT';
           let col = '#facc15';
 
-          if (bestDelta <= 0.045) {
+          if (bestDelta <= 0.045 * tScale) {
             counts.marv++;
             basePts = 300;
             label = 'MARVELOUS';
             col = '#38bdf8';
             juice.burst(lx, hitY, [song.laneCols[lane], '#ffffff', '#fde047'], 16, { speed: 5.2, grav: 0.08, size: 4.2 });
-          } else if (bestDelta <= 0.085) {
+          } else if (bestDelta <= 0.085 * tScale) {
             counts.perf++;
             basePts = 200;
             label = 'PERFECT';
@@ -612,7 +636,7 @@
 
           score += basePts * mult;
           api.setScore(score, `${score.toLocaleString()}`);
-          setJudge(label, col, combo >= 20 ? `FEVER 4x · ${combo} COMBO` : combo > 2 ? `${combo} COMBO` : '');
+          setJudge(label, col, combo >= feverNeed ? `FEVER 4x · ${combo} COMBO` : combo > 2 ? `${combo} COMBO` : '');
 
           // Play crisp expressive instrument accent on hit
           api.sfx.playInstrument(best.midi, {
@@ -621,13 +645,13 @@
             vol: 0.21,
             pan,
           });
-          if (combo === 20) {
+          if (combo === feverNeed) {
             juice.flash('#fde047', 0.22);
             juice.shake(5, 0.85);
             juice.popup(cv.w / 2, cv.h * 0.45, 'FEVER 4x OVERDRIVE!', '#fde047', 22);
             api.sfx.fanfare(0);
           }
-          api.sfx.haptic(6);
+          if (cfg.haptics) api.sfx.haptic(6);
         } else {
           // Gentle dry tap sound if tapping empty space
           api.sfx.woodClack(1.15 + lane * 0.08, pan);
@@ -776,7 +800,7 @@
         const w = cv.w, h = cv.h;
         const laneW = w / 4;
         const hitY = h * 0.80;
-        const scrollPxPerSec = diff.speed * clamp(h / 660, 0.78, 1.28);
+        const scrollPxPerSec = diff.speed * (Number(cfg.noteSpeed) || 1) * clamp(h / 660, 0.78, 1.28);
         const leadIn = 1.6;
 
         // Advance song clock & Web Audio lookahead scheduler
@@ -816,8 +840,9 @@
           }
 
           // Update notes (misses & active hold ticks)
+          const missWindow = 0.155 * getTimingScale();
           for (const n of chart) {
-            if (!n.hit && !n.missed && songTime - n.time > 0.155) {
+            if (!n.hit && !n.missed && songTime - n.time > missWindow) {
               n.missed = true;
               registerMiss(n.lane, (n.lane + 0.5) * laneW);
             }
@@ -849,7 +874,7 @@
           }
         }
 
-        const isFever = combo >= 20;
+        const isFever = combo >= getFeverNeed();
         feverGlow += ((isFever ? 1 : 0) - feverGlow) * 0.1;
         beatPulse *= 0.88;
 

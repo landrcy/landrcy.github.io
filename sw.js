@@ -8,7 +8,7 @@
      during bulk sync so iOS never evicts your cached Games/Maggie/Solar
    ========================================================================== */
 
-const SHELL_CACHE = 'llc-shell-v122';
+const SHELL_CACHE = 'llc-shell-v123';
 const SITES_CACHE = 'llc-sites-v2';
 const CDN_CACHE = 'llc-cdn-v1';
 const FFC_ORIGIN = 'https://rainbowroar14.github.io';
@@ -366,7 +366,7 @@ async function computeOfflineStatus(manifestArg, preloadedSiteSet, preloadedShel
       }
 
       const entryReady = isUrlInSet(site.entry, allLocal);
-      const coreReady = entryReady && coreHave >= Math.max(1, Math.ceil(core.length * 0.75));
+      const coreReady = entryReady && coreHave >= Math.max(1, Math.ceil(core.length * 0.90));
       const fullReady =
         coreReady && (media.length === 0 || mediaHave >= Math.ceil(media.length * 0.85));
 

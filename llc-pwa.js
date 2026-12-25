@@ -1124,7 +1124,8 @@
 
   function openSavedSheet() {
     requestOfflineStatus();
-    openSheet('LLC Library', (body) => {
+    let dlTab = 'ready'; // 'ready' | 'missing'
+    openSheet('Offline Downloads', (body) => {
       function render() {
         body.innerHTML = '';
         const favs = getFavorites();
@@ -1171,6 +1172,82 @@
 
         // Universal Offline Vault Card
         body.appendChild(buildOfflineCard(render));
+
+        // Downloaded vs Not Downloaded site checker
+        const checkable = ALL_SITES.filter((s) => !s.hidden && !s.external);
+        const readySites = checkable.filter((s) => isSiteOfflineReady(s.id));
+        const missingSites = checkable.filter((s) => !isSiteOfflineReady(s.id));
+        const dlSec = document.createElement('div');
+        dlSec.innerHTML = `
+          <div class="llc-section-lbl" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Games on This Device</span>
+            <span style="display:inline-flex;gap:6px;">
+              <button type="button" data-dltab="ready" style="border:1px solid ${dlTab === 'ready' ? 'var(--accent,#38bdf8)' : 'rgba(255,255,255,0.16)'};background:${dlTab === 'ready' ? 'rgba(56,189,248,0.16)' : 'transparent'};color:inherit;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">Ready (${readySites.length})</button>
+              <button type="button" data-dltab="missing" style="border:1px solid ${dlTab === 'missing' ? 'var(--accent,#38bdf8)' : 'rgba(255,255,255,0.16)'};background:${dlTab === 'missing' ? 'rgba(56,189,248,0.16)' : 'transparent'};color:inherit;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">Not Saved (${missingSites.length})</button>
+            </span>
+          </div>
+        `;
+        dlSec.querySelectorAll('[data-dltab]').forEach((b) => {
+          b.addEventListener('click', () => {
+            dlTab = b.dataset.dltab;
+            render();
+          });
+        });
+        const listSites = dlTab === 'ready' ? readySites : missingSites;
+        if (listSites.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'llc-saved-list';
+          ul.style.maxHeight = '240px';
+          ul.style.overflowY = 'auto';
+          for (const site of listSites) {
+            const st = (offlineState.siteStates && offlineState.siteStates[site.id]) || null;
+            const li = document.createElement('li');
+            li.className = 'llc-saved-row';
+            const a = document.createElement('a');
+            a.className = 'llc-saved-link';
+            a.href = site.url;
+            a.dataset.siteId = site.id;
+            const filesMeta = st && st.coreTotal ? ` · ${st.coreHave}/${st.coreTotal} files` : '';
+            const kbMeta = st && st.totalKB ? ` · ${st.totalKB >= 1024 ? (st.totalKB / 1024).toFixed(1) + ' MB' : st.totalKB + ' KB'}` : '';
+            a.innerHTML = `
+              <span class="llc-saved-swatch" style="background:${site.bg || '#18181c'};color:${site.light ? '#111111' : '#f2f1ed'}"></span>
+              <span class="llc-saved-info">
+                <span class="llc-saved-name"></span>
+                <span class="llc-saved-meta"></span>
+              </span>
+            `;
+            a.querySelector('.llc-saved-swatch').textContent = (site.title || 'L').slice(0, 1).toUpperCase();
+            a.querySelector('.llc-saved-name').textContent = site.title;
+            a.querySelector('.llc-saved-meta').textContent =
+              (dlTab === 'ready' ? '✓ Offline ready' : 'Not downloaded') + filesMeta + kbMeta;
+            a.addEventListener('click', () => closeSheets());
+            li.appendChild(a);
+
+            if (dlTab === 'missing') {
+              const saveBtn = document.createElement('button');
+              saveBtn.type = 'button';
+              saveBtn.textContent = 'Save';
+              saveBtn.style.cssText = 'border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.14);color:#38bdf8;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;';
+              saveBtn.addEventListener('click', () => {
+                saveBtn.textContent = 'Saving…';
+                saveBtn.disabled = true;
+                postToSW({ type: 'CACHE_ONE_SITE', siteId: site.id, includeMedia: true });
+                setTimeout(requestOfflineStatus, 1800);
+              });
+              li.appendChild(saveBtn);
+            }
+            ul.appendChild(li);
+          }
+          dlSec.appendChild(ul);
+        } else {
+          const p = document.createElement('p');
+          p.className = 'llc-empty-note';
+          p.textContent = dlTab === 'ready'
+            ? 'No sites saved yet — tap Download All above to save games for offline play.'
+            : 'Every single site is downloaded and ready offline!';
+          dlSec.appendChild(p);
+        }
+        body.appendChild(dlSec);
 
         // Pinned Favorites
         const favSec = document.createElement('div');
@@ -1384,6 +1461,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span>Stats</span>
       </a>
+      <button type="button" class="llc-tab" data-tab="saved" id="llc-tab-saved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Offline</span>
+        <span class="llc-tab-badge" id="llc-saved-badge" hidden>0</span>
+      </button>
     `;
 
     // Smooth instant tab switching on Home between Explore, Arcade, Newest & Updates
@@ -1414,7 +1496,9 @@
       });
     }
 
+    nav.querySelector('#llc-tab-saved').addEventListener('click', openSavedSheet);
     document.body.appendChild(nav);
+    syncTabBadge();
   }
 
   function syncActiveTab(tabName) {

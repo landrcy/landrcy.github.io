@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 122;
+window.LLC_VERSION = 123;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -19,6 +19,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'offline-all-settings',
+    title: 'All 19 Arcade Settings ⚙️, Offline Tab & Picture-Game Cache Fix',
+    url: '/arcade/',
+    badge: 'V123 · NEW',
+    date: 'Dec 25',
+    accent: '#38bdf8',
+    notes: [
+      'Per-game ⚙️ Settings now live across all 19 remaining Offline Arcade games (Rhythm, TypeFall, Snake, Bricks, all 5 ASMR studios, 2048, Block Blast, Arcana Match, Abyss Labyrinth & Minesweeper)',
+      'New Offline tab in the bottom bar opens your Offline Downloads list — see every Ready vs Not Saved game with file counts & one-tap Save',
+      'Fixed picture-heavy games (Maggie TCG, DDOM, Side by Side, LLCCards, Roguelike Quiz, Culture of Your Life, etc.) so 100% of their images cache for offline play; Perspective moved to Hidden vault',
+    ],
+  },
   {
     id: 'offline-rng',
     title: 'Offline Arcade Overhaul (Batch 1) & Per-Game Settings ⚙️',
@@ -1008,6 +1021,7 @@ window.LLC_SITES = [
     title: 'Perspective',
     url: 'https://landrcy.github.io/perspective/',
     category: 'games',
+    hidden: true,
     added: '2026-11-28',
     pixel: false,
     seed: 2626,

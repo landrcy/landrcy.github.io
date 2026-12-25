@@ -233,6 +233,20 @@
       let totalActions = save.total || 0;
       let mixCycle = save.mixCycle || 0;
       const activeMixTypes = new Set(Array.isArray(save.mixTypes) ? save.mixTypes : []);
+      const cfg = api.setSettings([
+        { key: 'elasticity', label: 'Elasticity', sub: 'Slime bounce & snap-back', type: 'select', default: '1', options: [
+          { value: '0.68', label: 'Soft & Gooey' },
+          { value: '1', label: 'Balanced' },
+          { value: '1.42', label: 'Bouncy Snap' },
+        ]},
+        { key: 'bubbles', label: 'Bubble Pop Rate', sub: 'How fast air bubbles form', type: 'select', default: '1', options: [
+          { value: '0.5', label: 'Calm' },
+          { value: '1', label: 'Classic' },
+          { value: '2', label: 'Ultra Fizzy' },
+        ]},
+        { key: 'autoSwirl', label: 'Ambient Swirl', sub: 'Gentle slow swirl motion', type: 'toggle', default: false },
+        { key: 'haptics', label: 'Squish Haptics', sub: 'Vibrate on pokes & pops', type: 'toggle', default: true },
+      ]);
 
       const N = 48;
       const nodes = [];
@@ -852,8 +866,9 @@
           const tx = cx + Math.cos(n.a) * (baseR + wobble);
           const ty = cy + Math.sin(n.a) * (baseR + wobble);
 
-          n.vx += (tx - n.x) * mat.stiff * step;
-          n.vy += (ty - n.y) * mat.stiff * step;
+          const elast = Number(cfg.elasticity) || 1;
+          n.vx += (tx - n.x) * mat.stiff * elast * step;
+          n.vy += (ty - n.y) * mat.stiff * elast * step;
           n.vx += ((prev.x + next.x) * 0.5 - n.x) * mat.cohesion * step;
           n.vy += ((prev.y + next.y) * 0.5 - n.y) * mat.cohesion * step;
 
@@ -870,6 +885,7 @@
           n.y += n.vy * step;
         }
 
+        if (cfg.autoSwirl) swirlVel += 0.00055 * step;
         swirlAngle += swirlVel * step;
         swirlVel *= Math.pow(0.95, step);
 
@@ -1372,6 +1388,14 @@
       let mold = MOLDS.find((m) => m.id === save.moldId) || MOLDS[0];
       let tool = save.tool || 'knife'; // knife | crinkle | scoop
       let slices = save.slices || 0;
+      const cfg = api.setSettings([
+        { key: 'gravity', label: 'Sand Gravity', sub: 'Chunk & grain fall weight', type: 'select', default: '1', options: [
+          { value: '0.55', label: 'Floaty Slow-Mo' },
+          { value: '1', label: 'Realistic' },
+          { value: '1.5', label: 'Heavy Crisp' },
+        ]},
+        { key: 'haptics', label: 'Slice Haptics', sub: 'Vibrate on sand cuts', type: 'toggle', default: true },
+      ]);
 
       const GW = 104;
       const GH = 60;
@@ -1942,9 +1966,10 @@
         if (moldDirty) rebuildMoldCanvas();
 
         /* --- UPDATE DETACHED 2.5D CHUNKS --- */
+        const gravScale = Number(cfg.gravity) || 1;
         for (let i = chunks.length - 1; i >= 0; i--) {
           const ch = chunks[i];
-          ch.vy += 0.24 * step;
+          ch.vy += 0.24 * gravScale * step;
           ch.vx *= Math.pow(0.99, step);
           ch.x += ch.vx * step;
           ch.y += ch.vy * step;
@@ -1960,7 +1985,7 @@
         /* --- UPDATE TUMBLING MICRO-GRAINS --- */
         for (let i = grains.length - 1; i >= 0; i--) {
           const g = grains[i];
-          g.vy += 0.25 * step;
+          g.vy += 0.25 * gravScale * step;
           g.vx *= Math.pow(0.985, step);
           g.x += g.vx * step;
           g.y += g.vy * step;
@@ -2209,6 +2234,29 @@
 
       let shapeId = 'sq6';
       let mode = 'zen'; // zen | rush | simon | duel
+      const cfg = api.setSettings([
+        { key: 'shape', label: 'Board Shape', sub: 'Silicone tray layout', type: 'select', default: 'sq6', options: [
+          { value: 'sq6', label: '6×6 Square' },
+          { value: 'hex', label: 'Honeycomb' },
+          { value: 'sq8', label: '8×8 Giant' },
+        ]},
+        { key: 'rushSec', label: 'Whack Rush Timer', sub: 'Round length in Rush mode', type: 'select', default: '30', options: [
+          { value: '20', label: '20s Sprint' },
+          { value: '30', label: '30s Classic' },
+          { value: '45', label: '45s Marathon' },
+        ]},
+        { key: 'pitch', label: 'Pop Pitch', sub: 'Silicone bubble tone', type: 'select', default: '1', options: [
+          { value: '0.82', label: 'Deep Bass' },
+          { value: '1', label: 'Classic' },
+          { value: '1.22', label: 'Bright Crisp' },
+        ]},
+        { key: 'haptics', label: 'Pop Haptics', sub: 'Vibrate on every pop', type: 'toggle', default: true },
+      ], (next, key) => {
+        if (key === 'shape') {
+          shapeId = next.shape;
+          buildBubbles();
+        }
+      });
       let bubbles = []; // { id, row, col, x, y, r, pal, popped, depth, vel, glow, glowCol, targetTime, targetMax }
       let tray = { cx: 180, cy: 220, size: 300, r: 24 };
       let flipAnim = 0; // 0 = idle, >0 = 3D flipping 0..1
@@ -2520,7 +2568,7 @@
         if (mode === 'zen') {
           api.setStatus('Zen Pop', zenCount ? `${zenCount} pops` : 'Swipe across!');
         } else if (mode === 'rush') {
-          rushTime = 30;
+          rushTime = Number(cfg.rushSec) || 30;
           rushScore = 0;
           rushCombo = 0;
           rushActive = true;
@@ -3089,6 +3137,14 @@
       let bar = BARS.find((b) => b.id === save.barId) || BARS[0];
       let mode = save.mode || 'ribbon'; // ribbon | cube
       let carvedCount = save.count || 0;
+      const cfg = api.setSettings([
+        { key: 'gravity', label: 'Curl Gravity', sub: 'Ribbon & cube drop speed', type: 'select', default: '1', options: [
+          { value: '0.55', label: 'Slow Float' },
+          { value: '1', label: 'Realistic' },
+          { value: '1.45', label: 'Snappy Crisp' },
+        ]},
+        { key: 'haptics', label: 'Carve Haptics', sub: 'Vibrate while peeling & popping', type: 'toggle', default: true },
+      ]);
 
       const COLS = 30;
       const ROWS = 42;
@@ -3714,9 +3770,10 @@
         const trayFloor = Math.min(cv.h - 46, rect.y + rect.h + 44);
 
         // Update tumbling detached ribbons
+        const gravScale = Number(cfg.gravity) || 1;
         for (let i = detachedRibbons.length - 1; i >= 0; i--) {
           const rb = detachedRibbons[i];
-          rb.vy += 0.22 * step;
+          rb.vy += 0.22 * gravScale * step;
           rb.vx *= Math.pow(0.985, step);
           rb.x += rb.vx * step;
           rb.y += rb.vy * step;
@@ -3738,7 +3795,7 @@
         // Update flying 3D soap cubes
         for (const c of flyingCubes) {
           if (c.settled) continue;
-          c.vy += 0.26 * step;
+          c.vy += 0.26 * gravScale * step;
           c.vx *= Math.pow(0.99, step);
           c.x += c.vx * step;
           c.y += c.vy * step;
@@ -4544,6 +4601,22 @@
         api.setStatus('Alchemy Crucible', 'Draw or pick a world');
       });
 
+      const cfg = api.setSettings([
+        { key: 'brush', label: 'Brush Size', sub: 'Element pour radius', type: 'select', default: '1', options: [
+          { value: '0', label: 'Small' },
+          { value: '1', label: 'Medium' },
+          { value: '2', label: 'Large' },
+        ]},
+        { key: 'simSpeed', label: 'Simulation Speed', sub: 'Physics ticks per frame', type: 'select', default: '1', options: [
+          { value: '1', label: '1x Normal' },
+          { value: '2', label: '2x Fast' },
+          { value: '3', label: '3x Turbo' },
+        ]},
+      ], (next, key) => {
+        if (key === 'brush') brushIdx = clamp(Number(next.brush) || 0, 0, BRUSHES.length - 1);
+      });
+      brushIdx = clamp(Number(cfg.brush) || 1, 0, BRUSHES.length - 1);
+
       // Start with the Volcano preset so the crucible immediately feels alive!
       loadPreset('volcano');
 
@@ -4560,7 +4633,8 @@
           drawCircleEl(pointer.gx, pointer.gy, BRUSHES[brushIdx].r, activeEl);
         }
 
-        stepSim();
+        const simSteps = clamp(Number(cfg.simSpeed) || 1, 1, 3);
+        for (let s = 0; s < simSteps; s++) stepSim();
         renderSimBuffers();
 
         if (reactionsCount > 0 && (tick % 20 === 0)) {

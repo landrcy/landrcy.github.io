@@ -186,6 +186,36 @@
 
       let size = [3, 4, 5].includes(save.size) ? save.size : 4;
       let themeKey = THEMES[save.theme] ? save.theme : 'obsidian';
+      const cfg = api.setSettings([
+        { key: 'boardSize', label: 'Board Size', sub: 'Grid dimensions', type: 'select', default: String(size), options: [
+          { value: '3', label: '3×3 Mini' },
+          { value: '4', label: '4×4 Classic' },
+          { value: '5', label: '5×5 Giant' },
+        ]},
+        { key: 'theme', label: 'Board Theme', sub: 'Visual material palette', type: 'select', default: themeKey, options: [
+          { value: 'obsidian', label: 'Obsidian' },
+          { value: 'paper', label: 'Warm Paper' },
+          { value: 'cyber', label: 'Cyber Neon' },
+        ]},
+        { key: 'fourRate', label: '4-Tile Spawn Rate', sub: 'Chance of spawning a 4', type: 'select', default: '0.1', options: [
+          { value: '0.1', label: '10% Classic' },
+          { value: '0.25', label: '25% Fast' },
+          { value: '0.4', label: '40% Chaos' },
+        ]},
+        { key: 'haptics', label: 'Merge Haptics', sub: 'Vibrate on tile merges', type: 'toggle', default: true },
+      ], (next, key) => {
+        if (key === 'boardSize') {
+          size = Number(next.boardSize) || 4;
+          save.size = size;
+          api.writeSave(save);
+          reset();
+        }
+        if (key === 'theme' && THEMES[next.theme]) {
+          themeKey = next.theme;
+          save.theme = themeKey;
+          api.writeSave(save);
+        }
+      });
       let nextTileId = 1;
       let grid = [];
       let ghosts = []; // sliding source tiles behind merges
@@ -265,7 +295,7 @@
         }
         if (!empty.length) return false;
         const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-        const val = Math.random() < 0.9 ? 2 : 4;
+        const val = Math.random() < (Number(cfg.fourRate) || 0.1) ? 4 : 2;
         const now = performance.now() + delay;
         grid[r][c] = makeTile(val, r, c, now);
         maxTile = Math.max(maxTile, val);
@@ -966,6 +996,15 @@
       });
 
       let mode = save.mode === 'daily' ? 'daily' : 'endless';
+      const cfg = api.setSettings([
+        { key: 'piecePool', label: 'Piece Mix', sub: 'Block shape difficulty', type: 'select', default: 'classic', options: [
+          { value: 'chill', label: 'Chill (Smaller)' },
+          { value: 'classic', label: 'Classic' },
+          { value: 'hard', label: 'Hard (More 3×3)' },
+        ]},
+        { key: 'smartFit', label: 'Smart Fit Assist', sub: 'Guarantee 1 fitting piece in Endless', type: 'toggle', default: true },
+        { key: 'haptics', label: 'Place Haptics', sub: 'Vibrate on line clears', type: 'toggle', default: true },
+      ]);
       let rng = Math.random;
       let board = [];
       let tray = [];
@@ -1013,9 +1052,13 @@
       }
 
       function pickShape(preferSmall = false) {
-        if (preferSmall) {
+        if (preferSmall || (cfg.piecePool === 'chill' && rng() < 0.65)) {
           const smalls = SHAPES.filter((s) => s.cells.length <= 4);
           return cloneShape(smalls[Math.floor(rng() * smalls.length)]);
+        }
+        if (cfg.piecePool === 'hard' && rng() < 0.28) {
+          const bigs = SHAPES.filter((s) => s.cells.length >= 4);
+          return cloneShape(bigs[Math.floor(rng() * bigs.length)]);
         }
         // Slight weight against 3x3 giant block
         const idx = Math.floor(rng() * SHAPES.length);
@@ -1027,8 +1070,8 @@
 
       function refillTray() {
         const list = [pickShape(false), pickShape(false), pickShape(false)];
-        // In endless mode, guarantee at least 1 piece fits if any small piece can fit
-        if (mode === 'endless' && !list.some((s) => anyFit(s))) {
+        // In endless mode, guarantee at least 1 piece fits if Smart Fit Assist is on
+        if (mode === 'endless' && cfg.smartFit && !list.some((s) => anyFit(s))) {
           const fitCandidates = SHAPES.filter((s) => anyFit(s));
           if (fitCandidates.length) {
             list[1] = cloneShape(fitCandidates[Math.floor(Math.random() * fitCandidates.length)]);
@@ -2130,7 +2173,7 @@
         if (!keepBlitzState && mode !== 'blitz') {
           combo = 0;
         }
-        peekLeft = 1;
+        peekLeft = Number(cfg.peekCount) || 1;
         peekUntil = 0;
         resolveAt = 0;
         resolvePair = null;
@@ -2138,6 +2181,25 @@
         syncPeekButton();
         updateHeaderStat();
       }
+
+      const cfg = api.setSettings([
+        { key: 'peekCount', label: 'Peeks per Stage', sub: 'Arcana reveal charges', type: 'select', default: '1', options: [
+          { value: '1', label: '1 Classic' },
+          { value: '2', label: '2 Helpful' },
+          { value: '3', label: '3 Relaxed' },
+        ]},
+        { key: 'peekMs', label: 'Peek Duration', sub: 'How long cards stay revealed', type: 'select', default: '1650', options: [
+          { value: '1100', label: '1.1s Quick' },
+          { value: '1650', label: '1.6s Classic' },
+          { value: '2600', label: '2.6s Long' },
+        ]},
+        { key: 'haptics', label: 'Match Haptics', sub: 'Vibrate on pairs & flips', type: 'toggle', default: true },
+      ], (next, key) => {
+        if (key === 'peekCount') {
+          peekLeft = Math.max(peekLeft, Number(next.peekCount) || 1);
+          syncPeekButton();
+        }
+      });
 
       function updateHeaderStat() {
         if (mode === 'campaign') {
@@ -2153,7 +2215,7 @@
       function triggerPeek() {
         if (peekLeft <= 0 || stageBanner || blitzOver || resolvePair) return;
         peekLeft--;
-        peekUntil = performance.now() + 1650;
+        peekUntil = performance.now() + (Number(cfg.peekMs) || 1650);
         api.sfx.playInstrument(74, { patch: 'celesta', dur: 0.45, vol: 0.17 });
         api.sfx.playInstrument(81, { patch: 'celesta', when: api.sfx.now() + 0.08, dur: 0.45, vol: 0.15 });
         api.juice.popup(cv.w * 0.5, 42, 'ARCANA PEEK', '#b45309', 16);
@@ -2599,6 +2661,24 @@
       let player = { x: 1.5, y: 1.5, vx: 0, vy: 0, hp: 3, maxHp: 3, invulnUntil: 0, speedLv: 0, torchLv: 0, compassLv: 0 };
       let gold = 0;
       let flares = 2;
+      const cfg = api.setSettings([
+        { key: 'torchBonus', label: 'Torch Radius', sub: 'Visibility range in the dark', type: 'select', default: '0', options: [
+          { value: '0', label: 'Standard' },
+          { value: '1.2', label: 'Wide Lantern' },
+          { value: '2.4', label: 'Blazing Sun' },
+        ]},
+        { key: 'startFlares', label: 'Starting Flares', sub: 'Stun flares per run', type: 'select', default: '2', options: [
+          { value: '2', label: '2 Classic' },
+          { value: '3', label: '3 Tactical' },
+          { value: '5', label: '5 Abundant' },
+        ]},
+        { key: 'moveSpeed', label: 'Move Speed', sub: 'Explorer pace', type: 'select', default: '1', options: [
+          { value: '0.88', label: '0.9x Careful' },
+          { value: '1', label: '1.0x Classic' },
+          { value: '1.25', label: '1.25x Swift' },
+        ]},
+        { key: 'haptics', label: 'Dungeon Haptics', sub: 'Vibrate on hits & keys', type: 'toggle', default: true },
+      ]);
       let flareActiveUntil = 0;
       let compassPulseAt = 0;
       let compassCooldownUntil = 0;
@@ -2795,7 +2875,7 @@
       function startNewRun() {
         floor = 1;
         gold = 0;
-        flares = 2;
+        flares = Number(cfg.startFlares) || 2;
         flareActiveUntil = 0;
         compassPulseAt = 0;
         compassCooldownUntil = 0;
@@ -3007,7 +3087,7 @@
         api.juice.step(dt);
 
         const tileSize = Math.floor(clamp(Math.min(cv.w / 10.5, cv.h / 13), 28, 44));
-        const torchRad = 3.9 + player.torchLv * 1.15 + (now < flareActiveUntil ? 4.4 : 0);
+        const torchRad = 3.9 + (Number(cfg.torchBonus) || 0) + player.torchLv * 1.15 + (now < flareActiveUntil ? 4.4 : 0);
         const flicker = Math.sin(now * 0.013) * 0.14 + Math.sin(now * 0.031) * 0.07;
 
         // Update simulation when playing
@@ -3023,6 +3103,9 @@
           }
           const mag = Math.hypot(ix, iy);
           if (mag > 1) { ix /= mag; iy /= mag; }
+          const mSpd = Number(cfg.moveSpeed) || 1;
+          ix *= mSpd;
+          iy *= mSpd;
           const spd = (3.65 + player.speedLv * 0.65) * dtS;
           moveWithCollision(player, ix * spd, iy * spd, 0.27);
 
@@ -3598,6 +3681,39 @@
       let size = DIFFS[diffKey].size;
       let mineTotal = DIFFS[diffKey].mines;
       let flagMode = false;
+      const cfg = api.setSettings([
+        { key: 'grid', label: 'Board Difficulty', sub: 'Grid size & mine count', type: 'select', default: String(diffKey), options: [
+          { value: '9', label: '9×9 (10 mines)' },
+          { value: '12', label: '12×12 (22 mines)' },
+          { value: '14', label: '14×14 (34 mines)' },
+        ]},
+        { key: 'hints', label: 'Starting Hints', sub: 'Safe-tile reveals per board', type: 'select', default: '1', options: [
+          { value: '1', label: '1 Classic' },
+          { value: '2', label: '2 Tactical' },
+          { value: '3', label: '3 Casual' },
+        ]},
+        { key: 'defaultFlag', label: 'Start in Flag Mode', sub: 'Tap flags by default', type: 'toggle', default: false },
+        { key: 'haptics', label: 'Board Haptics', sub: 'Vibrate on dig, flag & boom', type: 'toggle', default: true },
+      ], (next, key) => {
+        if (key === 'grid') {
+          const dk = Number(next.grid);
+          if (DIFFS[dk]) {
+            diffKey = dk;
+            save.diff = dk;
+            api.writeSave(save);
+            initBoard();
+          }
+        }
+        if (key === 'defaultFlag') {
+          flagMode = !!next.defaultFlag;
+          syncButtons();
+        }
+        if (key === 'hints') {
+          hintLeft = Math.max(hintLeft, Number(next.hints) || 1);
+          syncButtons();
+        }
+      });
+      flagMode = !!cfg.defaultFlag;
       let grid = [];
       let placed = false;
       let over = false;
@@ -3678,7 +3794,7 @@
         startTime = 0;
         elapsedSec = 0;
         newRecord = false;
-        hintLeft = 1;
+        hintLeft = Number(cfg.hints) || 1;
         hintCell = null;
         chordPulse = null;
         press = null;

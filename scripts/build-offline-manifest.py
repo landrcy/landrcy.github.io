@@ -203,7 +203,10 @@ console.log(JSON.stringify(ctx.window.LLC_SITES));
         core_urls = [prefix]
         media_urls = []
         core_bytes = 0
-        include_all_in_core = (tot_bytes <= 3.5 * 1024 * 1024) and (len(files) <= 140)
+        # Include ALL images/sprites directly in core for games & picture sites <= 16MB
+        # so picture-based games (Maggie TCG, LLC Cards, Quizzes, DDOM, Side-by-Side, etc.)
+        # are 100% playable offline as soon as they finish syncing!
+        include_all_in_core = (tot_bytes <= 16 * 1024 * 1024) and (len(files) <= 2000)
 
         for rel_fp, sz in files:
             full_url = prefix + url_quote_path(rel_fp)

@@ -1118,6 +1118,28 @@
       const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
       let save = api.loadSave({ bestWave: 1, bestWpm: 0 });
+      const cfg = api.setSettings([
+        { key: 'difficulty', label: 'Difficulty', sub: 'Word pace & wave scaling', type: 'select', default: 'classic', options: [
+          { value: 'chill', label: 'Chill' },
+          { value: 'classic', label: 'Classic' },
+          { value: 'blitz', label: 'Blitz' },
+        ]},
+        { key: 'fallSpeed', label: 'Fall Speed', sub: 'Enemy descent speed', type: 'select', default: '1', options: [
+          { value: '0.8', label: '0.8x' },
+          { value: '1', label: '1.0x' },
+          { value: '1.25', label: '1.25x' },
+        ]},
+        { key: 'shields', label: 'City Shields', sub: 'Starting dome HP', type: 'select', default: '5', options: [
+          { value: '3', label: '3 Shields' },
+          { value: '5', label: '5 Shields' },
+          { value: '7', label: '7 Shields' },
+        ]},
+        { key: 'hintKey', label: 'Next-Key Highlight', sub: 'Glow the next letter key', type: 'toggle', default: true },
+      ], (next, key) => {
+        if (key === 'hintKey') rebuildDeck();
+        if (key === 'shields') reset();
+      });
+      const getSpeedMult = () => (Number(cfg.fallSpeed) || 1) * (cfg.difficulty === 'chill' ? 0.78 : cfg.difficulty === 'blitz' ? 1.24 : 1);
 
       const wrap = document.createElement('div');
       wrap.style.cssText = 'width:100%;height:100%;display:flex;flex-direction:column;background:#070914;';
@@ -1287,8 +1309,9 @@
           btn.type = 'button';
           btn.textContent = ch;
           btn.dataset.ch = ch;
+          const isHint = cfg.hintKey && ch === needed;
           btn.style.cssText =
-            'appearance:none;padding:13px 0;border-radius:14px;border:1px solid rgba(56,189,248,0.22);background:linear-gradient(180deg,rgba(255,255,255,0.11),rgba(255,255,255,0.05));color:#f4f3ef;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,0.45);transition:transform 0.08s ease,background-color 0.1s ease,border-color 0.1s ease;';
+            `appearance:none;padding:13px 0;border-radius:14px;border:1px solid ${isHint ? 'rgba(56,189,248,0.68)' : 'rgba(56,189,248,0.22)'};background:${isHint ? 'linear-gradient(180deg,rgba(56,189,248,0.24),rgba(56,189,248,0.1))' : 'linear-gradient(180deg,rgba(255,255,255,0.11),rgba(255,255,255,0.05))'};color:#f4f3ef;font-size:20px;font-weight:800;cursor:pointer;box-shadow:${isHint ? '0 4px 0 rgba(0,0,0,0.45),0 0 14px rgba(56,189,248,0.28)' : '0 4px 0 rgba(0,0,0,0.45)'};transition:transform 0.08s ease,background-color 0.1s ease,border-color 0.1s ease;`;
           btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             btn.style.transform = 'scale(0.91)';
@@ -1568,7 +1591,7 @@
         killsInWave = 0;
         killsNeeded = 6;
         combo = 0;
-        shieldHp = 5;
+        shieldHp = Number(cfg.shields) || 5;
         shieldHitFlash = 0;
         empCharge = 0;
         over = false;
@@ -1733,9 +1756,10 @@
           if (waveBanner.life > 0) waveBanner.life -= dt;
 
           const cityY = h - 54;
+          const spdMult = getSpeedMult();
           for (let i = enemies.length - 1; i >= 0; i--) {
             const e = enemies[i];
-            e.y += e.spd * dt;
+            e.y += e.spd * spdMult * dt;
             e.x += e.vx * dt;
             if (e.x < 46 || e.x > w - 46) {
               e.vx *= -1;
@@ -1962,6 +1986,21 @@
       ];
 
       let save = api.loadSave({ bestScore: 0, totalApples: 0, skin: 'emerald' });
+      const cfg = api.setSettings([
+        { key: 'speed', label: 'Snake Speed', sub: 'Movement pace', type: 'select', default: 'classic', options: [
+          { value: 'chill', label: 'Chill' },
+          { value: 'classic', label: 'Classic' },
+          { value: 'turbo', label: 'Turbo' },
+        ]},
+        { key: 'walls', label: 'Arena Walls', sub: 'Wrap edges or solid walls', type: 'select', default: 'mode', options: [
+          { value: 'mode', label: 'By Mode' },
+          { value: 'wrap', label: 'Always Wrap' },
+          { value: 'solid', label: 'Always Solid' },
+        ]},
+        { key: 'powerups', label: 'Power-Up Orbs', sub: 'Spawn gold, magnet & ghost orbs', type: 'toggle', default: true },
+        { key: 'haptics', label: 'Eat Haptics', sub: 'Vibrate on apple & portal', type: 'toggle', default: true },
+      ]);
+      const getSpeedMult = () => (cfg.speed === 'chill' ? 1.24 : cfg.speed === 'turbo' ? 0.78 : 1);
       const cv = api.createCanvas();
       const { canvas, ctx } = cv;
       const juice = api.juice;
@@ -2221,9 +2260,10 @@
         let ny = snake[0].y + dir.y;
         let warped = false;
 
-        // Check walls (Portal Warp OR Phase Ghost wraps harmlessly!)
+        // Check walls (Settings Always Wrap, Portal Warp, or Phase Ghost wraps harmlessly!)
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
-          if (mode === 'portal' || ghostTimer > 0) {
+          const canWrap = cfg.walls === 'wrap' || ghostTimer > 0 || (cfg.walls === 'mode' && mode === 'portal');
+          if (canWrap) {
             nx = (nx + COLS) % COLS;
             ny = (ny + ROWS) % ROWS;
             warped = true;
@@ -2371,7 +2411,7 @@
         const t = now / 1000;
         const frozen = juice.step(dtMs);
 
-        const baseInterval = Math.max(0.088, 0.168 - score * 0.0008);
+        const baseInterval = Math.max(0.082, (0.168 - score * 0.0008) * getSpeedMult());
         const stepInterval = boosting ? baseInterval * 0.58 : baseInterval;
 
         if (!over && !frozen && skinModal.hidden) {
@@ -2391,16 +2431,18 @@
           if (floorPulse > 0) floorPulse = Math.max(0, floorPulse - dt * 2.4);
 
           // Powerup spawning
-          powerupTimer -= dt;
-          if (powerupTimer <= 0) {
-            powerupTimer = 6.5 + Math.random() * 4.5;
-            if (apples.length < 3) {
-              const r = Math.random();
-              if (r < 0.34) spawnApple('gold');
-              else if (r < 0.58) spawnApple('magnet');
-              else if (r < 0.80) spawnApple('ghost');
-              else if (snake.length >= 7) spawnApple('shrink');
-              else spawnApple('gold');
+          if (cfg.powerups) {
+            powerupTimer -= dt;
+            if (powerupTimer <= 0) {
+              powerupTimer = 6.5 + Math.random() * 4.5;
+              if (apples.length < 3) {
+                const r = Math.random();
+                if (r < 0.34) spawnApple('gold');
+                else if (r < 0.58) spawnApple('magnet');
+                else if (r < 0.80) spawnApple('ghost');
+                else if (snake.length >= 7) spawnApple('shrink');
+                else spawnApple('gold');
+              }
             }
           }
 
@@ -2982,20 +3024,46 @@
         };
       }
 
+      const cfg = api.setSettings([
+        { key: 'ballSpeed', label: 'Ball Speed', sub: 'Base travel speed', type: 'select', default: '1', options: [
+          { value: '0.82', label: '0.8x Chill' },
+          { value: '1', label: '1.0x Classic' },
+          { value: '1.22', label: '1.2x Fast' },
+        ]},
+        { key: 'paddleW', label: 'Paddle Width', sub: 'Catch zone size', type: 'select', default: '1', options: [
+          { value: '1.25', label: 'Wide' },
+          { value: '1', label: 'Classic' },
+          { value: '0.82', label: 'Pro Narrow' },
+        ]},
+        { key: 'dropRate', label: 'Power-Up Drops', sub: 'Capsule drop chance', type: 'select', default: '0.30', options: [
+          { value: '0.45', label: 'High (45%)' },
+          { value: '0.30', label: 'Normal (30%)' },
+          { value: '0', label: 'Off (Pure)' },
+        ]},
+        { key: 'lives', label: 'Starting Lives', sub: 'Balls per run', type: 'select', default: '4', options: [
+          { value: '2', label: '2 Hardcore' },
+          { value: '4', label: '4 Classic' },
+          { value: '6', label: '6 Relaxed' },
+        ]},
+      ], (next, key) => {
+        if (key === 'paddleW') paddle.baseW = clamp(cv.w * 0.28 * (Number(next.paddleW) || 1), 68, 148);
+        if (key === 'lives') reset();
+      });
+
       function attachBall() {
         launched = false;
-        const spd = 4.65 + Math.min(2.2, stageNum * 0.24);
+        const spd = (4.65 + Math.min(2.2, stageNum * 0.24)) * (Number(cfg.ballSpeed) || 1);
         balls = [{ x: paddle.x, y: cv.h - 60, vx: spd * 0.42, vy: -spd, r: 7.5, speed: spd, trail: [] }];
       }
 
       function reset() {
         stageNum = 1;
         score = 0;
-        lives = 4;
+        lives = Number(cfg.lives) || 4;
         combo = 0;
         over = false;
         timers = { fire: 0, laser: 0, wide: 0, slow: 0 };
-        paddle.baseW = clamp(cv.w * 0.28, 82, 114);
+        paddle.baseW = clamp(cv.w * 0.28 * (Number(cfg.paddleW) || 1), 68, 148);
         paddle.w = paddle.baseW;
         paddle.x = cv.w / 2;
         paddle.targetX = cv.w / 2;
@@ -3006,7 +3074,8 @@
       }
 
       function spawnCapsule(x, y) {
-        if (Math.random() > 0.30) return;
+        const rate = Number(cfg.dropRate);
+        if (Math.random() > (Number.isFinite(rate) ? rate : 0.30)) return;
         const p = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
         capsules.push({ x, y, vy: 2.15, ...p });
       }
