@@ -1281,76 +1281,36 @@
       let windPhase = 0;
       let windStrength = 0;
 
-      // Ambient sky stars, clouds, city skyline & ground trees
-      const stars = Array.from({ length: 84 }, () => ({
-        x: Math.random(),
-        y: Math.random() * 0.88,
-        r: 0.7 + Math.random() * 1.7,
-        tw: Math.random() * Math.PI * 2,
-      }));
-      const clouds = Array.from({ length: 12 }, (_, i) => ({
-        x: Math.random(),
-        y: 0.1 + (i / 12) * 0.68,
-        w: 64 + Math.random() * 88,
-        h: 18 + Math.random() * 14,
-        spd: 0.006 + Math.random() * 0.012,
-        layer: i % 2,
-      }));
-      const skyline = Array.from({ length: 16 }, (_, i) => ({
-        x: i / 16 + (Math.random() - 0.5) * 0.02,
-        w: 0.048 + Math.random() * 0.042,
-        h: 70 + Math.random() * 130,
-        lit: Math.random() > 0.35,
-        seed: Math.floor(Math.random() * 999),
-      }));
-      const trees = Array.from({ length: 14 }, (_, i) => ({
-        x: (i + 0.5) / 14 + (Math.random() - 0.5) * 0.04,
-        s: 0.7 + Math.random() * 0.65,
-      }));
-      let shootingStar = null;
-      let zoneIdx = 0;
-      let zoneBanner = null; // { name, altM, life }
-
-      // 7 Altitude Levels: Ground -> City -> Clouds -> Sunset -> Stratosphere -> Aurora Orbit -> Deep Space
+      // Minimal smooth color gradient keyframes (classic Stack aesthetic, zero scenery)
       const BIOMES = [
-        { alt: 0,  top: '#38bdf8', mid: '#7dd3fc', bot: '#dcfce7', name: 'Ground & Meadow',    darkText: false },
-        { alt: 8,  top: '#1d4ed8', mid: '#38bdf8', bot: '#bae6fd', name: 'City Skyline',       darkText: false },
-        { alt: 17, top: '#1e40af', mid: '#60a5fa', bot: '#e0f2fe', name: 'Cloud Layer',        darkText: false },
-        { alt: 27, top: '#1f1638', mid: '#8e3b5a', bot: '#f59e6c', name: 'Golden Sunset',      darkText: false },
-        { alt: 37, top: '#0c1030', mid: '#2d1b54', bot: '#6d28d9', name: 'Stratosphere',       darkText: false },
-        { alt: 49, top: '#040a1a', mid: '#0b253c', bot: '#115e59', name: 'Aurora Orbit',       darkText: false },
-        { alt: 63, top: '#02030a', mid: '#070b1e', bot: '#151236', name: 'Deep Space',         darkText: false },
+        { alt: 0,  top: '#1e293b', mid: '#334155', bot: '#475569' },
+        { alt: 10, top: '#1e1b4b', mid: '#3730a3', bot: '#6366f1' },
+        { alt: 20, top: '#3b0764', mid: '#7e22ce', bot: '#c084fc' },
+        { alt: 30, top: '#4c0519', mid: '#9f1239', bot: '#fb7185' },
+        { alt: 40, top: '#431407', mid: '#c2410c', bot: '#fdba74' },
+        { alt: 50, top: '#042f2e', mid: '#0f766e', bot: '#5eead4' },
+        { alt: 60, top: '#0c192c', mid: '#1d4ed8', bot: '#60a5fa' },
       ];
 
-      function getZoneIndex(alt) {
-        let idx = 0;
-        for (let i = 0; i < BIOMES.length; i++) {
-          if (alt >= BIOMES[i].alt) idx = i;
-        }
-        return idx;
-      }
-
       function getBiomeColors(alt) {
-        let a = BIOMES[0], b = BIOMES[BIOMES.length - 1], t = 0;
-        for (let i = 0; i < BIOMES.length - 1; i++) {
-          if (alt >= BIOMES[i].alt && alt <= BIOMES[i + 1].alt) {
-            a = BIOMES[i];
-            b = BIOMES[i + 1];
-            t = (alt - a.alt) / (b.alt - a.alt);
+        const cycle = 70;
+        const wrapped = ((alt % cycle) + cycle) % cycle;
+        let a = BIOMES[0], b = BIOMES[1], t = 0;
+        for (let i = 0; i < BIOMES.length; i++) {
+          const cur = BIOMES[i];
+          const next = BIOMES[(i + 1) % BIOMES.length];
+          const nextAlt = i === BIOMES.length - 1 ? cycle : next.alt;
+          if (wrapped >= cur.alt && wrapped <= nextAlt) {
+            a = cur;
+            b = next;
+            t = (wrapped - cur.alt) / Math.max(1, nextAlt - cur.alt);
             break;
           }
         }
-        if (alt >= BIOMES[BIOMES.length - 1].alt) {
-          a = b = BIOMES[BIOMES.length - 1];
-          t = 0;
-        }
-        const curIdx = getZoneIndex(alt);
         return {
           top: lerpColor(a.top, b.top, t),
           mid: lerpColor(a.mid, b.mid, t),
           bot: lerpColor(a.bot, b.bot, t),
-          name: BIOMES[curIdx].name,
-          idx: curIdx,
         };
       }
 
@@ -1462,8 +1422,6 @@
         debris = [];
         shockwaves = [];
         camLayer = 0;
-        zoneIdx = 0;
-        zoneBanner = null;
         baseHue = (Math.floor(Math.random() * 360) + 12) % 360;
         stack = [{
           x: -START_SIZE / 2,
@@ -1730,234 +1688,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // --- LEVEL 7: Deep Space Cosmic Nebula & Shooting Stars (alt 48+) ---
-        const spaceAlpha = clamp((camLayer - 48) / 16, 0, 1);
-        if (spaceAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = spaceAlpha * 0.42;
-          const neb1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 12, w * 0.25, h * 0.3, w * 0.55);
-          neb1.addColorStop(0, '#7c3aed');
-          neb1.addColorStop(0.5, '#1e1b4b');
-          neb1.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = neb1;
-          ctx.fillRect(0, 0, w, h);
-
-          const neb2 = ctx.createRadialGradient(w * 0.82, h * 0.55, 10, w * 0.82, h * 0.55, w * 0.48);
-          neb2.addColorStop(0, '#ec4899');
-          neb2.addColorStop(0.55, '#312e81');
-          neb2.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = neb2;
-          ctx.fillRect(0, 0, w, h);
-          ctx.restore();
-
-          // Occasional shooting star in deep space
-          if (!shootingStar && Math.random() < dt * 0.28) {
-            shootingStar = { x: w * (0.15 + Math.random() * 0.7), y: h * (0.08 + Math.random() * 0.3), vx: 320, vy: 110, life: 1 };
-          }
-          if (shootingStar) {
-            shootingStar.x += shootingStar.vx * dt;
-            shootingStar.y += shootingStar.vy * dt;
-            shootingStar.life -= dt * 1.6;
-            if (shootingStar.life <= 0) {
-              shootingStar = null;
-            } else {
-              ctx.save();
-              ctx.strokeStyle = `rgba(255,255,255,${shootingStar.life * spaceAlpha * 0.9})`;
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(shootingStar.x, shootingStar.y);
-              ctx.lineTo(shootingStar.x - 42, shootingStar.y - 14);
-              ctx.stroke();
-              ctx.restore();
-            }
-          }
-        }
-
-        // --- LEVEL 5+: Twinkling Stars & Crescent Moon (alt 30+) ---
-        const starAlpha = clamp((camLayer - 30) / 14, 0, 1);
-        if (starAlpha > 0.01) {
-          for (const st of stars) {
-            const tw = 0.45 + 0.55 * Math.sin(now * 0.0022 + st.tw);
-            ctx.fillStyle = `rgba(255,255,255,${starAlpha * tw * 0.88})`;
-            ctx.beginPath();
-            ctx.arc(st.x * w, (st.y * h + camLayer * 1.4) % h, st.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // Crescent Moon in Stratosphere / Aurora (alt 32..60)
-        const moonAlpha = clamp(1 - Math.abs(camLayer - 44) / 16, 0, 1);
-        if (moonAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = moonAlpha * 0.85;
-          const mx = w * 0.2, my = h * 0.2;
-          ctx.fillStyle = '#fef9c3';
-          ctx.beginPath();
-          ctx.arc(mx, my, 20, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = biome.top;
-          ctx.beginPath();
-          ctx.arc(mx + 8, my - 4, 18, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // --- LEVEL 6: Aurora Borealis & Orbital Satellite (alt 42..68) ---
-        const auroraAlpha = clamp(1 - Math.abs(camLayer - 54) / 14, 0, 1);
-        if (auroraAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = auroraAlpha * 0.36;
-          for (let band = 0; band < 2; band++) {
-            const ag = ctx.createLinearGradient(0, h * 0.08, 0, h * 0.44);
-            ag.addColorStop(0, 'rgba(52,211,153,0)');
-            ag.addColorStop(0.5, band === 0 ? '#34d399' : '#a78bfa');
-            ag.addColorStop(1, 'rgba(52,211,153,0)');
-            ctx.fillStyle = ag;
-            ctx.beginPath();
-            ctx.moveTo(0, h * 0.46);
-            for (let x = 0; x <= w; x += 24) {
-              const wave = Math.sin(x * 0.012 + now * 0.0011 + band * 2.2) * 28 + Math.cos(x * 0.006 - now * 0.0007) * 16;
-              ctx.lineTo(x, h * (0.2 + band * 0.06) + wave);
-            }
-            ctx.lineTo(w, h * 0.46);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-
-        // Distant Ringed Saturn Planet in Deep Space (alt 56+)
-        const planetAlpha = clamp((camLayer - 54) / 12, 0, 1);
-        if (planetAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = planetAlpha * 0.82;
-          const px = w * 0.78, py = h * 0.22;
-          const pg = ctx.createRadialGradient(px - 8, py - 8, 4, px, py, 30);
-          pg.addColorStop(0, '#c4b5fd');
-          pg.addColorStop(1, '#312e81');
-          ctx.fillStyle = pg;
-          ctx.beginPath();
-          ctx.arc(px, py, 27, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(253,224,71,0.62)';
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.ellipse(px, py, 48, 12, -0.28, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // --- LEVEL 4: Golden Sunset Sun Disk (alt 22..38) ---
-        const sunsetAlpha = clamp(1 - Math.abs(camLayer - 30) / 10, 0, 1);
-        if (sunsetAlpha > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = sunsetAlpha * 0.85;
-          const sx = w * 0.5, sy = h * 0.72 + (camLayer - 30) * 6;
-          const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 96);
-          sg.addColorStop(0, '#fef08a');
-          sg.addColorStop(0.38, '#fb923c');
-          sg.addColorStop(1, 'rgba(251,146,60,0)');
-          ctx.fillStyle = sg;
-          ctx.beginPath();
-          ctx.arc(sx, sy, 96, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // --- LEVEL 3: Fluffy Parallax Cumulus Clouds (alt 0..38, richest in Cloud Layer 14..28) ---
-        const cloudVis = camLayer < 14
-          ? 0.36
-          : camLayer <= 28
-            ? 0.78
-            : clamp(0.78 * (1 - (camLayer - 28) / 12), 0, 0.78);
-        if (cloudVis > 0.02) {
-          const isSunset = camLayer > 24;
-          const cloudFill = isSunset
-            ? `rgba(254,215,170,${cloudVis * 0.75})`
-            : `rgba(255,255,255,${cloudVis})`;
-          for (const c of clouds) {
-            c.x = (c.x + c.spd * dt * (mode === 'wind' ? 2.6 : 1)) % 1.3;
-            const cxp = (c.x - 0.15) * w;
-            const cyp = c.y * h + (camLayer - 18) * (c.layer === 0 ? 5.5 : 8.5);
-            if (cyp < -60 || cyp > h + 80) continue;
-            ctx.fillStyle = cloudFill;
-            ctx.beginPath();
-            ctx.roundRect(cxp, cyp, c.w, c.h, c.h * 0.5);
-            ctx.arc(cxp + c.w * 0.3, cyp, c.h * 0.62, 0, Math.PI * 2);
-            ctx.arc(cxp + c.w * 0.62, cyp - c.h * 0.12, c.h * 0.74, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // --- LEVEL 2: Parallax City Skyline (alt 0..22, scrolls down as you rise) ---
-        const cityOffset = (camLayer - 5) * 14;
-        if (cityOffset < h * 0.65) {
-          const cityBaseY = h + 20 + Math.max(0, cityOffset);
-          const cityAlpha = clamp(1 - (camLayer - 13) / 9, 0, 0.9);
-          if (cityAlpha > 0.02) {
-            ctx.save();
-            ctx.globalAlpha = cityAlpha;
-            for (const b of skyline) {
-              const bx = b.x * w;
-              const bw = b.w * w;
-              const by = cityBaseY - b.h;
-              ctx.fillStyle = camLayer > 10 ? '#1e293b' : '#334155';
-              ctx.fillRect(bx, by, bw, b.h + 40);
-              if (b.lit) {
-                ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
-                const cols = Math.max(2, Math.floor(bw / 9));
-                for (let wy = by + 10; wy < cityBaseY - 12; wy += 13) {
-                  for (let wx = 0; wx < cols; wx++) {
-                    if (((b.seed + wy + wx * 7) % 3) !== 0) {
-                      ctx.fillRect(bx + 4 + wx * 8, wy, 4, 6);
-                    }
-                  }
-                }
-              }
-            }
-            ctx.restore();
-          }
-        }
-
-        // --- LEVEL 1: Ground & Meadow Hills + Pine Trees (alt 0..10, anchored under tower base!) ---
-        const groundY = baseY + 110 + camLayer * LAYER_H * 0.92;
-        if (groundY < h + 140) {
-          ctx.save();
-          // Rolling distant hills
-          ctx.fillStyle = '#4ade80';
-          ctx.beginPath();
-          ctx.moveTo(0, h + 40);
-          for (let x = 0; x <= w; x += 24) {
-            const hy = groundY - 26 + Math.sin(x * 0.011) * 18 + Math.cos(x * 0.005) * 10;
-            ctx.lineTo(x, hy);
-          }
-          ctx.lineTo(w, h + 40);
-          ctx.closePath();
-          ctx.fill();
-
-          // Foreground rich meadow turf
-          const turf = ctx.createLinearGradient(0, groundY - 10, 0, h + 40);
-          turf.addColorStop(0, '#22c55e');
-          turf.addColorStop(1, '#15803d');
-          ctx.fillStyle = turf;
-          ctx.fillRect(0, groundY - 8, w, h - groundY + 60);
-
-          // Little stylized pine trees along the meadow horizon
-          for (const tr of trees) {
-            const tx = tr.x * w;
-            const ty = groundY - 8;
-            const th = 22 * tr.s;
-            ctx.fillStyle = '#14532d';
-            ctx.beginPath();
-            ctx.moveTo(tx, ty - th);
-            ctx.lineTo(tx - 9 * tr.s, ty);
-            ctx.lineTo(tx + 9 * tr.s, ty);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-
         // Wind drift gust streaks
         if (mode === 'wind') {
           ctx.save();
@@ -2033,56 +1763,34 @@
           ctx.restore();
         }
 
-        // HUD: Giant clean score + Altitude meter & Biome badge + Perfect Streak meter
+        // HUD: Giant clean score + Perfect Streak meter
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowColor = 'rgba(0,0,0,0.32)';
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 2;
         ctx.fillStyle = 'rgba(255,255,255,0.97)';
         ctx.font = '900 58px -apple-system, sans-serif';
         ctx.fillText(String(score), cx, 70);
 
-        ctx.shadowBlur = 6;
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.font = '800 11.5px -apple-system, sans-serif';
-        ctx.fillText(`${score * 10}m  ·  ${biome.name.toUpperCase()}${mode === 'wind' ? '  ·  WIND' : ''}`, cx, 92);
+        if (mode === 'wind') {
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.font = '800 11px -apple-system, sans-serif';
+          ctx.fillText('WIND DRIFT', cx, 92);
+        }
         ctx.restore();
 
         if (perfectStreak > 0 && !over) {
           const pips = Math.min(5, perfectStreak);
           const pillW = 128;
-          ctx.fillStyle = 'rgba(0,0,0,0.34)';
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
           ctx.beginPath();
           ctx.roundRect(cx - pillW / 2, 102, pillW, 22, 11);
           ctx.fill();
           ctx.fillStyle = perfectStreak >= 5 ? '#fde047' : '#ffffff';
           ctx.font = '800 11px -apple-system, sans-serif';
           ctx.fillText(perfectStreak >= 5 ? `★ EXPAND STREAK ${perfectStreak}x` : `STREAK ${'●'.repeat(pips)}${'○'.repeat(5 - pips)}`, cx, 117);
-        }
-
-        // Altitude Zone Level-Up Banner
-        if (zoneBanner) {
-          zoneBanner.life -= dt * 0.55;
-          if (zoneBanner.life <= 0) {
-            zoneBanner = null;
-          } else {
-            const a = clamp(zoneBanner.life * 2.2, 0, 1);
-            const yOff = (1 - Math.min(1, zoneBanner.life * 3)) * 8;
-            ctx.save();
-            ctx.globalAlpha = a;
-            ctx.fillStyle = 'rgba(10,14,26,0.72)';
-            ctx.beginPath();
-            ctx.roundRect(cx - 118, 130 - yOff, 236, 28, 14);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(253,224,71,0.55)';
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-            ctx.fillStyle = '#fde047';
-            ctx.font = '800 11.5px -apple-system, sans-serif';
-            ctx.fillText(`↑ ${zoneBanner.name.toUpperCase()}  ·  ${zoneBanner.altM}m`, cx, 148 - yOff);
-            ctx.restore();
-          }
         }
 
         juice.drawFX(ctx, w, h);
@@ -2095,13 +1803,13 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffffff';
           ctx.font = '900 36px -apple-system, sans-serif';
-          ctx.fillText(`Altitude ${score}`, cx, h / 2 - 22);
+          ctx.fillText(`Height ${score}`, cx, h / 2 - 22);
           ctx.fillStyle = '#fde047';
           ctx.font = '700 14px -apple-system, sans-serif';
-          ctx.fillText(`${biome.name}  ·  Best ${bestVal}`, cx, h / 2 + 8);
+          ctx.fillText(`Best ${bestVal}${mode === 'wind' ? '  ·  Wind Drift' : ''}`, cx, h / 2 + 8);
           ctx.fillStyle = 'rgba(255,255,255,0.75)';
           ctx.font = '600 15px -apple-system, sans-serif';
-          ctx.fillText('Tap anywhere to build again', cx, h / 2 + 44);
+          ctx.fillText('Tap anywhere to stack again', cx, h / 2 + 44);
         }
 
         raf = requestAnimationFrame(frame);
@@ -2136,6 +1844,43 @@
         blade: 'steel',
         bestArcade: 0,
         bestZen: 0,
+      });
+
+      let cfg = api.setSettings([
+        {
+          key: 'difficulty',
+          label: 'Difficulty',
+          sub: 'Chill (+1 life, fewer bombs) · Classic · Master (faster, +35% intensity)',
+          type: 'select',
+          default: 'classic',
+          options: [
+            { value: 'chill', label: 'Chill' },
+            { value: 'classic', label: 'Classic' },
+            { value: 'master', label: 'Master' },
+          ],
+        },
+        {
+          key: 'gravity',
+          label: 'Arc Gravity',
+          sub: 'How floaty or snappy fruit arcs feel',
+          type: 'select',
+          default: 1.0,
+          options: [
+            { value: 0.82, label: 'Floaty' },
+            { value: 1.0, label: 'Balanced' },
+            { value: 1.22, label: 'Snappy' },
+          ],
+        },
+        {
+          key: 'splatters',
+          label: 'Juice Splatters',
+          sub: 'Show dojo wall splashes when slicing fruit',
+          type: 'toggle',
+          default: true,
+        },
+      ], (nextCfg, key) => {
+        cfg = nextCfg;
+        if (key === 'difficulty') reset();
       });
 
       const BLADES = [
@@ -2175,6 +1920,7 @@
       }
 
       function addSplatter(x, y, col, r) {
+        if (!cfg.splatters) return;
         const blobs = [];
         for (let i = 0; i < 6; i++) {
           const a = Math.random() * Math.PI * 2;
@@ -2193,7 +1939,7 @@
         petals = [];
         frenzyOrb = null;
         score = 0;
-        lives = 3;
+        lives = cfg.difficulty === 'chill' ? 4 : cfg.difficulty === 'master' ? 2 : 3;
         zenTimer = 60;
         slowMoTimer = 0;
         feverTimer = 0;
@@ -2205,22 +1951,23 @@
       }
 
       function spawnWave() {
-        const difficulty = mode === 'zen' ? Math.min(1, (60 - zenTimer) / 55) : Math.min(1, score / 140);
-        // Gentle opening: 1-2 fruits early, ramping smoothly up to 4-5 later (and juicy bursts during Golden Fever!)
+        const diffScale = cfg.difficulty === 'chill' ? 0.72 : cfg.difficulty === 'master' ? 1.35 : 1.0;
+        const difficulty = (mode === 'zen' ? Math.min(1, (60 - zenTimer) / 55) : Math.min(1, score / 140)) * diffScale;
         const minCount = feverTimer > 0 ? 3 : (score < 8 ? 1 : 2);
         const maxExtra = feverTimer > 0 ? 2 : (score < 8 ? 1 : Math.floor(1 + difficulty * 2.5));
         const count = minCount + Math.floor(Math.random() * (maxExtra + 1));
 
         const blade = currentBlade();
-        const grav = blade.id === 'sakura' ? 0.175 : 0.195;
+        const grav = (blade.id === 'sakura' ? 0.175 : 0.195) * (Number(cfg.gravity) || 1);
         let bombsInWave = 0;
         const usedX = [];
 
         for (let i = 0; i < count; i++) {
           const roll = Math.random();
           let kind = 'watermelon';
-          // Fair bombs: never before score 12, never during Fever, max 1 per wave, well-separated from fruits
-          if (mode === 'arcade' && feverTimer <= 0 && score >= 12 && bombsInWave === 0 && roll < 0.08 + difficulty * 0.06) {
+          const bombGate = cfg.difficulty === 'chill' ? 18 : cfg.difficulty === 'master' ? 6 : 12;
+          const bombBase = cfg.difficulty === 'chill' ? 0.05 : cfg.difficulty === 'master' ? 0.13 : 0.08;
+          if (mode === 'arcade' && feverTimer <= 0 && score >= bombGate && bombsInWave === 0 && roll < bombBase + difficulty * 0.06) {
             kind = 'bomb';
             bombsInWave++;
           } else if (mode === 'arcade' && lives < 3 && roll > 0.94) {
@@ -3009,6 +2756,49 @@
       const juice = api.juice;
       const save = api.loadSave({ bests: {} });
 
+      let cfg = api.setSettings([
+        {
+          key: 'speedMult',
+          label: 'Orbit Speed',
+          sub: 'Tune rotation pace across all chapters',
+          type: 'select',
+          default: 1.0,
+          options: [
+            { value: 0.85, label: '0.85x' },
+            { value: 1.0, label: '1.0x' },
+            { value: 1.2, label: '1.2x' },
+            { value: 1.4, label: '1.4x' },
+          ],
+        },
+        {
+          key: 'startShields',
+          label: 'Starting Shields',
+          sub: 'Orbital shields at run start (0 = Hardcore)',
+          type: 'select',
+          default: 1,
+          options: [
+            { value: 0, label: '0 (Hard)' },
+            { value: 1, label: '1' },
+            { value: 2, label: '2 (Chill)' },
+          ],
+        },
+        {
+          key: 'gateSpan',
+          label: 'Gate Width',
+          sub: 'Adjust timing window forgiveness',
+          type: 'select',
+          default: 1.0,
+          options: [
+            { value: 1.25, label: 'Wide' },
+            { value: 1.0, label: 'Classic' },
+            { value: 0.8, label: 'Tight' },
+          ],
+        },
+      ], (nextCfg, key) => {
+        cfg = nextCfg;
+        if (key === 'startShields') reset();
+      });
+
       const CHAPTERS = [
         { id: 'chill',     label: 'Chill',     baseSpd: 1.65, span: 0.76, drift: 0.0,  accent: '#38bdf8', glow: '#0ea5e9' },
         { id: 'pulse',     label: 'Pulse',     baseSpd: 2.15, span: 0.64, drift: 0.18, accent: '#facc15', glow: '#f59e0b' },
@@ -3072,8 +2862,8 @@
       function spawnNextTarget() {
         const ch = CHAPTERS[chapIdx];
         const feverMult = streak >= 8 ? 1.12 : 1.0;
-        speed = Math.min(3.9, (ch.baseSpd + score * 0.015) * feverMult);
-        const span = Math.max(0.38, ch.span - score * 0.0024);
+        speed = Math.min(4.6, (ch.baseSpd + score * 0.015) * feverMult * (Number(cfg.speedMult) || 1));
+        const span = Math.max(0.32, (ch.span - score * 0.0024) * (Number(cfg.gateSpan) || 1));
 
         const roll = Math.random();
         const ahead = 1.45 + Math.random() * 2.0;
@@ -3131,7 +2921,7 @@
         visualRing = 1;
         score = 0;
         streak = 0;
-        shields = 1;
+        shields = Number(cfg.startShields ?? 1);
         shieldCharge = 0;
         over = false;
         pulsarPulse = 0;
@@ -3588,6 +3378,43 @@
         best: 0,
       });
 
+      let cfg = api.setSettings([
+        {
+          key: 'jumpFeel',
+          label: 'Jump Feel',
+          sub: 'Adjust hop impulse & gravity responsiveness',
+          type: 'select',
+          default: 'crisp',
+          options: [
+            { value: 'floaty', label: 'Floaty' },
+            { value: 'crisp', label: 'Crisp' },
+            { value: 'snappy', label: 'Snappy' },
+          ],
+        },
+        {
+          key: 'spinMult',
+          label: 'Obstacle Spin Speed',
+          sub: 'Slow down or turbocharge rotating prisms',
+          type: 'select',
+          default: 1.0,
+          options: [
+            { value: 0.78, label: 'Chill' },
+            { value: 1.0, label: 'Classic' },
+            { value: 1.28, label: 'Turbo' },
+          ],
+        },
+        {
+          key: 'headStartShield',
+          label: 'Starting Shield',
+          sub: 'Begin each run with 5s of Prism Shield protection',
+          type: 'toggle',
+          default: false,
+        },
+      ], (nextCfg, key) => {
+        cfg = nextCfg;
+        if (key === 'headStartShield') reset();
+      });
+
       const PALETTE = ['#38bdf8', '#f43f5e', '#facc15', '#a855f7'];
       const ZONES = [
         { name: 'NEBULA DRIFT',  top: '#060714', mid: '#0e0a20', bot: '#160d29', accent: '#38bdf8' },
@@ -3741,7 +3568,7 @@
         runStars = 0;
         started = false;
         over = false;
-        shieldTimer = 0;
+        shieldTimer = cfg.headStartShield ? 5.0 : 0;
         featherTimer = 0;
         magnetTimer = 0;
         obstacleCount = 0;
@@ -3756,7 +3583,7 @@
       function hop() {
         if (over) { reset(); return; }
         started = true;
-        orb.vy = -7.2;
+        orb.vy = cfg.jumpFeel === 'floaty' ? -6.5 : cfg.jumpFeel === 'snappy' ? -8.0 : -7.2;
         orb.squash = 1.3;
         const m = 60 + orb.colorIdx * 4;
         api.sfx.playInstrument(m, { patch: 'marimba', dur: 0.16, vol: 0.14 });

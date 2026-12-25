@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 121;
+window.LLC_VERSION = 122;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -19,6 +19,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'offline-rng',
+    title: 'Offline Arcade Overhaul (Batch 1) & Per-Game Settings ⚙️',
+    url: '/offline/?g=offline-rng',
+    badge: 'V120 · NEW',
+    date: 'Dec 24',
+    accent: '#facc15',
+    notes: [
+      'New ⚙️ Settings drawer right inside Offline Arcade — saved automatically per game',
+      'RNG Vault overhaul: Cutscene Min Rarity filter (skip cutscenes below 1 in X or turn Off), Multi-Roll (1x–10x), Auto-Equip modes, 30 Auras up to 1/1M OMNIVERSE, Prismatic 50x Mutation, Live Weather Events & 50-Roll Pity Surge',
+      'Stack Tower cleaned to pure smooth shifting gradient (no scenery) + Per-game Settings wired into Slice Storm, Orbital Pulse, Prism Ascent & Rift Glider',
+    ],
+  },
   {
     id: 'destruction',
     title: 'Destruction (Megacity, 5 New Weapons, 3-Tab Dock & 3D Rubble)',

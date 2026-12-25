@@ -19,35 +19,11 @@
   // ---- Per-Game Custom Mobile Profiles ----
   // Every game gets ONLY the exact controls that actually fit how it plays.
   const GAME_PROFILES = [
-    // Little Guys Battle: NO arrows! Scrollable Unit Picker & Brush Strip above its own mobile-dock
+    // Little Guys Battle uses its own native mobile toolbar & dock (zero floating overlays!)
     {
       match: /\/battle\b/i,
-      mode: 'strip',
+      mode: 'none',
       landscape: true,
-      dockBottom: 62,
-      toggleLift: 116,
-      toggleLiftLand: 110,
-      toggleLabel: '⚔️ Units',
-      buttons: [
-        { label: '⚔️ Sword',   spec: { key: '1', code: 'Digit1', keyCode: 49 }, select: true, initialSelected: true },
-        { label: '🏹 Archer',  spec: { key: '2', code: 'Digit2', keyCode: 50 }, select: true },
-        { label: '🛡 Shield',  spec: { key: '3', code: 'Digit3', keyCode: 51 }, select: true },
-        { label: '🔫 Gun',     spec: { key: '4', code: 'Digit4', keyCode: 52 }, select: true },
-        { label: '🗿 Giant',   spec: { key: '5', code: 'Digit5', keyCode: 53 }, select: true },
-        { label: '🚀 RPG',     spec: { key: '6', code: 'Digit6', keyCode: 54 }, select: true },
-        { label: '🗡 Hobbit',  spec: { key: '7', code: 'Digit7', keyCode: 55 }, select: true },
-        { label: '🧟 Zombie',  spec: { key: '8', code: 'Digit8', keyCode: 56 }, select: true },
-        { label: '🎯 Sniper',  spec: { key: '9', code: 'Digit9', keyCode: 57 }, select: true },
-        { label: '💣 Bomber',  spec: { key: 'b', code: 'KeyB',   keyCode: 66 }, select: true },
-        { label: '🪓 Savage',  spec: { key: 'v', code: 'KeyV',   keyCode: 86 }, select: true },
-        { label: '⚙️ Arsenal', spec: { key: 'a', code: 'KeyA',   keyCode: 65 }, select: true },
-        { label: '💪 Bulk',    spec: { key: 'k', code: 'KeyK',   keyCode: 75 }, select: true },
-        { label: '🔥 Flame',   spec: { key: 'f', code: 'KeyF',   keyCode: 70 }, select: true },
-        { label: '🪨 Basalt',  spec: { key: '0', code: 'Digit0', keyCode: 48 }, select: true },
-        { sep: true },
-        { label: 'Brush −',    spec: { key: '[', code: 'BracketLeft',  keyCode: 219 } },
-        { label: 'Brush +',    spec: { key: ']', code: 'BracketRight', keyCode: 221 } },
-      ],
     },
     // Cast: Left/Right movement + Cast/Reel Space (NO Up/Down!)
     {

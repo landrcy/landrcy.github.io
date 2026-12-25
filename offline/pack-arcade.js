@@ -70,12 +70,25 @@
         { id: 'chronos', name: 'Chronos Weaver', odds: 32000, col: '#fbbf24', col2: '#60a5fa', style: 'celestial', tier: 'Divine' },
         { id: 'seraph', name: 'Astral Seraph', odds: 60000, col: '#fef08a', col2: '#ffffff', style: 'celestial', tier: 'Divine' },
         { id: 'singularity', name: 'LLC SINGULARITY', odds: 100000, col: '#ffffff', col2: '#38bdf8', style: 'singularity', tier: 'Transcendent' },
+        { id: 'quasar', name: 'Quasar Crown', odds: 180000, col: '#38bdf8', col2: '#f472b6', style: 'supernova', tier: 'Transcendent' },
+        { id: 'astral-void', name: 'Astral Void', odds: 320000, col: '#a855f7', col2: '#0f172a', style: 'void', tier: 'Cosmic' },
+        { id: 'ethereal-sun', name: 'Ethereal Sun', odds: 500000, col: '#fde047', col2: '#fb7185', style: 'solar', tier: 'Cosmic' },
+        { id: 'hypernova', name: 'Hypernova', odds: 750000, col: '#f43f5e', col2: '#38bdf8', style: 'prism', tier: 'Cosmic' },
+        { id: 'omniverse', name: 'OMNIVERSE', odds: 1000000, col: '#ffffff', col2: '#fde047', style: 'singularity', tier: 'Absolute' },
       ];
 
       const MUTATIONS = [
+        { id: 'PRISMATIC', label: 'PRISMATIC', mult: 50, chance: 1 / 320, col: '#f472b6' },
         { id: 'CELESTIAL', label: 'CELESTIAL', mult: 25, chance: 1 / 140, col: '#fef08a' },
         { id: 'GLITCHED', label: 'GLITCHED', mult: 12, chance: 1 / 55, col: '#22d3ee' },
         { id: 'SHINY', label: 'SHINY', mult: 5, chance: 1 / 20, col: '#facc15' },
+      ];
+
+      const WEATHERS = [
+        { id: 'clear', label: 'Clear Sky', mult: 1, mutMult: 1, col: '#94a3b8' },
+        { id: 'starfall', label: '✦ Starfall 2x', mult: 2, mutMult: 1.25, col: '#7dd3fc' },
+        { id: 'eclipse', label: '◐ Eclipse 3.5x', mult: 3.5, mutMult: 1.6, col: '#c084fc' },
+        { id: 'void', label: '❖ Void Storm 5x', mult: 5, mutMult: 2.2, col: '#f472b6' },
       ];
 
       const DEFAULT_SAVE = () => ({
@@ -93,6 +106,67 @@
       let save = api.loadSave(DEFAULT_SAVE);
       if (!save.found || typeof save.found !== 'object') save.found = {};
       if (!AURAS.some((a) => a.id === save.equippedId)) save.equippedId = 'ember';
+
+      let cfg = api.setSettings([
+        {
+          key: 'cutsceneMinOdds',
+          label: 'Cutscene Min Rarity',
+          sub: 'Only play cutscenes for rolls at least 1 in X (Off disables all)',
+          type: 'select',
+          default: 500,
+          options: [
+            { value: 1, label: 'All' },
+            { value: 50, label: '50+' },
+            { value: 250, label: '250+' },
+            { value: 500, label: '500+' },
+            { value: 2000, label: '2K+' },
+            { value: 10000, label: '10K+' },
+            { value: 999999999, label: 'Off' },
+          ],
+        },
+        {
+          key: 'batchSize',
+          label: 'Multi-Roll Batch',
+          sub: 'Roll multiple auras per tap & keep the rarest',
+          type: 'select',
+          default: 1,
+          options: [
+            { value: 1, label: '1x' },
+            { value: 3, label: '3x' },
+            { value: 5, label: '5x' },
+            { value: 10, label: '10x' },
+          ],
+        },
+        {
+          key: 'autoEquip',
+          label: 'Auto-Equip Rolls',
+          sub: 'Control when new rolls replace your displayed aura',
+          type: 'select',
+          default: 'always',
+          options: [
+            { value: 'always', label: 'Always' },
+            { value: 'rarer', label: 'Only Rarer' },
+            { value: 'off', label: 'Manual' },
+          ],
+        },
+        {
+          key: 'fastCutscene',
+          label: 'Fast Cutscenes',
+          sub: 'Snappier 0.65s reveal animations',
+          type: 'toggle',
+          default: false,
+        },
+        {
+          key: 'showPopups',
+          label: 'Floating Popups',
+          sub: 'Show stardust & discovery popups on canvas',
+          type: 'toggle',
+          default: true,
+        },
+      ], (nextCfg) => {
+        cfg = nextCfg;
+        updateHUD();
+      });
 
       function persist() {
         api.writeSave(save);
@@ -120,10 +194,12 @@
       ui.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:12px 14px 14px;';
       ui.innerHTML = `
         <div id="rng-top" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,0.85);">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <span id="rng-dust-pill" style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(250,204,21,0.38);color:#fde047;backdrop-filter:blur(6px);">✦ 0 Stardust</span>
-            <span id="rng-luck-pill" style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;backdrop-filter:blur(6px);">Luck x1.0</span>
-            <span id="rng-pot-pill" hidden style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,0.28);border:1px solid #c084fc;color:#f3e8ff;backdrop-filter:blur(6px);">⚗ 5x (10)</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">
+            <span id="rng-dust-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(250,204,21,0.38);color:#fde047;backdrop-filter:blur(6px);">✦ 0 Stardust</span>
+            <span id="rng-luck-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;backdrop-filter:blur(6px);">Luck x1.0</span>
+            <span id="rng-weather-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(148,163,184,0.32);color:#cbd5e1;backdrop-filter:blur(6px);">Clear Sky</span>
+            <span id="rng-pity-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.78);backdrop-filter:blur(6px);">Pity 0/50</span>
+            <span id="rng-pot-pill" hidden style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(168,85,247,0.28);border:1px solid #c084fc;color:#f3e8ff;backdrop-filter:blur(6px);">⚗ 5x (10)</span>
           </div>
           <div id="rng-mut-badge" hidden style="margin-top:6px;font-size:11px;font-weight:900;letter-spacing:0.22em;padding:3px 10px;border-radius:999px;border:1px solid currentColor;background:rgba(0,0,0,0.55);">SHINY 5x</div>
           <div id="rng-name" style="margin-top:2px;font-family:Georgia,serif;font-size:30px;font-weight:700;letter-spacing:0.04em;color:#f4f3ef;transition:transform 0.16s cubic-bezier(.2,1.5,.4,1);">Ember</div>
@@ -151,6 +227,8 @@
 
       const dustPill = ui.querySelector('#rng-dust-pill');
       const luckPill = ui.querySelector('#rng-luck-pill');
+      const weatherPill = ui.querySelector('#rng-weather-pill');
+      const pityPill = ui.querySelector('#rng-pity-pill');
       const potPill = ui.querySelector('#rng-pot-pill');
       const mutBadge = ui.querySelector('#rng-mut-badge');
       const nameEl = ui.querySelector('#rng-name');
@@ -172,6 +250,8 @@
       let modalMode = null; // 'dex' | 'forge' | null
       let rollAnim = 0;
       let wipeConfirm = false;
+      let weather = WEATHERS[0];
+      let weatherLeft = 28;
 
       function getGauntletCost(lv) {
         return Math.floor(40 * Math.pow(1.85, lv - 1));
@@ -186,7 +266,7 @@
         return Math.max(135, 620 - (save.turboLv - 1) * 95);
       }
       function getLuckMult(includePotion = true) {
-        const base = 1 + (save.gauntletLv - 1) * 0.65;
+        const base = (1 + (save.gauntletLv - 1) * 0.65) * weather.mult;
         return includePotion && save.potionCharges > 0 ? base * 5 : base;
       }
 
@@ -195,6 +275,13 @@
         dustPill.textContent = `✦ ${save.stardust.toLocaleString()} Stardust`;
         const luck = getLuckMult(true);
         luckPill.textContent = `Luck x${luck.toFixed(1)} · Lv.${save.gauntletLv}`;
+        weatherPill.textContent = weather.label;
+        weatherPill.style.color = weather.col;
+        weatherPill.style.borderColor = weather.id === 'clear' ? 'rgba(148,163,184,0.32)' : weather.col;
+        const pityMod = save.rolls % 50;
+        pityPill.textContent = pityMod === 49 ? 'PITY NEXT 4x!' : `Pity ${pityMod}/50`;
+        pityPill.style.color = pityMod >= 45 ? '#fde047' : 'rgba(255,255,255,0.78)';
+        rollBtn.textContent = cfg.batchSize > 1 ? `ROLL ×${cfg.batchSize}` : 'ROLL';
         if (save.potionCharges > 0) {
           potPill.hidden = false;
           potPill.textContent = `⚗ 5x (${save.potionCharges})`;
@@ -392,68 +479,88 @@
             spd: 1.5 + Math.random() * 3,
           });
         }
-        cutscene = { aura, mut, effOdds, timer: 0, dur: 1.25, stars };
+        cutscene = { aura, mut, effOdds, timer: 0, dur: cfg.fastCutscene ? 0.65 : 1.25, stars };
         juice.shake(effOdds >= 5000 ? 14 : 9, 0.88);
         juice.flash(aura.col, 0.55);
         const tier = effOdds >= 10000 ? 2 : effOdds >= 1500 ? 1 : 0;
         api.sfx.fanfare(tier);
-        // Rising celesta shimmer
         const now = api.sfx.now();
         [72, 76, 79, 84, 88].forEach((m, idx) => {
-          api.sfx.playInstrument(m, { patch: 'celesta', when: now + idx * 0.06, dur: 0.55, vol: 0.14 });
+          api.sfx.playInstrument(m, { patch: 'celesta', when: now + idx * 0.055, dur: 0.5, vol: 0.14 });
         });
       }
 
       function doRoll() {
-        if (cutscene && cutscene.timer < 0.45) return;
+        if (cutscene && cutscene.timer < (cfg.fastCutscene ? 0.22 : 0.45)) return;
         cutscene = null;
-        save.rolls++;
-        const usedPotion = save.potionCharges > 0;
-        const luck = getLuckMult(true);
-        if (usedPotion) save.potionCharges--;
+        const batch = Math.max(1, Number(cfg.batchSize) || 1);
+        const mutRank = { SHINY: 1, GLITCHED: 2, CELESTIAL: 3, PRISMATIC: 4 };
+        let bestPick = null;
+        let totalDust = 0;
+        let anyNew = false;
+        let pityTriggered = false;
 
-        // Roll aura from rarest down
-        let picked = AURAS[0];
-        for (let i = AURAS.length - 1; i >= 0; i--) {
-          const p = Math.min(0.82, luck / AURAS[i].odds);
-          if (Math.random() < p) {
-            picked = AURAS[i];
-            break;
+        for (let b = 0; b < batch; b++) {
+          save.rolls++;
+          const isPity = save.rolls % 50 === 0;
+          if (isPity) pityTriggered = true;
+          const usedPotion = save.potionCharges > 0;
+          const luck = getLuckMult(true) * (isPity ? 4 : 1);
+          if (usedPotion) save.potionCharges--;
+
+          let picked = AURAS[0];
+          for (let i = AURAS.length - 1; i >= 0; i--) {
+            const p = Math.min(0.84, luck / AURAS[i].odds);
+            if (Math.random() < p) {
+              picked = AURAS[i];
+              break;
+            }
+          }
+
+          const mutBoost = (1 + (save.gauntletLv - 1) * 0.12 + (usedPotion ? 1.2 : 0)) * weather.mutMult;
+          let mut = null;
+          for (const m of MUTATIONS) {
+            if (Math.random() < Math.min(0.32, m.chance * mutBoost)) {
+              mut = m;
+              break;
+            }
+          }
+
+          const effOdds = picked.odds * (mut ? mut.mult : 1);
+          const existing = save.found[picked.id];
+          const isNew = !existing;
+          if (isNew) anyNew = true;
+          if (!existing) {
+            save.found[picked.id] = { count: 1, bestMut: mut ? mut.id : null };
+          } else {
+            existing.count++;
+            if (mut && (!existing.bestMut || mutRank[mut.id] > mutRank[existing.bestMut])) {
+              existing.bestMut = mut.id;
+            }
+          }
+
+          const baseDust = Math.max(3, Math.round(Math.pow(Math.log2(effOdds), 1.45) * 2.4));
+          const dustEarned = isNew ? baseDust : baseDust * 2;
+          save.stardust += dustEarned;
+          totalDust += dustEarned;
+          if (effOdds > save.bestOdds) save.bestOdds = effOdds;
+
+          if (!bestPick || effOdds > bestPick.effOdds) {
+            bestPick = { picked, mut, effOdds, isNew };
           }
         }
 
-        // Roll rare mutation (boosted gently by potion/gauntlet)
-        const mutBoost = 1 + (save.gauntletLv - 1) * 0.12 + (usedPotion ? 1.2 : 0);
-        let mut = null;
-        for (const m of MUTATIONS) {
-          if (Math.random() < Math.min(0.28, m.chance * mutBoost)) {
-            mut = m;
-            break;
-          }
+        const { picked, mut, effOdds, isNew } = bestPick;
+        const curEquippedOdds = activeAura.odds * (activeMut ? activeMut.mult : 1);
+        const shouldEquip =
+          cfg.autoEquip === 'always' ||
+          (cfg.autoEquip === 'rarer' && effOdds >= curEquippedOdds);
+        if (shouldEquip) {
+          activeAura = picked;
+          activeMut = mut;
+          save.equippedId = picked.id;
+          save.equippedMut = mut ? mut.id : null;
         }
-
-        const effOdds = picked.odds * (mut ? mut.mult : 1);
-        const existing = save.found[picked.id];
-        const isNew = !existing;
-        const mutRank = { SHINY: 1, GLITCHED: 2, CELESTIAL: 3 };
-        if (!existing) {
-          save.found[picked.id] = { count: 1, bestMut: mut ? mut.id : null };
-        } else {
-          existing.count++;
-          if (mut && (!existing.bestMut || mutRank[mut.id] > mutRank[existing.bestMut])) {
-            existing.bestMut = mut.id;
-          }
-        }
-
-        const baseDust = Math.max(3, Math.round(Math.pow(Math.log2(effOdds), 1.45) * 2.4));
-        const dustEarned = isNew ? baseDust : baseDust * 2;
-        save.stardust += dustEarned;
-        if (effOdds > save.bestOdds) save.bestOdds = effOdds;
-
-        activeAura = picked;
-        activeMut = mut;
-        save.equippedId = picked.id;
-        save.equippedMut = mut ? mut.id : null;
         persist();
 
         rollAnim = 1;
@@ -467,19 +574,23 @@
           grav: 0.04,
           size: effOdds >= 100 ? 4.5 : 3.2,
         });
-        juice.popup(
-          cx,
-          cy - 54,
-          isNew ? `NEW! +${dustEarned}✦` : `Salvaged +${dustEarned}✦`,
-          isNew ? '#fde047' : '#93c5fd',
-          isNew ? 18 : 14
-        );
+        if (cfg.showPopups) {
+          juice.popup(
+            cx,
+            cy - 54,
+            pityTriggered ? `PITY 4x! +${totalDust}✦` : anyNew ? `NEW! +${totalDust}✦` : `+${totalDust}✦`,
+            pityTriggered || anyNew ? '#fde047' : '#93c5fd',
+            anyNew || pityTriggered ? 18 : 14
+          );
+        }
 
+        const batchTag = batch > 1 ? ` (best of ${batch}x)` : '';
         feedEl.textContent = isNew
-          ? `Discovered ${mut ? mut.label + ' ' : ''}${picked.name}! (+${dustEarned} Stardust)`
-          : `Auto-salvaged dupe ${picked.name} → +${dustEarned} Stardust`;
+          ? `Discovered ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} · +${totalDust}✦`
+          : `Rolled ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} → +${totalDust}✦`;
 
-        if (effOdds >= 500) {
+        const minCut = Number(cfg.cutsceneMinOdds);
+        if (Number.isFinite(minCut) && effOdds >= minCut) {
           triggerCutscene(picked, mut, effOdds);
         } else if (effOdds >= 50) {
           api.sfx.score(Math.floor(Math.log2(effOdds)), 'celesta');
@@ -938,6 +1049,16 @@
         const t = now / 1000;
 
         if (rollAnim > 0) rollAnim = Math.max(0, rollAnim - dt * 4.5);
+        weatherLeft -= dt;
+        if (weatherLeft <= 0) {
+          const r = Math.random();
+          weather = r < 0.45 ? WEATHERS[0] : r < 0.75 ? WEATHERS[1] : r < 0.92 ? WEATHERS[2] : WEATHERS[3];
+          weatherLeft = weather.id === 'clear' ? 24 : 20;
+          if (weather.id !== 'clear') {
+            feedEl.textContent = `Weather shifted: ${weather.label} active!`;
+          }
+          updateHUD();
+        }
         if (cutscene) {
           cutscene.timer += dt;
           if (cutscene.timer >= cutscene.dur) cutscene = null;
@@ -3545,6 +3666,55 @@
       let save = api.loadSave({ shards: 0, unlocked: ['paper'], glider: 'paper', best: 0 });
       if (!Array.isArray(save.unlocked)) save.unlocked = ['paper'];
 
+      let cfg = api.setSettings([
+        {
+          key: 'difficulty',
+          label: 'Difficulty',
+          sub: 'Chill (slower scroll) · Classic · Hardcore (faster gates)',
+          type: 'select',
+          default: 'classic',
+          options: [
+            { value: 'chill', label: 'Chill' },
+            { value: 'classic', label: 'Classic' },
+            { value: 'hardcore', label: 'Hardcore' },
+          ],
+        },
+        {
+          key: 'gravity',
+          label: 'Flight Feel',
+          sub: 'Tune gravity & wing flap strength',
+          type: 'select',
+          default: 1.0,
+          options: [
+            { value: 0.84, label: 'Floaty' },
+            { value: 1.0, label: 'Balanced' },
+            { value: 1.2, label: 'Snappy' },
+          ],
+        },
+        {
+          key: 'gapSize',
+          label: 'Gate Gap',
+          sub: 'Vertical opening size between rift pillars',
+          type: 'select',
+          default: 'standard',
+          options: [
+            { value: 'wide', label: 'Wide' },
+            { value: 'standard', label: 'Standard' },
+            { value: 'tight', label: 'Tight' },
+          ],
+        },
+        {
+          key: 'shields',
+          label: 'Aegis Shield',
+          sub: 'Auto-charge shield every 4 gates to survive 1 hit',
+          type: 'toggle',
+          default: true,
+        },
+      ], (nextCfg, key) => {
+        cfg = nextCfg;
+        if (key === 'difficulty' || key === 'gapSize') reset();
+      });
+
       const cv = api.createCanvas();
       const { canvas, ctx } = cv;
       const juice = api.juice;
@@ -3652,7 +3822,8 @@
       }
 
       function spawnGate() {
-        const gap = Math.max(134, Math.min(176, cv.h * 0.31 - score * 0.28));
+        const gapBonus = cfg.gapSize === 'wide' ? 24 : cfg.gapSize === 'tight' ? -18 : 0;
+        const gap = Math.max(116, Math.min(196, cv.h * 0.31 - score * 0.28 + gapBonus));
         const margin = 74;
         const baseCy = margin + gap / 2 + Math.random() * Math.max(40, cv.h - margin * 2 - gap);
         const bobAmp = score >= 7 && Math.random() < 0.42 ? Math.min(30, 12 + (score - 7) * 0.35) : 0;
@@ -3662,7 +3833,7 @@
           cy: baseCy,
           gap,
           bobAmp,
-          bobSpd: 1.2 + Math.random() * 0.75,
+          bobSpd: (1.2 + Math.random() * 0.75) * (cfg.difficulty === 'chill' ? 0.78 : cfg.difficulty === 'hardcore' ? 1.28 : 1),
           bobPhase: Math.random() * Math.PI * 2,
           passed: false,
         };
@@ -3697,7 +3868,7 @@
         if (!hangar.hidden) return;
         if (over) { reset(); return; }
         started = true;
-        bird.vy = -6.85;
+        bird.vy = -6.85 * Math.sqrt(Number(cfg.gravity) || 1);
         const gl = getGlider();
         const bx = cv.w * 0.28;
         juice.burst(bx - 10, bird.y + 4, [gl.trail, '#ffffff'], 6, { speed: 2.6, grav: 0.04, angle: Math.PI, spread: 0.9 });
@@ -3735,7 +3906,7 @@
 
       function handleCollision() {
         const bx = cv.w * 0.28;
-        if (shieldCharge >= 4) {
+        if (cfg.shields && shieldCharge >= 4) {
           // Auto-save with Shield Shatter VFX!
           shieldCharge = 0;
           bird.invuln = 1.5;
