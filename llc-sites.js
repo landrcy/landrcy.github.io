@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 126;
+window.LLC_VERSION = 128;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'memory',
+    title: 'NEW GAME: MEMORY — Six Mornings in a Quiet Home',
+    url: 'https://landrcy.github.io/memory/',
+    badge: 'V128 · NEW',
+    date: 'Dec 25',
+    accent: '#d99a5b',
+    notes: [
+      'Hand-inked watercolor 2D point-and-click game about slowly forgetting the home you have lived in for 60 years',
+      'Across 6 mornings, colors wash into mist, labels & routine words trail off, family photos soften, and rooms quietly loop and merge',
+      'Guided by Clara’s yellow sticky notes and a familiar felt-piano melody that stays warm until the final sunlit curtains',
+    ],
+  },
   {
     id: 'offline-gameplay-v124',
     title: 'Massive Offline Arcade Gameplay Overhaul (RNG, Snake, Bricks, Alchemy & More)',
@@ -571,6 +584,22 @@ window.LLC_SITES = [
     accent2: '#9a6f20',
     light: true,
     card: { kind: 'plaque', main: 'Culture of Your Life', sub: '1980–2026 · TWISTING TIMELINE', icon: 'culture-ribbon', font: 'serif', surface: 'light' },
+  },
+  {
+    id: 'memory',
+    title: 'MEMORY',
+    url: 'https://landrcy.github.io/memory/',
+    category: 'games',
+    added: '2026-12-25',
+    pixel: false,
+    seed: 7106,
+    scene: 'culture-of-your-life',
+    rim: '#8c6d4a',
+    glow: '#e2b870',
+    bg: '#f5efe3',
+    accent2: '#d99a5b',
+    light: true,
+    card: { kind: 'plaque', main: 'MEMORY', sub: 'SIX MORNINGS · INK & WATERCOLOR', icon: 'culture-ribbon', font: 'serif', surface: 'light' },
   },
   {
     id: 'destruction',
