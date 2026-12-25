@@ -40,7 +40,7 @@
      ======================================================================== */
   REG('offline-rng', {
     title: 'RNG Vault',
-    sub: '24 live auras, mutations & forge',
+    sub: '56 auras up to 1/100M · Multi-Roll & Forge',
     group: 'arcade',
     accent: '#facc15',
     surface: 'dark',
@@ -49,39 +49,58 @@
         { id: 'ember', name: 'Ember', odds: 2, col: '#f97316', col2: '#fde047', style: 'ember', tier: 'Common' },
         { id: 'dewdrop', name: 'Dewdrop', odds: 4, col: '#7dd3fc', col2: '#e0f2fe', style: 'tide', tier: 'Common' },
         { id: 'breeze', name: 'Breeze', odds: 6, col: '#6ee7b7', col2: '#a7f3d0', style: 'wind', tier: 'Common' },
-        { id: 'moss', name: 'Mosslight', odds: 10, col: '#4ade80', col2: '#bbf7d0', style: 'moss', tier: 'Uncommon' },
-        { id: 'frost', name: 'Frostbite', odds: 16, col: '#38bdf8', col2: '#bae6fd', style: 'frost', tier: 'Uncommon' },
-        { id: 'amber', name: 'Ambergris', odds: 24, col: '#fbbf24', col2: '#fef08a', style: 'amber', tier: 'Uncommon' },
-        { id: 'volt', name: 'Volt Spark', odds: 36, col: '#facc15', col2: '#38bdf8', style: 'volt', tier: 'Rare' },
-        { id: 'sakura', name: 'Sakura Drift', odds: 50, col: '#f9a8d4', col2: '#fce7f3', style: 'sakura', tier: 'Rare' },
-        { id: 'crimson', name: 'Crimson Shard', odds: 75, col: '#fb7185', col2: '#fecdd3', style: 'crimson', tier: 'Rare' },
-        { id: 'cobalt', name: 'Cobalt Pulse', odds: 110, col: '#60a5fa', col2: '#93c5fd', style: 'cobalt', tier: 'Rare' },
-        { id: 'rune', name: 'Runestone', odds: 160, col: '#c084fc', col2: '#f3e8ff', style: 'rune', tier: 'Epic' },
-        { id: 'tide', name: 'Tidebreaker', odds: 240, col: '#2dd4bf', col2: '#ccfbf1', style: 'tide', tier: 'Epic' },
-        { id: 'plasma', name: 'Plasma Arc', odds: 360, col: '#22d3ee', col2: '#818cf8', style: 'volt', tier: 'Epic' },
-        { id: 'solar', name: 'Solar Flare', odds: 500, col: '#fb923c', col2: '#fef08a', style: 'solar', tier: 'Mythic' },
-        { id: 'eclipse', name: 'Lunar Eclipse', odds: 850, col: '#818cf8', col2: '#e0e7ff', style: 'eclipse', tier: 'Mythic' },
+        { id: 'pebble', name: 'Quartz Dust', odds: 8, col: '#cbd5e1', col2: '#f8fafc', style: 'amber', tier: 'Common' },
+        { id: 'moss', name: 'Mosslight', odds: 12, col: '#4ade80', col2: '#bbf7d0', style: 'moss', tier: 'Uncommon' },
+        { id: 'frost', name: 'Frostbite', odds: 18, col: '#38bdf8', col2: '#bae6fd', style: 'frost', tier: 'Uncommon' },
+        { id: 'amber', name: 'Ambergris', odds: 26, col: '#fbbf24', col2: '#fef08a', style: 'amber', tier: 'Uncommon' },
+        { id: 'petal', name: 'Lilac Mist', odds: 34, col: '#d8b4fe', col2: '#f3e8ff', style: 'sakura', tier: 'Uncommon' },
+        { id: 'volt', name: 'Volt Spark', odds: 45, col: '#facc15', col2: '#38bdf8', style: 'volt', tier: 'Rare' },
+        { id: 'sakura', name: 'Sakura Drift', odds: 62, col: '#f9a8d4', col2: '#fce7f3', style: 'sakura', tier: 'Rare' },
+        { id: 'crimson', name: 'Crimson Shard', odds: 85, col: '#fb7185', col2: '#fecdd3', style: 'crimson', tier: 'Rare' },
+        { id: 'cobalt', name: 'Cobalt Pulse', odds: 120, col: '#60a5fa', col2: '#93c5fd', style: 'cobalt', tier: 'Rare' },
+        { id: 'jade', name: 'Jade Tempest', odds: 165, col: '#10b981', col2: '#6ee7b7', style: 'wind', tier: 'Epic' },
+        { id: 'rune', name: 'Runestone', odds: 220, col: '#c084fc', col2: '#f3e8ff', style: 'rune', tier: 'Epic' },
+        { id: 'tide', name: 'Tidebreaker', odds: 300, col: '#2dd4bf', col2: '#ccfbf1', style: 'tide', tier: 'Epic' },
+        { id: 'plasma', name: 'Plasma Arc', odds: 420, col: '#22d3ee', col2: '#818cf8', style: 'volt', tier: 'Epic' },
+        { id: 'solar', name: 'Solar Flare', odds: 600, col: '#fb923c', col2: '#fef08a', style: 'solar', tier: 'Mythic' },
+        { id: 'eclipse', name: 'Lunar Eclipse', odds: 900, col: '#818cf8', col2: '#e0e7ff', style: 'eclipse', tier: 'Mythic' },
         { id: 'loom', name: 'Starlight Loom', odds: 1400, col: '#e879f9', col2: '#fae8ff', style: 'nebula', tier: 'Mythic' },
-        { id: 'phantom', name: 'Phantom Veil', odds: 2200, col: '#14b8a6', col2: '#99f6e4', style: 'phantom', tier: 'Legendary' },
-        { id: 'aether', name: 'Aether Crown', odds: 3600, col: '#38bdf8', col2: '#fde047', style: 'rune', tier: 'Legendary' },
-        { id: 'supernova', name: 'Supernova', odds: 6000, col: '#f43f5e', col2: '#fbbf24', style: 'supernova', tier: 'Legendary' },
-        { id: 'horizon', name: 'Event Horizon', odds: 10000, col: '#a855f7', col2: '#38bdf8', style: 'void', tier: 'Exotic' },
-        { id: 'prism', name: 'Prismatic Godray', odds: 18000, col: '#f472b6', col2: '#22d3ee', style: 'prism', tier: 'Exotic' },
-        { id: 'chronos', name: 'Chronos Weaver', odds: 32000, col: '#fbbf24', col2: '#60a5fa', style: 'celestial', tier: 'Divine' },
-        { id: 'seraph', name: 'Astral Seraph', odds: 60000, col: '#fef08a', col2: '#ffffff', style: 'celestial', tier: 'Divine' },
+        { id: 'magma', name: 'Core Magma', odds: 2000, col: '#ea580c', col2: '#fde047', style: 'ember', tier: 'Mythic' },
+        { id: 'phantom', name: 'Phantom Veil', odds: 2800, col: '#14b8a6', col2: '#99f6e4', style: 'phantom', tier: 'Legendary' },
+        { id: 'aether', name: 'Aether Crown', odds: 4200, col: '#38bdf8', col2: '#fde047', style: 'rune', tier: 'Legendary' },
+        { id: 'supernova', name: 'Supernova', odds: 6500, col: '#f43f5e', col2: '#fbbf24', style: 'supernova', tier: 'Legendary' },
+        { id: 'valkyrie', name: 'Valkyrie Wing', odds: 9500, col: '#fde047', col2: '#f9a8d4', style: 'celestial', tier: 'Legendary' },
+        { id: 'horizon', name: 'Event Horizon', odds: 14000, col: '#a855f7', col2: '#38bdf8', style: 'void', tier: 'Exotic' },
+        { id: 'prism', name: 'Prismatic Godray', odds: 22000, col: '#f472b6', col2: '#22d3ee', style: 'prism', tier: 'Exotic' },
+        { id: 'glacier', name: 'Absolute Zero', odds: 32000, col: '#67e8f9', col2: '#ffffff', style: 'frost', tier: 'Exotic' },
+        { id: 'chronos', name: 'Chronos Weaver', odds: 48000, col: '#fbbf24', col2: '#60a5fa', style: 'celestial', tier: 'Divine' },
+        { id: 'seraph', name: 'Astral Seraph', odds: 72000, col: '#fef08a', col2: '#ffffff', style: 'celestial', tier: 'Divine' },
         { id: 'singularity', name: 'LLC SINGULARITY', odds: 100000, col: '#ffffff', col2: '#38bdf8', style: 'singularity', tier: 'Transcendent' },
-        { id: 'quasar', name: 'Quasar Crown', odds: 180000, col: '#38bdf8', col2: '#f472b6', style: 'supernova', tier: 'Transcendent' },
-        { id: 'astral-void', name: 'Astral Void', odds: 320000, col: '#a855f7', col2: '#0f172a', style: 'void', tier: 'Cosmic' },
-        { id: 'ethereal-sun', name: 'Ethereal Sun', odds: 500000, col: '#fde047', col2: '#fb7185', style: 'solar', tier: 'Cosmic' },
-        { id: 'hypernova', name: 'Hypernova', odds: 750000, col: '#f43f5e', col2: '#38bdf8', style: 'prism', tier: 'Cosmic' },
+        { id: 'quasar', name: 'Quasar Crown', odds: 160000, col: '#38bdf8', col2: '#f472b6', style: 'supernova', tier: 'Transcendent' },
+        { id: 'astral-void', name: 'Astral Void', odds: 250000, col: '#a855f7', col2: '#0f172a', style: 'void', tier: 'Transcendent' },
+        { id: 'ethereal-sun', name: 'Ethereal Sun', odds: 400000, col: '#fde047', col2: '#fb7185', style: 'solar', tier: 'Cosmic' },
+        { id: 'hypernova', name: 'Hypernova', odds: 650000, col: '#f43f5e', col2: '#38bdf8', style: 'prism', tier: 'Cosmic' },
         { id: 'omniverse', name: 'OMNIVERSE', odds: 1000000, col: '#ffffff', col2: '#fde047', style: 'singularity', tier: 'Absolute' },
+        { id: 'leviathan', name: 'Void Leviathan', odds: 1600000, col: '#6366f1', col2: '#22d3ee', style: 'void', tier: 'Absolute' },
+        { id: 'genesis', name: 'Genesis Core', odds: 2500000, col: '#34d399', col2: '#fef08a', style: 'supernova', tier: 'Absolute' },
+        { id: 'oblivion', name: 'OBLIVION', odds: 4000000, col: '#c084fc', col2: '#f43f5e', style: 'void', tier: 'Primordial' },
+        { id: 'hyperion', name: 'HYPERION', odds: 6500000, col: '#fb923c', col2: '#ffffff', style: 'solar', tier: 'Primordial' },
+        { id: 'paradox', name: 'PARADOX', odds: 10000000, col: '#22d3ee', col2: '#f472b6', style: 'prism', tier: 'Primordial' },
+        { id: 'architect', name: 'THE ARCHITECT', odds: 18000000, col: '#fde047', col2: '#38bdf8', style: 'rune', tier: 'Eternal' },
+        { id: 'eternity', name: 'ETERNITY', odds: 30000000, col: '#f9a8d4', col2: '#ffffff', style: 'celestial', tier: 'Eternal' },
+        { id: 'origin', name: 'ORIGIN POINT', odds: 55000000, col: '#a5f3fc', col2: '#fde047', style: 'singularity', tier: 'Infinite' },
+        { id: 'zero-point', name: 'ZERO POINT', odds: 100000000, col: '#ffffff', col2: '#f472b6', style: 'singularity', tier: 'Infinite' },
       ];
 
+      const MULTI_TIERS = [1, 2, 3, 5, 8, 10, 15, 20, 30, 50];
+
       const MUTATIONS = [
-        { id: 'PRISMATIC', label: 'PRISMATIC', mult: 50, chance: 1 / 320, col: '#f472b6' },
-        { id: 'CELESTIAL', label: 'CELESTIAL', mult: 25, chance: 1 / 140, col: '#fef08a' },
-        { id: 'GLITCHED', label: 'GLITCHED', mult: 12, chance: 1 / 55, col: '#22d3ee' },
-        { id: 'SHINY', label: 'SHINY', mult: 5, chance: 1 / 20, col: '#facc15' },
+        { id: 'OMEGA', label: 'OMEGA', mult: 250, chance: 1 / 1200, col: '#ffffff' },
+        { id: 'ETERNAL', label: 'ETERNAL', mult: 120, chance: 1 / 650, col: '#38bdf8' },
+        { id: 'PRISMATIC', label: 'PRISMATIC', mult: 50, chance: 1 / 300, col: '#f472b6' },
+        { id: 'CELESTIAL', label: 'CELESTIAL', mult: 25, chance: 1 / 135, col: '#fef08a' },
+        { id: 'GLITCHED', label: 'GLITCHED', mult: 12, chance: 1 / 52, col: '#22d3ee' },
+        { id: 'SHINY', label: 'SHINY', mult: 5, chance: 1 / 18, col: '#facc15' },
       ];
 
       const WEATHERS = [
@@ -89,14 +108,23 @@
         { id: 'starfall', label: '✦ Starfall 2x', mult: 2, mutMult: 1.25, col: '#7dd3fc' },
         { id: 'eclipse', label: '◐ Eclipse 3.5x', mult: 3.5, mutMult: 1.6, col: '#c084fc' },
         { id: 'void', label: '❖ Void Storm 5x', mult: 5, mutMult: 2.2, col: '#f472b6' },
+        { id: 'singularity', label: '☀ Supernova Sky 9x', mult: 9, mutMult: 3.0, col: '#fde047' },
       ];
 
       const DEFAULT_SAVE = () => ({
         rolls: 0,
         stardust: 0,
         gauntletLv: 1,
+        multiLv: 1,
         turboLv: 1,
+        magnetLv: 1,
+        mutLv: 1,
+        pityLv: 1,
+        alchLv: 1,
+        ascensions: 0,
         potionCharges: 0,
+        superCharges: 0,
+        omegaCharges: 0,
         bestOdds: 0,
         equippedId: 'ember',
         equippedMut: null,
@@ -105,7 +133,17 @@
 
       let save = api.loadSave(DEFAULT_SAVE);
       if (!save.found || typeof save.found !== 'object') save.found = {};
+      if (!save.multiLv) save.multiLv = 1;
+      if (!save.magnetLv) save.magnetLv = 1;
+      if (!save.mutLv) save.mutLv = 1;
+      if (!save.pityLv) save.pityLv = 1;
+      if (!save.alchLv) save.alchLv = 1;
+      if (!save.ascensions) save.ascensions = 0;
+      if (!save.superCharges) save.superCharges = 0;
+      if (!save.omegaCharges) save.omegaCharges = 0;
       if (!AURAS.some((a) => a.id === save.equippedId)) save.equippedId = 'ember';
+
+      let potionBulk = 1; // 1 | 5 | 10 | 'max'
 
       let cfg = api.setSettings([
         {
@@ -117,24 +155,11 @@
           options: [
             { value: 1, label: 'All' },
             { value: 50, label: '50+' },
-            { value: 250, label: '250+' },
             { value: 500, label: '500+' },
-            { value: 2000, label: '2K+' },
-            { value: 10000, label: '10K+' },
+            { value: 5000, label: '5K+' },
+            { value: 50000, label: '50K+' },
+            { value: 500000, label: '500K+' },
             { value: 999999999, label: 'Off' },
-          ],
-        },
-        {
-          key: 'batchSize',
-          label: 'Multi-Roll Batch',
-          sub: 'Roll multiple auras per tap & keep the rarest',
-          type: 'select',
-          default: 1,
-          options: [
-            { value: 1, label: '1x' },
-            { value: 3, label: '3x' },
-            { value: 5, label: '5x' },
-            { value: 10, label: '10x' },
           ],
         },
         {
@@ -142,7 +167,7 @@
           label: 'Auto-Equip Rolls',
           sub: 'Control when new rolls replace your displayed aura',
           type: 'select',
-          default: 'always',
+          default: 'rarer',
           options: [
             { value: 'always', label: 'Always' },
             { value: 'rarer', label: 'Only Rarer' },
@@ -194,8 +219,8 @@
       ui.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:12px 14px 14px;';
       ui.innerHTML = `
         <div id="rng-top" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,0.85);">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">
-            <span id="rng-dust-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(250,204,21,0.38);color:#fde047;backdrop-filter:blur(6px);">✦ 0 Stardust</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;">
+            <span id="rng-dust-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(250,204,21,0.38);color:#fde047;backdrop-filter:blur(6px);">✦ 0</span>
             <span id="rng-luck-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;backdrop-filter:blur(6px);">Luck x1.0</span>
             <span id="rng-weather-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(148,163,184,0.32);color:#cbd5e1;backdrop-filter:blur(6px);">Clear Sky</span>
             <span id="rng-pity-pill" style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(12,14,22,0.72);border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.78);backdrop-filter:blur(6px);">Pity 0/50</span>
@@ -211,16 +236,16 @@
           <div style="display:flex;gap:8px;">
             <button type="button" id="rng-roll-btn" class="arc-big-btn" style="flex:1.4;padding:14px 16px;font-size:16px;letter-spacing:0.08em;background:linear-gradient(135deg,#fde047,#f59e0b);color:#0b0c10;box-shadow:0 8px 28px rgba(245,158,11,0.38);">ROLL</button>
             <button type="button" id="rng-auto-btn" class="arc-big-btn" style="flex:0.85;padding:14px 12px;font-size:14px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);">AUTO</button>
-            <button type="button" id="rng-pot-btn" class="arc-big-btn" style="flex:0.65;padding:14px 10px;font-size:13px;background:rgba(168,85,247,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);backdrop-filter:blur(8px);" title="Hyper Luck Potion">⚗ 5x</button>
+            <button type="button" id="rng-pot-btn" class="arc-big-btn" style="flex:0.65;padding:14px 10px;font-size:13px;background:rgba(168,85,247,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);backdrop-filter:blur(8px);" title="Open Potions & Forge">⚗ SHOP</button>
           </div>
         </div>
 
-        <div id="rng-modal" hidden style="position:absolute;inset:0;background:rgba(7,9,15,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:14px;pointer-events:auto;z-index:10;">
+        <div id="rng-modal" hidden style="position:absolute;inset:0;background:rgba(7,9,15,0.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:14px;pointer-events:auto;z-index:10;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);">
             <div id="rng-modal-title" style="font-size:16px;font-weight:800;letter-spacing:0.05em;">Vault Dex</div>
             <button type="button" id="rng-modal-close" class="arc-icon-btn" style="width:32px;height:32px;font-size:18px;">&times;</button>
           </div>
-          <div id="rng-modal-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;"></div>
+          <div id="rng-modal-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-bottom:10px;"></div>
         </div>
       `;
       api.stage.appendChild(ui);
@@ -246,45 +271,66 @@
       let activeMut = save.equippedMut ? MUTATIONS.find((m) => m.id === save.equippedMut) || null : null;
       let autoTimer = null;
       let autoRunning = false;
-      let cutscene = null; // { aura, mut, effOdds, timer, dur, stars }
+      let cutscene = null;
       let modalMode = null; // 'dex' | 'forge' | null
       let rollAnim = 0;
       let wipeConfirm = false;
       let weather = WEATHERS[0];
       let weatherLeft = 28;
+      let forgeRefresher = null;
 
-      function getGauntletCost(lv) {
-        return Math.floor(40 * Math.pow(1.85, lv - 1));
+      function getMultiRollCount() {
+        return MULTI_TIERS[clamp((save.multiLv || 1) - 1, 0, MULTI_TIERS.length - 1)];
       }
-      function getTurboCost(lv) {
-        return Math.floor(55 * Math.pow(2.0, lv - 1));
-      }
-      function getPotionCost() {
-        return 120;
-      }
-      function getAutoMs() {
-        return Math.max(135, 620 - (save.turboLv - 1) * 95);
+      function getGauntletCost(lv) { return Math.floor(35 * Math.pow(1.48, lv - 1)); }
+      function getMultiCost(lv) { return Math.floor(90 * Math.pow(2.55, lv - 1)); }
+      function getTurboCost(lv) { return Math.floor(55 * Math.pow(1.65, lv - 1)); }
+      function getMagnetCost(lv) { return Math.floor(50 * Math.pow(1.52, lv - 1)); }
+      function getMutCost(lv) { return Math.floor(75 * Math.pow(1.58, lv - 1)); }
+      function getPityCost(lv) { return Math.floor(110 * Math.pow(1.95, lv - 1)); }
+      function getAlchCost(lv) { return Math.floor(140 * Math.pow(1.68, lv - 1)); }
+      function getPotionCost() { return 100; }
+      function getSuperCost() { return 650; }
+      function getOmegaCost() { return 3200; }
+      function getPityThreshold() { return Math.max(10, 50 - (save.pityLv - 1) * 6); }
+      function getPityMult() { return 4 + (save.pityLv - 1) * 1.2; }
+      function getAutoMs() { return Math.max(55, 580 - (save.turboLv - 1) * 48); }
+      function getDustMult() { return (1 + (save.magnetLv - 1) * 0.35) * Math.pow(2, save.ascensions || 0); }
+      function getAscensionMult() { return Math.pow(2.5, save.ascensions || 0); }
+      function getPotionBonusMult() { return 1 + (save.alchLv - 1) * 0.18; }
+      function getPotionChargesPerBottle() { return 10 + (save.alchLv - 1) * 2; }
+      function getActivePotionInfo() {
+        const b = getPotionBonusMult();
+        if (save.omegaCharges > 0) return { label: `✦ ${Math.round(40 * b)}x (${save.omegaCharges})`, mult: 40 * b, mutBonus: 2.8, kind: 'omega' };
+        if (save.superCharges > 0) return { label: `☀ ${Math.round(15 * b)}x (${save.superCharges})`, mult: 15 * b, mutBonus: 1.6, kind: 'super' };
+        if (save.potionCharges > 0) return { label: `⚗ ${Math.round(5 * b)}x (${save.potionCharges})`, mult: 5 * b, mutBonus: 1.1, kind: 'hyper' };
+        return null;
       }
       function getLuckMult(includePotion = true) {
-        const base = (1 + (save.gauntletLv - 1) * 0.65) * weather.mult;
-        return includePotion && save.potionCharges > 0 ? base * 5 : base;
+        const base = (1 + (save.gauntletLv - 1) * 0.85) * getAscensionMult() * weather.mult;
+        const pot = includePotion ? getActivePotionInfo() : null;
+        return pot ? base * pot.mult : base;
       }
 
       function updateHUD() {
         const foundCount = Object.keys(save.found).length;
-        dustPill.textContent = `✦ ${save.stardust.toLocaleString()} Stardust`;
+        const ascTag = save.ascensions > 0 ? ` · ★${save.ascensions}` : '';
+        dustPill.textContent = `✦ ${save.stardust.toLocaleString()}${ascTag}`;
         const luck = getLuckMult(true);
-        luckPill.textContent = `Luck x${luck.toFixed(1)} · Lv.${save.gauntletLv}`;
+        luckPill.textContent = `Luck x${luck >= 100 ? Math.round(luck).toLocaleString() : luck.toFixed(1)}`;
         weatherPill.textContent = weather.label;
         weatherPill.style.color = weather.col;
         weatherPill.style.borderColor = weather.id === 'clear' ? 'rgba(148,163,184,0.32)' : weather.col;
-        const pityMod = save.rolls % 50;
-        pityPill.textContent = pityMod === 49 ? 'PITY NEXT 4x!' : `Pity ${pityMod}/50`;
-        pityPill.style.color = pityMod >= 45 ? '#fde047' : 'rgba(255,255,255,0.78)';
-        rollBtn.textContent = cfg.batchSize > 1 ? `ROLL ×${cfg.batchSize}` : 'ROLL';
-        if (save.potionCharges > 0) {
+        const pityMax = getPityThreshold();
+        const pityMod = save.rolls % pityMax;
+        pityPill.textContent = pityMod === pityMax - 1 ? `PITY NEXT ${getPityMult().toFixed(0)}x!` : `Pity ${pityMod}/${pityMax}`;
+        pityPill.style.color = pityMod >= pityMax - 3 ? '#fde047' : 'rgba(255,255,255,0.78)';
+        const batchNow = getMultiRollCount();
+        rollBtn.textContent = batchNow > 1 ? `ROLL ×${batchNow}` : 'ROLL';
+        const pot = getActivePotionInfo();
+        if (pot) {
           potPill.hidden = false;
-          potPill.textContent = `⚗ 5x (${save.potionCharges})`;
+          potPill.textContent = pot.label;
         } else {
           potPill.hidden = true;
         }
@@ -304,10 +350,46 @@
           save.bestOdds ? `1/${save.bestOdds.toLocaleString()}` : 'Ready',
           `${save.rolls.toLocaleString()} rolls · ${foundCount}/${AURAS.length}`
         );
+        if (modalMode === 'forge' && forgeRefresher) forgeRefresher();
+      }
+
+      // Hold-to-upgrade helper: fires immediately on press, then accelerates while held!
+      function attachHoldAction(btn, actionFn) {
+        let holdTimer = null;
+        let repeatTimer = null;
+        let count = 0;
+        const stop = () => {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
+          btn.style.transform = '';
+        };
+        const step = () => {
+          const ok = actionFn();
+          if (!ok) { stop(); return; }
+          count++;
+          const delay = count > 12 ? 55 : count > 5 ? 95 : 145;
+          repeatTimer = setTimeout(step, delay);
+        };
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          count = 0;
+          btn.style.transform = 'scale(0.95)';
+          const ok = actionFn();
+          if (!ok) {
+            api.sfx.fail();
+            btn.style.transform = '';
+            return;
+          }
+          holdTimer = setTimeout(step, 260);
+        });
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointerleave', stop);
+        btn.addEventListener('pointercancel', stop);
       }
 
       function openDex() {
         modalMode = 'dex';
+        forgeRefresher = null;
         modal.hidden = false;
         const foundCount = Object.keys(save.found).length;
         modalTitle.textContent = `Aura Dex (${foundCount}/${AURAS.length}) — Tap to Equip`;
@@ -358,88 +440,282 @@
         modalMode = 'forge';
         modal.hidden = false;
         wipeConfirm = false;
-        modalTitle.textContent = `Starlight Forge · ✦ ${save.stardust.toLocaleString()}`;
         modalBody.innerHTML = '';
 
-        const gMax = save.gauntletLv >= 10;
-        const gCost = getGauntletCost(save.gauntletLv);
-        const tMax = save.turboLv >= 6;
-        const tCost = getTurboCost(save.turboLv);
-        const pCost = getPotionCost();
+        const hintBar = document.createElement('div');
+        hintBar.style.cssText = 'font-size:11px;color:rgba(255,255,255,0.58);text-align:center;margin-bottom:2px;';
+        hintBar.textContent = 'Tip: Hold any upgrade or potion button to rapid-buy!';
+        modalBody.appendChild(hintBar);
 
-        const items = [
-          {
-            title: `Luck Gauntlet (Lv.${save.gauntletLv}/10)`,
-            desc: `Permanent base luck: x${getLuckMult(false).toFixed(2)} → ${gMax ? 'MAXED' : 'x' + (1 + save.gauntletLv * 0.65).toFixed(2)}`,
-            col: '#facc15',
-            btnLabel: gMax ? 'MAX' : `✦ ${gCost.toLocaleString()}`,
-            canBuy: !gMax && save.stardust >= gCost,
-            onBuy: () => {
-              save.stardust -= gCost;
-              save.gauntletLv++;
-              persist();
-              api.sfx.fanfare(1);
-              updateHUD();
-              openForge();
-            },
-          },
-          {
-            title: `Turbo Roller (Lv.${save.turboLv}/6)`,
-            desc: `Auto-roll speed: ${getAutoMs()}ms → ${tMax ? 'MAXED' : Math.max(135, 620 - save.turboLv * 95) + 'ms'}`,
-            col: '#38bdf8',
-            btnLabel: tMax ? 'MAX' : `✦ ${tCost.toLocaleString()}`,
-            canBuy: !tMax && save.stardust >= tCost,
-            onBuy: () => {
-              save.stardust -= tCost;
-              save.turboLv++;
-              persist();
-              api.sfx.fanfare(0);
-              if (autoRunning) restartAutoInterval();
-              updateHUD();
-              openForge();
-            },
-          },
-          {
-            title: `Hyper Luck Potion (10 Rolls)`,
-            desc: `Next 10 rolls gain 5x Luck & boosted mutation odds! Active: ${save.potionCharges} left`,
-            col: '#c084fc',
-            btnLabel: `✦ ${pCost}`,
-            canBuy: save.stardust >= pCost,
-            onBuy: () => {
-              save.stardust -= pCost;
-              save.potionCharges += 10;
-              persist();
-              api.sfx.playInstrument(76, { patch: 'celesta', dur: 0.4, vol: 0.18 });
-              api.sfx.playInstrument(83, { patch: 'celesta', when: api.sfx.now() + 0.07, dur: 0.45, vol: 0.16 });
-              updateHUD();
-              openForge();
-            },
-          },
-        ];
+        const updaters = [];
 
-        for (const it of items) {
+        const addUpgradeRow = (def) => {
           const row = document.createElement('div');
-          row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:16px;border:1px solid ${rgba(it.col, 0.35)};background:rgba(255,255,255,0.05);`;
+          row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;border:1px solid ${rgba(def.col, 0.35)};background:rgba(255,255,255,0.05);`;
           row.innerHTML = `
             <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:800;color:${it.col};">${it.title}</div>
-              <div style="font-size:11.5px;color:rgba(255,255,255,0.68);margin-top:2px;">${it.desc}</div>
+              <div class="rf-t" style="font-size:13.5px;font-weight:800;color:${def.col};"></div>
+              <div class="rf-d" style="font-size:11px;color:rgba(255,255,255,0.68);margin-top:2px;"></div>
             </div>
-            <button type="button" class="arc-big-btn" style="padding:9px 14px;font-size:12.5px;flex-shrink:0;background:${it.canBuy ? it.col : 'rgba(255,255,255,0.1)'};color:${it.canBuy ? '#0b0c10' : 'rgba(255,255,255,0.45)'};">${it.btnLabel}</button>
+            <button type="button" class="arc-big-btn rf-b" style="padding:9px 13px;font-size:12px;flex-shrink:0;touch-action:none;"></button>
           `;
-          const b = row.querySelector('button');
-          b.addEventListener('click', () => {
-            if (it.canBuy) it.onBuy();
-            else api.sfx.fail();
+          const tEl = row.querySelector('.rf-t');
+          const dEl = row.querySelector('.rf-d');
+          const bEl = row.querySelector('.rf-b');
+          const refresh = () => {
+            const st = def.state();
+            tEl.textContent = st.title;
+            dEl.textContent = st.desc;
+            bEl.textContent = st.btnLabel;
+            bEl.style.background = st.canBuy ? def.col : 'rgba(255,255,255,0.1)';
+            bEl.style.color = st.canBuy ? '#0b0c10' : 'rgba(255,255,255,0.45)';
+          };
+          attachHoldAction(bEl, () => {
+            const st = def.state();
+            if (!st.canBuy) return false;
+            def.buy();
+            persist();
+            api.sfx.score(Math.min(12, (save.gauntletLv + save.multiLv) % 12), 'marimba');
+            updateHUD();
+            return true;
           });
+          updaters.push(refresh);
           modalBody.appendChild(row);
-        }
+        };
 
-        // Info note + wipe option
+        addUpgradeRow({
+          col: '#facc15',
+          state: () => {
+            const max = save.gauntletLv >= 40;
+            const cost = getGauntletCost(save.gauntletLv);
+            return {
+              title: `Luck Gauntlet (Lv.${save.gauntletLv}/40)`,
+              desc: `Base luck: x${(1 + (save.gauntletLv - 1) * 0.85).toFixed(2)} → ${max ? 'MAX' : 'x' + (1 + save.gauntletLv * 0.85).toFixed(2)}`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getGauntletCost(save.gauntletLv); save.gauntletLv++; },
+        });
+
+        addUpgradeRow({
+          col: '#f472b6',
+          state: () => {
+            const max = save.multiLv >= MULTI_TIERS.length;
+            const cost = getMultiCost(save.multiLv);
+            const cur = MULTI_TIERS[save.multiLv - 1];
+            const nxt = max ? cur : MULTI_TIERS[save.multiLv];
+            return {
+              title: `Multi-Roll Matrix (Lv.${save.multiLv}/${MULTI_TIERS.length})`,
+              desc: `Unlock simultaneous rolls: ${cur}x → ${max ? 'MAX 50x' : nxt + 'x per tap'}`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getMultiCost(save.multiLv); save.multiLv++; api.sfx.fanfare(1); },
+        });
+
+        addUpgradeRow({
+          col: '#38bdf8',
+          state: () => {
+            const max = save.turboLv >= 12;
+            const cost = getTurboCost(save.turboLv);
+            return {
+              title: `Turbo Roller (Lv.${save.turboLv}/12)`,
+              desc: `Auto-roll speed: ${getAutoMs()}ms → ${max ? 'MAX 55ms' : Math.max(55, 580 - save.turboLv * 48) + 'ms'}`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getTurboCost(save.turboLv); save.turboLv++; if (autoRunning) restartAutoInterval(); },
+        });
+
+        addUpgradeRow({
+          col: '#4ade80',
+          state: () => {
+            const max = save.magnetLv >= 25;
+            const cost = getMagnetCost(save.magnetLv);
+            return {
+              title: `Stardust Magnet (Lv.${save.magnetLv}/25)`,
+              desc: `Dust earned: x${getDustMult().toFixed(2)} (+35% per level)`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getMagnetCost(save.magnetLv); save.magnetLv++; },
+        });
+
+        addUpgradeRow({
+          col: '#22d3ee',
+          state: () => {
+            const max = save.mutLv >= 20;
+            const cost = getMutCost(save.mutLv);
+            return {
+              title: `Mutation Catalyst (Lv.${save.mutLv}/20)`,
+              desc: `Mutation odds boost: +${(save.mutLv - 1) * 18}% (Shiny → Omega 250x)`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getMutCost(save.mutLv); save.mutLv++; },
+        });
+
+        addUpgradeRow({
+          col: '#fb923c',
+          state: () => {
+            const max = save.pityLv >= 8;
+            const cost = getPityCost(save.pityLv);
+            return {
+              title: `Pity Accelerator (Lv.${save.pityLv}/8)`,
+              desc: `Pity Surge every ${getPityThreshold()} rolls (${getPityMult().toFixed(1)}x luck)`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getPityCost(save.pityLv); save.pityLv++; },
+        });
+
+        addUpgradeRow({
+          col: '#c084fc',
+          state: () => {
+            const max = save.alchLv >= 15;
+            const cost = getAlchCost(save.alchLv);
+            return {
+              title: `Potion Alchemist (Lv.${save.alchLv}/15)`,
+              desc: `${getPotionChargesPerBottle()} rolls/bottle · +${Math.round((getPotionBonusMult() - 1) * 100)}% potion luck`,
+              btnLabel: max ? 'MAX' : `✦ ${cost.toLocaleString()}`,
+              canBuy: !max && save.stardust >= cost,
+            };
+          },
+          buy: () => { save.stardust -= getAlchCost(save.alchLv); save.alchLv++; },
+        });
+
+        // Bulk Potion Shop Header
+        const potHead = document.createElement('div');
+        potHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:4px 2px;';
+        potHead.innerHTML = `
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#e9d5ff;">⚗ Potion Apothecary</span>
+          <div id="rng-bulk-bar" style="display:flex;gap:4px;"></div>
+        `;
+        const bulkBar = potHead.querySelector('#rng-bulk-bar');
+        const bulkBtns = [];
+        for (const opt of [1, 5, 10, 'max']) {
+          const bb = document.createElement('button');
+          bb.type = 'button';
+          bb.textContent = opt === 'max' ? 'MAX' : `×${opt}`;
+          bb.dataset.bulk = String(opt);
+          bb.style.cssText = 'appearance:none;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;';
+          bb.addEventListener('click', () => {
+            potionBulk = opt;
+            api.sfx.click();
+            if (forgeRefresher) forgeRefresher();
+          });
+          bulkBar.appendChild(bb);
+          bulkBtns.push(bb);
+        }
+        updaters.push(() => {
+          for (const bb of bulkBtns) {
+            const active = String(potionBulk) === bb.dataset.bulk;
+            bb.style.border = active ? '1px solid #c084fc' : '1px solid rgba(255,255,255,0.16)';
+            bb.style.background = active ? '#c084fc' : 'rgba(255,255,255,0.06)';
+            bb.style.color = active ? '#0b0c10' : '#e2e8f0';
+          }
+        });
+        modalBody.appendChild(potHead);
+
+        const addPotionRow = (pdef) => {
+          const row = document.createElement('div');
+          row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;border:1px solid ${rgba(pdef.col, 0.4)};background:rgba(168,85,247,0.08);`;
+          row.innerHTML = `
+            <div style="min-width:0;">
+              <div class="rf-t" style="font-size:13.5px;font-weight:800;color:${pdef.col};"></div>
+              <div class="rf-d" style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:2px;"></div>
+            </div>
+            <button type="button" class="arc-big-btn rf-b" style="padding:9px 13px;font-size:12px;flex-shrink:0;touch-action:none;"></button>
+          `;
+          const tEl = row.querySelector('.rf-t');
+          const dEl = row.querySelector('.rf-d');
+          const bEl = row.querySelector('.rf-b');
+          const calcQty = () => {
+            const maxAfford = Math.floor(save.stardust / pdef.unitCost);
+            return potionBulk === 'max' ? Math.max(1, maxAfford) : potionBulk;
+          };
+          const refresh = () => {
+            const qty = calcQty();
+            const totalCost = qty * pdef.unitCost;
+            const canBuy = save.stardust >= totalCost && qty > 0;
+            const multNow = Math.round(pdef.baseMult * getPotionBonusMult());
+            const perBottle = getPotionChargesPerBottle();
+            tEl.textContent = `${pdef.name} (${multNow}x · ${save[pdef.field]} left)`;
+            dEl.textContent = `+${(qty * perBottle).toLocaleString()} rolls (${qty}× bottle) · ${pdef.sub}`;
+            bEl.textContent = `✦ ${totalCost.toLocaleString()}`;
+            bEl.style.background = canBuy ? pdef.col : 'rgba(255,255,255,0.1)';
+            bEl.style.color = canBuy ? '#0b0c10' : 'rgba(255,255,255,0.45)';
+          };
+          attachHoldAction(bEl, () => {
+            const qty = calcQty();
+            const totalCost = qty * pdef.unitCost;
+            if (save.stardust < totalCost || qty <= 0) return false;
+            save.stardust -= totalCost;
+            save[pdef.field] += qty * getPotionChargesPerBottle();
+            persist();
+            api.sfx.playInstrument(76, { patch: 'celesta', dur: 0.3, vol: 0.16 });
+            updateHUD();
+            return true;
+          });
+          updaters.push(refresh);
+          modalBody.appendChild(row);
+        };
+
+        addPotionRow({ name: 'Hyper Luck Potion', field: 'potionCharges', unitCost: getPotionCost(), baseMult: 5, col: '#c084fc', sub: 'Boosted luck & mutations' });
+        addPotionRow({ name: 'Supernova Elixir', field: 'superCharges', unitCost: getSuperCost(), baseMult: 15, col: '#fb923c', sub: 'Massive 15x+ solar surge' });
+        addPotionRow({ name: 'Omega Prism Brew', field: 'omegaCharges', unitCost: getOmegaCost(), baseMult: 40, col: '#f472b6', sub: '40x+ Luck & 2.8x Mutation odds' });
+
+        // Ascension / Rebirth Row
+        const ascRow = document.createElement('div');
+        ascRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:16px;border:1px solid rgba(253,224,71,0.45);background:linear-gradient(135deg,rgba(250,204,21,0.12),rgba(168,85,247,0.12));margin-top:4px;';
+        ascRow.innerHTML = `
+          <div style="min-width:0;">
+            <div class="rf-t" style="font-size:13.5px;font-weight:900;color:#fde047;"></div>
+            <div class="rf-d" style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;"></div>
+          </div>
+          <button type="button" class="arc-big-btn rf-b" style="padding:9px 13px;font-size:12px;flex-shrink:0;"></button>
+        `;
+        const ascT = ascRow.querySelector('.rf-t');
+        const ascD = ascRow.querySelector('.rf-d');
+        const ascB = ascRow.querySelector('.rf-b');
+        updaters.push(() => {
+          const reqLv = 8 + save.ascensions * 4;
+          const ready = save.gauntletLv >= reqLv;
+          ascT.textContent = `★ Ascend Vault (Rank ${save.ascensions})`;
+          ascD.textContent = ready
+            ? `Reset dust & levels for permanent x${Math.pow(2.5, save.ascensions + 1).toFixed(1)} Luck & x${Math.pow(2, save.ascensions + 1)} Dust! (Keeps Dex & Multi-Roll)`
+            : `Reach Luck Gauntlet Lv.${reqLv} to Ascend (keeps Aura Dex & Multi-Roll!)`;
+          ascB.textContent = ready ? '★ ASCEND' : `Lv.${reqLv}`;
+          ascB.style.background = ready ? 'linear-gradient(135deg,#fde047,#f472b6)' : 'rgba(255,255,255,0.1)';
+          ascB.style.color = ready ? '#0b0c10' : 'rgba(255,255,255,0.45)';
+        });
+        ascB.addEventListener('click', () => {
+          const reqLv = 8 + save.ascensions * 4;
+          if (save.gauntletLv < reqLv) { api.sfx.fail(); return; }
+          save.ascensions++;
+          save.stardust = 0;
+          save.gauntletLv = 1;
+          save.magnetLv = 1;
+          save.mutLv = 1;
+          persist();
+          api.sfx.fanfare(2);
+          juice.flash('#fde047', 0.45);
+          updateHUD();
+          feedEl.textContent = `★ ASCENDED to Rank ${save.ascensions}! Permanent x${getAscensionMult().toFixed(1)} Luck!`;
+        });
+        modalBody.appendChild(ascRow);
+
+        // Wipe footer
         const foot = document.createElement('div');
-        foot.style.cssText = 'margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:space-between;gap:8px;';
+        foot.style.cssText = 'margin-top:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:space-between;gap:8px;';
         foot.innerHTML = `
-          <span>Dupes auto-salvage for 2x Stardust! Pull 1/500+ for Cutscene.</span>
+          <span>Dupes salvage for 2x Dust · ${AURAS.length} Auras up to 1/100M</span>
           <button type="button" id="rng-wipe" style="appearance:none;border:1px solid rgba(244,63,94,0.4);background:rgba(244,63,94,0.12);color:#fda4af;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">Reset Vault</button>
         `;
         const wipeBtn = foot.querySelector('#rng-wipe');
@@ -461,12 +737,19 @@
           feedEl.textContent = 'Fresh Vault created.';
         });
         modalBody.appendChild(foot);
+
+        forgeRefresher = () => {
+          modalTitle.textContent = `Starlight Forge · ✦ ${save.stardust.toLocaleString()}`;
+          for (const fn of updaters) fn();
+        };
+        forgeRefresher();
       }
 
       modalClose.addEventListener('click', () => {
         api.sfx.click();
         modal.hidden = true;
         modalMode = null;
+        forgeRefresher = null;
       });
 
       function triggerCutscene(aura, mut, effOdds) {
@@ -493,8 +776,11 @@
       function doRoll() {
         if (cutscene && cutscene.timer < (cfg.fastCutscene ? 0.22 : 0.45)) return;
         cutscene = null;
-        const batch = Math.max(1, Number(cfg.batchSize) || 1);
-        const mutRank = { SHINY: 1, GLITCHED: 2, CELESTIAL: 3, PRISMATIC: 4 };
+        const batch = getMultiRollCount();
+        const mutRank = { SHINY: 1, GLITCHED: 2, CELESTIAL: 3, PRISMATIC: 4, ETERNAL: 5, OMEGA: 6 };
+        const pityMax = getPityThreshold();
+        const pityMult = getPityMult();
+        const dustMult = getDustMult();
         let bestPick = null;
         let totalDust = 0;
         let anyNew = false;
@@ -502,11 +788,15 @@
 
         for (let b = 0; b < batch; b++) {
           save.rolls++;
-          const isPity = save.rolls % 50 === 0;
+          const isPity = save.rolls % pityMax === 0;
           if (isPity) pityTriggered = true;
-          const usedPotion = save.potionCharges > 0;
-          const luck = getLuckMult(true) * (isPity ? 4 : 1);
-          if (usedPotion) save.potionCharges--;
+          const pot = getActivePotionInfo();
+          const luck = getLuckMult(true) * (isPity ? pityMult : 1);
+          if (pot) {
+            if (pot.kind === 'omega') save.omegaCharges--;
+            else if (pot.kind === 'super') save.superCharges--;
+            else save.potionCharges--;
+          }
 
           let picked = AURAS[0];
           for (let i = AURAS.length - 1; i >= 0; i--) {
@@ -517,10 +807,10 @@
             }
           }
 
-          const mutBoost = (1 + (save.gauntletLv - 1) * 0.12 + (usedPotion ? 1.2 : 0)) * weather.mutMult;
+          const mutBoost = (1 + (save.mutLv - 1) * 0.18 + (pot ? pot.mutBonus : 0)) * weather.mutMult;
           let mut = null;
           for (const m of MUTATIONS) {
-            if (Math.random() < Math.min(0.32, m.chance * mutBoost)) {
+            if (Math.random() < Math.min(0.38, m.chance * mutBoost)) {
               mut = m;
               break;
             }
@@ -539,7 +829,7 @@
             }
           }
 
-          const baseDust = Math.max(3, Math.round(Math.pow(Math.log2(effOdds), 1.45) * 2.4));
+          const baseDust = Math.max(3, Math.round(Math.pow(Math.log2(effOdds), 1.48) * 2.5 * dustMult));
           const dustEarned = isNew ? baseDust : baseDust * 2;
           save.stardust += dustEarned;
           totalDust += dustEarned;
@@ -578,7 +868,7 @@
           juice.popup(
             cx,
             cy - 54,
-            pityTriggered ? `PITY 4x! +${totalDust}✦` : anyNew ? `NEW! +${totalDust}✦` : `+${totalDust}✦`,
+            pityTriggered ? `PITY ${pityMult.toFixed(0)}x! +${totalDust.toLocaleString()}✦` : anyNew ? `NEW! +${totalDust.toLocaleString()}✦` : `+${totalDust.toLocaleString()}✦`,
             pityTriggered || anyNew ? '#fde047' : '#93c5fd',
             anyNew || pityTriggered ? 18 : 14
           );
@@ -586,8 +876,8 @@
 
         const batchTag = batch > 1 ? ` (best of ${batch}x)` : '';
         feedEl.textContent = isNew
-          ? `Discovered ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} · +${totalDust}✦`
-          : `Rolled ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} → +${totalDust}✦`;
+          ? `Discovered ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} · +${totalDust.toLocaleString()}✦`
+          : `Rolled ${mut ? mut.label + ' ' : ''}${picked.name}${batchTag} → +${totalDust.toLocaleString()}✦`;
 
         const minCut = Number(cfg.cutsceneMinOdds);
         if (Number.isFinite(minCut) && effOdds >= minCut) {
@@ -601,7 +891,6 @@
 
         updateHUD();
         if (modalMode === 'dex') openDex();
-        else if (modalMode === 'forge') openForge();
       }
 
       function stopAuto() {
@@ -635,25 +924,8 @@
       rollBtn.addEventListener('click', doRoll);
       autoBtn.addEventListener('click', toggleAuto);
       potBtn.addEventListener('click', () => {
-        if (save.potionCharges > 0) {
-          api.sfx.click();
-          feedEl.textContent = `Hyper Luck Potion active! ${save.potionCharges} 5x rolls remaining.`;
-          return;
-        }
-        const cost = getPotionCost();
-        if (save.stardust >= cost) {
-          save.stardust -= cost;
-          save.potionCharges += 10;
-          persist();
-          api.sfx.fanfare(0);
-          juice.flash('#c084fc', 0.25);
-          juice.popup(cv.w / 2, cv.h * 0.42, '5x HYPER LUCK!', '#e9d5ff', 20);
-          feedEl.textContent = 'Brewed Hyper Luck Potion! Next 10 rolls have 5x Luck!';
-          updateHUD();
-        } else {
-          api.sfx.fail();
-          feedEl.textContent = `Need ✦ ${cost} Stardust to brew Hyper Luck Potion (have ${save.stardust}).`;
-        }
+        api.sfx.click();
+        openForge();
       });
 
       api.setControls([
@@ -1441,6 +1713,19 @@
         enemies = enemies.filter((x) => x !== e);
         if (lockedEnemy === e) lockedEnemy = null;
 
+        // ⚡ Chain Lightning Arc on 6+ combo kills: zaps 2 letters off the lowest remaining ship!
+        if (!fromEmp && combo >= 6 && enemies.length > 0) {
+          const arcTarget = [...enemies].sort((a, b) => b.y - a.y)[0];
+          if (arcTarget && arcTarget.idx < arcTarget.text.length - 1) {
+            const zapCount = Math.min(2, arcTarget.text.length - 1 - arcTarget.idx);
+            arcTarget.idx += zapCount;
+            arcTarget.hitFlash = 1;
+            bolts.push({ x1: e.x, y1: e.y, x2: arcTarget.x, y2: arcTarget.y, col: '#fde047', life: 1.2 });
+            juice.burst(arcTarget.x, arcTarget.y, ['#fde047', '#38bdf8', '#ffffff'], 12, { speed: 4.5 });
+            juice.popup(arcTarget.x, arcTarget.y - 16, `⚡ CHAIN -${zapCount}!`, '#fde047', 14);
+          }
+        }
+
         if (e.kind === 'emp' && !fromEmp) {
           empCharge = 100;
           fireEMP();
@@ -2027,7 +2312,10 @@
       let prevSnake = [];
       let dir = { x: 1, y: 0 };
       let turnQueue = [];
-      let apples = []; // { x, y, kind: 'normal'|'gold'|'magnet'|'shrink'|'gem', ttl }
+      let apples = []; // { x, y, kind: 'normal'|'gold'|'magnet'|'shrink'|'gem'|'crown', ttl }
+      let rivals = []; // AI Rival Snakes: { body:[{x,y}], dir:{x,y}, col, glow, tick:0 }
+      let rivalTimer = 5.5;
+      let nextCrownAt = 10;
       let portals = []; // [{ a:{x,y}, b:{x,y}, col }]
       let hazards = []; // { x, y, warn }
       let score = 0;
@@ -2167,6 +2455,9 @@
         dir = { x: 1, y: 0 };
         turnQueue = [];
         apples = [];
+        rivals = [];
+        rivalTimer = 5.5;
+        nextCrownAt = 10;
         hazards = [];
         score = 0;
         over = false;
@@ -2309,8 +2600,63 @@
           triggerDeath();
           return;
         }
+        // Check collision into any AI rival body
+        if (ghostTimer <= 0 && rivals.some((rv) => rv.body.some((s) => s.x === nx && s.y === ny))) {
+          triggerDeath();
+          return;
+        }
 
         snake.unshift({ x: nx, y: ny, warped });
+
+        // Step AI Rival Snakes — cut across their path to make them crash into loot!
+        for (let ri = rivals.length - 1; ri >= 0; ri--) {
+          const rv = rivals[ri];
+          rv.tick++;
+          if (rv.tick % 2 !== 0) continue; // Rivals move slightly slower than player so you can outplay them!
+          const head = rv.body[0];
+          const target = apples[0] || { x: Math.floor(COLS / 2), y: Math.floor(ROWS / 2) };
+          const cands = [
+            { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 },
+          ].filter((d) => !(d.x === -rv.dir.x && d.y === -rv.dir.y));
+          cands.sort((a, b) => {
+            const da = Math.abs(head.x + a.x - target.x) + Math.abs(head.y + a.y - target.y);
+            const db = Math.abs(head.x + b.x - target.x) + Math.abs(head.y + b.y - target.y);
+            return da - db;
+          });
+          let chosen = null;
+          for (const c of cands) {
+            const rx = head.x + c.x, ry = head.y + c.y;
+            if (rx < 0 || rx >= COLS || ry < 0 || ry >= ROWS) continue;
+            if (rv.body.some((s) => s.x === rx && s.y === ry)) continue;
+            if (hazards.some((hz) => hz.x === rx && hz.y === ry)) continue;
+            chosen = c;
+            break;
+          }
+          if (!chosen) { rivals.splice(ri, 1); continue; }
+          rv.dir = chosen;
+          const rnx = head.x + chosen.x, rny = head.y + chosen.y;
+          // Did rival slam into player's body? TAKEDOWN LOOT EXPLOSION!
+          if (snake.some((s) => s.x === rnx && s.y === rny)) {
+            const sp = cellToScreen(rnx, rny);
+            score += 12;
+            save.totalApples += 4;
+            if (score > save.bestScore) save.bestScore = score;
+            api.writeSave(save);
+            api.setScore(score, String(score));
+            juice.shake(9, 0.86);
+            juice.flash('#facc15', 0.28);
+            juice.burst(sp.x, sp.y, [rv.col, '#facc15', '#ffffff'], 28, { speed: 6 });
+            juice.popup(sp.x, sp.y - 14, 'RIVAL KO! +12', '#fde047', 17);
+            api.sfx.explosion(false);
+            api.sfx.fanfare(1);
+            // Drop golden loot apple where rival died
+            if (apples.length < 5) apples.push({ x: head.x, y: head.y, kind: 'gold', ttl: 12, born: performance.now() });
+            rivals.splice(ri, 1);
+            continue;
+          }
+          rv.body.unshift({ x: rnx, y: rny });
+          if (rv.body.length > 6) rv.body.pop();
+        }
 
         // Magnet orb pulls nearby apples 1 step closer
         if (magnetTimer > 0) {
@@ -2370,6 +2716,16 @@
             api.sfx.playInstrument(83, { patch: 'celesta', dur: 0.45, vol: 0.19 });
             juice.burst(sp.x, sp.y, ['#a5f3fc', '#67e8f9', '#ffffff'], 22, { speed: 5, shape: 'ring' });
             juice.popup(sp.x, sp.y - 12, 'PHASE GHOST 6s!', '#67e8f9', 16);
+          } else if (item.kind === 'crown') {
+            const cPts = 15;
+            score += cPts;
+            save.totalApples += 5;
+            ghostTimer = Math.max(ghostTimer, 5.0);
+            api.sfx.fanfare(2);
+            juice.shake(8, 0.85);
+            juice.flash('#fde047', 0.3);
+            juice.burst(sp.x, sp.y, ['#fde047', '#f472b6', '#ffffff'], 34, { speed: 6.5, grav: 0.02 });
+            juice.popup(sp.x, sp.y - 14, '👑 CROWN +15 & GHOST!', '#fde047', 17);
           } else if (item.kind === 'shrink') {
             score += eatChain;
             const trim = Math.min(4, Math.max(0, snake.length - 4));
@@ -2430,7 +2786,28 @@
           }
           if (floorPulse > 0) floorPulse = Math.max(0, floorPulse - dt * 2.4);
 
-          // Powerup spawning
+          // Powerup & AI Rival spawning
+          rivalTimer -= dt;
+          if (rivalTimer <= 0 && rivals.length < 2) {
+            rivalTimer = 11 + Math.random() * 5;
+            const rp = randomFreeCell(2);
+            if (rp && Math.hypot(rp.x - snake[0].x, rp.y - snake[0].y) > 5) {
+              const isViolet = rivals.length % 2 === 1;
+              rivals.push({
+                body: [{ x: rp.x, y: rp.y }, { x: Math.max(0, rp.x - 1), y: rp.y }, { x: Math.max(0, rp.x - 2), y: rp.y }],
+                dir: { x: 1, y: 0 },
+                col: isViolet ? '#c084fc' : '#f43f5e',
+                glow: isViolet ? '#a855f7' : '#fb7185',
+                tick: 0,
+              });
+              const sp = cellToScreen(rp.x, rp.y);
+              juice.popup(sp.x, sp.y - 12, 'RIVAL VIPER!', isViolet ? '#e9d5ff' : '#fda4af', 14);
+            }
+          }
+          if (score >= nextCrownAt) {
+            nextCrownAt += 12;
+            spawnApple('crown');
+          }
           if (cfg.powerups) {
             powerupTimer -= dt;
             if (powerupTimer <= 0) {
@@ -2653,6 +3030,21 @@
             ctx.arc(-cell * 0.12, -cell * 0.06, cell * 0.07, 0, Math.PI * 2);
             ctx.arc(cell * 0.12, -cell * 0.06, cell * 0.07, 0, Math.PI * 2);
             ctx.fill();
+          } else if (a.kind === 'crown') {
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.moveTo(-cell * 0.36, cell * 0.24);
+            ctx.lineTo(-cell * 0.36, -cell * 0.16);
+            ctx.lineTo(-cell * 0.14, 0);
+            ctx.lineTo(0, -cell * 0.34);
+            ctx.lineTo(cell * 0.14, 0);
+            ctx.lineTo(cell * 0.36, -cell * 0.16);
+            ctx.lineTo(cell * 0.36, cell * 0.24);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
           } else if (a.kind === 'shrink') {
             ctx.fillStyle = '#e879f9';
             ctx.shadowColor = '#e879f9';
@@ -2669,6 +3061,30 @@
             ctx.stroke();
           }
           ctx.restore();
+        }
+
+        // Draw AI Rival Snakes
+        for (const rv of rivals) {
+          for (let i = rv.body.length - 1; i >= 0; i--) {
+            const seg = rv.body[i];
+            const rx = ox + (seg.x + 0.5) * cell;
+            const ry = oy + (seg.y + 0.5) * cell;
+            const r = i === 0 ? cell * 0.44 : cell * (0.36 - (i / rv.body.length) * 0.12);
+            ctx.fillStyle = i === 0 ? '#ffffff' : rv.col;
+            ctx.shadowColor = rv.glow;
+            ctx.shadowBlur = i === 0 ? 14 : 6;
+            ctx.beginPath();
+            ctx.arc(rx, ry, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            if (i === 0) {
+              ctx.fillStyle = '#09090b';
+              ctx.beginPath();
+              ctx.arc(rx + rv.dir.x * 3 - rv.dir.y * 2.5, ry + rv.dir.y * 3 + rv.dir.x * 2.5, 2, 0, Math.PI * 2);
+              ctx.arc(rx + rv.dir.x * 3 + rv.dir.y * 2.5, ry + rv.dir.y * 3 - rv.dir.x * 2.5, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
         }
 
         // Compute silky 60fps sub-cell interpolated points
@@ -3439,6 +3855,38 @@
             juice.flash('#4ade80', 0.25);
             buildStage();
             attachBall();
+            // Roguelite 3-card upgrade draft between stages!
+            const perks = [
+              { id: 'wide', title: '🛡 Titan Paddle', desc: '+18% permanent paddle width', col: '#4ade80', apply: () => { paddle.baseW = Math.min(cv.w * 0.48, paddle.baseW * 1.18); paddle.w = paddle.baseW; } },
+              { id: 'laser', title: '⚡ Twin Laser Turrets', desc: '18s auto-firing laser cannons', col: '#f43f5e', apply: () => { timers.laser = Math.max(timers.laser, 18); } },
+              { id: 'fire', title: '🔥 Piercing Plasma', desc: '15s fireballs burn through bricks', col: '#fb923c', apply: () => { timers.fire = Math.max(timers.fire, 15); } },
+              { id: 'life', title: '♥ +1 Extra Life', desc: 'Gain +1 ball & +150 bonus pts', col: '#f472b6', apply: () => { lives++; score += 150; api.setScore(score, String(score)); } },
+              { id: 'multi', title: '✦ Triple Launch', desc: 'Start next stage with 3 balls!', col: '#38bdf8', apply: () => {
+                launched = true;
+                const b0 = balls[0];
+                if (b0) {
+                  balls.push({ ...b0, vx: -Math.abs(b0.speed * 0.65), vy: -b0.speed * 0.85, trail: [] });
+                  balls.push({ ...b0, vx: Math.abs(b0.speed * 0.65), vy: -b0.speed * 0.85, trail: [] });
+                }
+              }},
+            ].sort(() => Math.random() - 0.5).slice(0, 3);
+            const draft = document.createElement('div');
+            draft.style.cssText = 'position:absolute;inset:0;z-index:15;background:rgba(7,9,18,0.88);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px;';
+            draft.innerHTML = `<div style="text-align:center;font-size:18px;font-weight:900;color:#fde047;letter-spacing:0.06em;">STAGE ${stageNum - 1} CLEARED!</div><div style="text-align:center;font-size:12px;color:rgba(255,255,255,0.68);margin-bottom:4px;">Pick 1 Upgrade for Stage ${stageNum}</div>`;
+            for (const pk of perks) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.style.cssText = `appearance:none;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid ${pk.col};background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:3px;`;
+              btn.innerHTML = `<span style="font-size:15px;font-weight:800;color:${pk.col};">${pk.title}</span><span style="font-size:12px;color:rgba(255,255,255,0.74);">${pk.desc}</span>`;
+              btn.addEventListener('click', () => {
+                pk.apply();
+                api.sfx.fanfare(0);
+                juice.popup(cv.w / 2, cv.h * 0.45, pk.title, pk.col, 18);
+                draft.remove();
+              });
+              draft.appendChild(btn);
+            }
+            api.stage.appendChild(draft);
           }
         }
 

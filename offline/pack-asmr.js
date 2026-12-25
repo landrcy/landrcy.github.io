@@ -693,6 +693,27 @@
         },
         { label: '+ Mix-Ins', onClick: addMixInCycle },
         { label: 'Pop All', onClick: triggerPopAll },
+        {
+          label: '⚡ Bubble Storm',
+          onClick: () => {
+            for (let i = 0; i < 20; i++) {
+              const a = Math.random() * Math.PI * 2;
+              const d = Math.random() * baseR * 0.72;
+              bubbles.push({
+                x: cx + Math.cos(a) * d,
+                y: cy + Math.sin(a) * d,
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: (Math.random() - 0.5) * 1.4,
+                r: 6 + Math.random() * 10,
+                shimmer: Math.random() * Math.PI * 2,
+                phase: Math.random() * Math.PI * 2,
+              });
+            }
+            swirlVel += 0.14;
+            api.sfx.playInstrument(76, { patch: 'celesta', dur: 0.35, vol: 0.16 });
+            api.juice.popup(cx, cy - baseR * 0.65, '⚡ BUBBLE STORM!', '#38bdf8', 16);
+          },
+        },
         { sep: true },
         ...MATERIALS.map((m) => ({
           label: m.name,
@@ -1887,6 +1908,43 @@
           active: tool === 'scoop',
           radioGroup: 'sand-tool',
           onClick: () => { tool = 'scoop'; api.writeSave({ moldId: mold.id, tool, slices }); },
+        },
+        {
+          label: '⚡ Crush Press',
+          onClick: () => {
+            // Hydraulic press crush: fractures top 20 rows into cascading chunks & grains!
+            let crushed = 0;
+            for (let r = 0; r < GH; r++) {
+              for (let c = 0; c < GW; c++) {
+                const idx = r * GW + c;
+                if (grid[idx] > 0 && Math.random() < 0.34) {
+                  const col = mold.cols[(grid[idx] - 1) % mold.cols.length];
+                  grid[idx] = 0;
+                  crushed++;
+                  if (crushed % 5 === 0) {
+                    grains.push({
+                      x: board.bx + c * board.cell,
+                      y: board.by + r * board.cell,
+                      vx: (Math.random() - 0.5) * 4.2,
+                      vy: -1.2 - Math.random() * 2.5,
+                      sz: 2 + Math.random() * 2,
+                      col,
+                    });
+                  }
+                }
+              }
+            }
+            if (crushed > 0) {
+              remainingCells = Math.max(0, remainingCells - crushed);
+              moldDirty = true;
+              slices += 3;
+              api.juice.shake(7, 0.85);
+              api.juice.popup(cv.w * 0.5, board.by - 12, `HYDRAULIC CRUSH! -${crushed}`, '#fb923c', 16);
+              api.sfx.sandCut(0.95, 0, true);
+              if (cfg.haptics) api.sfx.haptic(16);
+              api.setScore(slices, `${slices} slices`);
+            }
+          },
         },
         { sep: true },
         ...MOLDS.map((m) => ({
@@ -3131,6 +3189,26 @@
           bottom: '#14849c',
           glass: true,
         },
+        {
+          id: 'onyx',
+          name: 'Gold Foil Onyx',
+          dot: '#fbbf24',
+          stamp: 'ONYX',
+          layers: ['#27272a', '#3f3f46', '#52525b', '#d97706', '#facc15'],
+          side: '#3f3f46',
+          bottom: '#18181b',
+          mica: true,
+        },
+        {
+          id: 'matcha',
+          name: 'Matcha Swirl',
+          dot: '#4ade80',
+          stamp: 'MATCHA',
+          layers: ['#ecfdf5', '#bbf7d0', '#4ade80', '#16a34a', '#166534'],
+          side: '#4ade80',
+          bottom: '#15803d',
+          marble: true,
+        },
       ];
 
       const save = api.loadSave({ barId: 'lavender', mode: 'ribbon', count: 0 });
@@ -3982,12 +4060,22 @@
       // Internal reaction byproducts
       const STEAM = 13;
       const OBSIDIAN = 14;
+      const TNT = 15;
+      const CRYO = 16;
+      const PLASMA = 17;
+      const CLONER = 18;
+      const BHOLE = 19;
 
       const ELEMENTS = [
         { id: SAND, name: 'Sand', col: '#eab308', rgb: [232, 184, 72] },
         { id: WATER, name: 'Water', col: '#38bdf8', rgb: [52, 168, 240] },
         { id: FIRE, name: 'Fire', col: '#fb923c', rgb: [255, 138, 42] },
         { id: LAVA, name: 'Lava', col: '#ef4444', rgb: [242, 68, 28] },
+        { id: TNT, name: 'TNT', col: '#dc2626', rgb: [220, 38, 38] },
+        { id: CRYO, name: 'Cryo', col: '#67e8f9', rgb: [103, 232, 249] },
+        { id: PLASMA, name: 'Plasma', col: '#e879f9', rgb: [232, 121, 249] },
+        { id: CLONER, name: 'Cloner', col: '#facc15', rgb: [250, 204, 21] },
+        { id: BHOLE, name: 'Black Hole', col: '#7c3aed', rgb: [88, 28, 135] },
         { id: WOOD, name: 'Wood', col: '#a16207', rgb: [138, 86, 44] },
         { id: PLANT, name: 'Plant', col: '#22c55e', rgb: [54, 188, 92] },
         { id: ICE, name: 'Ice', col: '#a5f3fc', rgb: [164, 232, 248] },
@@ -4015,6 +4103,11 @@
         [STONE]: [118, 122, 130],
         [STEAM]: [212, 224, 235],
         [OBSIDIAN]: [54, 38, 76],
+        [TNT]: [226, 44, 44],
+        [CRYO]: [92, 236, 255],
+        [PLASMA]: [238, 118, 255],
+        [CLONER]: [248, 206, 42],
+        [BHOLE]: [48, 14, 88],
       };
 
       const GW = 112;
@@ -4024,6 +4117,7 @@
       const life = new Uint8Array(SIZE);
       const shade = new Uint8Array(SIZE);
       const stamp = new Uint16Array(SIZE);
+      const cloneMem = new Uint8Array(SIZE);
       let tick = 0;
 
       const simCanvas = document.createElement('canvas');
@@ -4222,6 +4316,22 @@
             for (let y = GH - 32; y < GH - 26; y++) setCell(x, y, ICE);
           }
           api.setStatus('Ice Lab', 'Acid, Ice & Magma');
+        } else if (name === 'tntlab') {
+          // Twin TNT vaults with gunpowder fuses & plasma trigger above!
+          for (let x = 14; x < 48; x++) for (let y = 78; y < 118; y++) setCell(x, y, TNT);
+          for (let x = 64; x < 98; x++) for (let y = 78; y < 118; y++) setCell(x, y, TNT);
+          for (let x = 48; x < 64; x++) setCell(x, 96, GUNPOWDER);
+          for (let x = 10; x < 102; x++) { setCell(x, 118, STONE); setCell(x, 119, STONE); }
+          for (let x = 26; x < 36; x++) setCell(x, 42, PLASMA);
+          api.setStatus('TNT Reactor', 'Chain detonation ready!');
+        } else if (name === 'blackhole') {
+          // Central Black Hole singularity fed by 2 Cloner rings pouring Sand & Plasma!
+          const cx = Math.floor(GW / 2), cy = Math.floor(GH / 2);
+          drawCircleEl(cx, cy, 4, BHOLE);
+          for (let x = 22; x < 32; x++) { setCell(x, 26, CLONER); setCell(x, 25, SAND); }
+          for (let x = 80; x < 90; x++) { setCell(x, 26, CLONER); setCell(x, 25, CRYO); }
+          for (let x = 50; x < 62; x++) { setCell(x, 16, CLONER); setCell(x, 15, LAVA); }
+          api.setStatus('Black Hole Lab', 'Gravity vortex + Cloners');
         }
         api.sfx.playInstrument(67, { patch: 'celesta', dur: 0.35, vol: 0.14 });
       }
@@ -4443,6 +4553,94 @@
                 if (grid[(y - 1) * GW + tx] === EMPTY) swap(i, (y - 1) * GW + tx);
                 else if (grid[above] === EMPTY) swap(i, above);
               }
+            } else if (el === TNT) {
+              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
+              for (const nb of nbs) {
+                if (nb < 0) continue;
+                const ne = grid[nb];
+                if (ne === FIRE || ne === LAVA || ne === SPARK || ne === PLASMA) {
+                  explode(x, y, 16);
+                  reactionsCount += 5;
+                  break;
+                }
+              }
+            } else if (el === CRYO) {
+              const nbs = [below, above, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
+              for (const nb of nbs) {
+                if (nb < 0) continue;
+                const ne = grid[nb];
+                if (ne === WATER || ne === PLANT) { grid[nb] = ICE; reactionsCount++; }
+                else if (ne === LAVA) { grid[nb] = OBSIDIAN; grid[i] = STEAM; life[i] = 26; reactionsCount++; break; }
+                else if (ne === FIRE || ne === PLASMA) { grid[nb] = STEAM; life[nb] = 20; grid[i] = EMPTY; break; }
+              }
+              if (grid[i] !== CRYO) continue;
+              if (below !== -1 && grid[below] === EMPTY) { swap(i, below); continue; }
+              if (below !== -1 && x + dir >= 0 && x + dir < GW && grid[below + dir] === EMPTY) { swap(i, below + dir); continue; }
+              if (x + dir >= 0 && x + dir < GW && grid[i + dir] === EMPTY) { swap(i, i + dir); }
+            } else if (el === PLASMA) {
+              if (life[i] === 0) life[i] = 28 + ((Math.random() * 24) | 0);
+              if (life[i] <= 1) { grid[i] = EMPTY; continue; }
+              life[i]--;
+              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
+              let hit = false;
+              for (const nb of nbs) {
+                if (nb < 0) continue;
+                const ne = grid[nb];
+                if (ne === TNT || ne === GUNPOWDER) { explode(x, y, 14); hit = true; break; }
+                else if (ne === STONE && Math.random() < 0.14) { grid[nb] = LAVA; reactionsCount++; }
+                else if (ne === ICE || ne === WATER) { grid[nb] = STEAM; life[nb] = 24; reactionsCount++; }
+                else if (ne === WOOD || ne === PLANT || ne === OIL) { grid[nb] = FIRE; life[nb] = 28; reactionsCount++; }
+              }
+              if (hit) continue;
+              const jx = clamp(x + (((Math.random() * 3) | 0) - 1), 0, GW - 1);
+              const jy = clamp(y + (((Math.random() * 3) | 0) - 1), 0, GH - 1);
+              if (grid[jy * GW + jx] === EMPTY) swap(i, jy * GW + jx);
+            } else if (el === CLONER) {
+              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
+              if (!cloneMem[i]) {
+                for (const nb of nbs) {
+                  if (nb < 0) continue;
+                  const ne = grid[nb];
+                  if (ne !== EMPTY && ne !== CLONER && ne !== BHOLE && ne !== STONE && ne !== OBSIDIAN) {
+                    cloneMem[i] = ne;
+                    break;
+                  }
+                }
+              } else if (Math.random() < 0.24) {
+                for (const nb of nbs) {
+                  if (nb >= 0 && grid[nb] === EMPTY) {
+                    const cx2 = nb % GW, cy2 = (nb / GW) | 0;
+                    setCell(cx2, cy2, cloneMem[i]);
+                    reactionsCount++;
+                    break;
+                  }
+                }
+              }
+            } else if (el === BHOLE) {
+              // Pull nearby particles within radius 8 inward and consume adjacent ones!
+              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
+              for (const nb of nbs) {
+                if (nb >= 0 && grid[nb] !== EMPTY && grid[nb] !== BHOLE) {
+                  grid[nb] = EMPTY;
+                  cloneMem[nb] = 0;
+                  reactionsCount++;
+                }
+              }
+              for (let s = 0; s < 3; s++) {
+                const dx = (((Math.random() * 17) | 0) - 8);
+                const dy = (((Math.random() * 17) | 0) - 8);
+                const sx = x + dx, sy = y + dy;
+                if (sx >= 0 && sx < GW && sy >= 0 && sy < GH) {
+                  const si = sy * GW + sx;
+                  const sel = grid[si];
+                  if (sel !== EMPTY && sel !== BHOLE && sel !== CLONER) {
+                    const nx = sx - Math.sign(dx);
+                    const ny = sy - Math.sign(dy);
+                    const ni = ny * GW + nx;
+                    if (grid[ni] === EMPTY) swap(si, ni);
+                  }
+                }
+              }
             }
           }
         }
@@ -4587,6 +4785,8 @@
         { label: 'Hourglass', onClick: () => loadPreset('hourglass') },
         { label: 'Fireworks', onClick: () => loadPreset('fireworks') },
         { label: 'Ice Lab', onClick: () => loadPreset('icelab') },
+        { label: 'TNT Reactor', onClick: () => loadPreset('tntlab') },
+        { label: 'Black Hole', onClick: () => loadPreset('blackhole') },
         { sep: true },
         ...ELEMENTS.map((el) => ({
           label: el.name,

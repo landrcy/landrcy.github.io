@@ -228,6 +228,7 @@
       let toolMode = null; // null | 'smash' | 'swap'
       let swapFirst = null; // { r, c }
       let nudgeX = 0;
+      let feverStreak = 0;
       let nudgeY = 0;
       let layout = { bx: 0, by: 0, bw: 300, cell: 64, gap: 8, pad: 10, toolRects: [] };
 
@@ -412,7 +413,9 @@
             const t2 = line[k + 1];
             const [tr, tc] = coord(i, outIdx);
             if (t2 && t1.val === t2.val) {
-              const mVal = t1.val * 2;
+              const isSurge = t1.special === 'surge' || t2.special === 'surge';
+              const isBomb = t1.special === 'bomb' || t2.special === 'bomb';
+              const mVal = t1.val * (isSurge ? 4 : 2);
               gained += mVal;
               highestMerge = Math.max(highestMerge, mVal);
               moved = true;
@@ -430,9 +433,10 @@
                 slideStart: 0,
                 spawnStart: 0,
                 mergeStart: now + SLIDE_MS * 0.72,
+                special: null,
               };
               newGrid[tr][tc] = mt;
-              mergeEffects.push({ val: mVal, r: tr, c: tc });
+              mergeEffects.push({ val: mVal, r: tr, c: tc, isSurge, isBomb });
               k++;
             } else {
               if (t1.r !== tr || t1.c !== tc) moved = true;
@@ -465,9 +469,63 @@
         if (undoStack.length > 8) undoStack.shift();
         grid = newGrid;
         ghosts = newGhosts;
+
+        // Bomb & Surge Relic effects + Forge Fever Streak
+        if (mergeEffects.length > 0) {
+          feverStreak = (feverStreak || 0) + 1;
+          if (feverStreak >= 3) {
+            gained = Math.round(gained * 1.5);
+          }
+          if (feverStreak > 0 && feverStreak % 5 === 0) {
+            save.tools.smash = Math.min(9, save.tools.smash + 1);
+            api.juice.popup(cv.w * 0.5, layout.by - 12, `FEVER x${feverStreak}! +1 SMASH`, '#fde047', 16);
+          }
+        } else {
+          feverStreak = 0;
+        }
+        for (const mf of mergeEffects) {
+          const cr = cellRect(mf.r, mf.c);
+          const cx = cr.x + cr.s * 0.5;
+          const cy = cr.y + cr.s * 0.5;
+          if (mf.isSurge) {
+            api.juice.burst(cx, cy, ['#38bdf8', '#fde047', '#ffffff'], 24, { speed: 5.8 });
+            api.juice.popup(cx, cy - 18, `⚡ SURGE ×4 → ${mf.val}!`, '#38bdf8', 17);
+            api.sfx.fanfare(1);
+          }
+          if (mf.isBomb) {
+            let blasted = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = mf.r + dr, nc = mf.c + dc;
+                if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc] && grid[nr][nc].val <= 4) {
+                  grid[nr][nc] = null;
+                  blasted++;
+                }
+              }
+            }
+            if (blasted > 0) {
+              gained += blasted * 120;
+              api.juice.shake(8, 0.85);
+              api.juice.burst(cx, cy, ['#f43f5e', '#fb923c', '#fde047'], 26, { speed: 6.2 });
+              api.juice.popup(cx, cy - 18, `💣 BLAST ×${blasted}! +${blasted * 120}`, '#fb7185', 16);
+              api.sfx.explosion(false);
+            }
+          }
+        }
+
         score += gained;
         maxTile = Math.max(maxTile, highestMerge);
         spawnRandom(SLIDE_MS * 0.65);
+        // Occasionally bless newly spawned tile with a Surge or Bomb relic!
+        if (Math.random() < 0.16) {
+          const empties = [];
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c] && grid[r][c].spawnStart > 0) empties.push(grid[r][c]);
+          if (empties.length) {
+            const nt = empties[empties.length - 1];
+            nt.special = (maxTile >= 32 && Math.random() < 0.42) ? 'bomb' : 'surge';
+          }
+        }
         updateScoreBar();
 
         // Tactile sound + harmonic bells
@@ -692,7 +750,7 @@
       buildControls();
       reset();
 
-      function drawTile(val, x, y, s, scale, alpha, th, isSelected) {
+      function drawTile(val, x, y, s, scale, alpha, th, isSelected, special) {
         if (scale <= 0.02 || alpha <= 0.01) return;
         const style = th.tiles[val] || th.tiles[4096];
         const [bg, fg, hi] = style;
@@ -719,20 +777,26 @@
         ctx.fill();
 
         // Crisp bevel highlight
-        ctx.strokeStyle = themeKey === 'cyber' ? hi : 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = themeKey === 'cyber' ? 1.5 : 1;
+        ctx.strokeStyle = special === 'surge' ? '#38bdf8' : special === 'bomb' ? '#fb7185' : (themeKey === 'cyber' ? hi : 'rgba(255,255,255,0.22)');
+        ctx.lineWidth = special ? 2.4 : (themeKey === 'cyber' ? 1.5 : 1);
         rrect(ctx, -hs + 0.75, -hs + 0.75, s - 1.5, s - 1.5, rad - 0.5);
         ctx.stroke();
 
         // High-value subtle aura
-        if (val >= 128) {
-          ctx.shadowColor = hi;
-          ctx.shadowBlur = val >= 1024 ? 16 : 9;
-          ctx.strokeStyle = hi;
-          ctx.lineWidth = 1.4;
+        if (val >= 128 || special) {
+          ctx.shadowColor = special === 'surge' ? '#38bdf8' : special === 'bomb' ? '#f43f5e' : hi;
+          ctx.shadowBlur = val >= 1024 ? 16 : 10;
+          ctx.strokeStyle = special === 'surge' ? '#38bdf8' : special === 'bomb' ? '#fb7185' : hi;
+          ctx.lineWidth = 1.6;
           rrect(ctx, -hs + 1, -hs + 1, s - 2, s - 2, rad - 1);
           ctx.stroke();
           ctx.shadowBlur = 0;
+        }
+        if (special) {
+          ctx.font = `700 ${Math.round(s * 0.24)}px system-ui, sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText(special === 'surge' ? '⚡' : '💣', hs - 4, -hs + 3);
         }
 
         if (isSelected) {
@@ -875,7 +939,7 @@
             }
 
             const isSel = !!(swapFirst && swapFirst.r === r && swapFirst.c === c);
-            drawTile(tile.val, x, y, dst.s, sc, al, th, isSel);
+            drawTile(tile.val, x, y, dst.s, sc, al, th, isSel, tile.special);
           }
         }
         ctx.restore(); // end board nudge
@@ -1125,9 +1189,23 @@
 
       function placeShape(shape, r0, c0) {
         const now = performance.now();
-        for (const [dc, dr] of shape.cells) {
-          board[r0 + dr][c0 + dc] = { col: shape.col, hi: shape.hi, lo: shape.lo, placedAt: now };
+        // ~22% chance a placed piece embeds a Power Block (Bomb, Gem, or Lightning)!
+        let specialIdx = -1;
+        let specialKind = null;
+        if (Math.random() < 0.24) {
+          specialIdx = Math.floor(Math.random() * shape.cells.length);
+          const rRoll = Math.random();
+          specialKind = rRoll < 0.4 ? 'bomb' : rRoll < 0.75 ? 'gem' : 'bolt';
         }
+        shape.cells.forEach(([dc, dr], idx) => {
+          board[r0 + dr][c0 + dc] = {
+            col: shape.col,
+            hi: shape.hi,
+            lo: shape.lo,
+            placedAt: now,
+            special: idx === specialIdx ? specialKind : null,
+          };
+        });
         score += shape.cells.length * 10;
 
         const fullRows = [];
@@ -1145,6 +1223,42 @@
           const clearedCoords = new Set();
           for (const r of fullRows) for (let c = 0; c < N; c++) clearedCoords.add(`${r},${c}`);
           for (const c of fullCols) for (let r = 0; r < N; r++) clearedCoords.add(`${r},${c}`);
+
+          // Expand Power Block triggers!
+          const extraCoords = [];
+          let bonusPowerPts = 0;
+          for (const key of clearedCoords) {
+            const [r, c] = key.split(',').map(Number);
+            const cellObj = board[r][c];
+            if (!cellObj || !cellObj.special) continue;
+            const cx = layout.bx + (c + 0.5) * layout.cell;
+            const cy = layout.by + (r + 0.5) * layout.cell;
+            if (cellObj.special === 'bomb') {
+              bonusPowerPts += 140;
+              api.juice.popup(cx, cy - 10, '💣 3×3 BLAST!', '#fb7185', 16);
+              api.sfx.explosion(false);
+              for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc]) extraCoords.push(`${nr},${nc}`);
+              }
+            } else if (cellObj.special === 'gem') {
+              bonusPowerPts += 180;
+              api.juice.popup(cx, cy - 10, '💎 GEM +180!', '#38bdf8', 16);
+              api.sfx.fanfare(0);
+            } else if (cellObj.special === 'bolt') {
+              bonusPowerPts += 120;
+              api.juice.popup(cx, cy - 10, '⚡ ZAP ×3!', '#fde047', 16);
+              const filled = [];
+              for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+                if (board[rr][cc] && !clearedCoords.has(`${rr},${cc}`)) filled.push(`${rr},${cc}`);
+              }
+              for (let z = 0; z < 3 && filled.length; z++) {
+                const pick = filled.splice(Math.floor(Math.random() * filled.length), 1)[0];
+                extraCoords.push(pick);
+              }
+            }
+          }
+          for (const ek of extraCoords) clearedCoords.add(ek);
 
           const rainbow = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
           let sumX = 0, sumY = 0, cnt = 0;
@@ -1165,7 +1279,7 @@
           }
 
           const mult = Math.min(5, streak);
-          const pts = cleared * cleared * 80 * mult;
+          const pts = cleared * cleared * 80 * mult + bonusPowerPts;
           score += pts;
 
           const midX = cnt ? sumX / cnt : cv.w * 0.5;
@@ -3031,11 +3145,40 @@
         if (stick && e.pointerId === stick.id) stick = null;
       }
 
+      let dashCooldownUntil = 0;
+      let lastFace = { x: 1, y: 0 };
+      function triggerDash() {
+        const now = performance.now();
+        if (shopOpen || gameOver || now < dashCooldownUntil) return;
+        dashCooldownUntil = now + 2600;
+        let dx = 0, dy = 0;
+        if (heldKeys.has('arrowleft') || heldKeys.has('a')) dx -= 1;
+        if (heldKeys.has('arrowright') || heldKeys.has('d')) dx += 1;
+        if (heldKeys.has('arrowup') || heldKeys.has('w')) dy -= 1;
+        if (heldKeys.has('arrowdown') || heldKeys.has('s')) dy += 1;
+        if (stick && (Math.abs(stick.dx) > 0.15 || Math.abs(stick.dy) > 0.15)) {
+          dx = stick.dx; dy = stick.dy;
+        }
+        const m = Math.hypot(dx, dy);
+        if (m > 0.05) { dx /= m; dy /= m; lastFace = { x: dx, y: dy }; }
+        else { dx = lastFace.x; dy = lastFace.y; }
+        for (let step = 0; step < 8; step++) {
+          moveWithCollision(player, dx * 0.26, dy * 0.26, 0.27);
+        }
+        player.invulnUntil = Math.max(player.invulnUntil, now + 750);
+        api.sfx.whoosh(1.4, 0);
+        api.juice.popup(cv.w * 0.5, cv.h * 0.42, '⚡ SHADOW DASH!', '#38bdf8', 15);
+        if (cfg.haptics) api.sfx.haptic(10);
+      }
+
       function onKeyDown(e) {
         const k = e.key.toLowerCase();
         if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
           e.preventDefault();
           heldKeys.add(k);
+        } else if (k === 'shift' || k === 'q') {
+          e.preventDefault();
+          triggerDash();
         } else if (k === ' ' || k === 'f') {
           e.preventDefault();
           triggerFlare();
@@ -3055,6 +3198,7 @@
       window.addEventListener('keyup', onKeyUp);
 
       api.setControls([
+        { id: 'arc-mz-dash', label: '⚡ Dash', onClick: triggerDash },
         { id: 'arc-mz-flare', label: '🔥 Flare (2)', onClick: triggerFlare },
         { id: 'arc-mz-ping', label: '🧭 Compass', onClick: triggerCompass },
         { sep: true },
@@ -3791,6 +3935,7 @@
         placed = false;
         over = false;
         won = false;
+        shieldUsed = false;
         startTime = 0;
         elapsedSec = 0;
         newRecord = false;
@@ -3839,8 +3984,25 @@
         return res;
       }
 
+      let shieldUsed = false;
       function detonate(r, c) {
         const now = performance.now();
+        // Tactical Defusal Shield: earned once 12+ safe tiles are revealed on this board!
+        let safeRevealed = 0;
+        for (let rr = 0; rr < size; rr++) for (let cc = 0; cc < size; cc++) if (grid[rr][cc].rev && !grid[rr][cc].mine) safeRevealed++;
+        if (!shieldUsed && safeRevealed >= 12) {
+          shieldUsed = true;
+          grid[r][c].flag = true;
+          const cx = layout.bx + (c + 0.5) * layout.cell;
+          const cy = layout.by + (r + 0.5) * layout.cell;
+          api.juice.shake(7);
+          api.juice.flash('#38bdf8', 0.28);
+          api.juice.burst(cx, cy, ['#38bdf8', '#fde047', '#ffffff'], 24, { speed: 5.5, size: 4 });
+          api.juice.popup(cx, cy - 12, '🛡 MINE DEFUSED!', '#38bdf8', 17);
+          api.sfx.fanfare(0);
+          updateStatus();
+          return;
+        }
         over = true;
         grid[r][c].hitMine = true;
         grid[r][c].rev = true;

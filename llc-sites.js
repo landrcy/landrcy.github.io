@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 123;
+window.LLC_VERSION = 124;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -19,6 +19,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'offline-gameplay-v124',
+    title: 'Massive Offline Arcade Gameplay Overhaul (RNG, Snake, Bricks, Alchemy & More)',
+    url: '/arcade/',
+    badge: 'V124 · HUGE',
+    date: 'Dec 25',
+    accent: '#facc15',
+    notes: [
+      'RNG Vault: 44 Auras up to 1/100M ZERO POINT, 6 Mutations up to OMEGA 250x, unlockable Multi-Roll Matrix (up to 50x!), 7 upgrades + ★ Ascension Rebirth, Hold-to-Upgrade, and Bulk Potions (×1 / ×5 / ×10 / MAX) across 3 potion tiers',
+      'Arcade & Rhythm: AI Rival Snakes + KO Loot & Crown Apples in Viper Arena; Between-Stage 3-Card Roguelite Draft in Prism Breaker; Chain Lightning Arc in TypeFall; 2 new tracks (Midnight Lo-Fi & Solar Eclipse) + Master mode in Rhythm Tiles',
+      'Puzzle & ASMR: Relic Tiles (⚡ 4× Surge & 💣 Bomb) + Fever in 2048; Bomb/Gem/Zap Power Blocks in Block Blast; Shadow Dash in Abyss Labyrinth; Auto-Defusal Shield in Minesweeper; 5 new Alchemy elements (TNT, Cryo, Plasma, Cloner, Black Hole) + 2 worlds; Hydraulic Crush Press in Sand; Bubble Storm in Slime; Gold Onyx & Matcha bars in Soap',
+    ],
+  },
   {
     id: 'offline-all-settings',
     title: 'All 19 Arcade Settings ⚙️, Offline Tab & Picture-Game Cache Fix',
