@@ -1221,6 +1221,439 @@ const SPR = {
     "..#AAA#..",
     "...###...",
   ],
+  // ---- Three Goblets Skill Tree Icons (10x10) ----
+  sk_origin: [
+    "....AA....",
+    "...AAAA...",
+    "..AA##AA..",
+    ".AA####AA.",
+    "AA##AA##AA",
+    "AA##AA##AA",
+    ".AA####AA.",
+    "..AA##AA..",
+    "...AAAA...",
+    "....AA....",
+  ],
+  sk_gob_spark: [
+    "A...AA...A",
+    ".A......A.",
+    "..######..",
+    "..#A##A#..",
+    "..######..",
+    "...####...",
+    "....##....",
+    "....##....",
+    "...####...",
+    "..######..",
+  ],
+  sk_gob_refill: [
+    "....AA....",
+    "...AAAA...",
+    "....AA....",
+    ".########.",
+    ".##A##A##.",
+    "..######..",
+    "...####...",
+    "....##....",
+    "...####...",
+    "..######..",
+  ],
+  sk_forge_luck: [
+    "....AA....",
+    "...AAAA...",
+    "..........",
+    ".########.",
+    "##########",
+    "..######..",
+    "...####...",
+    "...####...",
+    "..######..",
+    ".########.",
+  ],
+  sk_relic_amp: [
+    "....##....",
+    "...#AA#...",
+    "..#AAAA#..",
+    ".#AA##AA#.",
+    "##A#AA#A##",
+    "##A#AA#A##",
+    ".#AA##AA#.",
+    "..#AAAA#..",
+    "...#AA#...",
+    "....##....",
+  ],
+  sk_ult_over: [
+    ".....###..",
+    "....###...",
+    "...###....",
+    "..####A...",
+    ".#######..",
+    "...####...",
+    "....###...",
+    "...###....",
+    "..###.....",
+    "..#.......",
+  ],
+  sk_shield_brk: [
+    ".###..###.",
+    "####A.####",
+    "####.A####",
+    "###A..####",
+    "###.A.###.",
+    ".##A..##..",
+    "..##A.##..",
+    "...#.A#...",
+    "....A#....",
+    ".....#....",
+  ],
+  sk_anti_heal: [
+    "..######..",
+    ".########.",
+    "##k####k##",
+    "##kk##kk##",
+    "##########",
+    ".###kk###.",
+    "..######..",
+    "..#k#k##..",
+    "..#k#k##..",
+    "..........",
+  ],
+  sk_exec_fin: [
+    "AAAAAA###.",
+    "###AAAA##.",
+    "##......#.",
+    ".......##.",
+    "......##..",
+    ".....##...",
+    "....##....",
+    "...##.....",
+    "..##......",
+    ".##.......",
+  ],
+  sk_ward_wave: [
+    "..######..",
+    ".##AAAA##.",
+    "##A....A##",
+    "#A..AA..A#",
+    "#A.AAAA.A#",
+    "#A.AAAA.A#",
+    "#A..AA..A#",
+    "##A....A##",
+    ".##AAAA##.",
+    "..######..",
+  ],
+  sk_second_w: [
+    "#........#",
+    "##..AA..##",
+    "###AAAA###",
+    "####AA####",
+    ".###AA###.",
+    "..######..",
+    "...####...",
+    "..##..##..",
+    ".#..##..#.",
+    "....##....",
+  ],
+  sk_glass_key: [
+    "....AA....",
+    "...#AA#...",
+    "..#A..A#..",
+    ".#A.k..A#.",
+    "##..k..A##",
+    "##..k..A##",
+    ".#A..k.A#.",
+    "..#A..A#..",
+    "...#AA#...",
+    "....AA....",
+  ],
+  sk_w_whirl: [
+    "..######..",
+    ".##....##A",
+    "##..##..AA",
+    "#..#AA#...",
+    "...#AA#..#",
+    "AA..##..##",
+    "A##....##.",
+    "..######..",
+    "..........",
+    "..........",
+  ],
+  sk_w_bash: [
+    "A.######.A",
+    ".########.",
+    "###AAAA###",
+    "###A##A###",
+    "###AAAA###",
+    ".########.",
+    "..######..",
+    "...####...",
+    "A...##...A",
+    "..........",
+  ],
+  sk_w_leap: [
+    "....AA....",
+    "....##....",
+    "..######..",
+    "....##....",
+    "....##....",
+    "...####...",
+    "...####...",
+    "A..####..A",
+    ".A..##..A.",
+    "..A.##.A..",
+  ],
+  sk_w_shout: [
+    ".......##.",
+    "......###A",
+    ".....####A",
+    "....#####A",
+    "..#######A",
+    ".#####..#.",
+    "####......",
+    "##........",
+    ".##.......",
+    "..........",
+  ],
+  sk_w_riposte: [
+    "##......##",
+    ".##....##.",
+    "..##..##..",
+    "...####...",
+    "..AA##AA..",
+    "...####...",
+    "..##..##..",
+    ".AA....AA.",
+    "A........A",
+    "..........",
+  ],
+  sk_w_blood: [
+    "....##....",
+    "....##....",
+    "...####...",
+    "..##A###..",
+    ".##A#####.",
+    ".########.",
+    ".########.",
+    "..######..",
+    "...####...",
+    "..........",
+  ],
+  sk_w_titan: [
+    "#........#",
+    "##......##",
+    "##.####.##",
+    ".########.",
+    ".##k##k##.",
+    ".##A##A##.",
+    ".########.",
+    "..##kk##..",
+    "..######..",
+    "...####...",
+  ],
+  sk_w_berserk: [
+    "..A....###",
+    ".AA...###.",
+    "..A..###..",
+    "....###.A.",
+    "...###.AA.",
+    "..###.....",
+    "AA##......",
+    ".AA.......",
+    "A.A.......",
+    "..........",
+  ],
+  sk_a_volley: [
+    "......AAA.",
+    "..#####A..",
+    "........A.",
+    ".......AA.",
+    "#########A",
+    ".......AA.",
+    "........A.",
+    "..#####A..",
+    "......AAA.",
+    "..........",
+  ],
+  sk_a_venom: [
+    "......AAA.",
+    ".....####.",
+    "....####..",
+    "...####...",
+    "..##......",
+    ".##...A...",
+    "##...AAA..",
+    ".....AAA..",
+    "......A...",
+    "..........",
+  ],
+  sk_a_trap: [
+    "..........",
+    ".#..##..#.",
+    "##.#..#.##",
+    "###A##A###",
+    "##.####.##",
+    ".########.",
+    "..#k##k#..",
+    ".########.",
+    "..........",
+    "..........",
+  ],
+  sk_a_rico: [
+    ".......AAA",
+    "........AA",
+    ".......#.A",
+    "......#...",
+    "..#..#....",
+    ".#.#......",
+    "#...#.....",
+    ".....#....",
+    "......##..",
+    "..........",
+  ],
+  sk_a_shadow: [
+    "....AAA...",
+    "...AA##...",
+    "..AA###...",
+    "....###...",
+    "...####...",
+    "..######..",
+    ".########.",
+    "#########.",
+    "..........",
+    "..........",
+  ],
+  sk_a_mark: [
+    "....##....",
+    "..##..##..",
+    ".#..##..#.",
+    ".#......#.",
+    "##..AA..##",
+    "##..AA..##",
+    ".#......#.",
+    ".#..##..#.",
+    "..##..##..",
+    "....##....",
+  ],
+  sk_a_rain: [
+    ".#...#...#",
+    ".#...#...#",
+    ".#...#...#",
+    "###..#..##",
+    ".A..###..A",
+    ".....A....",
+    "..#.....#.",
+    ".###...###",
+    "..A.....A.",
+    "..........",
+  ],
+  sk_a_snipe: [
+    "....A.....",
+    "...###....",
+    "..#...#...",
+    ".#..A..#..",
+    "A#.AAA.#A.",
+    ".#..A..#..",
+    "..#...#...",
+    "...###....",
+    "....A.....",
+    "..........",
+  ],
+  sk_m_chain: [
+    "......##..",
+    ".....##...",
+    "....##....",
+    "..######..",
+    ".##...##..",
+    "##...##...",
+    "....#####.",
+    "...##..AA.",
+    "..AA......",
+    ".A........",
+  ],
+  sk_m_nova: [
+    "....##....",
+    ".#..##..#.",
+    "..#.AA.#..",
+    "...####...",
+    "###AAAA###",
+    "###AAAA###",
+    "...####...",
+    "..#.AA.#..",
+    ".#..##..#.",
+    "....##....",
+  ],
+  sk_m_ignite: [
+    "....#.....",
+    "...###....",
+    "..##A##...",
+    ".###A###..",
+    "###AAA###.",
+    "##AAAAA##.",
+    "##AAAAA##.",
+    ".#######..",
+    "..#####...",
+    "..........",
+  ],
+  sk_m_meteor: [
+    ".......AA.",
+    ".....AA#..",
+    "....AA##..",
+    "..####....",
+    ".######...",
+    "###AA###..",
+    "##AAAA##..",
+    "###AA###..",
+    ".######...",
+    "..####....",
+  ],
+  sk_m_siphon: [
+    "..######..",
+    ".##....##.",
+    "##..###.##",
+    "#..##....#",
+    "#..#..AA.#",
+    "#..#..AA.#",
+    "#....##..#",
+    "##.###..##",
+    ".##....##.",
+    "..######..",
+  ],
+  sk_m_echo: [
+    ".###......",
+    "##A##.....",
+    "##A##.....",
+    ".###..###.",
+    ".....##A##",
+    ".....##A##",
+    "......###.",
+    "..A.......",
+    "..........",
+    "..........",
+  ],
+  sk_m_arch: [
+    "....##....",
+    "..##AA##..",
+    ".##kkkk##.",
+    "##kkAAkk##",
+    "#kkA..Akk#",
+    "#kkA..Akk#",
+    "##kkAAkk##",
+    ".##kkkk##.",
+    "..##AA##..",
+    "....##....",
+  ],
+  sk_m_lich: [
+    "#...AA...#",
+    "##..AA..##",
+    "###AAAA###",
+    "##########",
+    "##k####k##",
+    "##A####A##",
+    "##########",
+    ".########.",
+    "..######..",
+    "..........",
+  ],
 };
 
 // Normalize all sprites to rectangular grids
@@ -1576,64 +2009,148 @@ const SPECS = {
 
 // ---------- Level-Up Stat Points (1/level after Lv1, Free Respec) ----------
 const STAT_DEFS = [
-  { k: 'vig', n: 'Vigor',     short: 'HP',   desc: '+12% Max HP per pt', col: '#5ee87a' },
-  { k: 'mig', n: 'Might',     short: 'DMG',  desc: '+10% Damage per pt', col: '#ff5260' },
-  { k: 'grd', n: 'Guard',     short: 'ARM',  desc: '+9 Armor per pt',    col: '#68a8ff' },
-  { k: 'hst', n: 'Haste',     short: 'SPD',  desc: '+7% Atk Spd per pt', col: '#ffd659' },
-  { k: 'prc', n: 'Precision', short: 'CRIT', desc: '+3.5% Crit, +10% CD', col: '#c898ff' },
+  { k: 'vig', n: 'Vigor',     short: 'HP',   desc: '+10% Max HP per pt',  col: '#5ee87a' },
+  { k: 'mig', n: 'Might',     short: 'DMG',  desc: '+8% Damage per pt',   col: '#ff5260' },
+  { k: 'grd', n: 'Guard',     short: 'ARM',  desc: '+7 Armor per pt',     col: '#68a8ff' },
+  { k: 'hst', n: 'Haste',     short: 'SPD',  desc: '+5.5% Atk Spd / pt',  col: '#ffd659' },
+  { k: 'prc', n: 'Precision', short: 'CRIT', desc: '+3% Crit, +8% CD',    col: '#c898ff' },
 ];
 
-// ---------- Three Goblets-Style Trade-Off Skill Web (21 Nodes per Class, Free Respec!) ----------
-// Every node has a real upside AND a build-shaping downside!
-// Coordinates are in web-space around origin (0, 0).
-const CORE_NODES = [
-  { id: 'root', x: 0, y: 0, root: true, n: 'Origin', up: 'Start of your build web.', down: 'Spend Skill Points on connected nodes.' },
-  // Ring 1 (4 cardinal build starters)
-  { id: 'heavy',  x: 0,   y: -52, req: ['root'], n: 'Heavy Blows',    up: '+60% Damage',                           down: '-26% Attack Speed',                 fx: { dmgM: 1.60, spdM: 0.74 } },
-  { id: 'flurry', x: 56,  y: 0,   req: ['root'], n: 'Flurry',         up: '+52% Attack Speed',                     down: '-24% Damage per hit',               fx: { spdM: 1.52, dmgM: 0.76 } },
-  { id: 'iron',   x: 0,   y: 52,  req: ['root'], n: 'Juggernaut',     up: '+50% Max HP & +25% Armor',              down: '-18% Attack Speed',                 fx: { hpM: 1.50, armM: 1.25, spdM: 0.82 } },
-  { id: 'glass',  x: -56, y: 0,   req: ['root'], n: 'Glass Cannon',   up: '+42% Damage & +14% Crit',               down: '-28% Max HP',                       fx: { dmgM: 1.42, critB: 14, hpM: 0.72 } },
+// ---------- Three Goblets-Style 5x4 Orthogonal Icon Skill Tree (20 Nodes per Class) ----------
+// Grid coordinates: col 0..4, row 0..3. Every node has a custom 10x10 pixel icon (ic)
+// and unlocks a real triggered combat ability, Goblet power, Forge/Relic rule, or Keystone!
+const SHARED_NODES = [
+  // Row 0 (Origin + outer Forge/Goblet unlocks)
+  { id: 'root',       col: 2, row: 0, root: true, ic: 'sk_origin',     tag: 'ORIGIN',
+    n: 'Hero Crest',       up: 'Branch left, right, or down to unlock abilities.', down: '' },
+  { id: 'forge_luck', col: 0, row: 0, req: ['c1'], ic: 'sk_forge_luck', tag: 'FORGE',
+    n: 'Master Smelter',   up: '+35% Rare/Mythic luck & Forge charges 25% faster.', down: '' },
+  { id: 'gob_spark',  col: 4, row: 0, req: ['c2'], ic: 'sk_gob_spark',  tag: 'GOBLET',
+    n: 'Chalice Surge',    up: 'Any Goblet trigger blasts all foes (180%) + 0.8s stun.', down: '' },
 
-  // Ring 2 (Tactical counter & Goblet trade-offs)
-  { id: 'duelist',  x: -44, y: -62, req: ['heavy', 'glass'],  n: 'Duelist',          up: '+40% DMG vs lone foe / Boss',        down: '-20% DMG when 3+ foes alive',       fx: { vsOne: 0.40, vsMany: -0.20 } },
-  { id: 'crowd',    x: 44,  y: -62, req: ['heavy', 'flurry'], n: 'Crowd Breaker',    up: '+42% DMG when 3+ foes alive',        down: '-15% DMG vs lone foe',              fx: { vsMany: 0.42, vsOne: -0.15 } },
-  { id: 'breaker',  x: -98, y: -38, req: ['glass'],           n: 'Shieldbreaker',    up: 'Ignore 65% of enemy Shields',        down: '-12% Crit Chance',                  fx: { pierce: 0.65, critB: -12 } },
-  { id: 'exec',     x: -98, y: 38,  req: ['glass'],           n: 'Executioner',      up: 'Kill foes <22% HP (+25% boss <25%)', down: '-14% DMG vs foes >75% HP',          fx: { exec: 0.22, openPen: -0.14 } },
-  { id: 'cleanse',  x: 44,  y: 62,  req: ['iron', 'flurry'],  n: 'Purge Below 50%',  up: '<50% HP cleanses Poison/Slow (2.5s)',down: '-12% Armor',                        fx: { purge50: 1, armM: 0.88 } },
-  { id: 'martyr',   x: -44, y: 62,  req: ['iron', 'glass'],   n: 'Martyr Chalice',   up: 'Goblets trigger +15% early & +2s',   down: '-16% Max HP',                       fx: { gobEarly: 0.15, gobDur: 2, hpM: 0.84 } },
-  { id: 'vamp',     x: 98,  y: 38,  req: ['flurry'],          n: 'Blood Pact',       up: '+13% Lifesteal on all attacks',      down: 'Goblet heals cut by 50%',           fx: { steal: 0.13, gobHealM: 0.50 } },
-  { id: 'overchg',  x: 98,  y: -38, req: ['flurry'],          n: 'Overcharge',       up: '+50% Ult charge & +35% Ult power',   down: '-14% basic attack DMG',             fx: { ultGainB: 0.50, ultPow: 0.35, dmgM: 0.86 } },
+  // Row 1 (Center tactical unlock + right survival unlock)
+  { id: 'shield_brk', col: 2, row: 1, req: ['root'], ic: 'sk_shield_brk', tag: 'ABILITY',
+    n: 'Sunder Strike',    up: 'Every 4th hit deals 2.5x vs Barriers & pierces 75% Shield.', down: '' },
+  { id: 'ward_wave',  col: 4, row: 1, req: ['gob_spark', 'c5'], ic: 'sk_ward_wave', tag: 'ABILITY',
+    n: 'Runic Aegis',      up: 'Start each wave w/ 30% HP Barrier + purge Slow/Poison <50%.', down: '-14% Base Max HP',
+    fx: { waveShield: 0.30, purge50: 1, hpM: 0.86 } },
 
-  // Ring 3 (Capstone survival & counter rules)
-  { id: 'second',   x: 0,   y: 108, req: ['iron', 'cleanse', 'martyr'], n: 'Second Wind', up: 'Revive once/stage (35% HP) + 2s freeze', down: '-18% Max HP',                fx: { revive: 1, hpM: 0.82 } },
-  { id: 'plague',   x: 68,  y: 102, req: ['cleanse', 'vamp'], n: 'Plague Ward',      up: 'Immune to Poison & Drain mods',      down: '-14% Damage',                       fx: { antiPoison: 1, dmgM: 0.86 } },
-  { id: 'antiheal', x: -68, y: -102,req: ['duelist', 'breaker'], n: 'Cursed Wounds', up: 'Hits cut enemy Healing by 75%',      down: 'Take +12% damage',                  fx: { antiHeal: 0.75, takenM: 1.12 } },
-  { id: 'opener',   x: 0,   y: -108,req: ['heavy', 'duelist', 'crowd'], n: 'Ambush',   up: '+55% DMG for first 3.5s each wave',  down: '-15% DMG after 6s in a wave',       fx: { ambush: 0.55, fatigue: -0.15 } },
+  // Row 2 (Relic, Execution, Anti-Heal, Goblet Refill)
+  { id: 'relic_amp',  col: 0, row: 2, req: ['c3'], ic: 'sk_relic_amp',  tag: 'FORGE',
+    n: 'Relic Resonance',  up: 'Each equipped Unique gives +12% All Stats; Infuse -30% cost.', down: '',
+    fx: { relicAmp: 0.12, infuseDisc: 0.30 } },
+  { id: 'exec_fin',   col: 1, row: 2, req: ['c4', 'shield_brk'], ic: 'sk_exec_fin', tag: 'ABILITY',
+    n: 'Reaper\'s Toll',   up: 'Execute foes <22% HP (+35% boss <30%) + kill +25% SPD 2s.', down: '-12% DMG vs foes >75% HP',
+    fx: { exec: 0.22, killHaste: 1, openPen: -0.12 } },
+  { id: 'anti_heal',  col: 2, row: 2, req: ['shield_brk'], ic: 'sk_anti_heal', tag: 'ABILITY',
+    n: 'Cursed Brand',     up: 'Hits brand foes 4s: -80% Enemy Healing & +20% DMG taken.', down: 'Take +10% more damage',
+    fx: { antiHeal: 0.80, brandAmp: 0.20, takenM: 1.10 } },
+  { id: 'gob_refill', col: 4, row: 2, req: ['ward_wave'], ic: 'sk_gob_refill', tag: 'GOBLET',
+    n: 'Fourth Draught',   up: 'Refill Goblet Slot 1 on Boss waves & every 2nd Abyss wave!', down: '-10% Base Max HP',
+    fx: { gobRefill: 1, hpM: 0.90 } },
+
+  // Row 3 (Shared Gold-Framed Capstone Keystones)
+  { id: 'ult_over',   col: 1, row: 3, key: true, req: ['exec_fin'], ic: 'sk_ult_over', tag: 'KEYSTONE',
+    n: 'Overdrive Core',   up: 'Crits +8% Ult charge; Ult resets attack & +40% power.', down: '-12% Basic Attack DMG',
+    fx: { critUlt: 0.08, ultReset: 1, ultPow: 0.40, dmgM: 0.88 } },
+  { id: 'glass_key',  col: 2, row: 3, key: true, req: ['anti_heal'], ic: 'sk_glass_key', tag: 'KEYSTONE',
+    n: 'Glass Overlord',   up: '+55% DMG, +18% Crit, +40% Ability Power & DoTs can Crit!', down: '-32% Max HP & -30% Armor',
+    fx: { dmgM: 1.55, critB: 18, procPow: 0.40, dotCrit: 1, hpM: 0.68, armM: 0.70 } },
+  { id: 'second_w',   col: 4, row: 3, key: true, req: ['gob_refill'], ic: 'sk_second_w', tag: 'KEYSTONE',
+    n: 'Phoenix Pact',     up: 'Revive once/stage at 40% HP + 2.2s Freeze + shockwave!', down: '-18% Base Max HP',
+    fx: { revive: 1, hpM: 0.82 } },
 ];
 
+// 8 Unique Class Ability & Capstone Nodes per Class (ids c1..c8 mapped cleanly onto the 5x4 grid)
 const CLASS_NODES = {
   warrior: [
-    { id: 'c_cleave', x: 68,  y: -102, req: ['crowd', 'overchg'],   n: 'Reckless Cleave', up: 'All hits splash 32% to others',     down: 'Take +15% damage',                  fx: { splashB: 0.32, takenM: 1.15 } },
-    { id: 'c_spikes', x: -68, y: 102,  req: ['martyr', 'exec'],     n: 'Spiked Plate',    up: 'Reflect 55% of damage taken',       down: '-15% Attack Speed',                 fx: { thornsB: 0.55, spdM: 0.85 } },
-    { id: 'c_bleed',  x: 136, y: 0,    req: ['overchg', 'vamp'],    n: 'Hemorrhage',      up: 'Crits inflict 70% Bleed over 3s',   down: '-20% Crit Damage',                  fx: { critBleed: 0.70, critDmgB: -0.20 } },
-    { id: 'c_fort',   x: -136,y: 0,    req: ['breaker', 'exec'],    n: 'Bulwark Stance',  up: '+22% Block chance (50% reduced)',   down: '-15% Damage',                       fx: { blockB: 0.22, dmgM: 0.85 } },
+    { id: 'c1', col: 1, row: 0, req: ['root'], ic: 'sk_w_whirl', tag: 'ABILITY',
+      n: 'Whirlwind',        up: 'Every 4th attack spins & slashes ALL foes for 115% DMG.', down: '',
+      fx: { whirl4: 1.15 } },
+    { id: 'c2', col: 3, row: 0, req: ['root'], ic: 'sk_w_shout', tag: 'ABILITY',
+      n: 'War Cry',          up: 'Start every wave with +40% ATK SPD & +25% DMG for 4s.', down: '',
+      fx: { warCry: 4.0 } },
+    { id: 'c3', col: 0, row: 1, req: ['forge_luck', 'c4'], ic: 'sk_w_leap', tag: 'ABILITY',
+      n: 'Execution Leap',   up: 'Kills trigger an instant free Leap Strike (140% DMG).', down: '',
+      fx: { killLeap: 1.40 } },
+    { id: 'c4', col: 1, row: 1, req: ['c1'], ic: 'sk_w_bash', tag: 'ABILITY',
+      n: 'Shield Bash',      up: 'Every 5th attack slams target for 130% DMG + 1.4s Stun.', down: '',
+      fx: { bash5: 1.30 } },
+    { id: 'c5', col: 3, row: 1, req: ['c2'], ic: 'sk_w_riposte', tag: 'ABILITY',
+      n: 'Counter Riposte',  up: '45% chance on hit/block to Riposte 110% (auto-crit on Block).', down: '',
+      fx: { riposte: 1.10 } },
+    { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_w_blood', tag: 'ABILITY',
+      n: 'Bloodlust',        up: 'Hits inflict 45% Bleed/3s & +8% Lifesteal below 55% HP.', down: 'Goblet heals cut by 35%',
+      fx: { bleedB: 0.45, lowSteal: 0.08, gobHealM: 0.65 } },
+    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_w_berserk', tag: 'KEYSTONE',
+      n: 'Deathblade Avatar',up: 'All hits cleave 35%, 28% Double-Strike & Bleeds explode!', down: 'Take +18% more damage',
+      fx: { splashB: 0.35, echoB: 0.28, bleedPop: 0.85, takenM: 1.18 } },
+    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_w_titan', tag: 'KEYSTONE',
+      n: 'Titan Juggernaut', up: '+45% HP, +35% ARM; every 3rd hit taken triggers 150% Slam!', down: '-22% Attack Speed',
+      fx: { hpM: 1.45, armM: 1.35, slam3: 1.50, spdM: 0.78 } },
   ],
   archer: [
-    { id: 'c_split',  x: 68,  y: -102, req: ['crowd', 'overchg'],   n: 'Split Volley',    up: '35% chance to shoot 2nd target',    down: '-15% Damage per arrow',             fx: { volleyB: 0.35, dmgM: 0.85 } },
-    { id: 'c_evade',  x: -68, y: 102,  req: ['martyr', 'exec'],     n: 'Phantom Step',    up: '24% chance to Dodge hits',          down: '-25% Armor',                        fx: { dodgeB: 0.24, armM: 0.75 } },
-    { id: 'c_mark',   x: 136, y: 0,    req: ['overchg', 'vamp'],    n: 'Relentless Mark', up: '+9% DMG per hit on same foe (max 72%)', down: 'Switching targets resets stack', fx: { focusStack: 0.09 } },
-    { id: 'c_snipe',  x: -136,y: 0,    req: ['breaker', 'exec'],    n: 'Heartseeker',     up: '+80% Crit Damage',                  down: '-20% Attack Speed',                 fx: { critDmgB: 0.80, spdM: 0.80 } },
+    { id: 'c1', col: 1, row: 0, req: ['root'], ic: 'sk_a_volley', tag: 'ABILITY',
+      n: 'Split Volley',     up: 'Every 3rd shot fires a 3-arrow fan hitting 3 foes (85% each).', down: '',
+      fx: { fan3: 0.85 } },
+    { id: 'c2', col: 3, row: 0, req: ['root'], ic: 'sk_a_venom', tag: 'ABILITY',
+      n: 'Venom Arrows',     up: 'Shots apply stacking 35% Venom/3s & cut healing by 35%.', down: '',
+      fx: { venomHit: 0.35 } },
+    { id: 'c3', col: 0, row: 1, req: ['forge_luck', 'c4'], ic: 'sk_a_rico', tag: 'ABILITY',
+      n: 'Ricochet Shot',    up: 'Arrows bounce to a 2nd enemy for 65% DMG (stacks w/ Chakram).', down: '',
+      fx: { rico: 0.65 } },
+    { id: 'c4', col: 1, row: 1, req: ['c1'], ic: 'sk_a_trap', tag: 'ABILITY',
+      n: 'Frost Snare',      up: 'Wave start snaps a Trap on front foe: 2s Freeze & -30% SPD 5s.', down: '',
+      fx: { snareTrap: 2.0 } },
+    { id: 'c5', col: 3, row: 1, req: ['c2'], ic: 'sk_a_shadow', tag: 'ABILITY',
+      n: 'Shadowstep',       up: '+22% Dodge; dodging fires a guaranteed-Crit Counter (140%).', down: '-25% Armor',
+      fx: { dodgeB: 0.22, dodgeShot: 1.40, armM: 0.75 } },
+    { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_a_mark', tag: 'ABILITY',
+      n: 'Hunter\'s Mark',   up: '+11% DMG per consecutive hit on same foe (max +77%).', down: 'Switching targets resets stack',
+      fx: { focusStack: 0.11 } },
+    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_a_rain', tag: 'KEYSTONE',
+      n: 'Rain of Arrows',   up: 'Every 6th shot showers ALL foes 3x (60% each) + Venom!', down: '-15% Attack Speed',
+      fx: { rain6: 0.60, spdM: 0.85 } },
+    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_a_snipe', tag: 'KEYSTONE',
+      n: 'Deadeye Execution',up: '+85% Crit DMG; Crits pierce 100% Shields & stun 0.35s!', down: '-22% Attack Speed',
+      fx: { critDmgB: 0.85, critPierce: 1, critStun: 0.35, spdM: 0.78 } },
   ],
   mage: [
-    { id: 'c_nova',   x: 68,  y: -102, req: ['crowd', 'overchg'],   n: 'Volatile Surge',  up: 'Every 6th cast triggers 1.8x AoE',  down: 'Lose 3% HP per surge',              fx: { surge6: 1.8, surgeCost: 0.03 } },
-    { id: 'c_ward',   x: -68, y: 102,  req: ['martyr', 'exec'],     n: 'Arcane Ward',     up: 'Start each wave with 30% HP Shield',down: '-18% Base Max HP',                  fx: { waveShield: 0.30, hpM: 0.82 } },
-    { id: 'c_shat',   x: 136, y: 0,    req: ['overchg', 'vamp'],    n: 'Thermal Shock',   up: '+45% DMG vs Chilled/Burning foes',  down: '-15% DMG vs clean foes',            fx: { statusDmg: 0.45, cleanPen: -0.15 } },
-    { id: 'c_echo',   x: -136,y: 0,    req: ['breaker', 'exec'],    n: 'Twin Cast',       up: '32% chance spells cast twice',      down: '-18% Attack Speed',                 fx: { echoB: 0.32, spdM: 0.82 } },
+    { id: 'c1', col: 1, row: 0, req: ['root'], ic: 'sk_m_chain', tag: 'ABILITY',
+      n: 'Chain Lightning',  up: 'Every 3rd cast arcs Lightning across 3 foes for 95% DMG.', down: '',
+      fx: { chain3: 0.95 } },
+    { id: 'c2', col: 3, row: 0, req: ['root'], ic: 'sk_m_ignite', tag: 'ABILITY',
+      n: 'Living Bomb',      up: 'Spells Burn (40%); burning foes explode on death (95% AoE).', down: '',
+      fx: { burnB: 0.40, ignitePop: 0.95 } },
+    { id: 'c3', col: 0, row: 1, req: ['forge_luck', 'c4'], ic: 'sk_m_meteor', tag: 'ABILITY',
+      n: 'Starfall Meteor',  up: 'Every 5th cast drops a Meteor (210% + 70% AoE splash)!', down: 'Costs 2% HP per Meteor',
+      fx: { meteor5: 2.10, meteorCost: 0.02 } },
+    { id: 'c4', col: 1, row: 1, req: ['c1'], ic: 'sk_m_nova', tag: 'ABILITY',
+      n: 'Frost Nova',       up: 'Wave start & every 7s: Freeze all foes 1.1s & Chill -30%.', down: '',
+      fx: { frostNova: 7.0 } },
+    { id: 'c5', col: 3, row: 1, req: ['c2'], ic: 'sk_m_siphon', tag: 'ABILITY',
+      n: 'Soul Siphon',      up: '+10% Spell Steal & +35% DMG vs Chilled/Burning foes.', down: '-12% DMG vs clean foes',
+      fx: { statusSteal: 0.10, statusDmg: 0.35, cleanPen: -0.12 } },
+    { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_m_echo', tag: 'ABILITY',
+      n: 'Arcane Echo',      up: '30% chance any spell Double-Casts (charges procs faster!).', down: '-15% Cast Speed',
+      fx: { echoB: 0.30, spdM: 0.85 } },
+    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_m_arch', tag: 'KEYSTONE',
+      n: 'Void Singularity', up: 'Every 4th cast strips enemy Barrier & +40% Magic Vuln 3s!', down: '-20% Base Max HP',
+      fx: { sing4: 0.40, hpM: 0.80 } },
+    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_m_lich', tag: 'KEYSTONE',
+      n: 'Frostfire Conduit',up: 'All spells Burn & Chill; Frost Nova & Chain proc 2x faster!', down: 'Goblet heals cut by 45%',
+      fx: { burnB: 0.25, chillB: 0.25, conduit2x: 1, gobHealM: 0.55 } },
   ],
 };
 
 function getSkillWeb(cls) {
-  return [...CORE_NODES, ...(CLASS_NODES[cls] || [])];
+  return [...SHARED_NODES, ...(CLASS_NODES[cls] || [])];
+}
+function hasSkill(s, id) { return !!(s && s.skills && s.skills[id]); }
+function pruneSkills(s) {
+  if (!s || !s.skills) return;
+  const valid = new Set(getSkillWeb(s.cls).map(n => n.id));
+  for (const k of Object.keys(s.skills)) if (!valid.has(k)) delete s.skills[k];
 }
 function canTakeNode(s, node) {
   if (node.root) return false;
@@ -1645,7 +2162,6 @@ function canRefundNode(s, node) {
   if (node.root || !s.skills[node.id]) return false;
   // Ensure remaining taken nodes stay connected to root
   const web = getSkillWeb(s.cls);
-  const by = {}; web.forEach(n => by[n.id] = n);
   const owned = new Set(Object.keys(s.skills).filter(k => s.skills[k] && k !== node.id));
   const seen = new Set(['root']);
   const q = ['root'];
@@ -1666,11 +2182,11 @@ const SLOTS = ['weapon', 'helm', 'armor', 'boots', 'ring', 'charm'];
 const SLOT_NAME = { weapon: 'Weapon', helm: 'Helm', armor: 'Armor', boots: 'Boots', ring: 'Ring', charm: 'Charm' };
 const RAR = [
   { n: 'Plain',   c: '#a8a8b4', mult: 1.00, extra: 0, smeltVal: 1 },
-  { n: 'Blue',    c: '#5ca8ff', mult: 1.18, extra: 1, smeltVal: 2 },
-  { n: 'Green',   c: '#5ee87a', mult: 1.38, extra: 1, smeltVal: 4 },
-  { n: 'Red',     c: '#ff5260', mult: 1.62, extra: 2, smeltVal: 7 },
-  { n: 'Ancient', c: '#ffa840', mult: 1.90, extra: 2, smeltVal: 11 },
-  { n: 'Mythic',  c: '#ffffff', mult: 2.25, extra: 3, smeltVal: 16 },
+  { n: 'Blue',    c: '#5ca8ff', mult: 1.16, extra: 1, smeltVal: 2 },
+  { n: 'Green',   c: '#5ee87a', mult: 1.34, extra: 1, smeltVal: 4 },
+  { n: 'Red',     c: '#ff5260', mult: 1.54, extra: 2, smeltVal: 7 },
+  { n: 'Ancient', c: '#ffa840', mult: 1.78, extra: 2, smeltVal: 11 },
+  { n: 'Mythic',  c: '#ffffff', mult: 2.06, extra: 3, smeltVal: 16 },
 ];
 const MAT_NAMES = ['Iron', 'Ash', 'Steel', 'Obsidian', 'Void'];
 const STAT_LABEL = { dmg: 'DMG', hp: 'HP', arm: 'ARM', crit: '% CRIT', spd: '% SPD', steal: '% STEAL' };
@@ -1715,21 +2231,22 @@ function makeStarterWeapon(cls) {
 }
 
 function statRoll(st, ilvl, rar) {
-  const g = Math.pow(1.16, ilvl - 1) * RAR[rar].mult;
+  const g = Math.pow(1.15, ilvl - 1) * RAR[rar].mult;
   switch (st) {
-    case 'dmg':   return Math.max(2, Math.round(4.5 * g));
-    case 'hp':    return Math.max(8, Math.round(18 * g));
-    case 'arm':   return Math.max(2, Math.round(4.0 * g));
-    case 'crit':  return Math.min(18, 2 + rar * 2 + Math.floor(ilvl / 4));
-    case 'spd':   return Math.min(28, 4 + rar * 3 + Math.floor(ilvl / 3));
-    case 'steal': return Math.min(10, 2 + rar + Math.floor(ilvl / 6));
+    case 'dmg':   return Math.max(2, Math.round(4.2 * g));
+    case 'hp':    return Math.max(8, Math.round(17 * g));
+    case 'arm':   return Math.max(2, Math.round(3.8 * g));
+    case 'crit':  return Math.min(16, 2 + Math.round(rar * 1.8) + Math.floor(ilvl / 5));
+    case 'spd':   return Math.min(24, 3 + Math.round(rar * 2.5) + Math.floor(ilvl / 4));
+    case 'steal': return Math.min(8, 2 + rar + Math.floor(ilvl / 7));
   }
   return 1;
 }
 
 function rollRarity(minR = 0, bonus = 0) {
+  const luck = (typeof save !== 'undefined' && hasSkill(save, 'forge_luck')) ? 0.35 : 0;
   const base = [48, 28, 14, 6, 3, 1];
-  const w = base.map((v, i) => i < minR ? 0 : v * (1 + bonus * i));
+  const w = base.map((v, i) => i < minR ? 0 : v * (1 + (bonus + luck) * i));
   let tot = w.reduce((a, b) => a + b, 0);
   let r = Math.random() * tot;
   for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
@@ -1800,12 +2317,13 @@ function modStrings(it) {
 
 // Infuse a locked Unique up to target level
 function infuseCost(it) {
-  return 10 + it.ilvl * 4;
+  const base = 10 + it.ilvl * 4;
+  return (typeof save !== 'undefined' && hasSkill(save, 'relic_amp')) ? Math.max(4, Math.round(base * 0.70)) : base;
 }
 function infuseItem(it, targetLvl) {
   const oldLvl = it.ilvl;
   if (targetLvl <= oldLvl) return false;
-  const ratio = Math.pow(1.16, targetLvl - oldLvl);
+  const ratio = Math.pow(1.15, targetLvl - oldLvl);
   for (const k of ['dmg', 'hp', 'arm']) {
     if (it.mods[k]) it.mods[k] = Math.max(it.mods[k] + 1, Math.round(it.mods[k] * ratio));
   }
@@ -1813,8 +2331,11 @@ function infuseItem(it, targetLvl) {
   return true;
 }
 
-// Escalating Smelter Bar (Three Goblets style!)
-function smeltNeed(tier) { return 8 + tier * 6; } // 8, 14, 20, 26, 32
+// Escalating Smelter Bar (Three Goblets style! Speeds up 25% with Master Smelter)
+function smeltNeed(tier) {
+  const base = 8 + tier * 6;
+  return (typeof save !== 'undefined' && hasSkill(save, 'forge_luck')) ? Math.max(4, Math.round(base * 0.75)) : base;
+}
 
 // ---------- Customizable 3-Goblet Loadout (3 Core + 4 Secret) ----------
 const GOBLETS = {
@@ -1888,27 +2409,27 @@ const FOES = {
   // Bosses (36x30 iconic pixel silhouettes drawn crisp 2x inside the arena!)
   boss_grak: {
     n: 'Warchief Grak', spr: 'boss_grak', col: '#ffb040', acc: '#ff5260',
-    hp: 4.8, dmg: 1.35, per: 2.0, sc: 2, boss: 1,
+    hp: 5.2, dmg: 1.38, per: 1.85, sc: 2, boss: 1,
     bossDesc: 'At 55% HP: calls a Shield Guard & Enrages!',
   },
   boss_alpha: {
     n: 'Silver Alpha', spr: 'boss_alpha', col: '#d4e0f0', acc: '#ff5260',
-    hp: 4.4, dmg: 1.30, per: 1.35, sc: 2, boss: 1,
+    hp: 5.4, dmg: 1.45, per: 1.30, sc: 2, boss: 1,
     bossDesc: 'Summons Twin Wolves at 60% HP!',
   },
   boss_blight: {
     n: 'Elder Blightroot', spr: 'boss_blight', col: '#ff6e52', acc: '#9eff3b',
-    hp: 5.8, dmg: 1.40, per: 2.2, sc: 2, boss: 1,
+    hp: 6.4, dmg: 1.48, per: 1.95, sc: 2, boss: 1,
     bossDesc: 'Spawns Healing Saplings & cycles Thorns Bark.',
   },
   boss_dread: {
     n: 'The Dread Knight', spr: 'boss_dread', col: '#ff4a60', acc: '#ffd659',
-    hp: 6.8, dmg: 1.50, per: 1.85, sc: 2, boss: 1,
+    hp: 7.6, dmg: 1.56, per: 1.70, sc: 2, boss: 1,
     bossDesc: 'Raises Breakable Barrier + summons Twin Squires.',
   },
   boss_mirror: {
     n: 'Your Reflection', spr: 'boss_mirror', col: '#b474ff', acc: '#ffffff',
-    hp: 8.0, dmg: 1.55, per: 1.65, sc: 2, boss: 1,
+    hp: 8.8, dmg: 1.65, per: 1.55, sc: 2, boss: 1,
     bossDesc: '3-phase duel: Shield/Heal Echoes + Stance Shifts!',
   },
 };
@@ -2096,7 +2617,7 @@ function bestStageLvl() {
 }
 
 // ---------- XP, Stat Points & Skill Points ----------
-const xpNeed = lvl => Math.round(28 * Math.pow(1.26, lvl - 1));
+const xpNeed = lvl => Math.round(32 * Math.pow(1.30, lvl - 1));
 function statPointsTotal(s) { return Math.max(0, s.lvl - 1); }
 function statPointsSpent(s) { return Object.values(s.stats).reduce((a, b) => a + b, 0); }
 function statPointsLeft(s) { return Math.max(0, statPointsTotal(s) - statPointsSpent(s)); }
@@ -2107,16 +2628,22 @@ function bonusSkillPts(s) {
   return b;
 }
 function skillPointsTotal(s) { return 1 + Math.floor(s.lvl / 2) + bonusSkillPts(s); }
-function skillPointsSpent(s) { return Object.keys(s.skills).filter(k => s.skills[k]).length; }
+function skillPointsSpent(s) {
+  pruneSkills(s);
+  return Object.keys(s.skills).filter(k => s.skills[k]).length;
+}
 function skillPointsLeft(s) { return Math.max(0, skillPointsTotal(s) - skillPointsSpent(s)); }
 
 // ---------- Unified Balanced Stat Calculation ----------
-function armorDR(arm, refLvl = 1) {
-  const denom = Math.max(1, arm + 45 + refLvl * 14);
-  return clamp(arm / denom, 0, 0.75);
+function armorDR(arm, refLvl = 1, abyssFloor = 0) {
+  const denom = Math.max(1, arm + 52 * Math.pow(1.15, Math.max(0, refLvl - 1)));
+  let dr = clamp(arm / denom, 0, 0.62);
+  if (abyssFloor > 0) dr *= Math.max(0.55, 1 - abyssFloor * 0.015);
+  return dr;
 }
 
-function calcStats(s, refLvl) {
+function calcStats(s, refLvl, abyssFloor = 0) {
+  pruneSkills(s);
   const C = CLS[s.cls];
   const sp = s.spec && SPECS[s.spec] ? SPECS[s.spec] : null;
   const w = s.gear.weapon;
@@ -2141,10 +2668,11 @@ function calcStats(s, refLvl) {
       else fx[k] = (fx[k] || 0) + v;
     }
   };
-  let gearSpd = 0;
+  let gearSpd = 0, uniqueCnt = 0;
   for (const sl of SLOTS) {
     const it = s.gear[sl];
     if (!it) continue;
+    if (it.u) uniqueCnt++;
     const m = it.mods || {};
     hp += m.hp || 0;
     dmg += m.dmg || 0;
@@ -2155,77 +2683,72 @@ function calcStats(s, refLvl) {
     if (it.fx) addFx(it.fx);
   }
 
-  // Stat point investments (multiplicative for HP/DMG/SPD so they always matter!)
+  // Stat point investments (balanced multiplicative scaling)
   const st = s.stats;
-  hp *= 1 + st.vig * 0.12;
-  dmg *= 1 + st.mig * 0.10;
-  arm += st.grd * 9;
-  const spdBonus = 1 + st.hst * 0.07 + gearSpd / 100;
-  crit += st.prc * 3.5;
-  critDmg += st.prc * 0.10;
+  hp *= 1 + st.vig * 0.10;
+  dmg *= 1 + st.mig * 0.08;
+  arm += st.grd * 7;
+  const spdBonus = 1 + st.hst * 0.055 + gearSpd / 100;
+  crit += st.prc * 3.0;
+  critDmg += st.prc * 0.08;
 
   // Spec passives
   if (sp) addFx(sp);
 
-  // Skill web trade-off nodes
+  // Three Goblets-style Icon Skill Tree unlocks
   const web = getSkillWeb(s.cls);
   for (const n of web) if (s.skills[n.id] && n.fx) addFx(n.fx);
 
+  // Relic Resonance: +12% All Stats per equipped Named Unique!
+  const relicMult = 1 + (fx.relicAmp || 0) * uniqueCnt;
+
   // Apply archetype & combined multipliers
-  hp *= (fx.hpM || 1);
-  dmg *= arch.dmgM * (fx.dmgM || 1);
-  arm *= (fx.armM || 1);
+  hp *= (fx.hpM || 1) * relicMult;
+  dmg *= arch.dmgM * (fx.dmgM || 1) * relicMult;
+  arm *= (fx.armM || 1) * relicMult;
   aps = aps * arch.spdM * spdBonus * (fx.spdM || 1);
-  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 95);
+  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 90);
   critDmg = Math.max(1.2, critDmg + (fx.critDmgB || 0));
   steal += fx.steal || 0;
 
   const out = {
     hp: Math.max(20, Math.round(hp)),
     dmg: Math.max(2, Math.round(dmg * 10) / 10),
-    aps: clamp(aps, 0.35, 6.0),
+    aps: clamp(aps, 0.35, 5.5),
     arm: Math.max(0, Math.round(arm)),
-    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L),
+    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L, abyssFloor),
     crit: Math.round(crit * 10) / 10,
     critDmg,
     steal,
     arch,
     spec: sp,
+    uniqueCnt,
     // Combat keywords combined cleanly
-    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.65),
-    dodge: clamp(fx.dodgeB || 0, 0, 0.55),
+    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.60),
+    dodge: clamp(fx.dodgeB || 0, 0, 0.50),
     cleave: (arch.cleave || 0) + (arch.splash || 0) + (fx.splashB || 0),
     bounce: (arch.bounce || 0),
     extraBounce: fx.extraBounce || 0,
-    volley: clamp((arch.volley || 0) + (fx.volleyB || 0), 0, 0.90),
+    volley: clamp((arch.volley || 0) + (fx.volleyB || 0), 0, 0.85),
     pierce: clamp((arch.pierce || 0) + (fx.pierce || 0), 0, 1.0),
-    bleed: (arch.bleed || 0),
+    bleed: (arch.bleed || 0) + (fx.bleedB || 0),
     burn: (arch.burn || 0) + (fx.burnB || 0),
-    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.55),
+    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.50),
     thorns: (fx.thorns || 0) + (fx.thornsB || 0),
-    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.80),
+    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.75),
     ultGain: 1 + (arch.ultGain || 0) + (fx.ultGainB || 0),
     ultPow: 1 + (fx.ultPow || 0),
     ultHeal: fx.ultHeal || 0,
     startUlt: fx.startUlt || 0,
     takenM: fx.takenM || 1,
-    vsOne: fx.vsOne || 0,
-    vsMany: fx.vsMany || 0,
     exec: fx.exec || 0,
     openPen: fx.openPen || 0,
     purge50: fx.purge50 || 0,
-    gobEarly: fx.gobEarly || 0,
-    gobDur: fx.gobDur || 0,
     gobHealM: fx.gobHealM || 1,
     revive: fx.revive || 0,
-    antiPoison: fx.antiPoison || 0,
     antiHeal: fx.antiHeal || 0,
-    ambush: fx.ambush || 0,
-    fatigue: fx.fatigue || 0,
-    critBleed: fx.critBleed || 0,
+    brandAmp: fx.brandAmp || 0,
     focusStack: fx.focusStack || 0,
-    surge6: fx.surge6 || 0,
-    surgeCost: fx.surgeCost || 0,
     waveShield: fx.waveShield || 0,
     waveBlock: fx.waveBlock || 0,
     statusDmg: fx.statusDmg || 0,
@@ -2242,6 +2765,39 @@ function calcStats(s, refLvl) {
     chain4: fx.chain4 || 0,
     ignitePop: fx.ignitePop || 0,
     freeze5: fx.freeze5 || 0,
+    // New Three Goblets Skill Tree Ability Unlocks!
+    procPow: 1 + (fx.procPow || 0),
+    dotCrit: fx.dotCrit || 0,
+    gobSpark: hasSkill(s, 'gob_spark') ? 1.80 : 0,
+    gobRefill: fx.gobRefill || 0,
+    sunder4: hasSkill(s, 'shield_brk') ? 1 : 0,
+    killHaste: fx.killHaste || 0,
+    critUlt: fx.critUlt || 0,
+    ultReset: fx.ultReset || 0,
+    // Warrior abilities
+    whirl4: fx.whirl4 || 0,
+    warCry: fx.warCry || 0,
+    killLeap: fx.killLeap || 0,
+    bash5: fx.bash5 || 0,
+    riposte: fx.riposte || 0,
+    lowSteal: fx.lowSteal || 0,
+    bleedPop: fx.bleedPop || 0,
+    slam3: fx.slam3 || 0,
+    // Archer abilities
+    fan3: fx.fan3 || 0,
+    venomHit: fx.venomHit || 0,
+    rico: fx.rico || 0,
+    snareTrap: fx.snareTrap || 0,
+    dodgeShot: fx.dodgeShot || 0,
+    rain6: fx.rain6 || 0,
+    // Mage abilities
+    chain3: fx.chain3 || 0,
+    meteor5: fx.meteor5 || 0,
+    meteorCost: fx.meteorCost || 0,
+    frostNova: fx.frostNova || 0,
+    statusSteal: fx.statusSteal || 0,
+    sing4: fx.sing4 || 0,
+    conduit2x: fx.conduit2x || 0,
   };
   out.dps = Math.round(out.dmg * out.aps * (1 + (out.crit / 100) * (out.critDmg - 1)));
   return out;
@@ -2285,19 +2841,20 @@ function endlessFloorData(floor) {
   const pool = Object.keys(FOES).filter(k => !FOES[k].boss && k !== 'minislime');
   const modPool = ['shield', 'heal', 'slow', 'poison', 'power', 'split', 'twin', 'link', 'thorns', 'drain', 'enrage', 'summon'];
   const waves = [];
-  const wCount = isBoss ? 2 : 3;
+  const wCount = isBoss ? 3 : 3;
   for (let w = 0; w < wCount; w++) {
     if (isBoss && w === wCount - 1) {
       const bosses = ['boss_grak', 'boss_blight', 'boss_alpha', 'boss_dread', 'boss_mirror'];
       waves.push([bosses[(Math.floor(floor / 5) - 1) % bosses.length]]);
     } else {
-      const cnt = floor >= 3 && Math.random() < 0.4 ? 3 : 2;
+      const cnt = floor >= 5 ? 3 : (floor >= 2 && Math.random() < 0.55 ? 3 : 2);
       const arr = [];
       let usedSlow = false, usedShield = false;
       for (let i = 0; i < cnt; i++) {
         const k = pick(pool);
         const mods = [];
-        if (Math.random() < 0.72) {
+        const modChance = Math.min(0.95, 0.72 + floor * 0.02);
+        if (Math.random() < modChance) {
           let m = pick(modPool);
           if (m === 'slow' && usedSlow) m = 'enrage';
           if (m === 'shield' && usedShield) m = 'power';
@@ -2311,6 +2868,11 @@ function endlessFloorData(floor) {
           if (m === 'slow') usedSlow = true;
           if (m === 'shield') usedShield = true;
           mods.push(m);
+          // Double-modifier elites on Floor 4+!
+          if (floor >= 4 && Math.random() < Math.min(0.65, 0.22 + (floor - 4) * 0.05)) {
+            let m2 = pick(modPool.filter(x => x !== m && x !== 'twin' && x !== 'link' && x !== 'slow' && x !== 'shield'));
+            if (m2) mods.push(m2);
+          }
         }
         arr.push(mods.length ? [k, ...mods] : k);
       }
@@ -2337,7 +2899,7 @@ function startStage(stageId, endlessFloor = 1) {
   save.runs++;
   if (!isEnd) save.selStage = stageId;
 
-  const hs = calcStats(save, st.lvl);
+  const hs = calcStats(save, st.lvl, isEnd ? endlessFloor : 0);
   B = {
     stageId,
     st,
@@ -2355,15 +2917,17 @@ function startStage(stageId, endlessFloor = 1) {
       x: 84, y: 176, ox: -48,
       hp: hs.hp, max: hs.hp,
       shield: 0, waveBlocks: 0,
-      atkT: 0.35, wolfT: 1.0,
-      hits: 0, focusId: null, focusStacks: 0,
+      atkT: 0.35, wolfT: 1.0, novaT: 0,
+      hits: 0, hitsTaken: 0, focusId: null, focusStacks: 0,
       revUsed: 0, purgeUsed: false, immuneT: 0,
       lunge: 0, hurt: 0, hop: 0,
       s: hs,
     },
     ult: { m: hs.startUlt || 0, active: null, t: 0, dur: 0 },
-    buff: { dmg: 0, spd: 0, heal: 0, crit100: 0, vamp: 0, invuln: 0, takenUp: 0, shieldDR: 0, timeWarp: 0, storm: 0, frenzy: 0 },
+    buff: { dmg: 0, spd: 0, heal: 0, crit100: 0, vamp: 0, invuln: 0, takenUp: 0, shieldDR: 0, timeWarp: 0, storm: 0, frenzy: 0, warCry: 0, killHaste: 0 },
+    // True Three Goblets rule: Goblets trigger ONCE per stage (unless Fourth Draught refills Slot 1)!
     gobUsed: [false, false, false],
+    abyssHealM: isEnd ? Math.max(0.40, 1 - endlessFloor * 0.025) : 1,
     fx: [], parts: [], nums: [], proj: [], eproj: [],
     shake: 0, hitstop: 0,
     banner: null,
@@ -2373,7 +2937,7 @@ function startStage(stageId, endlessFloor = 1) {
 
   spawnWave(0);
   scene = 'battle';
-  showBanner(st.n, st.hue, 1.15);
+  showBanner(isEnd ? st.n + ' (-' + Math.round((1 - B.abyssHealM) * 100) + '% HEAL)' : st.n, st.hue, 1.25);
 }
 
 function makeFoeObj(entry, idx, total, lvl, opts = {}) {
@@ -2381,10 +2945,17 @@ function makeFoeObj(entry, idx, total, lvl, opts = {}) {
   const mods = Array.isArray(entry) ? entry.slice(1) : [];
   const T = FOES[k] || FOES.slime;
   const pos = (FPOS[clamp(total, 1, 4)] || FPOS[3])[idx % clamp(total, 1, 4)];
-  const hpBase = 38 * Math.pow(1.27, lvl - 1);
-  const dmgBase = 6.5 * Math.pow(1.21, lvl - 1);
-  const max = Math.max(8, Math.round(hpBase * T.hp * (opts.hpM || 1)));
+  const abF = B ? B.endlessFloor : 0;
+  const hpBase = abF > 0
+    ? 48 * Math.pow(1.285, 13) * Math.pow(1.24, abF)
+    : 48 * Math.pow(1.285, lvl - 1);
+  const dmgBase = abF > 0
+    ? 10.5 * Math.pow(1.225, 13) * Math.pow(1.205, abF)
+    : 10.5 * Math.pow(1.225, lvl - 1);
+  const abSpdM = abF > 0 ? Math.min(1.30, 1 + abF * 0.012) : 1;
+  const max = Math.max(10, Math.round(hpBase * T.hp * (opts.hpM || 1)));
   const dmg = Math.max(1, dmgBase * T.dmg * (opts.dmgM || 1));
+  const per = Math.max(0.65, T.per / abSpdM);
   return {
     uid: Math.floor(Math.random() * 1e9),
     k, T,
@@ -2392,9 +2963,9 @@ function makeFoeObj(entry, idx, total, lvl, opts = {}) {
     hp: max, max,
     barrier: 0, maxBarrier: 0,
     dmg,
-    per: T.per,
-    timer: T.per * rnd(0.55, 1.05) + 0.5,
-    wind: 0, windMax: 0.42,
+    per,
+    timer: per * rnd(0.55, 1.05) + 0.45,
+    wind: 0, windMax: 0.40,
     x: pos[0], y: pos[1], ox: opts.noSlide ? 0 : 70 + idx * 14, kx: 0,
     lunge: 0, flash: 0, dead: false,
     reviveT: 0, revived: false, twinT: 0,
@@ -2402,7 +2973,7 @@ function makeFoeObj(entry, idx, total, lvl, opts = {}) {
     bleedT: 0, bleedDps: 0, bleedAcc: 0,
     poisonT: 0, poisonDps: 0, poisonAcc: 0,
     chillT: 0, chillAmt: 0, freezeT: 0,
-    antiHealT: 0,
+    antiHealT: 0, brandT: 0, vulnT: 0, vulnAmt: 0,
     summonT: 3.4,
     phase: 0, stance: '', stanceT: 0,
     seed: rnd(10),
@@ -2422,7 +2993,6 @@ function spawnWave(w) {
   const entries = B.st.waves[w];
   B.wave = w;
   B.waveT = 0;
-  B.gobUsed = [false, false, false];
   const h = B.hero;
   h.shield = Math.round(h.max * (h.s.waveShield || 0));
   h.waveBlocks = h.s.waveBlock || 0;
@@ -2431,11 +3001,56 @@ function spawnWave(w) {
   h.focusStacks = 0;
 
   B.foes = entries.map((e, i) => makeFoeObj(e, i, entries.length, B.lvl));
-  if (B.foes.some(f => f.T.boss)) {
+  const hasBoss = B.foes.some(f => f.T.boss);
+  if (hasBoss) {
     SFX.boss();
     showBanner('BOSS: ' + B.foes.find(f => f.T.boss).T.n, B.st.hue, 1.4);
   }
+
+  // Skill Tree: Fourth Draught refills Goblet Slot 1 on Boss wave or every 2nd Abyss wave!
+  if (h.s.gobRefill && B.gobUsed[0] && (hasBoss || (B.endlessFloor > 0 && w > 0 && w % 2 === 1))) {
+    B.gobUsed[0] = false;
+    SFX.goblet();
+    popNum(h.x, h.y - 50, 'GOBLET REFILL!', COL.gold);
+  }
+
+  // Skill Tree Wave-Start Abilities!
+  if (h.s.warCry > 0) {
+    B.buff.warCry = h.s.warCry;
+    B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.35, col: '#ff5260' });
+    popNum(h.x, h.y - 44, 'WAR CRY!', '#ff5260');
+  }
+  if (h.s.snareTrap > 0 && B.foes.length) {
+    const t0 = B.foes[0];
+    t0.freezeT = Math.max(t0.freezeT, h.s.snareTrap);
+    applyChill(t0, 0.30);
+    t0.chillT = 5.0;
+    const [cx, cy] = foeCenter(t0);
+    B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: '#5ee87a' });
+    popNum(cx, cy - 18, 'SNARE TRAP!', '#5ee87a');
+  }
+  if (h.s.frostNova > 0) {
+    triggerFrostNova();
+    h.novaT = h.s.conduit2x ? h.s.frostNova * 0.5 : h.s.frostNova;
+  }
+
   autoPickTarget();
+}
+
+function triggerFrostNova() {
+  if (!B) return;
+  const h = B.hero;
+  const live = liveFoes();
+  if (!live.length) return;
+  B.fx.push({ type: 'ring', x: h.x + 24, y: h.y - 18, t: 0, dur: 0.4, col: '#78e6ff' });
+  live.forEach(o => {
+    const [cx, cy] = foeCenter(o);
+    o.freezeT = Math.max(o.freezeT, 1.1);
+    applyChill(o, 0.30);
+    B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.3, col: '#78e6ff' });
+    damageFoe(o, h.s.dmg * 0.55 * h.s.procPow, { splash: true, col: '#78e6ff' });
+  });
+  popNum(h.x, h.y - 44, 'FROST NOVA!', '#78e6ff');
 }
 
 function liveFoes() { return B ? B.foes.filter(f => !f.dead) : []; }
@@ -2484,6 +3099,7 @@ function triggerUlt() {
   if (!canUlt()) return;
   const h = B.hero, sp = h.s.spec;
   B.ult.m = 0;
+  if (h.s.ultReset) h.atkT = 0;
   SFX.ult();
   B.shake = Math.max(B.shake, 5);
   B.hitstop = 0.06;
@@ -2492,7 +3108,7 @@ function triggerUlt() {
   for (let i = 0; i < 18; i++) addSpark(h.x, h.y - 18, i % 2 ? sp.col : '#ffffff', 140);
   if (h.s.ultHeal) healHero(h.max * h.s.ultHeal, 'ULT HEAL');
 
-  const pow = h.s.ultPow;
+  const pow = h.s.ultPow * h.s.procPow;
   const live = liveFoes();
   const f0 = getTarget();
 
@@ -2574,7 +3190,7 @@ function triggerUlt() {
   }
 }
 
-// ---------- Hero Auto-Attack ----------
+// ---------- Hero Auto-Attack + Triggered Skill Tree Abilities ----------
 function heroAttack(isEcho = false) {
   const f = getTarget();
   if (!f || f.dead) return;
@@ -2583,47 +3199,143 @@ function heroAttack(isEcho = false) {
   if (!isEcho) {
     h.hits++;
     h.lunge = 0.14;
-    if (h.focusId === f.uid) h.focusStacks = Math.min(8, h.focusStacks + 1);
+    if (h.focusId === f.uid) h.focusStacks = Math.min(7, h.focusStacks + 1);
     else { h.focusId = f.uid; h.focusStacks = 0; }
+  } else {
+    // Arcane Echo & Double-Strike advance ability counters too!
+    h.hits++;
   }
 
-  // Compute dynamic hit damage with all trade-off skill conditions
+  // Compute dynamic hit damage with all skill conditions
   let dmg = s.dmg;
-  const nLive = liveFoes().length;
-  if (nLive === 1 || f.T.boss) dmg *= (1 + s.vsOne);
-  if (nLive >= 3) dmg *= (1 + s.vsMany);
-  if (B.waveT <= 3.5 && s.ambush) dmg *= (1 + s.ambush);
-  if (B.waveT >= 6.0 && s.fatigue) dmg *= (1 + s.fatigue);
   if (f.hp / f.max >= 0.75 && s.openPen) dmg *= (1 + s.openPen);
   if (s.bossDmg && f.T.boss) dmg *= (1 + s.bossDmg);
   if (s.low75Dmg && h.hp / h.max < 0.75) dmg *= (1 + s.low75Dmg);
   if (s.rage) dmg *= 1 + Math.min(0.60, (1 - h.hp / h.max) * 0.85);
   if (s.focusStack) dmg *= 1 + h.focusStacks * s.focusStack;
-  if (s.statusDmg && (f.burnT > 0 || f.chillT > 0 || f.freezeT > 0)) dmg *= (1 + s.statusDmg);
+  if (s.statusDmg && (f.burnT > 0 || f.chillT > 0 || f.freezeT > 0 || f.poisonT > 0)) dmg *= (1 + s.statusDmg);
   else if (s.cleanPen) dmg *= (1 + s.cleanPen);
+  if (f.brandT > 0 && s.brandAmp) dmg *= (1 + s.brandAmp);
+  if (f.vulnT > 0) dmg *= (1 + f.vulnAmt);
   if (B.buff.dmg > 0) dmg *= 1.35;
+  if (B.buff.warCry > 0) dmg *= 1.25;
 
   const critChance = B.buff.crit100 > 0 ? 100 : s.crit;
   const crit = Math.random() * 100 < critChance;
-  if (crit) dmg *= s.critDmg;
+  if (crit) {
+    dmg *= s.critDmg;
+    // Overdrive Core: Crits grant +8% bonus Ult charge!
+    if (s.critUlt && s.spec && !B.ult.active) B.ult.m = Math.min(1, B.ult.m + s.critUlt);
+  }
 
-  const pierce = Math.max(s.pierce, crit && s.critPierce ? 1 : 0);
-  const hitInfo = { crit, pierce, primary: !isEcho };
-  const col = crit ? COL.gold : CLS[save.cls].col;
+  const isSunder = s.sunder4 && h.hits % 4 === 0;
+  const pierce = Math.max(s.pierce, crit && s.critPierce ? 1 : 0, isSunder ? 0.75 : 0);
+  const hitInfo = { crit, pierce, primary: !isEcho, sunder: isSunder };
+  const col = isSunder ? COL.cyan : crit ? COL.gold : CLS[save.cls].col;
 
   const onLand = (target, amount, info) => {
     if (!B || target.dead) return;
+    const [tx, ty] = foeCenter(target);
+    if (info.sunder) popNum(tx, ty - 20, 'SUNDER!', COL.cyan);
     damageFoe(target, amount, info);
+
     if (s.bleed) applyBleed(target, amount * s.bleed);
-    if (crit && s.critBleed) applyBleed(target, amount * s.critBleed);
     if (s.burn) applyBurn(target, amount * s.burn);
     if (s.chill) applyChill(target, s.chill);
-    if (s.antiHeal) target.antiHealT = 4.0;
+    if (s.venomHit) {
+      applyPoison(target, amount * s.venomHit);
+      target.antiHealT = Math.max(target.antiHealT, 3.0);
+    }
+    if (s.antiHeal) { target.antiHealT = 4.0; target.brandT = 4.0; }
     if (crit && s.critStun) target.freezeT = Math.max(target.freezeT, s.critStun);
     if (s.freeze5 && !isEcho && h.hits % 5 === 0) {
       target.freezeT = Math.max(target.freezeT, s.freeze5);
-      popNum(...foeCenter(target), 'FREEZE', '#78e6ff');
+      popNum(tx, ty - 14, 'FREEZE', '#78e6ff');
     }
+
+    // ---- WARRIOR SKILL TREE ABILITIES ----
+    // Whirlwind (every 4th hit: 360 spin slashing ALL enemies!)
+    if (s.whirl4 && h.hits % 4 === 0) {
+      B.fx.push({ type: 'ring', x: tx, y: ty, t: 0, dur: 0.30, col: '#ff5260' });
+      popNum(h.x, h.y - 44, 'WHIRLWIND!', '#ff5260');
+      liveFoes().forEach(o => {
+        const [ox, oy] = foeCenter(o);
+        B.fx.push({ type: 'slash', x: ox, y: oy, t: 0, dur: 0.16, col: '#ff5260', big: true });
+        damageFoe(o, s.dmg * s.whirl4 * s.procPow, { splash: true, pierce, col: '#ff5260' });
+      });
+    }
+    // Shield Bash (every 5th hit: heavy stun slam!)
+    if (s.bash5 && h.hits % 5 === 0 && !target.dead) {
+      target.freezeT = Math.max(target.freezeT, 1.4);
+      B.fx.push({ type: 'ring', x: tx, y: ty, t: 0, dur: 0.28, col: '#ffd659' });
+      popNum(tx, ty - 18, 'SHIELD BASH!', '#ffd659');
+      damageFoe(target, s.dmg * s.bash5 * s.procPow, { splash: true, pierce, col: '#ffd659' });
+      SFX.block();
+    }
+
+    // ---- ARCHER SKILL TREE ABILITIES ----
+    // Ricochet Shot (stacks with Chakram bounces!)
+    const bounceMult = Math.max(s.bounce, s.rico);
+    if (bounceMult > 0 && info.primary) {
+      const others = liveFoes().filter(o => o !== target);
+      const bounces = (s.bounce > 0 && s.rico > 0 ? 2 : 1) + (s.extraBounce || 0);
+      others.slice(0, bounces).forEach(o => {
+        B.proj.push({ x: tx, y: ty, f: o, col, sp: 560, kind: 'arrow', cb: () => damageFoe(o, amount * bounceMult, { splash: true, pierce }) });
+      });
+    }
+    // Rain of Arrows (every 6th shot: 3x shower on ALL foes + Venom!)
+    if (s.rain6 && h.hits % 6 === 0) {
+      popNum(h.x, h.y - 44, 'ARROW RAIN!', '#5ee87a');
+      for (let wv = 0; wv < 3; wv++) {
+        setTimeout(() => {
+          if (!B || B.state !== 'fight') return;
+          liveFoes().forEach(o => {
+            const [ox, oy] = foeCenter(o);
+            B.fx.push({ type: 'pillar', x: ox, y: o.y, t: 0, dur: 0.22, col: '#5ee87a' });
+            const rd = s.dmg * s.rain6 * s.procPow;
+            damageFoe(o, rd, { splash: true, pierce, col: '#5ee87a' });
+            applyPoison(o, rd * 0.45);
+          });
+          SFX.arrow();
+        }, wv * 110);
+      }
+    }
+
+    // ---- MAGE SKILL TREE ABILITIES ----
+    // Chain Lightning (every 3rd cast, or every 2nd w/ Frostfire Conduit!)
+    const chainMod = s.conduit2x ? 2 : 3;
+    if (s.chain3 && h.hits % chainMod === 0) {
+      popNum(tx, ty - 18, 'CHAIN!', '#68a8ff');
+      let prevX = tx, prevY = ty;
+      const chainList = [target, ...liveFoes().filter(o => o !== target)].slice(0, 3);
+      chainList.forEach(o => {
+        const [ox, oy] = foeCenter(o);
+        B.fx.push({ type: 'zap', x1: prevX, y1: prevY, x2: ox, y2: oy, t: 0, dur: 0.24, col: '#78e6ff' });
+        damageFoe(o, s.dmg * s.chain3 * s.procPow, { splash: true, pierce, col: '#78e6ff' });
+        prevX = ox; prevY = oy;
+      });
+    }
+    // Starfall Meteor (every 5th cast: massive meteor + splash!)
+    if (s.meteor5 && h.hits % 5 === 0) {
+      const cost = Math.max(1, Math.round(h.max * (s.meteorCost || 0.02)));
+      h.hp = Math.max(1, h.hp - cost);
+      B.fx.push({ type: 'pillar', x: tx, y: target.y, t: 0, dur: 0.35, col: '#ff7040' });
+      B.fx.push({ type: 'ring', x: tx, y: ty, t: 0, dur: 0.35, col: '#ffd659' });
+      B.shake = Math.max(B.shake, 4);
+      popNum(tx, ty - 22, 'METEOR!', '#ff7040', 2);
+      const md = s.dmg * s.meteor5 * s.procPow;
+      damageFoe(target, md, { splash: true, pierce, col: '#ff7040' });
+      liveFoes().filter(o => o !== target).forEach(o => damageFoe(o, md * 0.35, { splash: true, pierce, col: '#ff7040' }));
+    }
+    // Void Singularity (every 4th cast: strip enemy barrier & +40% magic vulnerability!)
+    if (s.sing4 && h.hits % 4 === 0 && !target.dead) {
+      if (target.barrier > 0) { target.barrier = 0; popNum(tx, ty - 26, 'BARRIER STRIP!', '#c898ff'); }
+      target.vulnT = 3.0;
+      target.vulnAmt = s.sing4;
+      B.fx.push({ type: 'ring', x: tx, y: ty, t: 0, dur: 0.32, col: '#c898ff' });
+      popNum(tx, ty - 16, 'SINGULARITY!', '#c898ff');
+    }
+
     // Cleave / Splash / Frenzy
     const splashFrac = Math.max(s.cleave, B.buff.frenzy > 0 ? 0.55 : 0);
     if (splashFrac > 0 && info.primary) {
@@ -2633,32 +3345,14 @@ function heroAttack(isEcho = false) {
         if (s.chill) applyChill(o, s.chill);
       });
     }
-    // Chakram bounce
-    if (s.bounce > 0 && info.primary) {
-      const others = liveFoes().filter(o => o !== target);
-      const bounces = 1 + (s.extraBounce || 0);
-      others.slice(0, bounces).forEach(o => {
-        const [tx, ty] = foeCenter(target);
-        B.proj.push({ x: tx, y: ty, f: o, col, sp: 540, cb: () => damageFoe(o, amount * s.bounce, { splash: true, pierce }) });
-      });
-    }
     // Tempest chain lightning (every 4th shot or Stormcall Ult)
     if ((s.chain4 && h.hits % 4 === 0 && info.primary) || (B.buff.storm > 0 && info.primary)) {
-      const [tx, ty] = foeCenter(target);
       liveFoes().filter(o => o !== target).forEach(o => {
         const [ox, oy] = foeCenter(o);
         B.fx.push({ type: 'zap', x1: tx, y1: ty, x2: ox, y2: oy, t: 0, dur: 0.2, col: '#4ce8ff' });
         damageFoe(o, amount * (B.buff.storm > 0 ? 0.75 : s.chain4), { splash: true, pierce });
         if (B.buff.storm > 0) applyChill(o, 0.30);
       });
-    }
-    // Mage Volatile Surge (every 6th cast)
-    if (s.surge6 && !isEcho && h.hits % 6 === 0) {
-      const cost = Math.max(1, Math.round(h.max * s.surgeCost));
-      h.hp = Math.max(1, h.hp - cost);
-      const [tx, ty] = foeCenter(target);
-      B.fx.push({ type: 'ring', x: tx, y: ty, t: 0, dur: 0.3, col: '#68a8ff' });
-      liveFoes().forEach(o => damageFoe(o, s.dmg * s.surge6, { splash: true, pierce }));
     }
   };
 
@@ -2672,7 +3366,20 @@ function heroAttack(isEcho = false) {
     SFX.arrow();
     const [hx, hy] = heroCenter();
     B.proj.push({ x: hx + 14, y: hy, f, col, sp: arch.pierce ? 720 : 540, kind: arch.pierce ? 'bolt' : 'arrow', cb: () => onLand(f, dmg, hitInfo) });
-    if (s.volley > 0 && !isEcho && Math.random() < s.volley) {
+    // Archer Skill Tree: Split Volley (every 3rd shot fires 3-arrow fan!)
+    if (s.fan3 && h.hits % 3 === 0) {
+      popNum(hx, hy - 26, 'VOLLEY!', '#5ee87a');
+      const live = liveFoes();
+      for (let k = 0; k < 3; k++) {
+        const tgt = live[k % live.length];
+        if (!tgt) continue;
+        B.proj.push({ x: hx + 14, y: hy + (k - 1) * 7, f: tgt, col: '#5ee87a', sp: 560, kind: 'arrow', cb: () => {
+          const vd = s.dmg * s.fan3 * s.procPow;
+          damageFoe(tgt, vd, { splash: true, pierce, col: '#5ee87a' });
+          if (s.venomHit) applyPoison(tgt, vd * s.venomHit);
+        } });
+      }
+    } else if (s.volley > 0 && !isEcho && Math.random() < s.volley) {
       const o = pick(liveFoes()) || f;
       B.proj.push({ x: hx + 14, y: hy - 6, f: o, col: '#ffffff', sp: 520, kind: 'arrow', cb: () => damageFoe(o, dmg * 0.72, { splash: true, pierce }) });
     }
@@ -2686,7 +3393,7 @@ function heroAttack(isEcho = false) {
     } });
   }
 
-  // Echo / Double-cast (Blademaster, Chronomancer, Twin Cast, Time Warp)
+  // Echo / Double-cast (Blademaster, Chronomancer, Arcane Echo, Deathblade, Time Warp)
   const echoChance = B.buff.timeWarp > 0 ? 1.0 : s.echo;
   if (!isEcho && echoChance > 0 && Math.random() < echoChance) {
     setTimeout(() => { if (B && B.state === 'fight' && !B.paused) heroAttack(true); }, 110);
@@ -2705,6 +3412,12 @@ function applyBurn(f, total) {
   f.burnT = 3.0;
   f.burnDps = Math.max(f.burnDps, dps);
 }
+function applyPoison(f, total) {
+  if (f.dead) return;
+  const dps = (total / 3) * B.hero.s.dotM;
+  f.poisonT = 3.0;
+  f.poisonDps = Math.max(f.poisonDps, dps);
+}
 function applyChill(f, amt) {
   if (f.dead) return;
   f.chillT = 3.0;
@@ -2713,7 +3426,7 @@ function applyChill(f, amt) {
 
 function healHero(amt, label) {
   const h = B.hero;
-  const val = Math.round(amt);
+  const val = Math.round(amt * (B ? B.abyssHealM : 1));
   if (val <= 0) return;
   h.hp = Math.min(h.max, h.hp + val);
   popNum(h.x, h.y - 42, (label ? label + ' ' : '') + '+' + fmtNum(val), COL.green);
@@ -2728,22 +3441,28 @@ function damageFoe(f, rawDmg, info = {}) {
   }
 
   let d = rawDmg;
+  // Glass Overlord: DoTs can Crit!
+  if (info.dot && B.hero.s.dotCrit && Math.random() * 100 < B.hero.s.crit) {
+    d *= B.hero.s.critDmg;
+    info = Object.assign({}, info, { crit: true });
+  }
   // Shielder aura reduces damage by 65%, mitigated by Pierce
   if (hasShieldAura(f)) {
     const red = 0.65 * (1 - (info.pierce || 0));
     d *= (1 - red);
   }
-  // Executioner bonus vs low-HP bosses
-  if (B.hero.s.exec && f.T.boss && f.hp / f.max < 0.25) d *= 1.25;
+  // Reaper's Toll bonus vs low-HP bosses
+  if (B.hero.s.exec && f.T.boss && f.hp / f.max < 0.30) d *= 1.35;
 
   d = Math.max(1, Math.round(d));
   if (ADM.ohk) d = Math.max(d, f.hp + f.barrier);
 
-  // Breakable boss barrier absorbs first
+  // Breakable boss barrier absorbs first (Sunder Strike deals 2.5x barrier dmg!)
   if (f.barrier > 0) {
-    const abs = Math.min(f.barrier, d);
+    const bDmg = info.sunder ? Math.round(d * 2.5) : d;
+    const abs = Math.min(f.barrier, bDmg);
     f.barrier -= abs;
-    d -= abs;
+    d = info.sunder ? Math.max(0, Math.round((bDmg - abs) / 2.5)) : (d - abs);
     if (f.barrier <= 0) popNum(cx, cy - 20, 'SHIELD BROKE!', COL.cyan);
     if (d <= 0) {
       f.flash = 0.08;
@@ -2767,17 +3486,21 @@ function damageFoe(f, rawDmg, info = {}) {
     }
   }
 
-  // Lifesteal (base + Blood Goblet + Blood Frenzy)
-  const steal = B.hero.s.steal + (B.buff.vamp > 0 ? 0.35 : 0) + (B.buff.frenzy > 0 ? 0.35 : 0);
+  // Balanced Lifesteal (capped at 4.5% Max HP/hit + Abyss Curse so it's never infinite godmode!)
+  const h = B.hero;
+  let steal = h.s.steal + (B.buff.vamp > 0 ? 0.35 : 0) + (B.buff.frenzy > 0 ? 0.35 : 0);
+  if (h.s.lowSteal && h.hp / h.max < 0.55) steal += h.s.lowSteal;
+  if (h.s.statusSteal && (f.burnT > 0 || f.chillT > 0 || f.freezeT > 0)) steal += h.s.statusSteal;
   if (steal > 0 && !info.dot) {
-    B.hero.hp = Math.min(B.hero.max, B.hero.hp + d * steal);
+    const gain = Math.min(h.max * 0.045, d * steal) * B.abyssHealM;
+    h.hp = Math.min(h.max, h.hp + gain);
   }
 
   // Thorns modifier reflects back on direct hits
   if (f.mods.includes('thorns') && info.primary && !ADM.god) {
-    const ref = Math.max(1, Math.min(Math.round(B.hero.max * 0.14), Math.round(d * 0.18 * (1 - B.hero.s.dr))));
-    B.hero.hp = Math.max(1, B.hero.hp - ref);
-    popNum(B.hero.x - 10, B.hero.y - 34, '-' + ref, MODS.thorns.col);
+    const ref = Math.max(1, Math.min(Math.round(h.max * 0.14), Math.round(d * 0.18 * (1 - h.s.dr))));
+    h.hp = Math.max(1, h.hp - ref);
+    popNum(h.x - 10, h.y - 34, '-' + ref, MODS.thorns.col);
   }
 
   const col = info.col || (info.crit ? COL.gold : info.splash ? COL.dim : COL.white);
@@ -2789,8 +3512,8 @@ function damageFoe(f, rawDmg, info = {}) {
   // Boss phase transitions!
   if (f.T.boss) checkBossPhases(f);
 
-  // Executioner instant kill on non-bosses
-  if (B.hero.s.exec && !f.T.boss && f.hp > 0 && f.hp / f.max < B.hero.s.exec) {
+  // Reaper's Toll instant kill on non-bosses
+  if (h.s.exec && !f.T.boss && f.hp > 0 && f.hp / f.max < h.s.exec) {
     popNum(cx, cy - 20, 'EXEC!', COL.red);
     f.hp = 0;
   }
@@ -2872,11 +3595,20 @@ function killFoe(f) {
   for (let i = 0; i < (f.T.boss ? 24 : 12); i++) addSpark(cx, cy, i % 3 ? f.T.col : '#ffffff', f.T.boss ? 160 : 100);
   B.shake = Math.max(B.shake, f.T.boss ? 6 : 2);
 
-  // Pyromancer burn explosion on death
-  if (B.hero.s.ignitePop && f.burnT > 0) {
+  const h = B.hero, s = h.s;
+  // Pyromancer / Living Bomb burn explosion on death
+  if (s.ignitePop && f.burnT > 0) {
     B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.3, col: '#ff7040' });
-    liveFoes().forEach(o => damageFoe(o, B.hero.s.dmg * B.hero.s.ignitePop, { splash: true, col: '#ff7040' }));
+    liveFoes().forEach(o => damageFoe(o, s.dmg * s.ignitePop * s.procPow, { splash: true, col: '#ff7040' }));
   }
+  // Deathblade Avatar: Bleed explosion on death!
+  if (s.bleedPop && f.bleedT > 0) {
+    B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.3, col: '#ff5260' });
+    popNum(cx, cy - 18, 'BLOOD POP!', '#ff5260');
+    liveFoes().forEach(o => damageFoe(o, s.dmg * s.bleedPop * s.procPow, { splash: true, col: '#ff5260' }));
+  }
+  // Reaper's Toll: kill grants +25% Speed burst for 2s!
+  if (s.killHaste) B.buff.killHaste = Math.max(B.buff.killHaste, 2.0);
 
   // Twin revive check (revives in 1.1s if another twin is still alive!)
   if (f.mods.includes('twin') && liveFoes().some(o => o.mods.includes('twin'))) {
@@ -2916,9 +3648,9 @@ function killFoe(f) {
   if (ups > 0) {
     B.lvlUps += ups;
     const oldMax = B.hero.max;
-    B.hero.s = calcStats(save, B.lvl);
+    B.hero.s = calcStats(save, B.lvl, B.endlessFloor);
     B.hero.max = B.hero.s.hp;
-    B.hero.hp = Math.min(B.hero.max, B.hero.hp + (B.hero.max - oldMax) + Math.round(B.hero.max * 0.15));
+    B.hero.hp = Math.min(B.hero.max, B.hero.hp + (B.hero.max - oldMax) + Math.round(B.hero.max * 0.12 * B.abyssHealM));
     popNum(B.hero.x, B.hero.y - 46, 'LEVEL UP!', COL.gold, 2);
     SFX.lvl();
   }
@@ -2952,6 +3684,33 @@ function killFoe(f) {
     }
   }
   autoPickTarget();
+
+  // Warrior Skill Tree: Execution Leap (kill triggers an instant free Leap Strike on next foe!)
+  if (s.killLeap && !f._fromLeap) {
+    const nxt = getTarget();
+    if (nxt && !nxt.dead) {
+      const [nx, ny] = foeCenter(nxt);
+      h.lunge = 0.16;
+      B.fx.push({ type: 'slash', x: nx, y: ny, t: 0, dur: 0.2, col: '#ffd659', big: true });
+      popNum(nx, ny - 18, 'LEAP!', '#ffd659');
+      nxt._fromLeap = true;
+      damageFoe(nxt, s.dmg * s.killLeap * s.procPow, { splash: true, col: '#ffd659' });
+      nxt._fromLeap = false;
+    }
+  }
+}
+
+function triggerPhoenixPact() {
+  const h = B.hero, s = h.s;
+  h.revUsed++;
+  h.hp = Math.round(h.max * 0.40);
+  B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.45, col: COL.gold });
+  liveFoes().forEach(o => {
+    o.freezeT = Math.max(o.freezeT, 2.2);
+    damageFoe(o, s.dmg * 1.6 * s.procPow, { splash: true, col: COL.gold });
+  });
+  showBanner('PHOENIX PACT!', COL.gold, 1.1);
+  SFX.lvl();
 }
 
 // ---------- Enemy Attack & Hero Damage + Goblet Triggers ----------
@@ -2971,6 +3730,16 @@ function foeStrike(f) {
   if (s.dodge > 0 && Math.random() < s.dodge) {
     h.hop = 0.25;
     popNum(h.x, h.y - 36, 'DODGE', COL.green);
+    // Archer Shadowstep: dodging fires a guaranteed-Crit Counter-Arrow!
+    if (s.dodgeShot && !f.dead) {
+      const [hx, hy] = heroCenter();
+      B.proj.push({ x: hx + 14, y: hy, f, col: '#5ee87a', sp: 680, kind: 'arrow', cb: () => {
+        if (!B || f.dead) return;
+        popNum(...foeCenter(f), 'SHADOWSHOT!', '#5ee87a');
+        damageFoe(f, s.dmg * s.dodgeShot * s.critDmg * s.procPow, { crit: true, splash: true, pierce: s.critPierce ? 1 : s.pierce, col: '#5ee87a' });
+      } });
+      SFX.arrow();
+    }
     return;
   }
 
@@ -3002,13 +3771,14 @@ function foeStrike(f) {
   }
 
   h.hp -= d;
+  h.hitsTaken++;
   h.hurt = 0.18;
   if (!blocked) SFX.hurt();
   B.shake = Math.max(B.shake, f.T.boss ? 4 : 2);
   popNum(h.x + rnd(-5, 5), h.y - 32, '-' + fmtNum(d), COL.red);
 
   // Drainer modifier
-  if (f.mods.includes('drain') && !s.antiPoison) {
+  if (f.mods.includes('drain')) {
     f.hp = Math.min(f.max, f.hp + Math.round(d * 0.45));
     B.ult.m = Math.max(0, B.ult.m - 0.08);
   }
@@ -3018,7 +3788,24 @@ function foeStrike(f) {
     damageFoe(f, d * s.thorns * 1.6, { splash: true, col: '#ffd659' });
   }
 
-  // Purge below 50% skill
+  // Warrior Counter Riposte (45% chance on hit/block, auto-crit on Block!)
+  if (s.riposte && !f.dead && (blocked || Math.random() < 0.45)) {
+    const [fx, fy] = foeCenter(f);
+    B.fx.push({ type: 'slash', x: fx, y: fy, t: 0, dur: 0.16, col: '#ffffff', big: blocked });
+    popNum(fx, fy - 16, 'RIPOSTE!', '#ffffff');
+    const rd = s.dmg * s.riposte * s.procPow * (blocked ? s.critDmg : 1);
+    damageFoe(f, rd, { crit: blocked, splash: true, col: '#ffffff' });
+  }
+
+  // Warrior Titan Juggernaut: every 3rd hit taken triggers Seismic Slam!
+  if (s.slam3 && h.hitsTaken % 3 === 0) {
+    B.shake = Math.max(B.shake, 5);
+    B.fx.push({ type: 'ring', x: h.x + 20, y: h.y - 12, t: 0, dur: 0.38, col: '#ffd659' });
+    popNum(h.x, h.y - 46, 'SEISMIC SLAM!', '#ffd659');
+    liveFoes().forEach(o => damageFoe(o, s.dmg * s.slam3 * s.procPow, { splash: true, col: '#ffd659' }));
+  }
+
+  // Purge below 50% (Runic Aegis)
   if (s.purge50 && !h.purgeUsed && h.hp > 0 && h.hp / h.max < 0.50) {
     h.purgeUsed = true;
     h.immuneT = 2.5;
@@ -3029,14 +3816,10 @@ function foeStrike(f) {
   // Check Customizable 3-Goblet Triggers!
   checkGoblets();
 
-  // Death / Second Wind revive
+  // Death / Phoenix Pact revive
   if (h.hp <= 0) {
     if (s.revive > h.revUsed) {
-      h.revUsed++;
-      h.hp = Math.round(h.max * 0.35);
-      liveFoes().forEach(o => o.freezeT = Math.max(o.freezeT, 2.0));
-      showBanner('SECOND WIND!', COL.gold, 1.0);
-      SFX.lvl();
+      triggerPhoenixPact();
     } else {
       h.hp = 0;
       B.state = 'lose';
@@ -3054,26 +3837,36 @@ function checkGoblets() {
     if (B.gobUsed[i]) continue;
     const gid = save.gobletsEq[i];
     if (!gid || !GOBLETS[gid]) continue;
-    const th = Math.min(0.95, GOBLET_TH[i] + (h.s.gobEarly || 0));
+    const th = GOBLET_TH[i];
     if (ratio < th) {
       B.gobUsed[i] = true;
       const G = GOBLETS[gid];
-      const durAdd = h.s.gobDur || 0;
       SFX.goblet();
       showBanner(G.n + '!', G.col, 0.95);
       B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.4, col: G.col });
-      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5 + durAdd);
-      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4 + durAdd); h.immuneT = Math.max(h.immuneT, 4 + durAdd); }
-      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3 + durAdd * 0.5);
+      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5);
+      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4); h.immuneT = Math.max(h.immuneT, 4); }
+      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3);
       else if (gid === 'venom') {
-        liveFoes().forEach(o => { o.poisonT = 4 + durAdd; o.poisonDps = (o.max * (o.T.boss ? 0.09 : 0.18)) / 4; });
+        liveFoes().forEach(o => { o.poisonT = 4; o.poisonDps = (o.max * (o.T.boss ? 0.08 : 0.16)) / 4; });
       } else if (gid === 'frenzy') {
-        B.buff.crit100 = Math.max(B.buff.crit100, 3.5 + durAdd);
-        B.buff.takenUp = Math.max(B.buff.takenUp, 3.5 + durAdd);
-      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5 + durAdd);
+        B.buff.crit100 = Math.max(B.buff.crit100, 3.5);
+        B.buff.takenUp = Math.max(B.buff.takenUp, 3.5);
+      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5);
       else if (gid === 'aegis') {
-        B.buff.invuln = Math.max(B.buff.invuln, 2.5 + durAdd * 0.5);
+        B.buff.invuln = Math.max(B.buff.invuln, 2.5);
         B.ult.m = Math.min(1, B.ult.m + 0.40);
+      }
+      // Skill Tree: Chalice Surge blasts all foes + stuns 0.8s whenever ANY Goblet triggers!
+      if (h.s.gobSpark > 0) {
+        B.shake = Math.max(B.shake, 4);
+        popNum(h.x, h.y - 52, 'CHALICE SURGE!', COL.gold);
+        liveFoes().forEach(o => {
+          const [ox, oy] = foeCenter(o);
+          B.fx.push({ type: 'ring', x: ox, y: oy, t: 0, dur: 0.3, col: G.col });
+          o.freezeT = Math.max(o.freezeT, 0.8);
+          damageFoe(o, h.s.dmg * h.s.gobSpark * h.s.procPow, { splash: true, col: G.col });
+        });
       }
     }
   }
@@ -3169,38 +3962,46 @@ function updateBattle(dt) {
   for (const k in B.buff) B.buff[k] = Math.max(0, B.buff[k] - dt);
   if (B.ult.active) { B.ult.t -= dt; if (B.ult.t <= 0) B.ult.active = null; }
 
-  // Red Goblet healing over time
+  // Red Goblet healing over time (respects Abyss Curse!)
   if (B.buff.heal > 0) {
-    const hps = (h.max * 0.35 / 3) * (h.s.gobHealM || 1);
+    const hps = (h.max * 0.35 / 3) * (h.s.gobHealM || 1) * B.abyssHealM;
     h.hp = Math.min(h.max, h.hp + hps * dt);
   }
 
-  // Enemy Slow & Poison auras (fair: Slow caps at 1 stack, Poison checks immunity!)
+  // Enemy Slow & Poison auras (fair: Slow caps at 1 stack)
   const live = liveFoes();
   const hasSlow = h.immuneT <= 0 && live.some(f => f.mods.includes('slow') && f.freezeT <= 0);
-  const poisoners = (h.immuneT <= 0 && !h.s.antiPoison) ? live.filter(f => f.mods.includes('poison') && f.freezeT <= 0).length : 0;
+  const poisoners = h.immuneT <= 0 ? live.filter(f => f.mods.includes('poison') && f.freezeT <= 0).length : 0;
   if (poisoners > 0 && !ADM.god && B.buff.invuln <= 0) {
-    const pDps = h.max * 0.032 * Math.min(2, poisoners);
+    const pDps = h.max * 0.036 * Math.min(2, poisoners);
     h.hp -= pDps * dt;
     checkGoblets();
     if (h.hp <= 0) {
-      if (h.s.revive > h.revUsed) {
-        h.revUsed++; h.hp = Math.round(h.max * 0.35);
-        live.forEach(o => o.freezeT = Math.max(o.freezeT, 2.0));
-        showBanner('SECOND WIND!', COL.gold, 1.0); SFX.lvl();
-      } else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); persist(); return; }
+      if (h.s.revive > h.revUsed) triggerPhoenixPact();
+      else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); persist(); return; }
+    }
+  }
+
+  // Periodic Mage Frost Nova skill timer
+  if (h.s.frostNova > 0 && live.length) {
+    h.novaT -= dt;
+    if (h.novaT <= 0) {
+      h.novaT = h.s.conduit2x ? h.s.frostNova * 0.5 : h.s.frostNova;
+      triggerFrostNova();
     }
   }
 
   // Hero Auto-Attack Speed
   let effAps = h.s.aps;
   if (B.buff.spd > 0) effAps *= 1.50;
+  if (B.buff.warCry > 0) effAps *= 1.40;
+  if (B.buff.killHaste > 0) effAps *= 1.25;
   if (B.buff.frenzy > 0) effAps *= 1.75;
   if (B.buff.storm > 0) effAps *= 1.70;
   if (B.buff.timeWarp > 0) effAps *= 2.0;
   if (h.s.rage) effAps *= 1 + Math.min(0.35, (1 - h.hp / h.max) * 0.50);
   if (hasSlow) effAps *= 0.70;
-  effAps = clamp(effAps, 0.25, 8.0);
+  effAps = clamp(effAps, 0.25, 7.5);
 
   h.atkT -= dt;
   if (h.atkT <= 0 && live.length) {
@@ -3218,7 +4019,7 @@ function updateBattle(dt) {
         const [cx, cy] = foeCenter(t);
         B.fx.push({ type: 'slash', x: cx, y: cy + 4, t: 0, dur: 0.16, col: '#5ee87a' });
         popNum(cx - 12, cy + 8, 'WOLF', '#5ee87a');
-        damageFoe(t, h.s.dmg * 0.75, { splash: true, col: '#5ee87a' });
+        damageFoe(t, h.s.dmg * 0.75 * h.s.procPow, { splash: true, col: '#5ee87a' });
       }
     }
   }
@@ -3243,7 +4044,7 @@ function updateBattle(dt) {
       continue;
     }
 
-    // DoTs (Burn, Bleed, Venom Goblet Poison)
+    // DoTs (Burn, Bleed, Venom)
     const tickDot = (tKey, dpsKey, accKey, col) => {
       if (f[tKey] > 0) {
         f[tKey] -= dt;
@@ -3259,6 +4060,8 @@ function updateBattle(dt) {
     tickDot('poisonT', 'poisonDps', 'poisonAcc', '#9eff3b'); if (f.dead) continue;
 
     f.antiHealT = Math.max(0, f.antiHealT - dt);
+    f.brandT = Math.max(0, f.brandT - dt);
+    f.vulnT = Math.max(0, f.vulnT - dt);
     if (f.freezeT > 0) { f.freezeT -= dt; continue; }
 
     let rate = 1;
@@ -3320,7 +4123,7 @@ let delConfirm = -1;
 let selCls = 'warrior';
 let selItem = null; // { it, eq }
 let selGobSlot = 0;
-let selNode = 'heavy';
+let selNode = 'c1';
 let webCam = { x: 0, y: 0 };
 let webDrag = null, webMoved = 0;
 let sKeyDown = false, shiftDown = false;
@@ -3842,103 +4645,170 @@ function drawGear() {
   drawNavBar();
 }
 
-// ================== 6. TRADE-OFF SKILL WEB SCREEN ==================
+// ================== 6. THREE GOBLETS-STYLE ICON SKILL TREE SCREEN ==================
 function drawSkills() {
   const C = CLS[save.cls];
+  pruneSkills(save);
   const web = getSkillWeb(save.cls);
   const by = {}; web.forEach(n => by[n.id] = n);
   const pts = skillPointsLeft(save);
+  const spent = skillPointsSpent(save);
   drawShell(C.col);
-  drawTopBar('SKILL WEB', C.col);
+  drawTopBar('SKILL TREE', C.col);
 
-  const WX = 6, WY = 28, WW = 348, WH = 202;
+  const WX = 6, WY = 26, WW = 348, WH = 200;
   rect(WX, WY, WW, WH, '#040406');
   frame(WX, WY, WW, WH, COL.line);
 
-  const toScr = n => [Math.round(WX + WW / 2 + n.x - webCam.x), Math.round(WY + WH / 2 + n.y - webCam.y)];
+  // Subtle pixel grid dots
+  for (let y = WY + 14; y < WY + WH; y += 22) {
+    for (let x = WX + 14; x < WX + WW; x += 22) rect(x, y, 1, 1, '#12121a');
+  }
 
-  ctx.save();
-  ctx.beginPath(); ctx.rect(WX + 1, WY + 1, WW - 2, WH - 2); ctx.clip();
+  // Top header bar inside tree panel
+  T('PTS: ' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
+  T('UNLOCKED: ' + spent + '/19', 76, 31, COL.dim);
+  btn(278, 29, 72, 15, 'RESPEC ALL', () => {
+    save.skills = {};
+    SFX.click(); persist();
+    showToast('All skills refunded!');
+  }, { dis: spent === 0, col: COL.gold });
 
-  // Subtle dot grid
-  for (let y = WY + 10; y < WY + WH; y += 20) for (let x = WX + 10; x < WX + WW; x += 20) rect(x, y, 1, 1, '#14141c');
+  // Fixed 5x4 Orthogonal Grid (ALL 20 icons fit crisply on screen with zero panning!)
+  const COL_X = [42, 111, 180, 249, 318];
+  const ROW_Y = [62, 108, 154, 200];
+  const nodePos = n => [COL_X[n.col], ROW_Y[n.row]];
 
-  // Edges
-  for (const n of web) {
-    if (!n.req) continue;
-    const [bx, by0] = toScr(n);
-    const nOwn = n.root || !!save.skills[n.id];
-    for (const rId of n.req) {
-      const p = by[rId]; if (!p) continue;
-      const [ax, ay] = toScr(p);
-      const pOwn = p.root || !!save.skills[p.id];
-      const col = nOwn && pOwn ? C.col : (pOwn || nOwn) ? '#4c4c5c' : '#1c1c26';
-      drawLinePx(ax, ay, bx, by0, col, false);
+  // Orthogonal pixel circuit rails between prerequisites
+  const drawRail = (ax, ay, bx, by0, col, thick) => {
+    const t = thick ? 2 : 1;
+    const off = thick ? -1 : 0;
+    if (ax === bx) {
+      rect(ax + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
+    } else if (ay === by0) {
+      rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
+    } else {
+      // Clean 90-degree L-elbow (horizontal first, then vertical)
+      rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
+      rect(bx + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
+    }
+  };
+
+  // Draw inactive rails first, then active glowing rails on top
+  for (let pass = 0; pass < 2; pass++) {
+    for (const n of web) {
+      if (!n.req) continue;
+      const [bx, by0] = nodePos(n);
+      const nOwn = n.root || !!save.skills[n.id];
+      for (const rId of n.req) {
+        const p = by[rId]; if (!p) continue;
+        const [ax, ay] = nodePos(p);
+        const pOwn = p.root || !!save.skills[p.id];
+        const active = nOwn && pOwn;
+        if ((pass === 0 && active) || (pass === 1 && !active)) continue;
+        const col = active ? (n.key ? COL.gold : C.col) : pOwn ? '#545468' : '#1b1b26';
+        drawRail(ax, ay, bx, by0, col, active);
+      }
     }
   }
 
-  // Nodes
+  // Category colors for custom pixel icons
+  const tagCol = n => n.root ? COL.white
+    : n.key ? COL.gold
+    : n.tag === 'GOBLET' ? '#5ee87a'
+    : n.tag === 'FORGE' ? '#ffa840'
+    : n.id.startsWith('c') ? C.col : '#78e6ff';
+
+  // Draw all 20 Three-Goblets-style Square Pixel Icon Tiles!
   for (const n of web) {
-    const [nx, ny] = toScr(n);
-    if (nx < WX - 16 || nx > WX + WW + 16 || ny < WY - 16 || ny > WY + WH + 16) continue;
+    const [nx, ny] = nodePos(n);
     const own = n.root || !!save.skills[n.id];
     const avail = canTakeNode(save, n);
-    const isCls = n.id.startsWith('c_');
-    const r = n.root ? 10 : isCls ? 9 : 8;
-    const col = own ? (n.root ? COL.white : isCls ? COL.gold : C.col) : avail ? COL.white : '#343442';
     const sel = selNode === n.id;
+    const baseCol = tagCol(n);
+    const sz = n.key ? 26 : 24;
+    const half = sz >> 1;
+    const tx = nx - half, ty = ny - half;
 
-    if (sel) corners(nx - r - 3, ny - r - 3, (r + 3) * 2, (r + 3) * 2, '#ffffff', 3);
-    rect(nx - r, ny - r, r * 2, r * 2, own ? darken(col, 0.65) : '#08080c');
-    frame(nx - r, ny - r, r * 2, r * 2, col);
-    T(n.root ? 'O' : n.n[0], nx, ny - 4, own ? '#ffffff' : col, 1, 'c');
+    // Tile background & crisp frame
+    const bg = own ? darken(baseCol, 0.72) : avail ? '#0e0e16' : '#050508';
+    const bCol = own ? baseCol : avail ? '#b8b8cc' : '#2a2a36';
+    rect(tx, ty, sz, sz, bg);
+    frame(tx, ty, sz, sz, bCol);
+    if (n.key) {
+      // Gold Capstone outer corners!
+      corners(tx - 2, ty - 2, sz + 4, sz + 4, own ? COL.gold : avail ? '#b89638' : '#3a3220', 4);
+    }
+    if (sel) {
+      corners(tx - 3, ty - 3, sz + 6, sz + 6, '#ffffff', 4);
+    }
 
-    hit(Math.max(WX, nx - r - 3), Math.max(WY, ny - r - 3), (r + 3) * 2, (r + 3) * 2, () => {
-      selNode = n.id;
-      SFX.click();
-    }, { webNode: true });
+    // Draw custom 10x10 pixel icon centered at 2x scale (20x20)!
+    const icMain = own ? baseCol : avail ? '#d6d6e4' : '#3a3a4a';
+    const icAcc = own ? '#ffffff' : avail ? baseCol : '#22222c';
+    drawSpr(n.ic, nx - 10, ny - 10, 2, icMain, icAcc, null);
+
+    // Tiny pulsing gold indicator pip on available nodes when player has points!
+    if (avail && pts > 0 && !own) {
+      rect(tx + sz - 4, ty + 2, 2, 2, COL.gold);
+    }
+
+    hit(tx - 3, ty - 3, sz + 6, sz + 6, () => {
+      if (selNode === n.id && avail) {
+        save.skills[n.id] = 1;
+        SFX.lvl(); persist();
+      } else {
+        selNode = n.id;
+        SFX.click();
+      }
+    });
   }
-  ctx.restore();
 
-  // Drag region for panning web
-  UI.unshift({ x: WX, y: WY, w: WW, h: WH, fn: () => {}, drag: true });
-
-  // Top-left overlay: Skill Points & Reset/Center
-  T('SKILL PTS: ' + pts, 14, 34, pts > 0 ? COL.gold : COL.white, 1, 'l', '#000');
-  btn(244, 32, 48, 16, 'CENTER', () => { webCam.x = 0; webCam.y = 0; SFX.click(); }, { col: COL.dim });
-  btn(296, 32, 52, 16, 'RESET', () => {
-    save.skills = {};
-    SFX.click(); persist();
-    showToast('Skills refunded!');
-  }, { dis: skillPointsSpent(save) === 0, col: COL.gold });
-
-  // Selected Node Trade-Off Inspector (y = 234..322)
-  const nd = by[selNode] || web[1];
+  // ---- Bottom Ability & Trade-Off Inspector (y = 230..324) ----
+  const nd = by[selNode] || by.c1 || web[1];
   const own = nd.root || !!save.skills[nd.id];
   const avail = canTakeNode(save, nd);
   const canRef = canRefundNode(save, nd);
-  panel(6, 234, 348, 88, own ? C.col : avail ? COL.white : COL.line);
-  T(nd.n + (nd.id.startsWith('c_') ? '  [CLASS]' : ''), 14, 241, own ? C.col : COL.white);
-  T(own ? 'ACTIVE' : avail ? 'AVAILABLE' : 'LOCKED', 346, 241, own ? COL.green : avail ? COL.gold : COL.dark, 1, 'r');
+  const tCol = tagCol(nd);
+  panel(6, 230, 348, 94, own ? tCol : avail ? COL.white : COL.line);
 
-  T('PRO: ' + nd.up, 14, 256, COL.green);
-  T('CON: ' + nd.down, 14, 270, COL.red);
+  // Enlarged framed icon badge on left
+  slotBox(12, 238, 30, 30, own ? tCol : avail ? COL.white : COL.dark, own ? darken(tCol, 0.72) : '#08080c');
+  drawSpr(nd.ic, 17, 243, 2, own ? tCol : avail ? '#ffffff' : '#4c4c5c', own ? '#ffffff' : tCol, null);
 
+  // Name, Category Tag, & Status
+  T(nd.n, 48, 236, own ? tCol : COL.white);
+  const tagX = 48 + textW(nd.n) + 6;
+  if (tagX < 252) T('[' + nd.tag + ']', tagX, 236, tCol);
+  T(own ? 'ACTIVE' : avail ? 'READY' : 'LOCKED', 346, 236, own ? COL.green : avail ? COL.gold : COL.dark, 1, 'r');
+
+  // Effect description (wrapped cleanly up to 2 lines)
+  const lines = wrap(nd.up, 294).slice(0, 2);
+  lines.forEach((l, i) => T(l, 48, 250 + i * 10, COL.white));
+
+  // Downside trade-off or helpful note
+  if (nd.down) {
+    T('CON: ' + nd.down, 48, 273, COL.red);
+  } else if (!nd.root) {
+    T('No downside - triggers automatically in battle!', 48, 273, COL.green);
+  }
+
+  // Action button
   if (!nd.root) {
     if (!own) {
-      btn(246, 290, 100, 24, 'LEARN (1 PT)', () => {
+      btn(242, 294, 106, 24, 'UNLOCK (1 PT)', () => {
         save.skills[nd.id] = 1;
         SFX.lvl(); persist();
       }, { dis: !avail, border: avail ? COL.gold : COL.line, col: avail ? COL.gold : COL.dark });
     } else {
-      btn(246, 290, 100, 24, 'REFUND (FREE)', () => {
+      btn(242, 294, 106, 24, 'REFUND (FREE)', () => {
         delete save.skills[nd.id];
         SFX.click(); persist();
       }, { dis: !canRef, border: canRef ? COL.white : COL.line, col: canRef ? COL.white : COL.dark });
     }
-    T('Drag web to pan. Free respec anytime!', 14, 298, COL.dim);
+    T(avail ? 'Tap icon again or UNLOCK!' : own ? 'Free respec anytime.' : 'Unlock a connected node first.', 14, 302, COL.dim);
   } else {
-    T('Pick any connected node to shape your build.', 14, 298, COL.dim);
+    T('Origin Crest: branch outward to unlock abilities & keystones!', 14, 302, COL.dim);
   }
 
   drawNavBar();
@@ -3951,7 +4821,7 @@ function drawGoblets() {
   drawTopBar('THREE GOBLETS', COL.gold);
 
   // Top: 3 Threshold Chalice Slots (75% / 50% / 25%)
-  T('ACTIVE CHALICE SLOTS (Trigger once per wave)', 180, 32, COL.white, 1, 'c');
+  T('ACTIVE CHALICE SLOTS (Trigger once per stage)', 180, 32, COL.white, 1, 'c');
   for (let i = 0; i < 3; i++) {
     const x = 14 + i * 114, y = 46, w = 104, h = 88;
     const gid = save.gobletsEq[i];
@@ -4166,6 +5036,9 @@ function drawBattle() {
 
   // 3 Iconic Pixel Goblet Chalices on HUD
   T('GOBLETS', 10, 282, COL.dim);
+  if (B.endlessFloor > 0) {
+    T('CURSE -' + Math.round((1 - B.abyssHealM) * 100) + '% HEAL', 186, 282, '#ff6ea8', 1, 'r');
+  }
   for (let i = 0; i < 3; i++) {
     const gx = 10 + i * 58, gy = 294;
     const gid = save.gobletsEq[i];
@@ -4173,7 +5046,7 @@ function drawBattle() {
     const used = B.gobUsed[i];
     slotBox(gx, gy, 54, 24, G ? (used ? '#22222c' : G.col) : '#16161e');
     drawSpr('goblet', gx + 4, gy + 6, 1, G ? (used ? '#30303c' : G.col) : '#20202a', '#ffffff', '#000');
-    const th = Math.round(Math.min(0.95, GOBLET_TH[i] + (h.s.gobEarly || 0)) * 100);
+    const th = Math.round(GOBLET_TH[i] * 100);
     T(th + '%', gx + 20, gy + 8, G ? (used ? COL.dark : G.col) : '#282834');
   }
 

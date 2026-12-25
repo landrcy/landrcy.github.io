@@ -7,7 +7,7 @@ let delConfirm = -1;
 let selCls = 'warrior';
 let selItem = null; // { it, eq }
 let selGobSlot = 0;
-let selNode = 'heavy';
+let selNode = 'c1';
 let webCam = { x: 0, y: 0 };
 let webDrag = null, webMoved = 0;
 let sKeyDown = false, shiftDown = false;
@@ -529,103 +529,170 @@ function drawGear() {
   drawNavBar();
 }
 
-// ================== 6. TRADE-OFF SKILL WEB SCREEN ==================
+// ================== 6. THREE GOBLETS-STYLE ICON SKILL TREE SCREEN ==================
 function drawSkills() {
   const C = CLS[save.cls];
+  pruneSkills(save);
   const web = getSkillWeb(save.cls);
   const by = {}; web.forEach(n => by[n.id] = n);
   const pts = skillPointsLeft(save);
+  const spent = skillPointsSpent(save);
   drawShell(C.col);
-  drawTopBar('SKILL WEB', C.col);
+  drawTopBar('SKILL TREE', C.col);
 
-  const WX = 6, WY = 28, WW = 348, WH = 202;
+  const WX = 6, WY = 26, WW = 348, WH = 200;
   rect(WX, WY, WW, WH, '#040406');
   frame(WX, WY, WW, WH, COL.line);
 
-  const toScr = n => [Math.round(WX + WW / 2 + n.x - webCam.x), Math.round(WY + WH / 2 + n.y - webCam.y)];
+  // Subtle pixel grid dots
+  for (let y = WY + 14; y < WY + WH; y += 22) {
+    for (let x = WX + 14; x < WX + WW; x += 22) rect(x, y, 1, 1, '#12121a');
+  }
 
-  ctx.save();
-  ctx.beginPath(); ctx.rect(WX + 1, WY + 1, WW - 2, WH - 2); ctx.clip();
+  // Top header bar inside tree panel
+  T('PTS: ' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
+  T('UNLOCKED: ' + spent + '/19', 76, 31, COL.dim);
+  btn(278, 29, 72, 15, 'RESPEC ALL', () => {
+    save.skills = {};
+    SFX.click(); persist();
+    showToast('All skills refunded!');
+  }, { dis: spent === 0, col: COL.gold });
 
-  // Subtle dot grid
-  for (let y = WY + 10; y < WY + WH; y += 20) for (let x = WX + 10; x < WX + WW; x += 20) rect(x, y, 1, 1, '#14141c');
+  // Fixed 5x4 Orthogonal Grid (ALL 20 icons fit crisply on screen with zero panning!)
+  const COL_X = [42, 111, 180, 249, 318];
+  const ROW_Y = [62, 108, 154, 200];
+  const nodePos = n => [COL_X[n.col], ROW_Y[n.row]];
 
-  // Edges
-  for (const n of web) {
-    if (!n.req) continue;
-    const [bx, by0] = toScr(n);
-    const nOwn = n.root || !!save.skills[n.id];
-    for (const rId of n.req) {
-      const p = by[rId]; if (!p) continue;
-      const [ax, ay] = toScr(p);
-      const pOwn = p.root || !!save.skills[p.id];
-      const col = nOwn && pOwn ? C.col : (pOwn || nOwn) ? '#4c4c5c' : '#1c1c26';
-      drawLinePx(ax, ay, bx, by0, col, false);
+  // Orthogonal pixel circuit rails between prerequisites
+  const drawRail = (ax, ay, bx, by0, col, thick) => {
+    const t = thick ? 2 : 1;
+    const off = thick ? -1 : 0;
+    if (ax === bx) {
+      rect(ax + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
+    } else if (ay === by0) {
+      rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
+    } else {
+      // Clean 90-degree L-elbow (horizontal first, then vertical)
+      rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
+      rect(bx + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
+    }
+  };
+
+  // Draw inactive rails first, then active glowing rails on top
+  for (let pass = 0; pass < 2; pass++) {
+    for (const n of web) {
+      if (!n.req) continue;
+      const [bx, by0] = nodePos(n);
+      const nOwn = n.root || !!save.skills[n.id];
+      for (const rId of n.req) {
+        const p = by[rId]; if (!p) continue;
+        const [ax, ay] = nodePos(p);
+        const pOwn = p.root || !!save.skills[p.id];
+        const active = nOwn && pOwn;
+        if ((pass === 0 && active) || (pass === 1 && !active)) continue;
+        const col = active ? (n.key ? COL.gold : C.col) : pOwn ? '#545468' : '#1b1b26';
+        drawRail(ax, ay, bx, by0, col, active);
+      }
     }
   }
 
-  // Nodes
+  // Category colors for custom pixel icons
+  const tagCol = n => n.root ? COL.white
+    : n.key ? COL.gold
+    : n.tag === 'GOBLET' ? '#5ee87a'
+    : n.tag === 'FORGE' ? '#ffa840'
+    : n.id.startsWith('c') ? C.col : '#78e6ff';
+
+  // Draw all 20 Three-Goblets-style Square Pixel Icon Tiles!
   for (const n of web) {
-    const [nx, ny] = toScr(n);
-    if (nx < WX - 16 || nx > WX + WW + 16 || ny < WY - 16 || ny > WY + WH + 16) continue;
+    const [nx, ny] = nodePos(n);
     const own = n.root || !!save.skills[n.id];
     const avail = canTakeNode(save, n);
-    const isCls = n.id.startsWith('c_');
-    const r = n.root ? 10 : isCls ? 9 : 8;
-    const col = own ? (n.root ? COL.white : isCls ? COL.gold : C.col) : avail ? COL.white : '#343442';
     const sel = selNode === n.id;
+    const baseCol = tagCol(n);
+    const sz = n.key ? 26 : 24;
+    const half = sz >> 1;
+    const tx = nx - half, ty = ny - half;
 
-    if (sel) corners(nx - r - 3, ny - r - 3, (r + 3) * 2, (r + 3) * 2, '#ffffff', 3);
-    rect(nx - r, ny - r, r * 2, r * 2, own ? darken(col, 0.65) : '#08080c');
-    frame(nx - r, ny - r, r * 2, r * 2, col);
-    T(n.root ? 'O' : n.n[0], nx, ny - 4, own ? '#ffffff' : col, 1, 'c');
+    // Tile background & crisp frame
+    const bg = own ? darken(baseCol, 0.72) : avail ? '#0e0e16' : '#050508';
+    const bCol = own ? baseCol : avail ? '#b8b8cc' : '#2a2a36';
+    rect(tx, ty, sz, sz, bg);
+    frame(tx, ty, sz, sz, bCol);
+    if (n.key) {
+      // Gold Capstone outer corners!
+      corners(tx - 2, ty - 2, sz + 4, sz + 4, own ? COL.gold : avail ? '#b89638' : '#3a3220', 4);
+    }
+    if (sel) {
+      corners(tx - 3, ty - 3, sz + 6, sz + 6, '#ffffff', 4);
+    }
 
-    hit(Math.max(WX, nx - r - 3), Math.max(WY, ny - r - 3), (r + 3) * 2, (r + 3) * 2, () => {
-      selNode = n.id;
-      SFX.click();
-    }, { webNode: true });
+    // Draw custom 10x10 pixel icon centered at 2x scale (20x20)!
+    const icMain = own ? baseCol : avail ? '#d6d6e4' : '#3a3a4a';
+    const icAcc = own ? '#ffffff' : avail ? baseCol : '#22222c';
+    drawSpr(n.ic, nx - 10, ny - 10, 2, icMain, icAcc, null);
+
+    // Tiny pulsing gold indicator pip on available nodes when player has points!
+    if (avail && pts > 0 && !own) {
+      rect(tx + sz - 4, ty + 2, 2, 2, COL.gold);
+    }
+
+    hit(tx - 3, ty - 3, sz + 6, sz + 6, () => {
+      if (selNode === n.id && avail) {
+        save.skills[n.id] = 1;
+        SFX.lvl(); persist();
+      } else {
+        selNode = n.id;
+        SFX.click();
+      }
+    });
   }
-  ctx.restore();
 
-  // Drag region for panning web
-  UI.unshift({ x: WX, y: WY, w: WW, h: WH, fn: () => {}, drag: true });
-
-  // Top-left overlay: Skill Points & Reset/Center
-  T('SKILL PTS: ' + pts, 14, 34, pts > 0 ? COL.gold : COL.white, 1, 'l', '#000');
-  btn(244, 32, 48, 16, 'CENTER', () => { webCam.x = 0; webCam.y = 0; SFX.click(); }, { col: COL.dim });
-  btn(296, 32, 52, 16, 'RESET', () => {
-    save.skills = {};
-    SFX.click(); persist();
-    showToast('Skills refunded!');
-  }, { dis: skillPointsSpent(save) === 0, col: COL.gold });
-
-  // Selected Node Trade-Off Inspector (y = 234..322)
-  const nd = by[selNode] || web[1];
+  // ---- Bottom Ability & Trade-Off Inspector (y = 230..324) ----
+  const nd = by[selNode] || by.c1 || web[1];
   const own = nd.root || !!save.skills[nd.id];
   const avail = canTakeNode(save, nd);
   const canRef = canRefundNode(save, nd);
-  panel(6, 234, 348, 88, own ? C.col : avail ? COL.white : COL.line);
-  T(nd.n + (nd.id.startsWith('c_') ? '  [CLASS]' : ''), 14, 241, own ? C.col : COL.white);
-  T(own ? 'ACTIVE' : avail ? 'AVAILABLE' : 'LOCKED', 346, 241, own ? COL.green : avail ? COL.gold : COL.dark, 1, 'r');
+  const tCol = tagCol(nd);
+  panel(6, 230, 348, 94, own ? tCol : avail ? COL.white : COL.line);
 
-  T('PRO: ' + nd.up, 14, 256, COL.green);
-  T('CON: ' + nd.down, 14, 270, COL.red);
+  // Enlarged framed icon badge on left
+  slotBox(12, 238, 30, 30, own ? tCol : avail ? COL.white : COL.dark, own ? darken(tCol, 0.72) : '#08080c');
+  drawSpr(nd.ic, 17, 243, 2, own ? tCol : avail ? '#ffffff' : '#4c4c5c', own ? '#ffffff' : tCol, null);
 
+  // Name, Category Tag, & Status
+  T(nd.n, 48, 236, own ? tCol : COL.white);
+  const tagX = 48 + textW(nd.n) + 6;
+  if (tagX < 252) T('[' + nd.tag + ']', tagX, 236, tCol);
+  T(own ? 'ACTIVE' : avail ? 'READY' : 'LOCKED', 346, 236, own ? COL.green : avail ? COL.gold : COL.dark, 1, 'r');
+
+  // Effect description (wrapped cleanly up to 2 lines)
+  const lines = wrap(nd.up, 294).slice(0, 2);
+  lines.forEach((l, i) => T(l, 48, 250 + i * 10, COL.white));
+
+  // Downside trade-off or helpful note
+  if (nd.down) {
+    T('CON: ' + nd.down, 48, 273, COL.red);
+  } else if (!nd.root) {
+    T('No downside - triggers automatically in battle!', 48, 273, COL.green);
+  }
+
+  // Action button
   if (!nd.root) {
     if (!own) {
-      btn(246, 290, 100, 24, 'LEARN (1 PT)', () => {
+      btn(242, 294, 106, 24, 'UNLOCK (1 PT)', () => {
         save.skills[nd.id] = 1;
         SFX.lvl(); persist();
       }, { dis: !avail, border: avail ? COL.gold : COL.line, col: avail ? COL.gold : COL.dark });
     } else {
-      btn(246, 290, 100, 24, 'REFUND (FREE)', () => {
+      btn(242, 294, 106, 24, 'REFUND (FREE)', () => {
         delete save.skills[nd.id];
         SFX.click(); persist();
       }, { dis: !canRef, border: canRef ? COL.white : COL.line, col: canRef ? COL.white : COL.dark });
     }
-    T('Drag web to pan. Free respec anytime!', 14, 298, COL.dim);
+    T(avail ? 'Tap icon again or UNLOCK!' : own ? 'Free respec anytime.' : 'Unlock a connected node first.', 14, 302, COL.dim);
   } else {
-    T('Pick any connected node to shape your build.', 14, 298, COL.dim);
+    T('Origin Crest: branch outward to unlock abilities & keystones!', 14, 302, COL.dim);
   }
 
   drawNavBar();
@@ -638,7 +705,7 @@ function drawGoblets() {
   drawTopBar('THREE GOBLETS', COL.gold);
 
   // Top: 3 Threshold Chalice Slots (75% / 50% / 25%)
-  T('ACTIVE CHALICE SLOTS (Trigger once per wave)', 180, 32, COL.white, 1, 'c');
+  T('ACTIVE CHALICE SLOTS (Trigger once per stage)', 180, 32, COL.white, 1, 'c');
   for (let i = 0; i < 3; i++) {
     const x = 14 + i * 114, y = 46, w = 104, h = 88;
     const gid = save.gobletsEq[i];
@@ -853,6 +920,9 @@ function drawBattle() {
 
   // 3 Iconic Pixel Goblet Chalices on HUD
   T('GOBLETS', 10, 282, COL.dim);
+  if (B.endlessFloor > 0) {
+    T('CURSE -' + Math.round((1 - B.abyssHealM) * 100) + '% HEAL', 186, 282, '#ff6ea8', 1, 'r');
+  }
   for (let i = 0; i < 3; i++) {
     const gx = 10 + i * 58, gy = 294;
     const gid = save.gobletsEq[i];
@@ -860,7 +930,7 @@ function drawBattle() {
     const used = B.gobUsed[i];
     slotBox(gx, gy, 54, 24, G ? (used ? '#22222c' : G.col) : '#16161e');
     drawSpr('goblet', gx + 4, gy + 6, 1, G ? (used ? '#30303c' : G.col) : '#20202a', '#ffffff', '#000');
-    const th = Math.round(Math.min(0.95, GOBLET_TH[i] + (h.s.gobEarly || 0)) * 100);
+    const th = Math.round(GOBLET_TH[i] * 100);
     T(th + '%', gx + 20, gy + 8, G ? (used ? COL.dark : G.col) : '#282834');
   }
 
