@@ -179,10 +179,10 @@ window.LLCRifts = (() => {
      Declarative Title Plaques, Emblem Icons & Flagship Logos
      ------------------------------------------------------------------------ */
   const WG = {
-    W: [12, 3951, 1902, 1902, 1902, 1902, 1902, 1902, 1830, 2046, 1023, 0],
-    '.': [3, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 0],
-    A: [10, 510, 252, 462, 462, 462, 510, 510, 462, 462, 975, 0],
-    M: [12, 1023, 2046, 1830, 1902, 1902, 1902, 1902, 1902, 1902, 3951, 0],
+    W: [7, 119, 99, 99, 99, 107, 107, 127, 54, 0],
+    '.': [2, 0, 0, 0, 0, 0, 0, 3, 3, 0],
+    A: [7, 28, 54, 99, 99, 127, 99, 99, 119, 0],
+    M: [7, 119, 127, 107, 107, 99, 99, 99, 119, 0],
   };
 
   function wamSVG(str) {
@@ -191,7 +191,7 @@ window.LLCRifts = (() => {
     for (const ch of str) {
       const gl = WG[ch];
       if (!gl) { x += 4; continue; }
-      for (let r = 0; r < 11; r++) {
+      for (let r = 0; r < 9; r++) {
         const m = gl[r + 1];
         for (let c = 0; c < gl[0]; ) {
           if ((m >> c) & 1) {
@@ -204,7 +204,7 @@ window.LLCRifts = (() => {
       }
       x += gl[0] + 1;
     }
-    return `<svg class="title-wam-svg" viewBox="0 0 ${x} 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0e2217" transform="translate(1 1)" d="${d}"/><path fill="#ffffff" d="${d}"/></svg>`;
+    return `<svg class="title-wam-svg" viewBox="0 0 ${x} 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#781826" transform="translate(1 1)" d="${d}"/><path fill="#ffffff" d="${d}"/></svg>`;
   }
 
   function esc(str) {
@@ -415,8 +415,8 @@ window.LLCRifts = (() => {
     }
     if (site.pop === 'wam') {
       return `
-        <img class="pop-el pop-left pop-sprite" src="${assetBase}world/titles/wam-warrior.png" alt="" aria-hidden="true" />
-        <img class="pop-el pop-right pop-sprite" src="${assetBase}world/titles/wam-mage.png" alt="" aria-hidden="true" />
+        <img class="pop-el pop-left pop-sprite" src="${assetBase}world/titles/wam-warrior.png?v=2" alt="" aria-hidden="true" />
+        <img class="pop-el pop-right pop-sprite" src="${assetBase}world/titles/wam-mage.png?v=2" alt="" aria-hidden="true" />
       `;
     }
     return '';
@@ -712,19 +712,51 @@ window.LLCRifts = (() => {
       }
 
       case 'wam': {
-        px(0, 0, W, H, '#0d1c15');
-        const sz = 10;
-        for (let y = 0; y < H; y += sz) {
-          for (let x = 0; x < W; x += sz) {
-            if (((x / sz + y / sz) | 0) % 2 === 0) px(x, y, sz, sz, '#12291e');
+        // W.A.M. 2.0: pure black canvas + monochrome crimson pixel ramparts + 3 glowing Goblets
+        px(0, 0, W, H, '#000000');
+        const hy = Math.round(H * 0.70);
+        // Subtle dithered crimson glow above horizon
+        for (let y = hy - 14; y < hy; y += 2) {
+          for (let x = (y % 4); x < W; x += 4) px(x, y, 2, 1, '#1a0a10');
+        }
+        // Monochrome pixel rampart battlements
+        for (let x = 0; x < W; x += 16) {
+          px(x, hy - 16, 16, 16, '#16080d');
+          px(x, hy - 20, 8, 4, '#280e16');
+          px(x, hy - 16, 16, 1, '#3d1522');
+        }
+        // Drifting crimson embers in the obsidian sky
+        for (let i = 0; i < 10; i++) {
+          const ex = ((i * 23 + t * (4 + (i % 3) * 2)) % W);
+          const ey = 5 + ((i * 11) % Math.max(8, hy - 22)) + Math.sin(t * 1.6 + i) * 1.2;
+          px(ex, ey, 1, 1, i % 3 === 0 ? '#7a2638' : '#4a1622');
+        }
+        // Crisp horizon line + ground pixel ticks
+        px(0, hy, W, 1, '#782638');
+        for (let y = hy + 4; y < H; y += 6) {
+          for (let x = ((y * 3) % 14); x < W; x += 14) px(x, y, 2, 1, '#240c14');
+        }
+        // 3 Iconic W.A.M. 2.0 Glowing Goblets (Blue, Green, Red) gently bobbing
+        const gob = [
+          '.#######.', '#########', '##k###k##', '#########',
+          '.#######.', '..#####..', '...###...', '....#....',
+          '...###...', '..#####..', '.#######.'
+        ];
+        const gCols = ['#5ca8ff', '#5ee87a', '#ff5260'];
+        const gGap = Math.round(W * 0.13);
+        const gBaseY = H - 14;
+        for (let gi = 0; gi < 3; gi++) {
+          const gx = Math.round(W * 0.5 + (gi - 1) * gGap - 4);
+          const gy = Math.round(gBaseY + Math.sin(t * 2.4 + gi * 2.1) * 1.1);
+          const col = gCols[gi];
+          for (let r = 0; r < gob.length; r++) {
+            for (let c = 0; c < 9; c++) {
+              const ch = gob[r][c];
+              if (ch === '.') continue;
+              px(gx + c, gy + r, 1, 1, ch === 'k' ? '#000000' : col);
+            }
           }
         }
-        // Iconic W.A.M. timing combat bar + zipping gold cursor
-        const barX = 28, barW = W - 56, barY = 7;
-        px(barX, barY, barW, 4, '#09140f');
-        px(barX + barW * 0.43, barY, barW * 0.14, 4, '#48c774');
-        const cur = barX + (0.5 + 0.46 * Math.sin(t * 2.6)) * barW;
-        px(cur - 1, barY - 1, 3, 6, '#fde047');
         break;
       }
 

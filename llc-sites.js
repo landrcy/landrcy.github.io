@@ -1404,9 +1404,9 @@ window.LLC_SITES = [
     seed: 2020,
     scene: 'wam',
     pop: 'wam',
-    rim: '#48c774',
-    glow: '#58df88',
-    bg: '#0d1c15',
+    rim: '#ff5260',
+    glow: '#ff7080',
+    bg: '#000000',
     card: { kind: 'wam' },
   },
   {
