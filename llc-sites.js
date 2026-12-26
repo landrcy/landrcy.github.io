@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 129;
+window.LLC_VERSION = 130;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -551,6 +551,23 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'portolan',
+    title: 'PORTOLAN',
+    url: 'https://landrcy.github.io/portolan/',
+    category: 'ai-jam',
+    added: '2026-12-25',
+    pixel: false,
+    seed: 6002,
+    scene: 'editorial-paper',
+    motif: 'parchment',
+    rim: '#b83b2a',
+    glow: '#c9972e',
+    bg: '#f3ead6',
+    accent2: '#234c74',
+    light: true,
+    card: { kind: 'plaque', main: 'PORTOLAN', sub: '1311 WIND-TACK VOYAGE', icon: 'seal', font: 'serif', surface: 'light' },
   },
   {
     id: 'alembic',

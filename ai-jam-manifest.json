@@ -83,6 +83,25 @@
       ],
       "summary": "240x144 pixel-art thermal chemistry sandbox with 24+ reactive materials, real heat diffusion, Thermal Vision camera, 18-entry Reaction Codex, 6 workshop presets, and 8 multi-solution Alchemical Commissions.",
       "seed": 6001
+    },
+    {
+      "slug": "portolan",
+      "title": "PORTOLAN",
+      "url": "https://landrcy.github.io/portolan/",
+      "repo": "https://github.com/landrcy/portolan",
+      "added": "2026-12-25",
+      "dimension": "2D",
+      "genre": "Nautical Wind-Tack Sailing, Echolocation & Live Cartography",
+      "artDirection": "1311 Illuminated Vellum Manuscript (Undyed Cream Vellum, Iron-Gall Ink, Venetian Vermilion, Ground Lapis Lazuli, Sparse Gold Leaf)",
+      "scope": "Deep Flagship",
+      "researchTopics": [
+        "Petrus Vesconte 1311 Genoese Portolan charts & 16-wind rhumb-line networks",
+        "Authentic sailboat polar curves (In Irons no-go zone, Close-Hauled tacking, Beam/Broad Reach peak speed, Running)",
+        "Medieval manuscript unmixed pigment rules (vellum ground, vermilion, lapis, verdigris, gold leaf highlights)",
+        "Additive inharmonic bronze ship's bell & wind-rigging pink-noise Web Audio synthesis"
+      ],
+      "summary": "Helm a lateen caravel across uncharted 14th-century vellum using real points-of-sail physics, ring an inharmonic brass bell to echo-locate hidden shoals and lighthouses, ink the sea live across 5 voyages + Daily Chart, and export your completed chart as PNG.",
+      "seed": 6002
     }
   ],
   "expansions": [],
