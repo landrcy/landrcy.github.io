@@ -162,6 +162,22 @@
     }
   ],
   "expansions": [],
+  "pendingLocalGames": [
+    {
+      "slug": "sparkgap",
+      "title": "SPARKGAP",
+      "localPath": "/home/antigravity/landrcy/sparkgap",
+      "repo": "https://github.com/landrcy/sparkgap",
+      "url": "https://landrcy.github.io/sparkgap/",
+      "added": "2026-12-26",
+      "dimension": "2D",
+      "genre": "1912 Maritime Spark-Gap Wireless & Bellini-Tosi RDF Triangulation Mystery",
+      "artDirection": "1912 Edwardian Mahogany, Burnished Brass & Ivory/Prussian-Blue Admiralty Hydrographic Chart",
+      "seed": 6006,
+      "status": "built_and_qa_passed_awaiting_push",
+      "note": "Repo landrcy/sparkgap created and local main commit 387d99d ready, but GitHub push returned HTTP 403 (Resource not accessible by integration). Retry git push + Pages enable + llc-sites.js registration on next run or push locally."
+    }
+  ],
   "unpushedAutomationRepos": [
     "overprint",
     "tideward",
