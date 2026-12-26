@@ -4031,94 +4031,217 @@
   });
 
   /* ========================================================================
-     5. ALCHEMY CRUCIBLE — 12-Element Falling-Sand Physics + Dynamic Glow
+     5. PIXEL SANDBOX — 49-Element Falling-Sand & Physics Lab
      ======================================================================== */
   register('offline-sand-box', {
-    title: 'Alchemy Crucible',
-    sub: '12 reactive elements & 4 worlds',
+    title: 'Pixel Sandbox',
+    sub: '49 reactive elements, circuits & thermal physics',
     group: 'asmr',
     accent: '#f59e0b',
     surface: 'dark',
     mount(api) {
-      const cv = api.createCanvas();
-      const { canvas, ctx } = cv;
+      if (!document.getElementById('llc-psb-style')) {
+        const st = document.createElement('style');
+        st.id = 'llc-psb-style';
+        st.textContent = `
+          .psb-root{position:absolute;inset:0;display:flex;flex-direction:column;background:#0d0e12;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
+          .psb-canvas-wrap{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background:#0b0c10;overflow:hidden}
+          .psb-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+          .psb-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:6px;z-index:4}
+          .psb-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:rgba(15,17,24,0.78);border:1px solid rgba(255,255,255,0.11);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:11.5px;font-weight:600;color:#e2e8f0;letter-spacing:0.01em}
+          .psb-swatch{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,0.35)}
+          .psb-flags{display:flex;align-items:center;gap:4px}
+          .psb-flag{padding:3px 7px;border-radius:999px;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.45);color:#fde68a;font-size:10.5px;font-weight:700;letter-spacing:0.03em}
+          .psb-flag.is-therm{background:rgba(239,68,68,0.24);border-color:rgba(248,113,113,0.55);color:#fecaca}
+          .psb-dock{flex:none;background:#12141c;border-top:1px solid rgba(255,255,255,0.09);padding:5px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px;z-index:6}
+          .psb-tools{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+          .psb-tools::-webkit-scrollbar{display:none}
+          .psb-tbtn{flex:none;height:28px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:#1b1e29;color:#cbd5e1;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+          .psb-tbtn:active{transform:scale(0.95)}
+          .psb-tbtn.is-on{background:#f59e0b;border-color:#fbbf24;color:#111318}
+          .psb-tbtn.is-therm{background:#ef4444;border-color:#f87171;color:#fff}
+          .psb-tbtn.is-danger{color:#fca5a5}
+          .psb-tsep{width:1px;height:18px;background:rgba(255,255,255,0.12);flex:none;margin:0 1px}
+          .psb-cats{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none}
+          .psb-cats::-webkit-scrollbar{display:none}
+          .psb-cat{flex:1 0 auto;height:26px;padding:0 8px;border-radius:6px;border:1px solid transparent;background:transparent;color:#94a3b8;font-size:11px;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+          .psb-cat.is-active{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.16);color:#f8fafc}
+          .psb-els{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px;max-height:76px;overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+          .psb-el{height:28px;padding:0 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.09);background:#181b25;color:#e2e8f0;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:border-color .1s,background .1s}
+          .psb-el:active{transform:scale(0.96)}
+          .psb-el.is-active{background:#272c3d;border-color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,0.45);color:#fff}
+          .psb-el-dot{width:9px;height:9px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.28)}
+          .psb-el-lbl{overflow:hidden;text-overflow:ellipsis}
+          .psb-presets-pop{position:absolute;right:8px;bottom:154px;background:#161923;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 12px 32px rgba(0,0,0,0.65);z-index:20}
+          .psb-presets-pop[hidden]{display:none}
+          .psb-presets-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;padding:2px 6px 4px}
+          .psb-preset-btn{text-align:left;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.08);background:#1f2330;color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer}
+          .psb-preset-btn:hover{background:#2a3042;border-color:rgba(251,191,36,0.5)}
+          @media (min-width: 720px){
+            .psb-els{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));max-height:72px}
+          }
+        `;
+        document.head.appendChild(st);
+      }
 
-      // Element IDs
+      // Element IDs (0..48)
       const EMPTY = 0;
-      const SAND = 1;
-      const WATER = 2;
-      const FIRE = 3;
-      const LAVA = 4;
-      const WOOD = 5;
-      const PLANT = 6;
-      const ICE = 7;
-      const OIL = 8;
-      const GUNPOWDER = 9;
-      const ACID = 10;
-      const SPARK = 11;
-      const STONE = 12;
-      // Internal reaction byproducts
-      const STEAM = 13;
-      const OBSIDIAN = 14;
-      const TNT = 15;
-      const CRYO = 16;
-      const PLASMA = 17;
-      const CLONER = 18;
-      const BHOLE = 19;
+      const SAND = 1, DIRT = 2, SALT = 3, SNOW = 4, GUNPOWDER = 5, THERMITE = 6, SEED = 7, ASH = 8;
+      const WATER = 9, OIL = 10, GASOLINE = 11, LAVA = 12, ACID = 13, CRYO = 14, HONEY = 15, SLIME = 16, MERCURY = 17;
+      const STONE = 18, WOOD = 19, GLASS = 20, ICE = 21, METAL = 22, WIRE = 23, BRICK = 24, SPONGE = 25, PLANT = 26, OBSIDIAN = 27, FUSE = 28;
+      const FIRE = 29, SPARK = 30, LIGHTNING = 31, PLASMA = 32, STEAM = 33, SMOKE = 34, HYDROGEN = 35, METHANE = 36;
+      const TNT = 37, C4 = 38, NUKE = 39, NAPALM = 40, FIREWORK = 41;
+      const ANT = 42, FISH = 43, VIRUS = 44, CLONER = 45, BHOLE = 46, HEATER = 47, COOLER = 48;
 
-      const ELEMENTS = [
-        { id: SAND, name: 'Sand', col: '#eab308', rgb: [232, 184, 72] },
-        { id: WATER, name: 'Water', col: '#38bdf8', rgb: [52, 168, 240] },
-        { id: FIRE, name: 'Fire', col: '#fb923c', rgb: [255, 138, 42] },
-        { id: LAVA, name: 'Lava', col: '#ef4444', rgb: [242, 68, 28] },
-        { id: TNT, name: 'TNT', col: '#dc2626', rgb: [220, 38, 38] },
-        { id: CRYO, name: 'Cryo', col: '#67e8f9', rgb: [103, 232, 249] },
-        { id: PLASMA, name: 'Plasma', col: '#e879f9', rgb: [232, 121, 249] },
-        { id: CLONER, name: 'Cloner', col: '#facc15', rgb: [250, 204, 21] },
-        { id: BHOLE, name: 'Black Hole', col: '#7c3aed', rgb: [88, 28, 135] },
-        { id: WOOD, name: 'Wood', col: '#a16207', rgb: [138, 86, 44] },
-        { id: PLANT, name: 'Plant', col: '#22c55e', rgb: [54, 188, 92] },
-        { id: ICE, name: 'Ice', col: '#a5f3fc', rgb: [164, 232, 248] },
-        { id: OIL, name: 'Oil', col: '#78350f', rgb: [98, 62, 34] },
-        { id: GUNPOWDER, name: 'Gunpowder', col: '#64748b', rgb: [78, 84, 96] },
-        { id: ACID, name: 'Acid', col: '#a3e635', rgb: [152, 242, 48] },
-        { id: SPARK, name: 'Spark', col: '#fef08a', rgb: [255, 246, 152] },
-        { id: STONE, name: 'Stone', col: '#94a3b8', rgb: [116, 122, 132] },
-        { id: EMPTY, name: 'Erase', col: '#334155', rgb: [24, 20, 18] },
+      const CATEGORIES = [
+        { key: 'powders', label: 'Powders', els: [SAND, DIRT, SALT, SNOW, GUNPOWDER, THERMITE, SEED, ASH] },
+        { key: 'liquids', label: 'Liquids', els: [WATER, OIL, GASOLINE, LAVA, ACID, CRYO, HONEY, SLIME, MERCURY] },
+        { key: 'solids', label: 'Solids', els: [STONE, WOOD, GLASS, ICE, METAL, WIRE, BRICK, SPONGE, PLANT, OBSIDIAN, FUSE] },
+        { key: 'energy', label: 'Energy', els: [FIRE, SPARK, LIGHTNING, PLASMA, STEAM, SMOKE, HYDROGEN, METHANE] },
+        { key: 'explosives', label: 'Explosives', els: [TNT, C4, NUKE, NAPALM, FIREWORK] },
+        { key: 'special', label: 'Life & Spec', els: [ANT, FISH, VIRUS, CLONER, BHOLE, HEATER, COOLER, EMPTY] },
       ];
 
-      const BASE_RGB = {
-        [EMPTY]: [22, 18, 16],
-        [SAND]: [232, 184, 74],
-        [WATER]: [46, 162, 236],
-        [FIRE]: [255, 132, 36],
-        [LAVA]: [245, 68, 26],
-        [WOOD]: [136, 84, 44],
-        [PLANT]: [48, 186, 88],
-        [ICE]: [166, 234, 250],
-        [OIL]: [96, 62, 36],
-        [GUNPOWDER]: [76, 82, 92],
-        [ACID]: [152, 244, 44],
-        [SPARK]: [255, 248, 170],
-        [STONE]: [118, 122, 130],
-        [STEAM]: [212, 224, 235],
-        [OBSIDIAN]: [54, 38, 76],
-        [TNT]: [226, 44, 44],
-        [CRYO]: [92, 236, 255],
-        [PLASMA]: [238, 118, 255],
-        [CLONER]: [248, 206, 42],
-        [BHOLE]: [48, 14, 88],
+      const EL = {
+        [EMPTY]:     { name: 'Erase',     col: '#334155', rgb: [16, 17, 22],    temp: 22,   dens: 0,  state: 0 },
+        [SAND]:      { name: 'Sand',      col: '#eab308', rgb: [232, 188, 76],  temp: 22,   dens: 40, state: 1 },
+        [DIRT]:      { name: 'Dirt',      col: '#854d0e', rgb: [134, 86, 48],   temp: 20,   dens: 42, state: 1 },
+        [SALT]:      { name: 'Salt',      col: '#f1f5f9', rgb: [235, 240, 246], temp: 22,   dens: 38, state: 1 },
+        [SNOW]:      { name: 'Snow',      col: '#e0f2fe', rgb: [224, 242, 254], temp: -12,  dens: 22, state: 1 },
+        [GUNPOWDER]: { name: 'Gunpowder', col: '#64748b', rgb: [78, 84, 96],    temp: 22,   dens: 36, state: 1 },
+        [THERMITE]:  { name: 'Thermite',  col: '#b91c1c', rgb: [168, 52, 42],   temp: 25,   dens: 48, state: 1 },
+        [SEED]:      { name: 'Seed',      col: '#84cc16', rgb: [148, 198, 56],  temp: 20,   dens: 30, state: 1 },
+        [ASH]:       { name: 'Ash',       col: '#9ca3af', rgb: [142, 146, 154], temp: 35,   dens: 20, state: 1 },
+
+        [WATER]:     { name: 'Water',     col: '#38bdf8', rgb: [44, 158, 236],  temp: 20,   dens: 20, state: 2 },
+        [OIL]:       { name: 'Oil',       col: '#78350f', rgb: [104, 68, 34],   temp: 22,   dens: 15, state: 2 },
+        [GASOLINE]:  { name: 'Gasoline',  col: '#d97706', rgb: [212, 154, 48],  temp: 22,   dens: 13, state: 2 },
+        [LAVA]:      { name: 'Lava',      col: '#ef4444', rgb: [248, 72, 24],   temp: 1100, dens: 32, state: 2 },
+        [ACID]:      { name: 'Acid',      col: '#a3e635', rgb: [146, 244, 42],  temp: 28,   dens: 22, state: 2 },
+        [CRYO]:      { name: 'Cryo',      col: '#67e8f9', rgb: [88, 234, 255],  temp: -185, dens: 19, state: 2 },
+        [HONEY]:     { name: 'Honey',     col: '#f59e0b', rgb: [232, 162, 24],  temp: 24,   dens: 26, state: 2 },
+        [SLIME]:     { name: 'Slime',     col: '#2dd4bf', rgb: [48, 218, 186],  temp: 20,   dens: 25, state: 2 },
+        [MERCURY]:   { name: 'Mercury',   col: '#cbd5e1', rgb: [192, 202, 218], temp: 22,   dens: 55, state: 2 },
+
+        [STONE]:     { name: 'Stone',     col: '#94a3b8', rgb: [118, 124, 134], temp: 20,   dens: 99, state: 3 },
+        [WOOD]:      { name: 'Wood',      col: '#a16207', rgb: [138, 86, 44],   temp: 20,   dens: 99, state: 3 },
+        [GLASS]:     { name: 'Glass',     col: '#bae6fd', rgb: [174, 218, 238], temp: 22,   dens: 99, state: 3 },
+        [ICE]:       { name: 'Ice',       col: '#a5f3fc', rgb: [158, 228, 248], temp: -22,  dens: 99, state: 3 },
+        [METAL]:     { name: 'Metal',     col: '#94a3b8', rgb: [144, 154, 168], temp: 20,   dens: 99, state: 3 },
+        [WIRE]:      { name: 'Wire',      col: '#ea580c', rgb: [204, 108, 48],  temp: 22,   dens: 99, state: 3 },
+        [BRICK]:     { name: 'Brick',     col: '#c2410c', rgb: [168, 72, 54],   temp: 22,   dens: 99, state: 3 },
+        [SPONGE]:    { name: 'Sponge',    col: '#fde047', rgb: [228, 202, 68],  temp: 22,   dens: 99, state: 3 },
+        [PLANT]:     { name: 'Plant',     col: '#22c55e', rgb: [48, 186, 86],   temp: 20,   dens: 99, state: 3 },
+        [OBSIDIAN]:  { name: 'Obsidian',  col: '#6d28d9', rgb: [58, 38, 84],    temp: 25,   dens: 99, state: 3 },
+        [FUSE]:      { name: 'Fuse',      col: '#d6d3d1', rgb: [188, 174, 148], temp: 22,   dens: 99, state: 3 },
+
+        [FIRE]:      { name: 'Fire',      col: '#fb923c', rgb: [255, 134, 34],  temp: 520,  dens: 2,  state: 4 },
+        [SPARK]:     { name: 'Spark',     col: '#fef08a', rgb: [255, 248, 152], temp: 420,  dens: 1,  state: 4 },
+        [LIGHTNING]: { name: 'Lightning', col: '#7dd3fc', rgb: [188, 236, 255], temp: 1600, dens: 1,  state: 4 },
+        [PLASMA]:    { name: 'Plasma',    col: '#e879f9', rgb: [238, 118, 255], temp: 2200, dens: 1,  state: 4 },
+        [STEAM]:     { name: 'Steam',     col: '#e2e8f0', rgb: [212, 224, 236], temp: 120,  dens: 3,  state: 4 },
+        [SMOKE]:     { name: 'Smoke',     col: '#64748b', rgb: [82, 86, 96],    temp: 85,   dens: 4,  state: 4 },
+        [HYDROGEN]:  { name: 'Hydrogen',  col: '#f9a8d4', rgb: [244, 168, 212], temp: 22,   dens: 1,  state: 4 },
+        [METHANE]:   { name: 'Methane',   col: '#86efac', rgb: [118, 218, 146], temp: 22,   dens: 3,  state: 4 },
+
+        [TNT]:       { name: 'TNT',       col: '#dc2626', rgb: [224, 46, 46],   temp: 22,   dens: 99, state: 3 },
+        [C4]:        { name: 'C-4',       col: '#fde68a', rgb: [218, 206, 156], temp: 22,   dens: 99, state: 3 },
+        [NUKE]:      { name: 'Nuke',      col: '#a3e635', rgb: [166, 226, 46],  temp: 45,   dens: 99, state: 3 },
+        [NAPALM]:    { name: 'Napalm',    col: '#ea580c', rgb: [236, 98, 28],   temp: 420,  dens: 28, state: 2 },
+        [FIREWORK]:  { name: 'Firework',  col: '#f472b6', rgb: [244, 114, 182], temp: 22,   dens: 35, state: 5 },
+
+        [ANT]:       { name: 'Ant',       col: '#f97316', rgb: [218, 92, 42],   temp: 24,   dens: 35, state: 5 },
+        [FISH]:      { name: 'Fish',      col: '#fb7185', rgb: [252, 116, 134], temp: 20,   dens: 22, state: 5 },
+        [VIRUS]:     { name: 'Virus',     col: '#a855f7', rgb: [168, 72, 244],  temp: 24,   dens: 99, state: 5 },
+        [CLONER]:    { name: 'Cloner',    col: '#facc15', rgb: [248, 206, 42],  temp: 22,   dens: 99, state: 5 },
+        [BHOLE]:     { name: 'Black Hole',col: '#7c3aed', rgb: [56, 18, 102],   temp: -50,  dens: 99, state: 5 },
+        [HEATER]:    { name: 'Heater',    col: '#ef4444', rgb: [212, 48, 38],   temp: 950,  dens: 99, state: 5 },
+        [COOLER]:    { name: 'Cooler',    col: '#38bdf8', rgb: [46, 168, 248],  temp: -160, dens: 99, state: 5 },
       };
 
-      const GW = 112;
-      const GH = 148;
+      const isFlammable = (e) => e === WOOD || e === PLANT || e === OIL || e === GASOLINE || e === GUNPOWDER || e === FUSE || e === HYDROGEN || e === METHANE || e === SPONGE;
+      const isConductive = (e) => e === WIRE || e === METAL || e === WATER || e === MERCURY;
+      const isLiquid = (e) => EL[e] && EL[e].state === 2;
+      const isPowder = (e) => EL[e] && EL[e].state === 1;
+      const isSolidWall = (e) => EL[e] && (EL[e].state === 3 || e === CLONER || e === BHOLE || e === HEATER || e === COOLER || e === VIRUS);
+
+      const root = document.createElement('div');
+      root.className = 'psb-root';
+
+      const canvasWrap = document.createElement('div');
+      canvasWrap.className = 'psb-canvas-wrap';
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'psb-canvas';
+      canvasWrap.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      const hud = document.createElement('div');
+      hud.className = 'psb-hud';
+      const hudBadge = document.createElement('div');
+      hudBadge.className = 'psb-badge';
+      const hudSwatch = document.createElement('span');
+      hudSwatch.className = 'psb-swatch';
+      const hudText = document.createElement('span');
+      hudBadge.append(hudSwatch, hudText);
+
+      const hudFlags = document.createElement('div');
+      hudFlags.className = 'psb-flags';
+      hud.append(hudBadge, hudFlags);
+      canvasWrap.appendChild(hud);
+
+      const presetsPop = document.createElement('div');
+      presetsPop.className = 'psb-presets-pop';
+      presetsPop.hidden = true;
+      presetsPop.innerHTML = `<div class="psb-presets-title">Optional Scenes</div>`;
+      const PRESET_LIST = [
+        { id: 'volcano', label: 'Volcano Eruption' },
+        { id: 'c4circuit', label: 'C-4 Wire Detonator' },
+        { id: 'antcolony', label: 'Ant Farm & Pond' },
+        { id: 'fireworks', label: 'Firework Show' },
+        { id: 'blackhole', label: 'Black Hole Vortex' },
+        { id: 'nukelab', label: 'Thermite & Nuke Lab' },
+      ];
+      for (const pr of PRESET_LIST) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'psb-preset-btn';
+        b.textContent = pr.label;
+        b.addEventListener('click', () => {
+          api.sfx.click();
+          presetsPop.hidden = true;
+          loadPreset(pr.id);
+        });
+        presetsPop.appendChild(b);
+      }
+
+      const dock = document.createElement('div');
+      dock.className = 'psb-dock';
+      const toolsRow = document.createElement('div');
+      toolsRow.className = 'psb-tools';
+      const catsRow = document.createElement('div');
+      catsRow.className = 'psb-cats';
+      const elsGrid = document.createElement('div');
+      elsGrid.className = 'psb-els';
+      dock.append(toolsRow, catsRow, elsGrid);
+
+      root.append(canvasWrap, presetsPop, dock);
+      api.stage.appendChild(root);
+      api.setControls([]);
+
+      const GW = 136;
+      const GH = 156;
       const SIZE = GW * GH;
       const grid = new Uint8Array(SIZE);
       const life = new Uint8Array(SIZE);
       const shade = new Uint8Array(SIZE);
+      const meta = new Uint8Array(SIZE);
+      const temp = new Int16Array(SIZE);
       const stamp = new Uint16Array(SIZE);
-      const cloneMem = new Uint8Array(SIZE);
+      temp.fill(22);
+
       let tick = 0;
+      let reactionsCount = 0;
 
       const simCanvas = document.createElement('canvas');
       simCanvas.width = GW;
@@ -4127,601 +4250,962 @@
       const imgData = simCtx.createImageData(GW, GH);
       const pxBuf = imgData.data;
 
-      // Low-res bloom/glow canvas for dynamic fire, lava, spark & acid lighting!
       const glowCanvas = document.createElement('canvas');
-      glowCanvas.width = 56;
-      glowCanvas.height = 74;
+      glowCanvas.width = 68;
+      glowCanvas.height = 78;
       const glowCtx = glowCanvas.getContext('2d');
 
+      let activeCat = 'powders';
       let activeEl = SAND;
-      const BRUSHES = [
-        { name: 'Small', r: 2 },
-        { name: 'Med', r: 4 },
-        { name: 'Large', r: 7 },
-      ];
+      const BRUSH_SIZES = [1, 3, 6, 10];
       let brushIdx = 1;
-      let reactionsCount = 0;
-      let rect = { x: 0, y: 0, w: 300, h: 400 };
+      let brushShape = 'circle';
+      let toolMode = 'draw';
+      let paused = false;
+      let gravityMode = 0;
+      let thermalView = false;
+      let glowEnabled = true;
+      let wallBorders = true;
+      let inspectText = '';
+      let inspectTimer = 0;
 
-      function computeRect() {
-        const pad = 12;
-        const maxW = cv.w - pad * 2;
-        const maxH = cv.h - pad * 2;
-        const scale = Math.min(maxW / GW, maxH / GH);
+      let cw = 300, ch = 300, dpr = 1;
+      let rect = { x: 0, y: 0, w: 300, h: 300 };
+
+      function resizeCanvas() {
+        const r = canvasWrap.getBoundingClientRect();
+        cw = Math.max(100, Math.floor(r.width));
+        ch = Math.max(100, Math.floor(r.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const pad = 6;
+        const scale = Math.min((cw - pad * 2) / GW, (ch - pad * 2) / GH);
         const w = Math.floor(GW * scale);
         const h = Math.floor(GH * scale);
-        rect = { x: Math.floor((cv.w - w) / 2), y: Math.floor((cv.h - h) / 2), w, h };
+        rect = { x: Math.floor((cw - w) / 2), y: Math.floor((ch - h) / 2), w, h };
       }
+      resizeCanvas();
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(canvasWrap);
 
-      function setCell(x, y, el, customLife) {
+      function setCell(x, y, el, customLife, customMeta) {
         if (x < 0 || x >= GW || y < 0 || y >= GH) return;
         const i = y * GW + x;
         grid[i] = el;
-        shade[i] = (Math.random() * 40) | 0;
+        shade[i] = (Math.random() * 36) | 0;
+        temp[i] = EL[el] ? EL[el].temp : 22;
+        meta[i] = customMeta != null ? customMeta : 0;
         if (customLife != null) life[i] = customLife;
-        else if (el === FIRE) life[i] = 18 + ((Math.random() * 24) | 0);
-        else if (el === STEAM) life[i] = 45 + ((Math.random() * 45) | 0);
-        else if (el === SPARK) life[i] = 14 + ((Math.random() * 14) | 0);
+        else if (el === FIRE) life[i] = 16 + ((Math.random() * 24) | 0);
+        else if (el === PLASMA) life[i] = 18 + ((Math.random() * 22) | 0);
+        else if (el === STEAM) life[i] = 60 + ((Math.random() * 60) | 0);
+        else if (el === SMOKE) life[i] = 45 + ((Math.random() * 45) | 0);
+        else if (el === SPARK) life[i] = 10 + ((Math.random() * 10) | 0);
+        else if (el === LIGHTNING) life[i] = 6;
+        else if (el === FIREWORK) { life[i] = 28 + ((Math.random() * 24) | 0); meta[i] = (Math.random() * 6) | 0; }
+        else if (el === ANT) { life[i] = 1; meta[i] = Math.random() < 0.5 ? 1 : 3; }
+        else if (el === FISH) { life[i] = 1; meta[i] = Math.random() < 0.5 ? 1 : 3; }
+        else if (el === NAPALM) life[i] = 90 + ((Math.random() * 60) | 0);
         else life[i] = 0;
       }
 
       function clearGrid() {
         grid.fill(EMPTY);
         life.fill(0);
+        meta.fill(0);
+        temp.fill(22);
+        reactionsCount = 0;
       }
 
-      function drawCircleEl(cx, cy, r, el) {
+      function castLightning(sx, sy) {
+        let x = sx, y = sy;
+        reactionsCount += 3;
+        api.sfx.explosion(false);
+        api.juice.flash('#bae6fd', 0.14);
+        for (let step = 0; step < GH; step++) {
+          if (x < 0 || x >= GW || y < 0 || y >= GH) break;
+          const i = y * GW + x;
+          const cur = grid[i];
+          if (cur === EMPTY || cur === STEAM || cur === SMOKE) {
+            setCell(x, y, LIGHTNING, 7);
+          } else if (cur === SAND) {
+            setCell(x, y, GLASS);
+            temp[i] = 1400;
+            break;
+          } else if (isConductive(cur)) {
+            meta[i] = 12;
+            temp[i] = 450;
+            if (cur === WATER) setCell(x, y, STEAM);
+            break;
+          } else if (cur === C4 || cur === TNT || cur === GUNPOWDER || cur === HYDROGEN || cur === GASOLINE) {
+            explode(x, y, cur === C4 ? 14 : 11, cur === C4);
+            break;
+          } else if (cur === NUKE) {
+            nukeExplode(x, y);
+            break;
+          } else {
+            temp[i] = 1500;
+            setCell(x, Math.max(0, y - 1), FIRE);
+            break;
+          }
+          y += 1;
+          const r = Math.random();
+          if (r < 0.32) x = Math.max(0, x - 1);
+          else if (r < 0.64) x = Math.min(GW - 1, x + 1);
+        }
+      }
+
+      function drawStamp(cx, cy, el) {
+        if (el === LIGHTNING) {
+          castLightning(cx, cy);
+          return;
+        }
+        const r = BRUSH_SIZES[brushIdx];
         const r2 = r * r;
+        const solidDraw = el === EMPTY || isSolidWall(el) || el === FIREWORK || el === ANT || el === FISH;
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
-            if (dx * dx + dy * dy > r2) continue;
-            if (el !== EMPTY && el !== STONE && el !== WOOD && el !== ICE && Math.random() < 0.16) continue;
+            if (brushShape === 'circle' && dx * dx + dy * dy > r2) continue;
+            if (!solidDraw && r > 1 && Math.random() < 0.22) continue;
+            if ((el === ANT || el === FISH || el === FIREWORK || el === NUKE) && (dx !== 0 || dy !== 0)) continue;
             const nx = cx + dx;
             const ny = cy + dy;
             if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
-            if (el === EMPTY || grid[ny * GW + nx] === EMPTY || el === FIRE || el === SPARK) {
+            const cur = grid[ny * GW + nx];
+            if (el === EMPTY || cur === EMPTY || el === FIRE || el === SPARK || el === PLASMA || (el === FISH && cur === WATER)) {
               setCell(nx, ny, el);
+            } else if (el === SPARK && isConductive(cur)) {
+              meta[ny * GW + nx] = 10;
             }
           }
         }
       }
 
-      function explode(cx, cy, radius) {
-        reactionsCount += 5;
-        api.sfx.explosion(radius >= 10);
-        api.juice.shake(radius >= 10 ? 8 : 5, 0.84);
-        api.juice.flash('#fb923c', 0.16);
+      function drawLineEl(x0, y0, x1, y1, el) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+        for (let s = 0; s <= steps; s++) {
+          const ix = Math.round(x0 + ((x1 - x0) * s) / steps);
+          const iy = Math.round(y0 + ((y1 - y0) * s) / steps);
+          drawStamp(ix, iy, el);
+        }
+      }
+
+      function floodFill(sx, sy, el) {
+        if (sx < 0 || sx >= GW || sy < 0 || sy >= GH) return;
+        const target = grid[sy * GW + sx];
+        if (target === el) return;
+        const q = [sx, sy];
+        const visited = new Uint8Array(SIZE);
+        visited[sy * GW + sx] = 1;
+        let filled = 0;
+        const MAX_FILL = 5000;
+        while (q.length > 0 && filled < MAX_FILL) {
+          const y = q.pop();
+          const x = q.pop();
+          setCell(x, y, el);
+          filled++;
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+            const ni = ny * GW + nx;
+            if (!visited[ni] && grid[ni] === target) {
+              visited[ni] = 1;
+              q.push(nx, ny);
+            }
+          }
+        }
+      }
+
+      function explode(cx, cy, radius, heavy) {
+        reactionsCount += heavy ? 12 : 6;
+        api.sfx.explosion(radius >= 12);
+        api.juice.shake(radius >= 12 ? 9 : 5, 0.84);
+        api.juice.flash(heavy ? '#fef08a' : '#fb923c', heavy ? 0.22 : 0.15);
         const r2 = radius * radius;
         for (let dy = -radius; dy <= radius; dy++) {
           for (let dx = -radius; dx <= radius; dx++) {
             const d2 = dx * dx + dy * dy;
             if (d2 > r2) continue;
-            const nx = cx + dx;
-            const ny = cy + dy;
-            if (nx < 1 || nx >= GW - 1 || ny < 1 || ny >= GH - 1) continue;
-            const cur = grid[ny * GW + nx];
-            if (cur === GUNPOWDER && d2 > 4) {
-              setCell(nx, ny, FIRE, 32);
-            } else if (cur !== STONE && cur !== OBSIDIAN) {
-              setCell(nx, ny, Math.random() < 0.65 ? FIRE : Math.random() < 0.5 ? SPARK : EMPTY);
-            } else if (d2 < r2 * 0.45) {
-              setCell(nx, ny, FIRE);
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+            const ni = ny * GW + nx;
+            const cur = grid[ni];
+            if (cur === BHOLE || cur === CLONER) continue;
+            if (cur === OBSIDIAN && !heavy) continue;
+            if (cur === BRICK && d2 > r2 * 0.45 && !heavy) continue;
+            if (cur === NUKE && d2 > 4) {
+              grid[ni] = EMPTY;
+              nukeExplode(nx, ny);
+              continue;
+            }
+            if ((cur === TNT || cur === C4 || cur === GUNPOWDER || cur === GASOLINE) && d2 > 6 && Math.random() < 0.22) {
+              grid[ni] = EMPTY;
+              explode(nx, ny, cur === C4 ? 13 : 9, cur === C4);
+              continue;
+            }
+            if (d2 < r2 * 0.48) {
+              setCell(nx, ny, Math.random() < 0.65 ? FIRE : (heavy ? PLASMA : SMOKE));
+              temp[ni] = 900;
+            } else if (Math.random() < 0.55) {
+              setCell(nx, ny, Math.random() < 0.5 ? FIRE : SMOKE);
+              temp[ni] = 480;
             }
           }
         }
       }
 
-      /* --- 4 INSTANT PRESET WORLDS --- */
+      function nukeExplode(cx, cy) {
+        reactionsCount += 40;
+        api.sfx.explosion(true);
+        api.juice.shake(15, 0.88);
+        api.juice.flash('#ffffff', 0.45);
+        const radius = 28;
+        const r2 = radius * radius;
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 > r2) continue;
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+            const ni = ny * GW + nx;
+            if (grid[ni] === BHOLE) continue;
+            if (d2 < r2 * 0.35) {
+              setCell(nx, ny, Math.random() < 0.55 ? PLASMA : FIRE);
+              temp[ni] = 2000;
+            } else if (d2 < r2 * 0.72) {
+              setCell(nx, ny, Math.random() < 0.6 ? FIRE : SMOKE);
+              temp[ni] = 1100;
+            } else if (Math.random() < 0.65) {
+              setCell(nx, ny, Math.random() < 0.4 ? ASH : SMOKE);
+              temp[ni] = 550;
+            }
+          }
+        }
+      }
+
+      function burstFirework(cx, cy, hueIdx) {
+        reactionsCount += 8;
+        api.sfx.pop();
+        api.juice.flash('#f472b6', 0.1);
+        const r = 9;
+        for (let a = 0; a < 22; a++) {
+          const ang = (a / 22) * Math.PI * 2 + Math.random() * 0.2;
+          const dist = 2 + Math.random() * r;
+          const nx = Math.round(cx + Math.cos(ang) * dist);
+          const ny = Math.round(cy + Math.sin(ang) * dist);
+          if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+          const pick = a % 3 === 0 ? SPARK : (a % 3 === 1 ? PLASMA : FIRE);
+          setCell(nx, ny, pick, 22 + ((Math.random() * 18) | 0), hueIdx);
+        }
+      }
+
       function loadPreset(name) {
         clearGrid();
         if (name === 'volcano') {
-          // Stone volcano mountain + glowing magma core + flanking cool lake & lush plants
-          for (let y = GH - 1; y >= 48; y--) {
-            const t = (y - 48) / (GH - 48);
-            const halfW = Math.floor(8 + t * 34);
+          for (let y = Math.floor(GH * 0.52); y < GH; y++) {
+            const halfW = Math.floor(((y - GH * 0.52) / (GH * 0.48)) * (GW * 0.44)) + 7;
             for (let x = Math.floor(GW / 2) - halfW; x <= Math.floor(GW / 2) + halfW; x++) {
-              if (Math.abs(x - GW / 2) <= 5 + (1 - t) * 2) {
-                setCell(x, y, y > 58 ? LAVA : FIRE);
-              } else {
-                setCell(x, y, STONE);
-              }
+              if (x < 0 || x >= GW) continue;
+              const dist = Math.abs(x - GW / 2);
+              if (dist < 6 && y < GH - 12) setCell(x, y, LAVA);
+              else setCell(x, y, y > GH - 18 ? OBSIDIAN : STONE);
             }
           }
-          // Water basin on left & wood + plant grove on right
-          for (let y = GH - 26; y < GH; y++) {
-            for (let x = 2; x < 30; x++) if (grid[y * GW + x] === EMPTY) setCell(x, y, WATER);
+          for (let y = Math.floor(GH * 0.72); y < GH - 2; y++) {
+            for (let x = 3; x < 24; x++) if (grid[y * GW + x] === EMPTY) setCell(x, y, WATER);
+            for (let x = GW - 24; x < GW - 3; x++) if (grid[y * GW + x] === EMPTY) setCell(x, y, WATER);
           }
-          for (let y = GH - 18; y < GH; y++) {
-            setCell(90, y, WOOD);
-            setCell(91, y, WOOD);
+          for (let x = Math.floor(GW / 2) - 4; x <= Math.floor(GW / 2) + 4; x++) {
+            setCell(x, GH - 5, CLONER, 0, LAVA);
           }
-          for (let x = 84; x <= 98; x++) setCell(x, GH - 19, PLANT);
-          for (let y = GH - 12; y < GH; y++) {
-            for (let x = 80; x < GW - 2; x++) if (grid[y * GW + x] === EMPTY) setCell(x, y, WATER);
-          }
-          api.setStatus('Volcano World', 'Lava + Water → Obsidian');
-        } else if (name === 'hourglass') {
-          // Sculpted stone hourglass vessel with layered Sand & Oil trickling down
-          for (let y = 14; y < GH - 12; y++) {
-            const dy = Math.abs(y - GH / 2);
-            const halfW = Math.max(3, Math.floor(2 + (dy / (GH / 2 - 14)) * 38));
-            const left = Math.floor(GW / 2) - halfW;
-            const right = Math.floor(GW / 2) + halfW;
-            for (let t = 0; t < 3; t++) {
-              setCell(left - t, y, STONE);
-              setCell(right + t, y, STONE);
-            }
-            if (y > 22 && y < GH / 2 - 2) {
-              for (let x = left + 2; x <= right - 2; x++) {
-                setCell(x, y, y < 38 ? OIL : SAND);
-              }
+        } else if (name === 'c4circuit') {
+          for (let y = GH - 38; y < GH - 8; y++) {
+            for (let x = GW - 46; x < GW - 12; x++) {
+              const border = y === GH - 38 || y === GH - 9 || x === GW - 46 || x === GW - 13;
+              setCell(x, y, border ? BRICK : (y > GH - 24 ? C4 : EMPTY));
             }
           }
-          // Floor cap
-          for (let x = 14; x < GW - 14; x++) {
-            setCell(x, GH - 12, STONE);
-            setCell(x, GH - 11, STONE);
+          for (let x = 14; x <= GW - 30; x++) {
+            setCell(x, GH - 18, WIRE);
+            setCell(x, GH - 17, WIRE);
           }
-          api.setStatus('Hourglass World', 'Drop sparks or fire!');
+          setCell(14, GH - 19, SPARK);
+          for (let x = 12; x < GW - 12; x++) setCell(x, GH - 4, STONE);
+        } else if (name === 'antcolony') {
+          for (let y = Math.floor(GH * 0.45); y < GH; y++) {
+            for (let x = 0; x < GW; x++) {
+              if (x > GW * 0.65 && y < GH * 0.68) setCell(x, y, WATER);
+              else setCell(x, y, y < GH * 0.48 ? PLANT : DIRT);
+            }
+          }
+          for (let i = 0; i < 14; i++) setCell(20 + i * 4, Math.floor(GH * 0.43), ANT);
+          for (let i = 0; i < 5; i++) setCell(Math.floor(GW * 0.74) + i * 4, Math.floor(GH * 0.56), FISH);
         } else if (name === 'fireworks') {
-          // 3 Stone mortar tubes packed with Gunpowder + Oil + lit Spark fuses!
-          const mortars = [26, 56, 86];
-          for (const mx of mortars) {
-            for (let y = GH - 48; y < GH - 4; y++) {
-              setCell(mx - 8, y, STONE);
-              setCell(mx - 7, y, STONE);
-              setCell(mx + 7, y, STONE);
-              setCell(mx + 8, y, STONE);
-              if (y > GH - 38 && y < GH - 8) {
-                for (let x = mx - 6; x <= mx + 6; x++) {
-                  setCell(x, y, y < GH - 26 ? OIL : GUNPOWDER);
-                }
-              }
-            }
-            for (let x = mx - 8; x <= mx + 8; x++) setCell(x, GH - 4, STONE);
+          for (let x = 10; x < GW - 10; x++) setCell(x, GH - 6, METAL);
+          for (let i = 0; i < 8; i++) {
+            const bx = 20 + i * 14;
+            setCell(bx, GH - 8, FIREWORK);
+            setCell(bx, GH - 7, FUSE);
           }
-          // Connecting gunpowder fuse across the floor + initial spark!
-          for (let x = 18; x <= 94; x++) {
-            setCell(x, GH - 3, WOOD);
-            setCell(x, GH - 49, x % 2 === 0 ? GUNPOWDER : EMPTY);
-          }
-          setCell(26, GH - 39, SPARK);
-          setCell(26, GH - 40, FIRE);
-          api.setStatus('Fireworks World', 'Tap Spark to detonate!');
-        } else if (name === 'icelab') {
-          // Glacial ice chambers + freezing waterfall + bubbling acid + magma heater below
-          for (let x = 12; x < 54; x++) {
-            for (let y = 34; y < 44; y++) setCell(x, y, ICE);
-          }
-          for (let x = 20; x < 48; x++) {
-            for (let y = 16; y < 33; y++) setCell(x, y, WATER);
-          }
-          // Stone crucible holding Acid on the right
-          for (let y = 52; y < 86; y++) {
-            setCell(64, y, STONE);
-            setCell(100, y, STONE);
-          }
-          for (let x = 64; x <= 100; x++) {
-            setCell(x, 85, STONE);
-            setCell(x, 86, STONE);
-          }
-          for (let y = 66; y < 84; y++) {
-            for (let x = 66; x < 99; x++) setCell(x, y, ACID);
-          }
-          // Magma pool at very bottom left melting an ice bridge
-          for (let x = 8; x < 58; x++) {
-            for (let y = GH - 14; y < GH - 2; y++) setCell(x, y, LAVA);
-          }
-          for (let x = 10; x < 56; x++) {
-            for (let y = GH - 32; y < GH - 26; y++) setCell(x, y, ICE);
-          }
-          api.setStatus('Ice Lab', 'Acid, Ice & Magma');
-        } else if (name === 'tntlab') {
-          // Twin TNT vaults with gunpowder fuses & plasma trigger above!
-          for (let x = 14; x < 48; x++) for (let y = 78; y < 118; y++) setCell(x, y, TNT);
-          for (let x = 64; x < 98; x++) for (let y = 78; y < 118; y++) setCell(x, y, TNT);
-          for (let x = 48; x < 64; x++) setCell(x, 96, GUNPOWDER);
-          for (let x = 10; x < 102; x++) { setCell(x, 118, STONE); setCell(x, 119, STONE); }
-          for (let x = 26; x < 36; x++) setCell(x, 42, PLASMA);
-          api.setStatus('TNT Reactor', 'Chain detonation ready!');
+          setCell(18, GH - 7, SPARK);
         } else if (name === 'blackhole') {
-          // Central Black Hole singularity fed by 2 Cloner rings pouring Sand & Plasma!
-          const cx = Math.floor(GW / 2), cy = Math.floor(GH / 2);
-          drawCircleEl(cx, cy, 4, BHOLE);
-          for (let x = 22; x < 32; x++) { setCell(x, 26, CLONER); setCell(x, 25, SAND); }
-          for (let x = 80; x < 90; x++) { setCell(x, 26, CLONER); setCell(x, 25, CRYO); }
-          for (let x = 50; x < 62; x++) { setCell(x, 16, CLONER); setCell(x, 15, LAVA); }
-          api.setStatus('Black Hole Lab', 'Gravity vortex + Cloners');
+          const cx = Math.floor(GW / 2), cy = Math.floor(GH * 0.46);
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
+              if (dx * dx + dy * dy <= 10) setCell(cx + dx, cy + dy, BHOLE);
+            }
+          }
+          for (let i = 0; i < 6; i++) {
+            const px = 14 + i * 22;
+            setCell(px, 8, CLONER, 0, [SAND, WATER, LAVA, PLASMA, CRYO, ACID][i]);
+          }
+        } else if (name === 'nukelab') {
+          for (let x = 28; x < GW - 28; x++) {
+            for (let y = GH - 58; y < GH - 48; y++) setCell(x, y, METAL);
+            for (let y = GH - 48; y < GH - 42; y++) setCell(x, y, STONE);
+            setCell(x, GH - 8, OBSIDIAN);
+          }
+          for (let y = GH - 42; y < GH - 8; y++) {
+            setCell(28, y, STONE);
+            setCell(29, y, STONE);
+            setCell(GW - 29, y, STONE);
+            setCell(GW - 30, y, STONE);
+          }
+          for (let y = GH - 68; y < GH - 58; y++) {
+            for (let x = Math.floor(GW / 2) - 10; x <= Math.floor(GW / 2) + 10; x++) {
+              setCell(x, y, THERMITE);
+            }
+          }
+          setCell(Math.floor(GW / 2), GH - 14, NUKE);
+          setCell(Math.floor(GW / 2), GH - 70, FIRE);
         }
-        api.sfx.playInstrument(67, { patch: 'celesta', dur: 0.35, vol: 0.14 });
       }
 
       function swap(i, j) {
         const tg = grid[i]; grid[i] = grid[j]; grid[j] = tg;
         const tl = life[i]; life[i] = life[j]; life[j] = tl;
         const ts = shade[i]; shade[i] = shade[j]; shade[j] = ts;
+        const tm = meta[i]; meta[i] = meta[j]; meta[j] = tm;
+        const tt = temp[i]; temp[i] = temp[j]; temp[j] = tt;
         stamp[i] = tick;
         stamp[j] = tick;
       }
 
-      function stepSim() {
-        tick = (tick + 1) & 65535;
-        if (tick === 0) { stamp.fill(0); tick = 1; }
-        const leftToRight = (tick & 1) === 0;
+      function tryMove(x, y, nx, ny) {
+        if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) {
+          if (!wallBorders) {
+            grid[y * GW + x] = EMPTY;
+            life[y * GW + x] = 0;
+            temp[y * GW + x] = 22;
+            return true;
+          }
+          return false;
+        }
+        const i = y * GW + x;
+        const j = ny * GW + nx;
+        const a = grid[i], b = grid[j];
+        if (b === EMPTY) {
+          swap(i, j);
+          return true;
+        }
+        if (EL[b] && EL[b].state !== 3 && EL[b].state !== 5 && EL[a].dens > EL[b].dens) {
+          swap(i, j);
+          return true;
+        }
+        return false;
+      }
 
-        for (let y = GH - 1; y >= 0; y--) {
-          for (let xi = 0; xi < GW; xi++) {
-            const x = leftToRight ? xi : GW - 1 - xi;
+      function stepSim() {
+        tick = (tick + 1) & 0xffff;
+        if (tick === 0) { stamp.fill(0); tick = 1; }
+
+        const gDir = gravityMode === 0 ? 1 : (gravityMode === 1 ? -1 : 0);
+        const yStart = gDir >= 0 ? GH - 1 : 0;
+        const yEnd = gDir >= 0 ? -1 : GH;
+        const yStep = gDir >= 0 ? -1 : 1;
+
+        for (let y = yStart; y !== yEnd; y += yStep) {
+          const leftToRight = ((tick + y) & 1) === 0;
+          const xStart = leftToRight ? 0 : GW - 1;
+          const xEnd = leftToRight ? GW : -1;
+          const xStep = leftToRight ? 1 : -1;
+
+          for (let x = xStart; x !== xEnd; x += xStep) {
             const i = y * GW + x;
             const el = grid[i];
             if (el === EMPTY || stamp[i] === tick) continue;
-            stamp[i] = tick;
 
-            const below = y < GH - 1 ? i + GW : -1;
-            const above = y > 0 ? i - GW : -1;
-            const dir = Math.random() < 0.5 ? -1 : 1;
+            if ((tick & 7) === 0 && el !== LAVA && el !== FIRE && el !== PLASMA && el !== HEATER && el !== COOLER && el !== CRYO) {
+              const t = temp[i];
+              if (t > 24) temp[i] = t - 2;
+              else if (t < 20) temp[i] = t + 1;
+            }
 
-            if (el === SAND || el === GUNPOWDER) {
-              if (below !== -1) {
-                const bEl = grid[below];
-                if (bEl === EMPTY || bEl === WATER || bEl === OIL || bEl === ACID || bEl === FIRE || bEl === STEAM) {
-                  swap(i, below);
-                  continue;
-                }
-                const d1x = x + dir;
-                const d2x = x - dir;
-                if (d1x >= 0 && d1x < GW && (grid[below + dir] === EMPTY || grid[below + dir] === WATER || grid[below + dir] === OIL)) {
-                  swap(i, below + dir);
-                  continue;
-                }
-                if (d2x >= 0 && d2x < GW && (grid[below - dir] === EMPTY || grid[below - dir] === WATER || grid[below - dir] === OIL)) {
-                  swap(i, below - dir);
-                  continue;
-                }
-              }
-            } else if (el === WATER) {
-              if (below !== -1 && (grid[below] === EMPTY || grid[below] === OIL || grid[below] === FIRE)) {
-                if (grid[below] === FIRE) { setCell(x, y + 1, STEAM); setCell(x, y, EMPTY); continue; }
-                swap(i, below);
-                continue;
-              }
-              if (below !== -1) {
-                const d1x = x + dir;
-                if (d1x >= 0 && d1x < GW && (grid[below + dir] === EMPTY || grid[below + dir] === OIL)) {
-                  swap(i, below + dir);
-                  continue;
-                }
-              }
-              const s1x = x + dir;
-              if (s1x >= 0 && s1x < GW && grid[i + dir] === EMPTY) {
-                swap(i, i + dir);
-                continue;
-              }
-              const s2x = x + dir * 2;
-              if (s2x >= 0 && s2x < GW && grid[i + dir] === WATER && grid[i + dir * 2] === EMPTY) {
-                swap(i, i + dir * 2);
-              }
-            } else if (el === OIL) {
-              if (below !== -1 && grid[below] === EMPTY) { swap(i, below); continue; }
-              if (below !== -1 && x + dir >= 0 && x + dir < GW && grid[below + dir] === EMPTY) { swap(i, below + dir); continue; }
-              if (x + dir >= 0 && x + dir < GW && grid[i + dir] === EMPTY) { swap(i, i + dir); }
-            } else if (el === LAVA) {
-              // Check neighbors for reactions: Water -> Obsidian + Steam, Ice -> Water, Wood/Plant/Oil/Gunpowder -> Fire/Explosion!
-              const nbs = [
-                above,
-                below,
-                x > 0 ? i - 1 : -1,
-                x < GW - 1 ? i + 1 : -1,
-              ];
-              let cooled = false;
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === WATER) {
-                  grid[i] = OBSIDIAN;
-                  shade[i] = (Math.random() * 30) | 0;
-                  grid[nb] = STEAM;
-                  life[nb] = 55;
-                  reactionsCount++;
-                  api.sfx.soapPeel(0.6, panOf(x, GW), false);
-                  cooled = true;
-                  break;
-                } else if (ne === ICE) {
-                  grid[nb] = WATER;
-                } else if (ne === GUNPOWDER) {
-                  explode(x, y, 10);
-                  cooled = true;
-                  break;
-                } else if ((ne === WOOD || ne === PLANT || ne === OIL) && Math.random() < 0.25) {
-                  grid[nb] = FIRE;
-                  life[nb] = 30;
-                }
-              }
-              if (cooled) continue;
-              if (above !== -1 && grid[above] === EMPTY && Math.random() < 0.015) {
-                setCell(x, y - 1, FIRE, 16);
-              }
-              if ((tick & 1) === 0) {
-                if (below !== -1 && (grid[below] === EMPTY || grid[below] === FIRE)) { swap(i, below); continue; }
-                if (below !== -1 && x + dir >= 0 && x + dir < GW && grid[below + dir] === EMPTY) { swap(i, below + dir); continue; }
-                if (x + dir >= 0 && x + dir < GW && grid[i + dir] === EMPTY) { swap(i, i + dir); }
-              }
-            } else if (el === FIRE) {
-              if (life[i] <= 1) {
-                grid[i] = Math.random() < 0.14 ? STEAM : EMPTY;
-                life[i] = 20;
-                continue;
-              }
-              life[i]--;
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === GUNPOWDER) { explode(x, y, 11); break; }
-                else if (ne === OIL) {
-                  if (Math.random() < 0.45) { grid[nb] = FIRE; life[nb] = 36; reactionsCount++; }
-                  if (Math.random() < 0.04) explode(x, y, 7);
-                } else if (ne === PLANT && Math.random() < 0.28) {
-                  grid[nb] = FIRE; life[nb] = 28;
-                } else if (ne === WOOD && Math.random() < 0.055) {
-                  grid[nb] = FIRE; life[nb] = 44;
-                } else if (ne === ICE && Math.random() < 0.22) {
-                  grid[nb] = WATER;
-                } else if (ne === WATER) {
-                  grid[i] = STEAM; life[i] = 28; break;
-                }
-              }
-              if (grid[i] !== FIRE) continue;
-              if (above !== -1 && grid[above] === EMPTY) {
-                const drift = Math.random() < 0.45 ? dir : 0;
-                const tx = clamp(x + drift, 0, GW - 1);
-                if (grid[(y - 1) * GW + tx] === EMPTY) swap(i, (y - 1) * GW + tx);
-                else swap(i, above);
-              }
-            } else if (el === SPARK) {
-              if (life[i] <= 1) { grid[i] = EMPTY; continue; }
-              life[i]--;
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              let hit = false;
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === GUNPOWDER) { explode(x, y, 12); hit = true; break; }
-                else if (ne === OIL) { explode(x, y, 8); hit = true; break; }
-                else if (ne === WOOD || ne === PLANT) { grid[nb] = FIRE; life[nb] = 32; }
-              }
-              if (hit) continue;
-              const jx = clamp(x + (((Math.random() * 3) | 0) - 1), 0, GW - 1);
-              const jy = clamp(y + (Math.random() < 0.65 ? 1 : -1), 0, GH - 1);
-              if (grid[jy * GW + jx] === EMPTY) swap(i, jy * GW + jx);
-            } else if (el === ACID) {
-              // Corrodes Stone, Wood, Sand, Plant, Ice, Obsidian with green fizz!
-              const nbs = [below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1, above];
-              let corroded = false;
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === STONE || ne === WOOD || ne === SAND || ne === PLANT || ne === ICE || ne === OBSIDIAN) {
-                  if (Math.random() < (ne === OBSIDIAN ? 0.03 : ne === STONE ? 0.09 : 0.24)) {
-                    grid[nb] = Math.random() < 0.28 ? STEAM : EMPTY;
-                    life[nb] = 24;
-                    if (Math.random() < 0.42) grid[i] = EMPTY;
-                    reactionsCount++;
-                    if (Math.random() < 0.14) api.sfx.soapPeel(0.5, panOf(x, GW), false);
-                    corroded = true;
-                    break;
+            if (isConductive(el) && meta[i] > 0) {
+              const chg = meta[i];
+              if (chg >= 6) {
+                const nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                for (const [dx, dy] of nbs) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  if (isConductive(ne) && meta[ni] === 0) {
+                    meta[ni] = el === WIRE ? 11 : 9;
+                    stamp[ni] = tick;
+                  } else if (ne === C4) {
+                    grid[ni] = EMPTY; explode(nx, ny, 15, true);
+                  } else if (ne === TNT || ne === GUNPOWDER || ne === HYDROGEN || ne === GASOLINE) {
+                    grid[ni] = EMPTY; explode(nx, ny, 10, false);
+                  } else if (ne === NUKE) {
+                    grid[ni] = EMPTY; nukeExplode(nx, ny);
+                  } else if (ne === FUSE || ne === THERMITE) {
+                    life[ni] = 40; temp[ni] = 1200;
+                  } else if (ne === FIREWORK) {
+                    life[ni] = Math.min(life[ni], 20);
                   }
                 }
               }
-              if (corroded || grid[i] !== ACID) continue;
-              if (below !== -1 && (grid[below] === EMPTY || grid[below] === WATER)) { swap(i, below); continue; }
-              if (below !== -1 && x + dir >= 0 && x + dir < GW && grid[below + dir] === EMPTY) { swap(i, below + dir); continue; }
-              if (x + dir >= 0 && x + dir < GW && grid[i + dir] === EMPTY) { swap(i, i + dir); }
-            } else if (el === PLANT) {
-              // Drinks adjacent Water to organically branch & grow!
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              for (const nb of nbs) {
-                if (nb >= 0 && grid[nb] === WATER && Math.random() < 0.18) {
-                  grid[nb] = PLANT;
-                  shade[nb] = (Math.random() * 40) | 0;
-                  // Also sprout an upward tendril
-                  const gx = clamp(x + (((Math.random() * 3) | 0) - 1), 0, GW - 1);
-                  const gy = Math.max(0, y - 1);
-                  if (grid[gy * GW + gx] === EMPTY) setCell(gx, gy, PLANT);
+              meta[i] = chg - 1;
+            }
+
+            if (el === ICE && temp[i] > 4) { setCell(x, y, WATER); continue; }
+            if (el === SNOW && temp[i] > 2) { setCell(x, y, WATER); continue; }
+            if (el === WATER && temp[i] < -6) { setCell(x, y, ICE); continue; }
+            if (el === WATER && temp[i] > 105) { setCell(x, y, STEAM); continue; }
+            if (el === SAND && temp[i] > 1100) { setCell(x, y, GLASS); reactionsCount++; continue; }
+
+            if (isPowder(el)) {
+              if (el === THERMITE && life[i] > 0) {
+                life[i]--;
+                temp[i] = 1850;
+                reactionsCount++;
+                const nbs = [[0, 1], [1, 0], [-1, 0], [0, -1]];
+                for (const [dx, dy] of nbs) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  if (ne === THERMITE && life[ni] === 0) { life[ni] = 55; temp[ni] = 1800; }
+                  else if ((ne === METAL || ne === STONE || ne === BRICK || ne === GLASS) && Math.random() < 0.25) {
+                    setCell(nx, ny, LAVA);
+                  } else if (ne === EMPTY && Math.random() < 0.35) {
+                    setCell(nx, ny, Math.random() < 0.5 ? SPARK : FIRE, 12);
+                  } else if (ne === NUKE) {
+                    grid[ni] = EMPTY; nukeExplode(nx, ny);
+                  }
+                }
+                if (life[i] === 0) { setCell(x, y, LAVA); continue; }
+              }
+
+              if (el === SALT) {
+                const dirs = [[0, 1], [1, 0], [-1, 0], [0, -1]];
+                let dissolved = false;
+                for (const [dx, dy] of dirs) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (ne === ICE && Math.random() < 0.14) { setCell(nx, ny, WATER); reactionsCount++; }
+                  else if (ne === WATER && Math.random() < 0.04) { setCell(x, y, EMPTY); dissolved = true; break; }
+                }
+                if (dissolved) continue;
+              }
+
+              if (el === SEED) {
+                let wet = false, onSoil = false;
+                for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (ne === WATER) wet = true;
+                  if (ne === DIRT || ne === PLANT || ne === SAND) onSoil = true;
+                }
+                if (wet && onSoil && Math.random() < 0.18) {
+                  setCell(x, y, PLANT);
+                  if (y > 1 && grid[(y - 1) * GW + x] === EMPTY) setCell(x, y - 1, PLANT);
                   reactionsCount++;
-                  break;
+                  continue;
                 }
               }
-            } else if (el === ICE) {
-              // Freezes adjacent Water slowly!
-              if (Math.random() < 0.018) {
-                const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-                for (const nb of nbs) {
-                  if (nb >= 0 && grid[nb] === WATER) {
-                    grid[nb] = ICE;
-                    shade[nb] = (Math.random() * 35) | 0;
+
+              if (gDir !== 0) {
+                if (el === SNOW || el === ASH) {
+                  const drift = Math.random() < 0.35 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+                  if (tryMove(x, y, x + drift, y + gDir)) continue;
+                } else if (tryMove(x, y, x, y + gDir)) {
+                  continue;
+                }
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                if (tryMove(x, y, x + dir, y + gDir)) continue;
+                if (tryMove(x, y, x - dir, y + gDir)) continue;
+              } else if (Math.random() < 0.12) {
+                tryMove(x, y, x + (Math.random() < 0.5 ? -1 : 1), y + (Math.random() < 0.5 ? -1 : 1));
+              }
+              continue;
+            }
+
+            if (isLiquid(el)) {
+              if (el === LAVA) {
+                temp[i] = 1100;
+                for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  temp[ni] = Math.min(1800, temp[ni] + 120);
+                  if (ne === WATER) {
+                    setCell(x, y, Math.random() < 0.4 ? OBSIDIAN : STONE);
+                    setCell(nx, ny, STEAM);
                     reactionsCount++;
                     break;
+                  } else if (ne === CRYO) {
+                    setCell(x, y, OBSIDIAN); setCell(nx, ny, STEAM); reactionsCount++; break;
+                  } else if (ne === ICE || ne === SNOW) {
+                    setCell(nx, ny, WATER); reactionsCount++;
+                  } else if (ne === SAND && Math.random() < 0.08) {
+                    setCell(nx, ny, GLASS); reactionsCount++;
+                  } else if (ne === THERMITE) {
+                    life[ni] = 55; temp[ni] = 1800;
+                  } else if (isFlammable(ne) && Math.random() < 0.2) {
+                    setCell(nx, ny, FIRE); reactionsCount++;
+                  } else if (ne === TNT) {
+                    grid[ni] = EMPTY; explode(nx, ny, 11, false);
+                  } else if (ne === NUKE) {
+                    grid[ni] = EMPTY; nukeExplode(nx, ny);
                   }
                 }
-              }
-            } else if (el === STEAM) {
-              if (life[i] <= 1) { grid[i] = EMPTY; continue; }
-              life[i]--;
-              if (above !== -1) {
-                const tx = clamp(x + (Math.random() < 0.55 ? dir : 0), 0, GW - 1);
-                if (grid[(y - 1) * GW + tx] === EMPTY) swap(i, (y - 1) * GW + tx);
-                else if (grid[above] === EMPTY) swap(i, above);
-              }
-            } else if (el === TNT) {
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === FIRE || ne === LAVA || ne === SPARK || ne === PLASMA) {
-                  explode(x, y, 16);
-                  reactionsCount += 5;
-                  break;
-                }
-              }
-            } else if (el === CRYO) {
-              const nbs = [below, above, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === WATER || ne === PLANT) { grid[nb] = ICE; reactionsCount++; }
-                else if (ne === LAVA) { grid[nb] = OBSIDIAN; grid[i] = STEAM; life[i] = 26; reactionsCount++; break; }
-                else if (ne === FIRE || ne === PLASMA) { grid[nb] = STEAM; life[nb] = 20; grid[i] = EMPTY; break; }
-              }
-              if (grid[i] !== CRYO) continue;
-              if (below !== -1 && grid[below] === EMPTY) { swap(i, below); continue; }
-              if (below !== -1 && x + dir >= 0 && x + dir < GW && grid[below + dir] === EMPTY) { swap(i, below + dir); continue; }
-              if (x + dir >= 0 && x + dir < GW && grid[i + dir] === EMPTY) { swap(i, i + dir); }
-            } else if (el === PLASMA) {
-              if (life[i] === 0) life[i] = 28 + ((Math.random() * 24) | 0);
-              if (life[i] <= 1) { grid[i] = EMPTY; continue; }
-              life[i]--;
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              let hit = false;
-              for (const nb of nbs) {
-                if (nb < 0) continue;
-                const ne = grid[nb];
-                if (ne === TNT || ne === GUNPOWDER) { explode(x, y, 14); hit = true; break; }
-                else if (ne === STONE && Math.random() < 0.14) { grid[nb] = LAVA; reactionsCount++; }
-                else if (ne === ICE || ne === WATER) { grid[nb] = STEAM; life[nb] = 24; reactionsCount++; }
-                else if (ne === WOOD || ne === PLANT || ne === OIL) { grid[nb] = FIRE; life[nb] = 28; reactionsCount++; }
-              }
-              if (hit) continue;
-              const jx = clamp(x + (((Math.random() * 3) | 0) - 1), 0, GW - 1);
-              const jy = clamp(y + (((Math.random() * 3) | 0) - 1), 0, GH - 1);
-              if (grid[jy * GW + jx] === EMPTY) swap(i, jy * GW + jx);
-            } else if (el === CLONER) {
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              if (!cloneMem[i]) {
-                for (const nb of nbs) {
-                  if (nb < 0) continue;
-                  const ne = grid[nb];
-                  if (ne !== EMPTY && ne !== CLONER && ne !== BHOLE && ne !== STONE && ne !== OBSIDIAN) {
-                    cloneMem[i] = ne;
+                if (grid[i] !== LAVA) continue;
+              } else if (el === ACID) {
+                let consumed = false;
+                for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (ne !== EMPTY && ne !== ACID && ne !== GLASS && ne !== OBSIDIAN && ne !== CLONER && ne !== BHOLE && Math.random() < 0.14) {
+                    setCell(nx, ny, Math.random() < 0.25 ? SMOKE : EMPTY);
+                    reactionsCount++;
+                    if (Math.random() < 0.42) { setCell(x, y, EMPTY); consumed = true; }
                     break;
                   }
                 }
-              } else if (Math.random() < 0.24) {
-                for (const nb of nbs) {
-                  if (nb >= 0 && grid[nb] === EMPTY) {
-                    const cx2 = nb % GW, cy2 = (nb / GW) | 0;
-                    setCell(cx2, cy2, cloneMem[i]);
+                if (consumed) continue;
+              } else if (el === CRYO) {
+                temp[i] = -185;
+                for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  temp[ni] = Math.max(-200, temp[ni] - 90);
+                  if (ne === WATER) { setCell(nx, ny, ICE); reactionsCount++; }
+                  else if (ne === LAVA) { setCell(nx, ny, OBSIDIAN); reactionsCount++; }
+                  else if (ne === FIRE || ne === PLASMA) { setCell(nx, ny, SMOKE); reactionsCount++; }
+                  else if (ne === VIRUS) { setCell(nx, ny, ICE); reactionsCount++; }
+                }
+              } else if (el === NAPALM) {
+                if (life[i] > 0) life[i]--;
+                if (life[i] === 0) { setCell(x, y, SMOKE); continue; }
+                if (y > 0 && grid[(y - 1) * GW + x] === EMPTY && Math.random() < 0.3) setCell(x, y - 1, FIRE, 14);
+                for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (isFlammable(ne) && Math.random() < 0.25) setCell(nx, ny, FIRE);
+                  else if (ne === TNT) { grid[ny * GW + nx] = EMPTY; explode(nx, ny, 10, false); }
+                }
+              }
+
+              if ((el === HONEY || el === SLIME || el === NAPALM) && Math.random() < 0.65) continue;
+              if (el === LAVA && Math.random() < 0.35) continue;
+
+              if (gDir !== 0) {
+                if (tryMove(x, y, x, y + gDir)) continue;
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                if (tryMove(x, y, x + dir, y + gDir)) continue;
+                if (tryMove(x, y, x - dir, y + gDir)) continue;
+                const spread = (el === WATER || el === GASOLINE || el === MERCURY) ? 3 : 2;
+                for (let s = 1; s <= spread; s++) {
+                  if (tryMove(x, y, x + dir * s, y)) break;
+                  if (tryMove(x, y, x - dir * s, y)) break;
+                }
+              } else if (Math.random() < 0.2) {
+                tryMove(x, y, x + (Math.random() < 0.5 ? -1 : 1), y + (Math.random() < 0.5 ? -1 : 1));
+              }
+              continue;
+            }
+
+            if (el === SPONGE) {
+              if (meta[i] < 14) {
+                for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (ne === WATER || ne === OIL || ne === HONEY || ne === SLIME) {
+                    setCell(nx, ny, EMPTY);
+                    meta[i]++;
                     reactionsCount++;
                     break;
                   }
                 }
               }
-            } else if (el === BHOLE) {
-              // Pull nearby particles within radius 8 inward and consume adjacent ones!
-              const nbs = [above, below, x > 0 ? i - 1 : -1, x < GW - 1 ? i + 1 : -1];
-              for (const nb of nbs) {
-                if (nb >= 0 && grid[nb] !== EMPTY && grid[nb] !== BHOLE) {
-                  grid[nb] = EMPTY;
-                  cloneMem[nb] = 0;
-                  reactionsCount++;
-                }
-              }
-              for (let s = 0; s < 3; s++) {
-                const dx = (((Math.random() * 17) | 0) - 8);
-                const dy = (((Math.random() * 17) | 0) - 8);
-                const sx = x + dx, sy = y + dy;
-                if (sx >= 0 && sx < GW && sy >= 0 && sy < GH) {
-                  const si = sy * GW + sx;
-                  const sel = grid[si];
-                  if (sel !== EMPTY && sel !== BHOLE && sel !== CLONER) {
-                    const nx = sx - Math.sign(dx);
-                    const ny = sy - Math.sign(dy);
-                    const ni = ny * GW + nx;
-                    if (grid[ni] === EMPTY) swap(si, ni);
+              continue;
+            }
+
+            if (el === PLANT) {
+              if (Math.random() < 0.025) {
+                for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  if (grid[ny * GW + nx] === WATER) {
+                    setCell(nx, ny, PLANT);
+                    reactionsCount++;
+                    break;
                   }
                 }
               }
+              continue;
+            }
+
+            if (el === FUSE && life[i] > 0) {
+              life[i]--;
+              if (life[i] === 0) {
+                for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  if (ne === FUSE && life[ni] === 0) life[ni] = 4;
+                  else if (ne === TNT || ne === GUNPOWDER || ne === GASOLINE) { grid[ni] = EMPTY; explode(nx, ny, 10, false); }
+                  else if (ne === NUKE) { grid[ni] = EMPTY; nukeExplode(nx, ny); }
+                  else if (ne === FIREWORK) { life[ni] = Math.min(life[ni], 22); }
+                  else if (ne === THERMITE) { life[ni] = 55; }
+                }
+                setCell(x, y, Math.random() < 0.6 ? SPARK : ASH, 8);
+              }
+              continue;
+            }
+
+            if (el === FIRE || el === PLASMA || el === SPARK || el === LIGHTNING || el === STEAM || el === SMOKE || el === HYDROGEN || el === METHANE) {
+              if (el === FIRE || el === PLASMA || el === SPARK || el === LIGHTNING || el === STEAM || el === SMOKE) {
+                if (life[i] <= 1) {
+                  setCell(x, y, el === STEAM && temp[i] < 45 ? WATER : EMPTY);
+                  continue;
+                }
+                life[i]--;
+              }
+
+              if (el === LIGHTNING) continue;
+
+              if (el === FIRE || el === PLASMA || el === SPARK) {
+                const isPl = el === PLASMA;
+                const isSp = el === SPARK;
+                for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ni = ny * GW + nx;
+                  const ne = grid[ni];
+                  temp[ni] = Math.min(2200, temp[ni] + (isPl ? 320 : 85));
+                  if (isSp && isConductive(ne) && meta[ni] === 0) {
+                    meta[ni] = 11;
+                    reactionsCount++;
+                  } else if (ne === C4 && (isSp || isPl)) {
+                    grid[ni] = EMPTY; explode(nx, ny, 15, true);
+                  } else if (ne === TNT || ne === GUNPOWDER || ne === GASOLINE || ne === HYDROGEN) {
+                    grid[ni] = EMPTY; explode(nx, ny, ne === TNT ? 11 : 8, false);
+                  } else if (ne === NUKE) {
+                    grid[ni] = EMPTY; nukeExplode(nx, ny);
+                  } else if (ne === FUSE && life[ni] === 0) {
+                    life[ni] = 4;
+                  } else if (ne === THERMITE && life[ni] === 0) {
+                    life[ni] = 55; temp[ni] = 1800;
+                  } else if (ne === WATER && !isSp) {
+                    setCell(nx, ny, STEAM);
+                    if (!isPl) { setCell(x, y, EMPTY); break; }
+                  } else if ((ne === WOOD || ne === PLANT || ne === OIL || ne === METHANE || ne === SPONGE) && Math.random() < (isPl ? 0.5 : 0.22)) {
+                    setCell(nx, ny, Math.random() < 0.18 ? ASH : FIRE);
+                    reactionsCount++;
+                  } else if (isPl && ne === SAND) {
+                    setCell(nx, ny, GLASS); reactionsCount++;
+                  } else if (isPl && ne !== EMPTY && ne !== PLASMA && ne !== BHOLE && ne !== CLONER && Math.random() < 0.22) {
+                    setCell(nx, ny, EMPTY); reactionsCount++;
+                  } else if (ne === VIRUS) {
+                    setCell(nx, ny, ASH); reactionsCount++;
+                  }
+                }
+                if (grid[i] !== el) continue;
+              }
+
+              const riseDir = gDir === 0 ? (Math.random() < 0.5 ? -1 : 1) : -gDir;
+              const dx = Math.random() < 0.5 ? -1 : (Math.random() < 0.5 ? 1 : 0);
+              if (el === SPARK) {
+                tryMove(x, y, x + (Math.random() < 0.5 ? -1 : 1), y + (Math.random() < 0.5 ? -1 : 1));
+              } else {
+                if (!tryMove(x, y, x + dx, y + riseDir)) {
+                  tryMove(x, y, x + (Math.random() < 0.5 ? -1 : 1), y);
+                }
+              }
+              continue;
+            }
+
+            if (el === FIREWORK) {
+              if (life[i] <= 1 || y <= 3) {
+                setCell(x, y, EMPTY);
+                burstFirework(x, y, meta[i]);
+                continue;
+              }
+              life[i]--;
+              const nx = clamp(x + (Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) : 0), 0, GW - 1);
+              const ny = y - 1;
+              if (ny >= 0 && grid[ny * GW + nx] === EMPTY) {
+                swap(i, ny * GW + nx);
+                if (Math.random() < 0.65) setCell(x, y, SPARK, 8);
+              } else {
+                setCell(x, y, EMPTY);
+                burstFirework(x, y, meta[i]);
+              }
+              continue;
+            }
+
+            if (el === ANT) {
+              let dir = meta[i] || 1;
+              const dx = dir === 1 ? 1 : -1;
+              if (Math.random() < 0.08) dir = dir === 1 ? 3 : 1;
+              meta[i] = dir;
+
+              let dead = false;
+              for (const [hx, hy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                const nx = x + hx, ny = y + hy;
+                if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                const ne = grid[ny * GW + nx];
+                if (ne === FIRE || ne === LAVA || ne === ACID || ne === PLASMA) {
+                  setCell(x, y, ASH); dead = true; break;
+                }
+              }
+              if (dead) continue;
+
+              if (y + 1 < GH && grid[(y + 1) * GW + x] === EMPTY) {
+                swap(i, (y + 1) * GW + x);
+                continue;
+              }
+              const tx = x + dx;
+              const ty = y + (Math.random() < 0.28 ? -1 : (Math.random() < 0.35 ? 1 : 0));
+              if (tx >= 0 && tx < GW && ty >= 0 && ty < GH) {
+                const ti = ty * GW + tx;
+                const te = grid[ti];
+                if (te === EMPTY) {
+                  swap(i, ti);
+                } else if ((te === DIRT || te === SAND || te === WOOD || te === PLANT) && Math.random() < 0.45) {
+                  setCell(tx, ty, EMPTY);
+                  swap(i, ti);
+                  reactionsCount++;
+                } else {
+                  meta[i] = dir === 1 ? 3 : 1;
+                }
+              } else {
+                meta[i] = dir === 1 ? 3 : 1;
+              }
+              continue;
+            }
+
+            if (el === FISH) {
+              let dir = meta[i] || 1;
+              const dx = dir === 1 ? 1 : -1;
+              if (Math.random() < 0.06) dir = dir === 1 ? 3 : 1;
+              meta[i] = dir;
+              const dy = Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+              const tx = x + dx, ty = y + dy;
+              if (tx >= 0 && tx < GW && ty >= 0 && ty < GH && grid[ty * GW + tx] === WATER) {
+                swap(i, ty * GW + tx);
+              } else if (y + 1 < GH && grid[(y + 1) * GW + x] === EMPTY) {
+                swap(i, (y + 1) * GW + x);
+              } else {
+                meta[i] = dir === 1 ? 3 : 1;
+              }
+              continue;
+            }
+
+            if (el === VIRUS) {
+              if (Math.random() < 0.09) {
+                const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                const [dx, dy] = dirs[(Math.random() * 4) | 0];
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < GW && ny >= 0 && ny < GH) {
+                  const ne = grid[ny * GW + nx];
+                  if (ne !== EMPTY && ne !== VIRUS && ne !== OBSIDIAN && ne !== GLASS && ne !== BHOLE && ne !== CLONER && ne !== FIRE && ne !== LAVA && ne !== ACID && ne !== PLASMA && ne !== CRYO) {
+                    setCell(nx, ny, VIRUS);
+                    reactionsCount++;
+                  }
+                }
+              }
+              continue;
+            }
+
+            if (el === CLONER) {
+              const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+              if (meta[i] === 0) {
+                for (const [dx, dy] of dirs) {
+                  const nx = x + dx, ny = y + dy;
+                  if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                  const ne = grid[ny * GW + nx];
+                  if (ne !== EMPTY && ne !== CLONER && ne !== BHOLE) {
+                    meta[i] = ne;
+                    break;
+                  }
+                }
+              } else if (Math.random() < 0.32) {
+                const [dx, dy] = dirs[(Math.random() * 4) | 0];
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < GW && ny >= 0 && ny < GH && grid[ny * GW + nx] === EMPTY) {
+                  setCell(nx, ny, meta[i]);
+                }
+              }
+              continue;
+            }
+
+            if (el === BHOLE) {
+              const R = 13;
+              for (let k = 0; k < 10; k++) {
+                const dx = ((Math.random() * (R * 2 + 1)) | 0) - R;
+                const dy = ((Math.random() * (R * 2 + 1)) | 0) - R;
+                if (dx === 0 && dy === 0) continue;
+                const nx = x + dx, ny = y + dy;
+                if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                const ni = ny * GW + nx;
+                const ne = grid[ni];
+                if (ne === EMPTY || ne === BHOLE) continue;
+                const d2 = dx * dx + dy * dy;
+                if (d2 <= 5) {
+                  setCell(nx, ny, EMPTY);
+                  reactionsCount++;
+                } else {
+                  const sx = nx - Math.sign(dx);
+                  const sy = ny - Math.sign(dy);
+                  if (sx >= 0 && sx < GW && sy >= 0 && sy < GH && grid[sy * GW + sx] === EMPTY) {
+                    swap(ni, sy * GW + sx);
+                  }
+                }
+              }
+              continue;
+            }
+
+            if (el === HEATER) {
+              temp[i] = 950;
+              for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                const nx = x + dx, ny = y + dy;
+                if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                const ni = ny * GW + nx;
+                temp[ni] = Math.min(1400, temp[ni] + 45);
+                if (isFlammable(grid[ni]) && Math.random() < 0.08) setCell(nx, ny, FIRE);
+              }
+              continue;
+            }
+
+            if (el === COOLER) {
+              temp[i] = -160;
+              for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                const nx = x + dx, ny = y + dy;
+                if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                const ni = ny * GW + nx;
+                temp[ni] = Math.max(-190, temp[ni] - 35);
+                if (grid[ni] === LAVA && Math.random() < 0.25) setCell(nx, ny, OBSIDIAN);
+                else if (grid[ni] === FIRE) setCell(nx, ny, SMOKE);
+              }
+              continue;
             }
           }
         }
       }
 
-      function renderSimBuffers() {
-        glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+      function thermalRGB(t) {
+        if (t <= -20) {
+          const k = clamp((t + 180) / 160, 0, 1);
+          return [Math.round(20 * k), Math.round(180 - 110 * k), Math.round(255 - 80 * k)];
+        }
+        if (t <= 80) {
+          const k = clamp((t + 20) / 100, 0, 1);
+          return [Math.round(18 + 38 * k), Math.round(22 + 12 * k), Math.round(92 - 22 * k)];
+        }
+        if (t <= 600) {
+          const k = clamp((t - 80) / 520, 0, 1);
+          return [Math.round(56 + 199 * k), Math.round(34 + 98 * k), Math.round(70 * (1 - k))];
+        }
+        const k = clamp((t - 600) / 1000, 0, 1);
+        return [255, Math.round(132 + 123 * k), Math.round(255 * k)];
+      }
 
-        for (let y = 0; y < GH; y++) {
-          for (let x = 0; x < GW; x++) {
-            const i = y * GW + x;
-            const el = grid[i];
-            const o = i * 4;
-            let r, g, b;
+      function renderSimBuffers() {
+        glowCtx.clearRect(0, 0, 68, 78);
+        for (let i = 0; i < SIZE; i++) {
+          const el = grid[i];
+          const p = i * 4;
+          let r, g, b;
+
+          if (thermalView) {
+            const c = thermalRGB(temp[i]);
+            const dim = el === EMPTY ? 0.55 : 1;
+            r = (c[0] * dim) | 0;
+            g = (c[1] * dim) | 0;
+            b = (c[2] * dim) | 0;
+          } else {
+            const base = EL[el] ? EL[el].rgb : [16, 17, 22];
+            const sh = shade[i] - 18;
+            r = base[0] + sh;
+            g = base[1] + sh;
+            b = base[2] + sh;
 
             if (el === EMPTY) {
-              // Subtle warm slate background gradient
-              const v = 18 + ((y / GH) * 10);
-              r = v + 4;
-              g = v;
-              b = v - 1;
+              r = 14; g = 15; b = 21;
             } else if (el === FIRE) {
-              const hot = clamp(life[i] / 34, 0, 1);
-              r = 255;
-              g = Math.floor(80 + hot * 165);
-              b = Math.floor(hot * hot * 130);
-              if (((x + y + tick) & 3) === 0) {
-                glowCtx.fillStyle = 'rgba(255, 136, 40, 0.28)';
-                glowCtx.fillRect((x >> 1) - 1, (y >> 1) - 1, 3, 3);
-              }
+              const hot = clamp(life[i] / 36, 0, 1);
+              r = 255; g = Math.round(80 + hot * 170); b = Math.round(hot * 75);
             } else if (el === LAVA) {
-              const pulse = Math.sin(tick * 0.08 + x * 0.3 + y * 0.2) * 26;
-              r = clamp(238 + pulse, 180, 255);
-              g = clamp(68 + shade[i] * 1.4 + pulse * 0.8, 35, 185);
-              b = 20;
-              if (((x + y) & 3) === 0) {
-                glowCtx.fillStyle = 'rgba(255, 72, 24, 0.32)';
-                glowCtx.fillRect((x >> 1) - 1, (y >> 1) - 1, 3, 3);
-              }
-            } else if (el === SPARK) {
-              r = 255; g = 250; b = 190;
-              glowCtx.fillStyle = 'rgba(255, 244, 140, 0.45)';
-              glowCtx.fillRect((x >> 1) - 1, (y >> 1) - 1, 3, 3);
-            } else if (el === ACID) {
-              const fizz = ((x * 7 + y * 13 + tick) & 7) === 0 ? 35 : 0;
-              r = 135 + fizz;
-              g = 235;
-              b = 40 + fizz;
-              if (((x + y + tick) & 7) === 0) {
-                glowCtx.fillStyle = 'rgba(140, 245, 50, 0.2)';
-                glowCtx.fillRect((x >> 1) - 1, (y >> 1) - 1, 3, 3);
-              }
+              const pulse = Math.sin(tick * 0.14 + (i % 29)) * 22;
+              r = 252; g = Math.round(74 + pulse); b = 20;
             } else if (el === WATER) {
-              const shimmer = Math.sin(tick * 0.1 + x * 0.45 - y * 0.25) * 14;
-              const base = BASE_RGB[WATER];
-              r = clamp(base[0] + shimmer, 25, 110);
-              g = clamp(base[1] + shimmer, 130, 215);
-              b = clamp(base[2] + shimmer * 0.6, 200, 255);
-            } else if (el === STEAM) {
-              const a = clamp(life[i] / 55, 0.2, 1);
-              r = Math.floor(24 + 175 * a);
-              g = Math.floor(22 + 185 * a);
-              b = Math.floor(22 + 195 * a);
-            } else {
-              const base = BASE_RGB[el] || BASE_RGB[STONE];
-              const v = shade[i] - 20;
-              r = clamp(base[0] + v, 0, 255);
-              g = clamp(base[1] + v, 0, 255);
-              b = clamp(base[2] + v, 0, 255);
+              const shw = Math.sin(tick * 0.12 + (i % 19)) * 12;
+              r = 40; g = Math.round(156 + shw); b = 238;
+            } else if (el === BRICK) {
+              const gx = i % GW, gy = (i / GW) | 0;
+              if ((gy & 3) === 0 || ((gx + ((gy >> 2) & 1) * 4) & 7) === 0) {
+                r = 110; g = 96; b = 88;
+              }
+            } else if (el === THERMITE && life[i] > 0) {
+              r = 255; g = 244; b = 210;
+            } else if (el === FUSE && life[i] > 0) {
+              r = 255; g = 210; b = 80;
+            } else if (isConductive(el) && meta[i] > 4) {
+              r = 255; g = 248; b = 138;
+            } else if (el === SPONGE && meta[i] > 0) {
+              r -= meta[i] * 5; g -= meta[i] * 4; b += meta[i] * 4;
+            } else if (el === BHOLE) {
+              const pulse = Math.sin(tick * 0.16 + (i % 17)) * 18;
+              r = 34 + pulse; g = 10; b = 68 + pulse;
             }
+          }
 
-            pxBuf[o] = r;
-            pxBuf[o + 1] = g;
-            pxBuf[o + 2] = b;
-            pxBuf[o + 3] = 255;
+          pxBuf[p] = clamp(r, 0, 255);
+          pxBuf[p + 1] = clamp(g, 0, 255);
+          pxBuf[p + 2] = clamp(b, 0, 255);
+          pxBuf[p + 3] = 255;
+
+          if (glowEnabled && !thermalView && (el === FIRE || el === LAVA || el === SPARK || el === LIGHTNING || el === PLASMA || el === ACID || el === NUKE || (el === THERMITE && life[i] > 0) || (isConductive(el) && meta[i] > 6))) {
+            const gx = (i % GW) >> 1;
+            const gy = ((i / GW) | 0) >> 1;
+            glowCtx.fillStyle = el === ACID || el === NUKE ? 'rgba(155,248,52,0.55)'
+              : el === PLASMA ? 'rgba(232,121,249,0.65)'
+              : el === LIGHTNING ? 'rgba(125,211,252,0.8)'
+              : el === SPARK || (isConductive(el) && meta[i] > 6) ? 'rgba(255,248,160,0.72)'
+              : 'rgba(255,112,32,0.55)';
+            glowCtx.fillRect(gx, gy, 2, 2);
           }
         }
         simCtx.putImageData(imgData, 0, 0);
       }
 
-      let pointer = { down: false, gx: 0, gy: 0 };
+      let pointer = { down: false, gx: 0, gy: 0, sx: 0, sy: 0, px: 0 };
 
       function toGrid(e) {
         const r = canvas.getBoundingClientRect();
@@ -4734,35 +5218,68 @@
         };
       }
 
-      function paint(gx, gy, px) {
-        drawCircleEl(gx, gy, BRUSHES[brushIdx].r, activeEl);
-        const pan = panOf(px, cv.w);
-        if (activeEl === SAND || activeEl === GUNPOWDER) api.sfx.sandSlice(0.45, pan);
-        else if (activeEl === WATER || activeEl === OIL || activeEl === ACID) api.sfx.slimeKnead(0.35, pan, false);
-        else if (activeEl === FIRE || activeEl === LAVA || activeEl === SPARK) api.sfx.soapPeel(0.5, pan, false);
+      function paintSound(px) {
+        const pan = panOf(px, cw);
+        if (isPowder(activeEl)) api.sfx.sandSlice(0.35, pan);
+        else if (isLiquid(activeEl)) api.sfx.slimeKnead(0.28, pan, false);
+        else if (activeEl === FIRE || activeEl === PLASMA || activeEl === SPARK) api.sfx.soapPeel(0.4, pan, false);
       }
 
       function onDown(e) {
+        presetsPop.hidden = true;
         const p = toGrid(e);
-        pointer = { down: true, gx: p.gx, gy: p.gy };
-        paint(p.gx, p.gy, p.px);
+        pointer = { down: true, gx: p.gx, gy: p.gy, sx: p.gx, sy: p.gy, px: p.px };
+        if (toolMode === 'pick') {
+          const i = p.gy * GW + p.gx;
+          const hit = grid[i];
+          const info = EL[hit] || EL[EMPTY];
+          inspectText = `${info.name} · ${temp[i]}°C`;
+          inspectTimer = 150;
+          if (hit !== EMPTY) {
+            activeEl = hit;
+            const foundCat = CATEGORIES.find((c) => c.els.includes(hit));
+            if (foundCat) activeCat = foundCat.key;
+            renderCategories();
+            renderElements();
+          }
+          updateHUD();
+          api.sfx.click();
+          pointer.down = false;
+          return;
+        }
+        if (toolMode === 'fill') {
+          floodFill(p.gx, p.gy, activeEl);
+          api.sfx.pop();
+          pointer.down = false;
+          return;
+        }
+        if (toolMode === 'draw') {
+          drawStamp(p.gx, p.gy, activeEl);
+          paintSound(p.px);
+        }
       }
 
       function onMove(e) {
         if (!pointer.down) return;
         const p = toGrid(e);
-        const steps = Math.max(1, Math.ceil(Math.hypot(p.gx - pointer.gx, p.gy - pointer.gy)));
-        for (let s = 1; s <= steps; s++) {
-          const ix = Math.round(pointer.gx + ((p.gx - pointer.gx) * s) / steps);
-          const iy = Math.round(pointer.gy + ((p.gy - pointer.gy) * s) / steps);
-          drawCircleEl(ix, iy, BRUSHES[brushIdx].r, activeEl);
+        if (toolMode === 'draw') {
+          if (activeEl === LIGHTNING) {
+            if ((tick & 3) === 0) castLightning(p.gx, p.gy);
+          } else {
+            drawLineEl(pointer.gx, pointer.gy, p.gx, p.gy, activeEl);
+          }
         }
-        paint(p.gx, p.gy, p.px);
         pointer.gx = p.gx;
         pointer.gy = p.gy;
+        pointer.px = p.px;
       }
 
       function onUp() {
+        if (!pointer.down) return;
+        if (toolMode === 'line') {
+          drawLineEl(pointer.sx, pointer.sy, pointer.gx, pointer.gy, activeEl);
+          api.sfx.click();
+        }
         pointer.down = false;
       }
 
@@ -4771,54 +5288,126 @@
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
 
-      api.setControls([
-        {
-          label: `Brush: ${BRUSHES[brushIdx].name}`,
-          onClick: (btn) => {
-            brushIdx = (brushIdx + 1) % BRUSHES.length;
-            const span = btn.querySelector('span:last-child');
-            if (span) span.textContent = `Brush: ${BRUSHES[brushIdx].name}`;
-          },
-        },
-        { sep: true },
-        { label: 'Volcano', onClick: () => loadPreset('volcano') },
-        { label: 'Hourglass', onClick: () => loadPreset('hourglass') },
-        { label: 'Fireworks', onClick: () => loadPreset('fireworks') },
-        { label: 'Ice Lab', onClick: () => loadPreset('icelab') },
-        { label: 'TNT Reactor', onClick: () => loadPreset('tntlab') },
-        { label: 'Black Hole', onClick: () => loadPreset('blackhole') },
-        { sep: true },
-        ...ELEMENTS.map((el) => ({
-          label: el.name,
-          color: el.col,
-          active: el.id === activeEl,
-          radioGroup: 'alch-el',
-          onClick: () => { activeEl = el.id; },
-        })),
-      ]);
+      function updateHUD() {
+        const info = EL[activeEl] || EL[SAND];
+        hudSwatch.style.background = info.col;
+        const modeLabel = toolMode === 'draw' ? `R${BRUSH_SIZES[brushIdx]}` : toolMode.toUpperCase();
+        hudText.textContent = inspectTimer > 0 && inspectText ? inspectText : `${info.name} · ${modeLabel}`;
+
+        hudFlags.innerHTML = '';
+        if (paused) hudFlags.innerHTML += '<span class="psb-flag">PAUSED</span>';
+        if (gravityMode === 1) hudFlags.innerHTML += '<span class="psb-flag">GRAV ↑</span>';
+        else if (gravityMode === 2) hudFlags.innerHTML += '<span class="psb-flag">ZERO-G</span>';
+        if (thermalView) hudFlags.innerHTML += '<span class="psb-flag is-therm">THERMAL</span>';
+      }
+
+      function renderTools() {
+        toolsRow.innerHTML = '';
+        const addBtn = (label, onClick, cls = '') => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'psb-tbtn' + (cls ? ' ' + cls : '');
+          b.textContent = label;
+          b.addEventListener('click', () => { api.sfx.click(); onClick(); });
+          toolsRow.appendChild(b);
+          return b;
+        };
+        const addSep = () => {
+          const s = document.createElement('span');
+          s.className = 'psb-tsep';
+          toolsRow.appendChild(s);
+        };
+
+        addBtn(paused ? '▶ Play' : '⏸ Pause', () => { paused = !paused; renderTools(); updateHUD(); }, paused ? 'is-on' : '');
+        if (paused) {
+          addBtn('⏭ Step', () => { stepSim(); renderSimBuffers(); });
+        }
+        addSep();
+        addBtn(`Size ${BRUSH_SIZES[brushIdx]}`, () => { brushIdx = (brushIdx + 1) % BRUSH_SIZES.length; renderTools(); updateHUD(); });
+        addBtn(brushShape === 'circle' ? '●' : '■', () => { brushShape = brushShape === 'circle' ? 'square' : 'circle'; renderTools(); });
+        addSep();
+        addBtn('✎ Draw', () => { toolMode = 'draw'; renderTools(); updateHUD(); }, toolMode === 'draw' ? 'is-on' : '');
+        addBtn('╱ Line', () => { toolMode = 'line'; renderTools(); updateHUD(); }, toolMode === 'line' ? 'is-on' : '');
+        addBtn('Fill', () => { toolMode = 'fill'; renderTools(); updateHUD(); }, toolMode === 'fill' ? 'is-on' : '');
+        addBtn('🔍 Pick', () => { toolMode = 'pick'; renderTools(); updateHUD(); }, toolMode === 'pick' ? 'is-on' : '');
+        addSep();
+        const gravLabels = ['Grav ↓', 'Grav ↑', 'Zero-G'];
+        addBtn(gravLabels[gravityMode], () => { gravityMode = (gravityMode + 1) % 3; renderTools(); updateHUD(); }, gravityMode !== 0 ? 'is-on' : '');
+        addBtn('🌡 Heat', () => { thermalView = !thermalView; renderTools(); updateHUD(); }, thermalView ? 'is-therm' : '');
+        addBtn('Clear', () => { clearGrid(); api.setScore(0, '0'); }, 'is-danger');
+        addSep();
+        addBtn('Presets ▾', () => { presetsPop.hidden = !presetsPop.hidden; });
+      }
+
+      function renderCategories() {
+        catsRow.innerHTML = '';
+        for (const cat of CATEGORIES) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'psb-cat' + (cat.key === activeCat ? ' is-active' : '');
+          b.textContent = cat.label;
+          b.addEventListener('click', () => {
+            api.sfx.click();
+            activeCat = cat.key;
+            renderCategories();
+            renderElements();
+          });
+          catsRow.appendChild(b);
+        }
+      }
+
+      function renderElements() {
+        elsGrid.innerHTML = '';
+        const cat = CATEGORIES.find((c) => c.key === activeCat) || CATEGORIES[0];
+        for (const id of cat.els) {
+          const info = EL[id];
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'psb-el' + (id === activeEl ? ' is-active' : '');
+          b.innerHTML = `<span class="psb-el-dot" style="background:${info.col}"></span><span class="psb-el-lbl">${info.name}</span>`;
+          b.addEventListener('click', () => {
+            api.sfx.click();
+            activeEl = id;
+            if (toolMode === 'pick') toolMode = 'draw';
+            renderElements();
+            renderTools();
+            updateHUD();
+          });
+          elsGrid.appendChild(b);
+        }
+      }
+
       api.onReset(() => {
         clearGrid();
-        api.setStatus('Alchemy Crucible', 'Draw or pick a world');
+        paused = false;
+        gravityMode = 0;
+        thermalView = false;
+        renderTools();
+        updateHUD();
+        api.setScore(0, '0');
       });
 
       const cfg = api.setSettings([
-        { key: 'brush', label: 'Brush Size', sub: 'Element pour radius', type: 'select', default: '1', options: [
-          { value: '0', label: 'Small' },
-          { value: '1', label: 'Medium' },
-          { value: '2', label: 'Large' },
-        ]},
         { key: 'simSpeed', label: 'Simulation Speed', sub: 'Physics ticks per frame', type: 'select', default: '1', options: [
           { value: '1', label: '1x Normal' },
           { value: '2', label: '2x Fast' },
           { value: '3', label: '3x Turbo' },
         ]},
+        { key: 'glow', label: 'Heat & Plasma Glow', sub: 'Additive bloom on fire, lava & sparks', type: 'toggle', default: true },
+        { key: 'walls', label: 'Solid Borders', sub: 'Keep elements inside the frame (off = void edges)', type: 'toggle', default: true },
       ], (next, key) => {
-        if (key === 'brush') brushIdx = clamp(Number(next.brush) || 0, 0, BRUSHES.length - 1);
+        if (key === 'glow') glowEnabled = !!next.glow;
+        if (key === 'walls') wallBorders = !!next.walls;
       });
-      brushIdx = clamp(Number(cfg.brush) || 1, 0, BRUSHES.length - 1);
+      glowEnabled = cfg.glow !== false;
+      wallBorders = cfg.walls !== false;
 
-      // Start with the Volcano preset so the crucible immediately feels alive!
-      loadPreset('volcano');
+      // Start on a clean BLANK canvas!
+      clearGrid();
+      renderTools();
+      renderCategories();
+      renderElements();
+      updateHUD();
 
       let raf = 0;
       let lastTime = performance.now();
@@ -4827,79 +5416,89 @@
         const dt = clamp(now - lastTime, 4, 32);
         lastTime = now;
         api.juice.step(dt);
-        computeRect();
 
-        if (pointer.down) {
-          drawCircleEl(pointer.gx, pointer.gy, BRUSHES[brushIdx].r, activeEl);
+        if (inspectTimer > 0) {
+          inspectTimer--;
+          if (inspectTimer === 0) updateHUD();
         }
 
-        const simSteps = clamp(Number(cfg.simSpeed) || 1, 1, 3);
-        for (let s = 0; s < simSteps; s++) stepSim();
+        if (pointer.down && toolMode === 'draw') {
+          if (activeEl === LIGHTNING) {
+            if ((tick & 4) === 0) castLightning(pointer.gx, pointer.gy);
+          } else {
+            drawStamp(pointer.gx, pointer.gy, activeEl);
+          }
+        }
+
+        if (!paused) {
+          const simSteps = clamp(Number(cfg.simSpeed) || 1, 1, 3);
+          for (let s = 0; s < simSteps; s++) stepSim();
+        }
         renderSimBuffers();
 
         if (reactionsCount > 0 && (tick % 20 === 0)) {
-          api.setScore(reactionsCount, `${reactionsCount} sparks`);
+          api.setScore(reactionsCount, `${reactionsCount} rx`);
         }
 
-        /* --- RENDER LANTERN-LIT ALCHEMIST SLATE --- */
         ctx.save();
         api.juice.applyCamera(ctx);
+        ctx.fillStyle = '#090a0e';
+        ctx.fillRect(0, 0, cw, ch);
 
-        const bg = ctx.createRadialGradient(cv.w / 2, cv.h * 0.25, 30, cv.w / 2, cv.h / 2, Math.max(cv.w, cv.h) * 0.85);
-        bg.addColorStop(0, '#241c17');
-        bg.addColorStop(0.6, '#161210');
-        bg.addColorStop(1, '#0d0b0a');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, cv.w, cv.h);
-
-        // Warm top-corner lantern ambient glow
-        const lantern = ctx.createRadialGradient(rect.x, rect.y, 10, rect.x, rect.y, rect.w * 0.8);
-        lantern.addColorStop(0, 'rgba(245, 158, 11, 0.14)');
-        lantern.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        ctx.fillStyle = lantern;
-        ctx.fillRect(0, 0, cv.w, cv.h);
-
-        // Slate Crucible Frame
         ctx.save();
-        roundRectPath(ctx, rect.x - 4, rect.y - 4, rect.w + 8, rect.h + 8, 14);
-        ctx.fillStyle = '#0e0c0b';
+        roundRectPath(ctx, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, 8);
+        ctx.fillStyle = '#12141c';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(217, 174, 112, 0.26)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = wallBorders ? 'rgba(255,255,255,0.14)' : 'rgba(245,158,11,0.35)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Clip inside crucible frame
-        roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 10);
+        roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 6);
         ctx.clip();
 
-        // Crisp cellular simulation pixels
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(simCanvas, rect.x, rect.y, rect.w, rect.h);
 
-        // Dynamic Additive Fire / Lava / Spark / Acid Glow Overlay (iOS-safe bilinear bloom!)
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.58;
-        ctx.drawImage(glowCanvas, rect.x, rect.y, rect.w, rect.h);
-        ctx.globalAlpha = 0.36;
-        ctx.drawImage(glowCanvas, rect.x - 10, rect.y - 10, rect.w + 20, rect.h + 20);
-        ctx.restore();
-
-        // Subtle brush preview ring while dragging
-        if (pointer.down) {
-          const sx = rect.x + (pointer.gx / GW) * rect.w;
-          const sy = rect.y + (pointer.gy / GH) * rect.h;
-          const sr = (BRUSHES[brushIdx].r / GW) * rect.w;
-          ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(6, sr), 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(255, 245, 225, 0.75)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+        if (glowEnabled && !thermalView) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.52;
+          ctx.drawImage(glowCanvas, rect.x, rect.y, rect.w, rect.h);
+          ctx.globalAlpha = 0.28;
+          ctx.drawImage(glowCanvas, rect.x - 8, rect.y - 8, rect.w + 16, rect.h + 16);
+          ctx.restore();
         }
-        ctx.restore();
 
-        api.juice.drawFX(ctx, cv.w, cv.h);
+        if (pointer.down) {
+          const toScreenX = (gx) => rect.x + ((gx + 0.5) / GW) * rect.w;
+          const toScreenY = (gy) => rect.y + ((gy + 0.5) / GH) * rect.h;
+          if (toolMode === 'line') {
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(pointer.sx), toScreenY(pointer.sy));
+            ctx.lineTo(toScreenX(pointer.gx), toScreenY(pointer.gy));
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+            ctx.lineWidth = Math.max(2, (BRUSH_SIZES[brushIdx] * 2 / GW) * rect.w);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          } else if (toolMode === 'draw') {
+            const sx = toScreenX(pointer.gx);
+            const sy = toScreenY(pointer.gy);
+            const sr = Math.max(4, (BRUSH_SIZES[brushIdx] / GW) * rect.w);
+            ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+            ctx.lineWidth = 1.25;
+            if (brushShape === 'square') {
+              ctx.strokeRect(sx - sr, sy - sr, sr * 2, sr * 2);
+            } else {
+              ctx.beginPath();
+              ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.restore();
+        api.juice.drawFX(ctx, cw, ch);
         ctx.restore();
 
         raf = requestAnimationFrame(frame);
@@ -4908,11 +5507,12 @@
 
       return () => {
         cancelAnimationFrame(raf);
+        ro.disconnect();
         canvas.removeEventListener('pointerdown', onDown);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
-        cv.destroy();
+        root.remove();
       };
     },
   });

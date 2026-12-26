@@ -1708,14 +1708,6 @@
           juice.burst(debPt.x, debPt.y, `hsl(${active.hue},85%,68%)`, 8, { speed: 3.4, grav: 0.18, size: 3 });
         }
 
-        // Check if we crossed into a new altitude zone!
-        const nextZone = getZoneIndex(score);
-        if (nextZone > zoneIdx) {
-          zoneIdx = nextZone;
-          zoneBanner = { name: BIOMES[zoneIdx].name, altM: score * 10, life: 1 };
-          playZoneFanfare();
-        }
-
         if (mode === 'classic' && score > save.bestClassic) { save.bestClassic = score; api.writeSave(save); }
         if (mode === 'wind' && score > save.bestWind) { save.bestWind = score; api.writeSave(save); }
         api.setScore(score, String(score));

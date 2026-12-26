@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 128;
+window.LLC_VERSION = 129;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,20 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'pixel-sandbox-v129',
+    title: 'Pixel Sandbox Massive Overhaul + Stack Tower Fix',
+    url: '/offline/?g=offline-sand-box',
+    badge: 'V129 · HUGE',
+    date: 'Dec 26',
+    accent: '#f59e0b',
+    notes: [
+      'Pixel Sandbox rebuilt from scratch with 49 reactive elements across 6 categories (Powders, Liquids, Solids, Energy, Explosives, Life & Special) — inspired by Sandboxels & The Powder Toy',
+      'Starts on a clean blank canvas (optional scenes moved to a Presets menu at the end of the toolbar) with Pause/Play, Frame Step, Circle/Square Brushes, Draw/Line/Fill/Pick tools, Normal/Reverse/Zero-G Gravity, and live Thermal Heat View',
+      'New chain reactions: Copper Wire & Metal conduct Sparks to detonate C-4, Thermite melts straight through Metal & Stone, Sand melts into Glass, plus Lightning, Fireworks, Nukes, Ants, Fish, Virus, Sponge, Heater & Cooler',
+      'Fixed Stack Tower (Skyline Stack) crash when dropping blocks so stacking, combo streaks & marimba notes work smoothly again',
+    ],
+  },
   {
     id: 'memory',
     title: 'NEW GAME: MEMORY — Six Mornings in a Quiet Home',
@@ -314,7 +328,7 @@ window.LLC_SITES = [
   },
   {
     id: 'offline-sand-box',
-    title: 'Sand Alchemy',
+    title: 'Pixel Sandbox',
     url: '/offline/?g=offline-sand-box',
     category: 'offline',
     added: '2026-12-20',
@@ -325,7 +339,7 @@ window.LLC_SITES = [
     glow: '#f97316',
     bg: '#120f0d',
     accent2: '#38bdf8',
-    card: { kind: 'plaque', main: 'SAND ALCHEMY', sub: 'OFFLINE · FALLING ELEMENTS', icon: 'oa-alchemy', font: 'pixel', surface: 'dark' },
+    card: { kind: 'plaque', main: 'PIXEL SANDBOX', sub: 'OFFLINE · 49 ELEMENTS', icon: 'oa-alchemy', font: 'pixel', surface: 'dark' },
   },
   {
     id: 'offline-stack',
