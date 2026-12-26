@@ -415,8 +415,8 @@ window.LLCRifts = (() => {
     }
     if (site.pop === 'wam') {
       return `
-        <img class="pop-el pop-left pop-sprite" src="${assetBase}world/titles/wam-warrior.png?v=2" alt="" aria-hidden="true" />
-        <img class="pop-el pop-right pop-sprite" src="${assetBase}world/titles/wam-mage.png?v=2" alt="" aria-hidden="true" />
+        <img class="pop-el pop-left pop-sprite" src="${assetBase}world/titles/wam-warrior.png?v=3" alt="" aria-hidden="true" />
+        <img class="pop-el pop-right pop-sprite" src="${assetBase}world/titles/wam-mage.png?v=3" alt="" aria-hidden="true" />
       `;
     }
     return '';
@@ -712,50 +712,89 @@ window.LLCRifts = (() => {
       }
 
       case 'wam': {
-        // W.A.M. 2.0: pure black canvas + monochrome crimson pixel ramparts + 3 glowing Goblets
-        px(0, 0, W, H, '#000000');
-        const hy = Math.round(H * 0.70);
-        // Subtle dithered crimson glow above horizon
-        for (let y = hy - 14; y < hy; y += 2) {
-          for (let x = (y % 4); x < W; x += 4) px(x, y, 2, 1, '#1a0a10');
+        // W.A.M. 2.0: atmospheric dark-fantasy pixel citadel, crimson blood-moon, torchlit spires & rising embers
+        const hy = Math.round(H * 0.74);
+        // Layered twilight-crimson sky bands
+        px(0, 0, W, Math.round(hy * 0.34), '#0c0614');
+        px(0, Math.round(hy * 0.34), W, Math.round(hy * 0.34), '#17091b');
+        px(0, Math.round(hy * 0.68), W, hy - Math.round(hy * 0.68), '#2a0f22');
+        // Dithered crimson horizon haze
+        for (let y = hy - 12; y < hy; y += 2) {
+          for (let x = (y % 4); x < W; x += 4) px(x, y, 2, 1, '#44162b');
         }
-        // Monochrome pixel rampart battlements
-        for (let x = 0; x < W; x += 16) {
-          px(x, hy - 16, 16, 16, '#16080d');
-          px(x, hy - 20, 8, 4, '#280e16');
-          px(x, hy - 16, 16, 1, '#3d1522');
+        // Subtle twinkling pixel stars in upper sky
+        for (let i = 0; i < 16; i++) {
+          const sx = (i * 29 + 11) % W;
+          const sy = 3 + ((i * 13) % Math.max(6, Math.round(hy * 0.48)));
+          const tw = Math.sin(t * 2.6 + i * 1.7) > 0.25;
+          px(sx, sy, 1, 1, tw ? '#ffd6e0' : '#6c4260');
         }
-        // Drifting crimson embers in the obsidian sky
-        for (let i = 0; i < 10; i++) {
-          const ex = ((i * 23 + t * (4 + (i % 3) * 2)) % W);
-          const ey = 5 + ((i * 11) % Math.max(8, hy - 22)) + Math.sin(t * 1.6 + i) * 1.2;
-          px(ex, ey, 1, 1, i % 3 === 0 ? '#7a2638' : '#4a1622');
-        }
-        // Crisp horizon line + ground pixel ticks
-        px(0, hy, W, 1, '#782638');
-        for (let y = hy + 4; y < H; y += 6) {
-          for (let x = ((y * 3) % 14); x < W; x += 14) px(x, y, 2, 1, '#240c14');
-        }
-        // 3 Iconic W.A.M. 2.0 Glowing Goblets (Blue, Green, Red) gently bobbing
-        const gob = [
-          '.#######.', '#########', '##k###k##', '#########',
-          '.#######.', '..#####..', '...###...', '....#....',
-          '...###...', '..#####..', '.#######.'
-        ];
-        const gCols = ['#5ca8ff', '#5ee87a', '#ff5260'];
-        const gGap = Math.round(W * 0.13);
-        const gBaseY = H - 14;
-        for (let gi = 0; gi < 3; gi++) {
-          const gx = Math.round(W * 0.5 + (gi - 1) * gGap - 4);
-          const gy = Math.round(gBaseY + Math.sin(t * 2.4 + gi * 2.1) * 1.1);
-          const col = gCols[gi];
-          for (let r = 0; r < gob.length; r++) {
-            for (let c = 0; c < 9; c++) {
-              const ch = gob[r][c];
-              if (ch === '.') continue;
-              px(gx + c, gy + r, 1, 1, ch === 'k' ? '#000000' : col);
+        // Crimson Blood-Moon with dither halo in upper-right sky
+        const mx = Math.round(W * 0.80), my = Math.round(hy * 0.34), mr = 7;
+        for (let dy = -mr - 3; dy <= mr + 3; dy++) {
+          for (let dx = -mr - 3; dx <= mr + 3; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= mr * mr) {
+              const col = (dx < -1 && dy < -1) ? '#ffc4cc' : (dx + dy < 3) ? '#ff5260' : '#b82038';
+              px(mx + dx, my + dy, 1, 1, col);
+            } else if (d2 <= (mr + 3) * (mr + 3) && ((dx + dy) & 1) === 0) {
+              px(mx + dx, my + dy, 1, 1, '#58182c');
             }
           }
+        }
+        // Distant jagged mountain ridge
+        for (let x = 0; x < W; x += 4) {
+          const mh = Math.round(9 + Math.abs(Math.sin(x * 0.055 + 0.8)) * 10);
+          px(x, hy - mh, 4, mh, '#1a0a18');
+        }
+        // Twin flanking gothic cathedral towers with warm flickering torchlit windows!
+        const towers = [
+          { x: Math.round(W * 0.13), w: 16, h: 32 },
+          { x: Math.round(W * 0.26), w: 10, h: 20 },
+          { x: Math.round(W * 0.72), w: 10, h: 20 },
+          { x: Math.round(W * 0.84), w: 16, h: 30 },
+        ];
+        towers.forEach((tw, ti) => {
+          const tx = tw.x - (tw.w >> 1), ty = hy - tw.h;
+          // Pointed roof spire
+          for (let r = 0; r < 8; r++) {
+            const rw = Math.max(2, Math.round(tw.w * (r + 1) / 8));
+            px(tw.x - (rw >> 1), ty - 8 + r, rw, 1, '#1c0b1a');
+          }
+          px(tw.x, ty - 11, 1, 3, '#7a283c');
+          // Tower masonry body + rim highlight
+          px(tx, ty, tw.w, tw.h, '#140714');
+          px(tx, ty, tw.w, 1, '#5a1e32');
+          px(tx, ty, 1, tw.h, '#3c1424');
+          // Flickering golden gothic lancet windows
+          const flick = Math.sin(t * 5.2 + ti * 2.3) > -0.35;
+          const wCol = flick ? '#ffd659' : '#ff8a36';
+          if (tw.w >= 14) {
+            px(tw.x - 4, ty + 6, 2, 5, wCol);
+            px(tw.x + 2, ty + 6, 2, 5, wCol);
+            px(tw.x - 1, ty + 16, 2, 5, flick ? '#ff9642' : '#c84228');
+          } else {
+            px(tw.x - 1, ty + 5, 2, 4, wCol);
+          }
+        });
+        // Foreground castle battlements across the horizon
+        for (let x = 0; x < W; x += 12) {
+          px(x, hy - 9, 12, 9, '#120612');
+          px(x, hy - 12, 6, 3, '#220c1c');
+          px(x, hy - 9, 12, 1, '#561c30');
+        }
+        // Arena floor + bright crimson horizon trim + stone floor dashes
+        px(0, hy, W, H - hy, '#0d050c');
+        px(0, hy, W, 1, '#a8324a');
+        px(0, hy + 1, W, 1, '#4c1426');
+        for (let y = hy + 5; y < H; y += 5) {
+          for (let x = ((y * 5) % 16); x < W; x += 16) px(x, y, 4, 1, '#240c1a');
+        }
+        // Rising glowing crimson & gold embers across the citadel sky
+        for (let i = 0; i < 14; i++) {
+          const ex = Math.round(((i * 23 + Math.sin(t * 1.4 + i) * 5) % W + W) % W);
+          const ey = Math.round(((hy - ((t * (7 + (i % 4) * 2) + i * 9) % (hy - 4))) + hy) % hy);
+          px(ex, ey, 1, 1, i % 3 === 0 ? '#ffd659' : i % 2 === 0 ? '#ff5260' : '#b8324c');
         }
         break;
       }

@@ -1447,10 +1447,11 @@ window.LLC_SITES = [
     seed: 2020,
     scene: 'wam',
     pop: 'wam',
+    titleImg: 'world/titles/wam-logo.png',
     rim: '#ff5260',
     glow: '#ff7080',
-    bg: '#000000',
-    card: { kind: 'wam' },
+    bg: '#160814',
+    card: { kind: 'img', src: 'world/titles/wam-logo.png?v=3', size: 'lg' },
   },
   {
     id: 'the-void',
