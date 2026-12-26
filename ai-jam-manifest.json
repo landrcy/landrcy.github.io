@@ -102,6 +102,25 @@
       ],
       "summary": "Helm a lateen caravel across uncharted 14th-century vellum using real points-of-sail physics, ring an inharmonic brass bell to echo-locate hidden shoals and lighthouses, ink the sea live across 5 voyages + Daily Chart, and export your completed chart as PNG.",
       "seed": 6002
+    },
+    {
+      "slug": "fulcrum",
+      "title": "FULCRUM",
+      "url": "https://landrcy.github.io/fulcrum/",
+      "repo": "https://github.com/landrcy/fulcrum",
+      "added": "2026-12-26",
+      "dimension": "2D",
+      "genre": "Deterministic Turn-Based Push-and-Telegraph Micro-Tactics",
+      "artDirection": "1923 Weimar Bauhaus Lithograph Poster (Matte Rag Paper, Carbon Ink, Kandinsky Primary Red/Blue/Yellow Geometry)",
+      "scope": "Tight Pure Gem + 8-Wave Campaign & Blueprint Draft",
+      "researchTopics": [
+        "Into the Breach zero-RNG deterministic enemy telegraphing & displacement tactics",
+        "1923 Weimar Bauhaus & Wassily Kandinsky primary shape-color correspondence",
+        "Directional screen shake inside hitstop freeze-frames for tactile board impacts",
+        "Web Audio woodblock, rosewood marimba, and anvil collision percussion synthesis"
+      ],
+      "summary": "Zero-RNG 7x7 Bauhaus micro-tactics: enemies telegraph strikes against your Atelier Towers while you Step, Ram into chasm pits/monoliths, Hook into friendly fire, undo turns freely, and draft 9 Blueprints across 8 waves + The Architect boss + Daily Seed.",
+      "seed": 6003
     }
   ],
   "expansions": [],

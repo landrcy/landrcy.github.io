@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 130;
+window.LLC_VERSION = 131;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -551,6 +551,23 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'fulcrum',
+    title: 'FULCRUM',
+    url: 'https://landrcy.github.io/fulcrum/',
+    category: 'ai-jam',
+    added: '2026-12-26',
+    pixel: false,
+    seed: 6003,
+    scene: 'arcade-arena',
+    motif: 'tactics',
+    rim: '#d6382c',
+    glow: '#e8b023',
+    bg: '#f4efe4',
+    accent2: '#1c4fa1',
+    light: true,
+    card: { kind: 'plaque', main: 'FULCRUM', sub: 'BAUHAUS PUSH TACTICS', icon: 'cube', font: 'sans', surface: 'light' },
   },
   {
     id: 'portolan',
