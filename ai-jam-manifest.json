@@ -85,5 +85,23 @@
       "seed": 6001
     }
   ],
-  "expansions": []
+  "expansions": [],
+  "unpushedAutomationRepos": [
+    "overprint",
+    "tideward",
+    "knole",
+    "lockbed",
+    "azimuth",
+    "leewave",
+    "bogen",
+    "undergrove",
+    "verre",
+    "qanat",
+    "tallow",
+    "skim",
+    "belay",
+    "plenum",
+    "schatten",
+    "pawl"
+  ]
 }
