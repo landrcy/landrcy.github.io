@@ -121,6 +121,44 @@
       ],
       "summary": "Zero-RNG 7x7 Bauhaus micro-tactics: enemies telegraph strikes against your Atelier Towers while you Step, Ram into chasm pits/monoliths, Hook into friendly fire, undo turns freely, and draft 9 Blueprints across 8 waves + The Architect boss + Daily Seed.",
       "seed": 6003
+    },
+    {
+      "slug": "formicary",
+      "title": "FORMICARY",
+      "url": "https://landrcy.github.io/formicary/",
+      "repo": "https://github.com/landrcy/formicary",
+      "added": "2026-12-26",
+      "dimension": "2D",
+      "genre": "Ant Colony Pheromone Ecology & Subterranean Terrarium Simulator",
+      "artDirection": "Storybook Gouache Botanical Cross-Section (Sunlit Sage Meadow, Terracotta Clay, Warm Loam, Golden Amber Nectar)",
+      "scope": "Deep Flagship",
+      "researchTopics": [
+        "Ant Colony Optimization (ACO) dual-pheromone stigmergy (Home, Food, Alarm fields with exponential decay)",
+        "Atta leafcutter ant symbiotic fungus garden cultivation and brood temperature chambers",
+        "Classic SimAnt cross-section subterranean tunneling, seeping meadow rainwater, and predator defense",
+        "Warm gouache botanical palette & G-major wooden kalimba Web Audio foley"
+      ],
+      "summary": "Carve living subterranean tunnels on a 120x74 cross-section terrarium, paint Forage & Alarm pheromones with a Scent Lens overlay, cultivate Atta Fungus Gardens, Brood Nurseries & Amber Granaries, weather meadow rainstorms, repel centipede raids, and complete 5 colony milestones.",
+      "seed": 6004
+    },
+    {
+      "slug": "hadal",
+      "title": "HADAL",
+      "url": "https://landrcy.github.io/hadal/",
+      "repo": "https://github.com/landrcy/hadal",
+      "added": "2026-12-26",
+      "dimension": "2D",
+      "genre": "Bathyscaphe Buoyancy Descent & Active Hydrophone Sonar Exploration",
+      "artDirection": "1960 Cold-War Riveted Gunmetal & P1 Phosphor-Green CRT Submarine Sonar Scope with Tungsten Floodlight",
+      "scope": "Tight Pure Gem + Daily Trench Seed",
+      "researchTopics": [
+        "1960 Bathyscaphe Trieste Mariana Trench physics (22,000-gal aviation gasoline compression & 9 metric tons iron-shot electromagnetic ballast)",
+        "P1 phosphor-green CRT radar afterglow persistence & naval acoustic graticules",
+        "Five authentic Mariana Trench zones down to 10,916 m Challenger Deep (Black Smokers, Giant Siphonophores, Hirondellea gigas)",
+        "Procedural Web Audio multi-tap hydrophone sonar ping echoes & Krupp steel pressure hull creaks"
+      ],
+      "summary": "Pilot a 1960 Trieste-class bathyscaphe 10,916 meters to Challenger Deep: fire active hydrophone sonar pings that leave lingering P1 green phosphor contours, meter iron-shot ballast against crushing gasoline compression, dodge black smokers & giant siphonophores, and strobe-photograph 12 deep-sea specimens across Daily & Uncharted trenches.",
+      "seed": 6005
     }
   ],
   "expansions": [],

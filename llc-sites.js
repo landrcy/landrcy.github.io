@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 131;
+window.LLC_VERSION = 133;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -551,6 +551,39 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'hadal',
+    title: 'HADAL',
+    url: 'https://landrcy.github.io/hadal/',
+    category: 'ai-jam',
+    added: '2026-12-26',
+    pixel: false,
+    seed: 6005,
+    scene: 'studio-wave',
+    motif: 'sonar',
+    rim: '#34f58c',
+    glow: '#8affc4',
+    bg: '#040d09',
+    accent2: '#ffb347',
+    card: { kind: 'plaque', main: 'HADAL', sub: '1960 SONAR DESCENT', icon: 'rings', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'formicary',
+    title: 'FORMICARY',
+    url: 'https://landrcy.github.io/formicary/',
+    category: 'ai-jam',
+    added: '2026-12-26',
+    pixel: false,
+    seed: 6004,
+    scene: 'pixel-world',
+    motif: 'terrarium',
+    rim: '#6e9468',
+    glow: '#e6ac44',
+    bg: '#ebe7da',
+    accent2: '#b3593a',
+    light: true,
+    card: { kind: 'plaque', main: 'FORMICARY', sub: 'ANT COLONY ECOLOGY', icon: 'sakura', font: 'serif', surface: 'light' },
   },
   {
     id: 'fulcrum',
