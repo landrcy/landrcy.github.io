@@ -34,8 +34,7 @@ cv.addEventListener('pointermove', e => {
   if (scene === 'skills' && webDrag) {
     const dx = m.x - webDrag.x, dy = m.y - webDrag.y;
     webMoved += Math.abs(dx) + Math.abs(dy);
-    webCam.x = clamp(webCam.x - dx, -110, 110);
-    webCam.y = clamp(webCam.y - dy, -80, 80);
+    treeScroll = clamp(treeScroll - dy, 0, TREE_MAX_SCROLL);
     webDrag = { x: m.x, y: m.y };
   }
 });
@@ -50,8 +49,7 @@ cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('wheel', e => {
   if (scene !== 'skills') return;
   e.preventDefault();
-  webCam.x = clamp(webCam.x + e.deltaX * 0.4, -110, 110);
-  webCam.y = clamp(webCam.y + e.deltaY * 0.4, -80, 80);
+  treeScroll = clamp(treeScroll + e.deltaY * 0.35, 0, TREE_MAX_SCROLL);
 }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 

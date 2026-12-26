@@ -1335,6 +1335,151 @@ const SPR = {
     "..######..",
     "..........",
   ],
+  // ---- Tier 4-6 Extended Skill Tree Icons (10x10) ----
+  sk_mythic_forge: [
+    "....AA....",
+    "...AAAA...",
+    "..AA##AA..",
+    "....##....",
+    ".########.",
+    "##########",
+    "..######..",
+    "...####...",
+    "..######..",
+    ".########.",
+  ],
+  sk_soul_harv: [
+    "..######..",
+    ".##AAAA##.",
+    "##A####A##",
+    "##k#AA#k##",
+    "##kk##kk##",
+    ".########.",
+    "..##kk##..",
+    "...####...",
+    "..##..##..",
+    "..........",
+  ],
+  sk_vanguard: [
+    "...####...",
+    "..######..",
+    ".###AA###.",
+    "###AAAA###",
+    "###A##A###",
+    "###AAAA###",
+    ".###AA###.",
+    "..######..",
+    "...####...",
+    "....##....",
+  ],
+  sk_gob_echo: [
+    ".###..###.",
+    "####..AAAA",
+    ".##....AA.",
+    "..#....A..",
+    ".###..AAA.",
+    "..........",
+    "..AA..AA..",
+    ".AAAAAAAA.",
+    "..AA..AA..",
+    "..........",
+  ],
+  sk_blood_rite: [
+    "...#..#...",
+    "..##..##..",
+    ".###AA###.",
+    "###AAAA###",
+    "###A##A###",
+    ".##AAAA##.",
+    "..######..",
+    "...####...",
+    "....##....",
+    "..........",
+  ],
+  sk_w_master: [
+    "#...AA...#",
+    "##..AA..##",
+    ".##.##.##.",
+    "..######..",
+    "...####...",
+    "...####...",
+    "..##AA##..",
+    ".##.AA.##.",
+    "##......##",
+    "..........",
+  ],
+  sk_a_master: [
+    ".....AAA..",
+    "....##..A.",
+    "...##...A.",
+    "..##....A.",
+    "########AA",
+    "..##....A.",
+    "...##...A.",
+    "....##..A.",
+    ".....AAA..",
+    "..........",
+  ],
+  sk_m_master: [
+    "....AA....",
+    "...#AA#...",
+    "..##AA##..",
+    ".###AA###.",
+    "AAAA##AAAA",
+    ".###AA###.",
+    "..##AA##..",
+    "...#AA#...",
+    "....AA....",
+    "..........",
+  ],
+  sk_godslayer: [
+    "....AA....",
+    "...AAAA...",
+    "..##AA##..",
+    "..##AA##..",
+    "..##AA##..",
+    "AAAA##AAAA",
+    "...####...",
+    "...#AA#...",
+    "...####...",
+    "....AA....",
+  ],
+  sk_eternal_gob: [
+    "A..AAAA..A",
+    ".A.####.A.",
+    "..######..",
+    "..#A##A#..",
+    "..######..",
+    "...####...",
+    "....##....",
+    "...####...",
+    "..######..",
+    ".AAAAAAAA.",
+  ],
+  sk_abyss_sov: [
+    ".#..AA..#.",
+    "##.AAAA.##",
+    "###AAAA###",
+    ".########.",
+    ".##k##k##.",
+    ".##A##A##.",
+    ".########.",
+    "..##AA##..",
+    "...####...",
+    "....AA....",
+  ],
+  sk_tempo: [
+    ".########.",
+    "..##AA##..",
+    "...####...",
+    "....AA....",
+    "....##....",
+    "....AA....",
+    "...####...",
+    "..##AA##..",
+    ".########.",
+    "..........",
+  ],
 };
 
 // Normalize all sprites to rectangular grids
@@ -1398,9 +1543,9 @@ function drawSpr(key, x, y, sc, mainCol, accCol, outlineCol = '#000000', flash =
   if (alpha < 1) ctx.globalAlpha = 1;
 }
 
-function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#000000', alpha = 1) {
+function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#000000', alpha = 1, spec2 = null) {
   const C = CLS[cls] || CLS.warrior;
-  const acc = spec && SPECS[spec] ? SPECS[spec].col : C.col;
+  const acc = (spec2 && SPECS2[spec2]) ? SPECS2[spec2].col : (spec && SPECS[spec] ? SPECS[spec].col : C.col);
   drawSpr(cls, x, y, sc, '#f4f4f6', acc, outline, flash, alpha);
   const wKey = 'w_' + (weaponArch || C.defArch);
   if (SPR[wKey]) {
@@ -1411,7 +1556,14 @@ function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#00000
   if (spec && SPR['s_' + spec]) {
     const sw = SPR['s_' + spec][0].length * sc;
     const sh = SPR['s_' + spec].length * sc;
-    drawSpr('s_' + spec, x + 6 * sc - Math.floor(sw / 2), y - sh - sc, sc, acc, '#ffffff', '#000000', flash, alpha);
+    const cx = x + 6 * sc - Math.floor(sw / 2);
+    const cy = y - sh - sc;
+    drawSpr('s_' + spec, cx, cy, sc, acc, '#ffffff', '#000000', flash, alpha);
+    if (spec2 && SPECS2[spec2]) {
+      // Crisp pixel Ascension crown pips flanking the spec emblem
+      rect(cx - sc - 1, cy + sc, sc, sc, '#ffffff');
+      rect(cx + sw + 1, cy + sc, sc, sc, '#ffffff');
+    }
   }
 }
 

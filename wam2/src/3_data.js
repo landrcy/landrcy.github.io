@@ -1,7 +1,8 @@
 // ================= W.A.M. 2.0 — Classes, Specs, Trade-Off Skill Webs, Gear, Goblets & Stages =================
 
 const ORDER = ['warrior', 'archer', 'mage'];
-const SPEC_LV = 5;
+const SPEC_LV = 8;    // Permanent Tier-1 Class Evolution
+const SPEC2_LV = 14;  // Permanent Tier-2 Branching Ascension (2 branches per Tier-1!)
 const INV_MAX = 24;
 
 // ---------- Classes ----------
@@ -48,23 +49,26 @@ const ARCHS = {
   tome:     { n: 'Grimoire',    cls: 'mage',    dmgM: 0.92, spdM: 1.02, critB: 2,  burn: 0.35, chill: 0.22, desc: 'Cursed pages. Burns (35%) & Chills (-22%).' },
 };
 
-// ---------- 9 Major Class Specializations (Unlock Lv 5, Free Swap!) ----------
+// ---------- 9 Tier-1 Class Evolutions (Unlock Lv 8, PERMANENT LOCK!) ----------
 const SPECS = {
   // Warrior
   paladin: {
     id: 'paladin', cls: 'warrior', n: 'Paladin', col: '#ffd659',
+    branches: ['sunbreaker', 'bastion'],
     passive: '+25% Armor, +20% HP, reflect 25% dmg taken.',
     ultName: 'SOLAR AEGIS', ultDesc: '4s barrier (-75% dmg), heal 25% HP & blast all foes.',
     hpM: 1.20, armM: 1.25, thorns: 0.25,
   },
   berserker: {
     id: 'berserker', cls: 'warrior', n: 'Berserker', col: '#ff5260',
+    branches: ['bloodreaver', 'worldbreaker'],
     passive: 'Gain up to +60% DMG & +35% SPD as HP drops.',
     ultName: 'BLOOD FRENZY', ultDesc: '5s +75% SPD, +35% lifesteal & cleave all foes.',
     rage: 1,
   },
   blademaster: {
     id: 'blademaster', cls: 'warrior', n: 'Blademaster', col: '#e8e8ff',
+    branches: ['phantom', 'ronin'],
     passive: '+14% Crit. Attacks have 30% chance to echo for 70%.',
     ultName: 'THOUSAND CUTS', ultDesc: 'Instant 8-hit crit barrage on target + heavy bleed.',
     critB: 14, echo: 0.30,
@@ -72,18 +76,21 @@ const SPECS = {
   // Archer
   ranger: {
     id: 'ranger', cls: 'archer', n: 'Ranger', col: '#5ee87a',
+    branches: ['packlord', 'blightstalk'],
     passive: 'Spirit Wolf strikes your target every 1.4s for 75% DMG.',
     ultName: 'PACK STAMPEDE', ultDesc: 'Spectral wolves slam all foes & stun them 2.2s.',
     wolf: 1,
   },
   deadeye: {
     id: 'deadeye', cls: 'archer', n: 'Deadeye', col: '#ff9642',
+    branches: ['voidsniper', 'galemark'],
     passive: '+12% Crit, +55% Crit DMG. Crits ignore enemy Shields.',
     ultName: 'TRUE SHOT', ultDesc: 'Piercing shot: executes foes <35% HP, huge boss dmg.',
     critB: 12, critDmgB: 0.55, critPierce: 1,
   },
   tempest: {
     id: 'tempest', cls: 'archer', n: 'Tempest', col: '#4ce8ff',
+    branches: ['thunderlord', 'frostgale'],
     passive: 'Every 4th shot chains lightning to all foes for 85%.',
     ultName: 'STORMCALL', ultDesc: '5s hyper speed: every shot chains lightning & chills.',
     chain4: 0.85,
@@ -91,21 +98,145 @@ const SPECS = {
   // Mage
   pyro: {
     id: 'pyro', cls: 'mage', n: 'Pyromancer', col: '#ff7040',
+    branches: ['cinderlord', 'hellwarlock'],
     passive: 'Hits ignite targets; burning foes explode on death (65%).',
     ultName: 'SUPERNOVA', ultDesc: 'Detonate all burns for 2.5x + massive AoE blast.',
     burnB: 0.30, ignitePop: 0.65,
   },
   cryo: {
     id: 'cryo', cls: 'mage', n: 'Cryomancer', col: '#78e6ff',
+    branches: ['glacial', 'rimeweaver'],
     passive: 'Hits chill foes (-28% spd); every 5th hit freezes 1.6s.',
     ultName: 'ABSOLUTE ZERO', ultDesc: 'Freeze ALL foes & bosses 3s + shatter for 2.4x dmg.',
     chillB: 0.28, freeze5: 1.6,
   },
   chrono: {
     id: 'chrono', cls: 'mage', n: 'Chronomancer', col: '#c898ff',
+    branches: ['paradox', 'astral'],
     passive: '+30% Ult charge & 22% chance to double-cast spells.',
     ultName: 'TIME WARP', ultDesc: '5s 2x Attack Speed, double-casts & foes slowed 60%.',
     ultGainB: 0.30, echo: 0.22,
+  },
+};
+
+// ---------- 18 Tier-2 Branching Ascensions (Unlock Lv 14, 2 per Tier-1, PERMANENT LOCK!) ----------
+const SPECS2 = {
+  // Paladin branches
+  sunbreaker: {
+    id: 'sunbreaker', parent: 'paladin', cls: 'warrior', n: 'Sunbreaker', col: '#ffe066',
+    passive: '+25% DMG & attacks smite all foes for 28% holy AoE. Ult blasts 2x!',
+    ultName: 'SOLAR CATACLYSM',
+    fx: { dmgM: 1.25, splashB: 0.28, ultPow: 0.85 },
+  },
+  bastion: {
+    id: 'bastion', parent: 'paladin', cls: 'warrior', n: 'Bastion Saint', col: '#fff2b0',
+    passive: '+30% HP, +40% ARM, +35% Reflect & Solar Aegis grants 2.8s Invuln!',
+    ultName: 'IMMORTAL AEGIS',
+    fx: { hpM: 1.30, armM: 1.40, thornsB: 0.35, ascBastion: 1 },
+  },
+  // Berserker branches
+  bloodreaver: {
+    id: 'bloodreaver', parent: 'berserker', cls: 'warrior', n: 'Bloodreaver', col: '#ff3058',
+    passive: '+10% Lifesteal, +45% Bleed & Blood Frenzy lasts 7s!',
+    ultName: 'CRIMSON RAMPAGE',
+    fx: { steal: 0.10, bleedB: 0.45, ascBlood: 1 },
+  },
+  worldbreaker: {
+    id: 'worldbreaker', parent: 'berserker', cls: 'warrior', n: 'Worldbreaker', col: '#ff7040',
+    passive: '+35% DMG, pierce 60% Shields & Blood Frenzy auto-crits every hit!',
+    ultName: 'WORLD SHATTER',
+    fx: { dmgM: 1.35, pierce: 0.60, ascWorld: 1 },
+  },
+  // Blademaster branches
+  phantom: {
+    id: 'phantom', parent: 'blademaster', cls: 'warrior', n: 'Phantom Duelist', col: '#a8d8ff',
+    passive: '+22% Dodge, +22% Echo chance & Thousand Cuts strikes 12 times!',
+    ultName: 'PHANTOM BLUR',
+    fx: { dodgeB: 0.22, echoB: 0.22, ascPhantom: 1 },
+  },
+  ronin: {
+    id: 'ronin', parent: 'blademaster', cls: 'warrior', n: 'Crimson Ronin', col: '#ff5278',
+    passive: '+16% Crit, +65% Crit DMG & Thousand Cuts inflicts 2x Bleed!',
+    ultName: 'CRIMSON SEVER',
+    fx: { critB: 16, critDmgB: 0.65, bleedM: 0.80, ascRonin: 1 },
+  },
+  // Ranger branches
+  packlord: {
+    id: 'packlord', parent: 'ranger', cls: 'archer', n: 'Alpha Packlord', col: '#78ff96',
+    passive: 'Twin Spirit Wolves strike every 0.95s & Pack Stampede stuns 3.2s!',
+    ultName: 'ALPHA STAMPEDE',
+    fx: { ascPack: 1, dmgM: 1.15 },
+  },
+  blightstalk: {
+    id: 'blightstalk', parent: 'ranger', cls: 'archer', n: 'Blight Stalker', col: '#9eff3b',
+    passive: 'Wolf & shots apply Venom (+40% DMG vs poisoned/statused foes)!',
+    ultName: 'PLAGUE HUNT',
+    fx: { venomHit: 0.40, statusDmg: 0.40, dotM: 0.45 },
+  },
+  // Deadeye branches
+  voidsniper: {
+    id: 'voidsniper', parent: 'deadeye', cls: 'archer', n: 'Void Sniper', col: '#ffb84d',
+    passive: '+90% Crit DMG & True Shot executes <45% and deals 6x boss DMG!',
+    ultName: 'OBLIVION SHOT',
+    fx: { critDmgB: 0.90, ascVoidSnipe: 1 },
+  },
+  galemark: {
+    id: 'galemark', parent: 'deadeye', cls: 'archer', n: 'Gale Marksman', col: '#66f0ff',
+    passive: '+32% ATK SPD, +30% Volley & True Shot pierces ALL enemies!',
+    ultName: 'GALE BARRAGE',
+    fx: { spdM: 1.32, volleyB: 0.30, ascGale: 1 },
+  },
+  // Tempest branches
+  thunderlord: {
+    id: 'thunderlord', parent: 'tempest', cls: 'archer', n: 'Thunderlord', col: '#5ce8ff',
+    passive: 'Chain lightning procs every 2nd shot (+30% DMG) & Stormcall 7s!',
+    ultName: 'THUNDER REIGN',
+    fx: { dmgM: 1.25, ascThunder: 1 },
+  },
+  frostgale: {
+    id: 'frostgale', parent: 'tempest', cls: 'archer', n: 'Frostgale', col: '#b0f4ff',
+    passive: 'Shots Chill -35% & Stormcall Freezes ALL foes 2.5s on cast!',
+    ultName: 'BLIZZARD STORM',
+    fx: { chillB: 0.35, statusDmg: 0.30, ascFrostgale: 1 },
+  },
+  // Pyromancer branches
+  cinderlord: {
+    id: 'cinderlord', parent: 'pyro', cls: 'mage', n: 'Cinder Sovereign', col: '#ff5228',
+    passive: '+75% Burn DMG, +50% death blast & Supernova detonates for 3.6x!',
+    ultName: 'CATACLYSM NOVA',
+    fx: { dotM: 0.75, ignitePop: 0.50, ultPow: 0.65 },
+  },
+  hellwarlock: {
+    id: 'hellwarlock', parent: 'pyro', cls: 'mage', n: 'Hellfire Warlock', col: '#ff4080',
+    passive: '+12% Spell Steal vs burning foes & Supernova heals 28% Max HP!',
+    ultName: 'SOUL INFERNO',
+    fx: { statusSteal: 0.12, ultHeal: 0.28, hpM: 1.20 },
+  },
+  // Cryomancer branches
+  glacial: {
+    id: 'glacial', parent: 'cryo', cls: 'mage', n: 'Glacial Monarch', col: '#a0f0ff',
+    passive: 'Every 3rd cast Freezes 2s & Absolute Zero freezes 4.2s (3.2x)!',
+    ultName: 'ETERNAL WINTER',
+    fx: { ascGlacial: 1, ultPow: 0.45 },
+  },
+  rimeweaver: {
+    id: 'rimeweaver', parent: 'cryo', cls: 'mage', n: 'Rime Weaver', col: '#68b8ff',
+    passive: '+45% DMG vs Chilled/Frozen & start every wave w/ 35% Frost Shield!',
+    ultName: 'SHATTERING RIME',
+    fx: { statusDmg: 0.45, waveShield: 0.35 },
+  },
+  // Chronomancer branches
+  paradox: {
+    id: 'paradox', parent: 'chrono', cls: 'mage', n: 'Paradox Weaver', col: '#d8a8ff',
+    passive: '+25% Double-Cast, +45% Ult Charge & Time Warp lasts 7s!',
+    ultName: 'INFINITE LOOP',
+    fx: { echoB: 0.25, ultGainB: 0.45, ascParadox: 1 },
+  },
+  astral: {
+    id: 'astral', parent: 'chrono', cls: 'mage', n: 'Astral Reaver', col: '#ff96e8',
+    passive: '+25% DMG, +16% Crit & Time Warp blasts all foes + slows 75%!',
+    ultName: 'ASTRAL COLLAPSE',
+    fx: { dmgM: 1.25, critB: 16, ascAstral: 1 },
   },
 };
 
@@ -118,52 +249,81 @@ const STAT_DEFS = [
   { k: 'prc', n: 'Precision', short: 'CRIT', desc: '+3% Crit, +8% CD',    col: '#c898ff' },
 ];
 
-// ---------- Three Goblets-Style 5x4 Orthogonal Icon Skill Tree (20 Nodes per Class) ----------
-// Grid coordinates: col 0..4, row 0..3. Every node has a custom 10x10 pixel icon (ic)
-// and unlocks a real triggered combat ability, Goblet power, Forge/Relic rule, or Keystone!
+// ---------- Three Goblets-Style 5x6 Orthogonal Icon Skill Tree (30 Nodes per Class, 6 Tiers!) ----------
+// Grid coordinates: col 0..4, row 0..5. Scroll smoothly across 6 deep tiers!
 const SHARED_NODES = [
-  // Row 0 (Origin + outer Forge/Goblet unlocks)
-  { id: 'root',       col: 2, row: 0, root: true, ic: 'sk_origin',     tag: 'ORIGIN',
-    n: 'Hero Crest',       up: 'Branch left, right, or down to unlock abilities.', down: '' },
-  { id: 'forge_luck', col: 0, row: 0, req: ['c1'], ic: 'sk_forge_luck', tag: 'FORGE',
+  // Row 0 (Tier 1: Origin + Forge/Goblet)
+  { id: 'root',        col: 2, row: 0, root: true, ic: 'sk_origin',     tag: 'ORIGIN',
+    n: 'Hero Crest',       up: 'Branch outward & deep through 6 tiers to unlock abilities!', down: '' },
+  { id: 'forge_luck',  col: 0, row: 0, req: ['c1'], ic: 'sk_forge_luck', tag: 'FORGE',
     n: 'Master Smelter',   up: '+35% Rare/Mythic luck & Forge charges 25% faster.', down: '' },
-  { id: 'gob_spark',  col: 4, row: 0, req: ['c2'], ic: 'sk_gob_spark',  tag: 'GOBLET',
+  { id: 'gob_spark',   col: 4, row: 0, req: ['c2'], ic: 'sk_gob_spark',  tag: 'GOBLET',
     n: 'Chalice Surge',    up: 'Any Goblet trigger blasts all foes (180%) + 0.8s stun.', down: '' },
 
-  // Row 1 (Center tactical unlock + right survival unlock)
-  { id: 'shield_brk', col: 2, row: 1, req: ['root'], ic: 'sk_shield_brk', tag: 'ABILITY',
+  // Row 1 (Tier 2: Center Sunder + Right Aegis)
+  { id: 'shield_brk',  col: 2, row: 1, req: ['root'], ic: 'sk_shield_brk', tag: 'ABILITY',
     n: 'Sunder Strike',    up: 'Every 4th hit deals 2.5x vs Barriers & pierces 75% Shield.', down: '' },
-  { id: 'ward_wave',  col: 4, row: 1, req: ['gob_spark', 'c5'], ic: 'sk_ward_wave', tag: 'ABILITY',
+  { id: 'ward_wave',   col: 4, row: 1, req: ['gob_spark', 'c5'], ic: 'sk_ward_wave', tag: 'ABILITY',
     n: 'Runic Aegis',      up: 'Start each wave w/ 30% HP Barrier + purge Slow/Poison <50%.', down: '-14% Base Max HP',
     fx: { waveShield: 0.30, purge50: 1, hpM: 0.86 } },
 
-  // Row 2 (Relic, Execution, Anti-Heal, Goblet Refill)
-  { id: 'relic_amp',  col: 0, row: 2, req: ['c3'], ic: 'sk_relic_amp',  tag: 'FORGE',
+  // Row 2 (Tier 3: Relics, Execution, Anti-Heal, Goblet Refill)
+  { id: 'relic_amp',   col: 0, row: 2, req: ['c3'], ic: 'sk_relic_amp',  tag: 'FORGE',
     n: 'Relic Resonance',  up: 'Each equipped Unique gives +12% All Stats; Infuse -30% cost.', down: '',
     fx: { relicAmp: 0.12, infuseDisc: 0.30 } },
-  { id: 'exec_fin',   col: 1, row: 2, req: ['c4', 'shield_brk'], ic: 'sk_exec_fin', tag: 'ABILITY',
+  { id: 'exec_fin',    col: 1, row: 2, req: ['c4', 'shield_brk'], ic: 'sk_exec_fin', tag: 'ABILITY',
     n: 'Reaper\'s Toll',   up: 'Execute foes <22% HP (+35% boss <30%) + kill +25% SPD 2s.', down: '-12% DMG vs foes >75% HP',
     fx: { exec: 0.22, killHaste: 1, openPen: -0.12 } },
-  { id: 'anti_heal',  col: 2, row: 2, req: ['shield_brk'], ic: 'sk_anti_heal', tag: 'ABILITY',
+  { id: 'anti_heal',   col: 2, row: 2, req: ['shield_brk'], ic: 'sk_anti_heal', tag: 'ABILITY',
     n: 'Cursed Brand',     up: 'Hits brand foes 4s: -80% Enemy Healing & +20% DMG taken.', down: 'Take +10% more damage',
     fx: { antiHeal: 0.80, brandAmp: 0.20, takenM: 1.10 } },
-  { id: 'gob_refill', col: 4, row: 2, req: ['ward_wave'], ic: 'sk_gob_refill', tag: 'GOBLET',
+  { id: 'gob_refill',  col: 4, row: 2, req: ['ward_wave'], ic: 'sk_gob_refill', tag: 'GOBLET',
     n: 'Fourth Draught',   up: 'Refill Goblet Slot 1 on Boss waves & every 2nd Abyss wave!', down: '-10% Base Max HP',
     fx: { gobRefill: 1, hpM: 0.90 } },
 
-  // Row 3 (Shared Gold-Framed Capstone Keystones)
-  { id: 'ult_over',   col: 1, row: 3, key: true, req: ['exec_fin'], ic: 'sk_ult_over', tag: 'KEYSTONE',
+  // Row 3 (Tier 4: Forge Mastery, Soul Harvest, Vanguard, Goblet Echo)
+  { id: 'mythic_forge',col: 0, row: 3, req: ['relic_amp'], ic: 'sk_mythic_forge', tag: 'FORGE',
+    n: 'Mythic Anvil',     up: 'Smelting grants +35% Scrap & Forge rolls +1 bonus Rarity luck.', down: '' },
+  { id: 'soul_harv',   col: 1, row: 3, req: ['exec_fin'], ic: 'sk_soul_harv', tag: 'ABILITY',
+    n: 'Soul Harvester',   up: 'Every kill restores 8% Max HP & grants +12% Ult charge!', down: '',
+    fx: { killHeal: 0.08, killUlt: 0.12 } },
+  { id: 'vanguard',    col: 2, row: 3, req: ['anti_heal'], ic: 'sk_vanguard', tag: 'ABILITY',
+    n: 'Vanguard Crest',   up: 'Take -25% DMG for first 4s each wave & start w/ +18% Ult.', down: '',
+    fx: { vanguard4: 1, startUlt: 0.18 } },
+  { id: 'gob_echo',    col: 4, row: 3, req: ['gob_refill'], ic: 'sk_gob_echo', tag: 'GOBLET',
+    n: 'Chalice Echo',     up: 'All Goblet buffs last +2.5s longer & trigger +8% earlier!', down: '',
+    fx: { gobDur: 2.5, gobEarly: 0.08 } },
+
+  // Row 4 (Tier 5: Grandmaster Synergies & Heavy Trade-Offs)
+  { id: 'blood_rite',  col: 0, row: 4, req: ['mythic_forge'], ic: 'sk_blood_rite', tag: 'ABILITY',
+    n: 'Blood Rite',       up: 'Crits heal 3% HP & stack +6% Fury DMG (max +36% per wave).', down: '-18% Armor',
+    fx: { critFury: 0.06, critHeal: 0.03, armM: 0.82 } },
+  { id: 'ult_over',    col: 1, row: 4, req: ['soul_harv'], ic: 'sk_ult_over', tag: 'ABILITY',
     n: 'Overdrive Core',   up: 'Crits +8% Ult charge; Ult resets attack & +40% power.', down: '-12% Basic Attack DMG',
     fx: { critUlt: 0.08, ultReset: 1, ultPow: 0.40, dmgM: 0.88 } },
-  { id: 'glass_key',  col: 2, row: 3, key: true, req: ['anti_heal'], ic: 'sk_glass_key', tag: 'KEYSTONE',
+  { id: 'glass_key',   col: 2, row: 4, req: ['vanguard'], ic: 'sk_glass_key', tag: 'ABILITY',
     n: 'Glass Overlord',   up: '+55% DMG, +18% Crit, +40% Ability Power & DoTs can Crit!', down: '-32% Max HP & -30% Armor',
     fx: { dmgM: 1.55, critB: 18, procPow: 0.40, dotCrit: 1, hpM: 0.68, armM: 0.70 } },
-  { id: 'second_w',   col: 4, row: 3, key: true, req: ['gob_refill'], ic: 'sk_second_w', tag: 'KEYSTONE',
+  { id: 'tempo',       col: 3, row: 4, req: ['c9'], ic: 'sk_tempo', tag: 'ABILITY',
+    n: 'Momentum',         up: 'Every 3s in a wave grants +9% SPD & +8% DMG (max 5 stacks).', down: '-10% opening DMG',
+    fx: { tempo: 1, openPen: -0.10 } },
+  { id: 'second_w',    col: 4, row: 4, req: ['gob_echo'], ic: 'sk_second_w', tag: 'ABILITY',
     n: 'Phoenix Pact',     up: 'Revive once/stage at 40% HP + 2.2s Freeze + shockwave!', down: '-18% Base Max HP',
     fx: { revive: 1, hpM: 0.82 } },
+
+  // Row 5 (Tier 6: 3 Shared Gold-Crowned Mythic Capstones!)
+  { id: 'godslayer',   col: 1, row: 5, key: true, req: ['ult_over'], ic: 'sk_godslayer', tag: 'KEYSTONE',
+    n: 'Godslayer',        up: '+45% Boss/Elite DMG; every 5th hit deals +4% foe Max HP!', down: '-15% DMG vs normal mobs',
+    fx: { bossDmg: 0.45, hpShred5: 0.04, mobPen: -0.15 } },
+  { id: 'abyss_sov',   col: 2, row: 5, key: true, req: ['glass_key'], ic: 'sk_abyss_sov', tag: 'KEYSTONE',
+    n: 'Abyss Sovereign',  up: 'Halve Abyss Heal Curse & Armor Shred; +25% All Stats in Abyss!', down: 'Take +12% more damage',
+    fx: { abyssSov: 1, takenM: 1.12 } },
+  { id: 'eternal_gob', col: 4, row: 5, key: true, req: ['second_w'], ic: 'sk_eternal_gob', tag: 'KEYSTONE',
+    n: 'Eternal Chalice',  up: 'Refill ALL 3 Goblets on final wave & active Goblets +25% DMG!', down: '-22% Base Max HP',
+    fx: { eternalGob: 1, hpM: 0.78 } },
 ];
 
-// 8 Unique Class Ability & Capstone Nodes per Class (ids c1..c8 mapped cleanly onto the 5x4 grid)
+// 9 Unique Class Ability, Mastery & Apex Keystone Nodes per Class (ids c1..c9)
 const CLASS_NODES = {
   warrior: [
     { id: 'c1', col: 1, row: 0, req: ['root'], ic: 'sk_w_whirl', tag: 'ABILITY',
@@ -184,10 +344,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_w_blood', tag: 'ABILITY',
       n: 'Bloodlust',        up: 'Hits inflict 45% Bleed/3s & +8% Lifesteal below 55% HP.', down: 'Goblet heals cut by 35%',
       fx: { bleedB: 0.45, lowSteal: 0.08, gobHealM: 0.65 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_w_berserk', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_w_master', tag: 'MASTERY',
+      n: 'Battle Mastery',   up: '+14% Block, +20% Cleave, +10% Crit & +20% Ability Power!', down: '',
+      fx: { blockB: 0.14, splashB: 0.20, critB: 10, procPow: 0.20 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_w_berserk', tag: 'KEYSTONE',
       n: 'Deathblade Avatar',up: 'All hits cleave 35%, 28% Double-Strike & Bleeds explode!', down: 'Take +18% more damage',
       fx: { splashB: 0.35, echoB: 0.28, bleedPop: 0.85, takenM: 1.18 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_w_titan', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_w_titan', tag: 'KEYSTONE',
       n: 'Titan Juggernaut', up: '+45% HP, +35% ARM; every 3rd hit taken triggers 150% Slam!', down: '-22% Attack Speed',
       fx: { hpM: 1.45, armM: 1.35, slam3: 1.50, spdM: 0.78 } },
   ],
@@ -210,10 +373,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_a_mark', tag: 'ABILITY',
       n: 'Hunter\'s Mark',   up: '+11% DMG per consecutive hit on same foe (max +77%).', down: 'Switching targets resets stack',
       fx: { focusStack: 0.11 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_a_rain', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_a_master', tag: 'MASTERY',
+      n: 'Hunt Mastery',     up: '+20% ATK SPD & every 5th shot is a guaranteed Crit!', down: '',
+      fx: { spdM: 1.20, crit5: 1 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_a_rain', tag: 'KEYSTONE',
       n: 'Rain of Arrows',   up: 'Every 6th shot showers ALL foes 3x (60% each) + Venom!', down: '-15% Attack Speed',
       fx: { rain6: 0.60, spdM: 0.85 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_a_snipe', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_a_snipe', tag: 'KEYSTONE',
       n: 'Deadeye Execution',up: '+85% Crit DMG; Crits pierce 100% Shields & stun 0.35s!', down: '-22% Attack Speed',
       fx: { critDmgB: 0.85, critPierce: 1, critStun: 0.35, spdM: 0.78 } },
   ],
@@ -236,10 +402,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_m_echo', tag: 'ABILITY',
       n: 'Arcane Echo',      up: '30% chance any spell Double-Casts (charges procs faster!).', down: '-15% Cast Speed',
       fx: { echoB: 0.30, spdM: 0.85 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_m_arch', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_m_master', tag: 'MASTERY',
+      n: 'Arcane Mastery',   up: '+25% Ability Power, +25% Ult Charge & +20% DoT DMG!', down: '',
+      fx: { procPow: 0.25, ultGainB: 0.25, dotM: 0.20 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_m_arch', tag: 'KEYSTONE',
       n: 'Void Singularity', up: 'Every 4th cast strips enemy Barrier & +40% Magic Vuln 3s!', down: '-20% Base Max HP',
       fx: { sing4: 0.40, hpM: 0.80 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_m_lich', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_m_lich', tag: 'KEYSTONE',
       n: 'Frostfire Conduit',up: 'All spells Burn & Chill; Frost Nova & Chain proc 2x faster!', down: 'Goblet heals cut by 45%',
       fx: { burnB: 0.25, chillB: 0.25, conduit2x: 1, gobHealM: 0.55 } },
   ],
@@ -346,7 +515,7 @@ function statRoll(st, ilvl, rar) {
 }
 
 function rollRarity(minR = 0, bonus = 0) {
-  const luck = (typeof save !== 'undefined' && hasSkill(save, 'forge_luck')) ? 0.35 : 0;
+  const luck = (typeof save !== 'undefined' ? ((hasSkill(save, 'forge_luck') ? 0.35 : 0) + (hasSkill(save, 'mythic_forge') ? 0.40 : 0)) : 0);
   const base = [48, 28, 14, 6, 3, 1];
   const w = base.map((v, i) => i < minR ? 0 : v * (1 + (bonus + luck) * i));
   let tot = w.reduce((a, b) => a + b, 0);
@@ -729,18 +898,31 @@ function bonusSkillPts(s) {
   for (const st of STAGES) if ((st.boss || st.secret) && s.cleared[st.id]) b++;
   return b;
 }
-function skillPointsTotal(s) { return 1 + Math.floor(s.lvl / 2) + bonusSkillPts(s); }
+function skillPointsTotal(s) {
+  // Slower, more meaningful pacing: 1 SP at Lv 2, then +1 every 3 levels (Lv 5, 8, 11, 14...) + Boss/Secret clears
+  const fromLvl = s.lvl >= 2 ? 1 + Math.floor((s.lvl - 2) / 3) : 0;
+  return fromLvl + bonusSkillPts(s);
+}
 function skillPointsSpent(s) {
   pruneSkills(s);
   return Object.keys(s.skills).filter(k => s.skills[k]).length;
 }
 function skillPointsLeft(s) { return Math.max(0, skillPointsTotal(s) - skillPointsSpent(s)); }
+function smeltScrapMult() { return (typeof save !== 'undefined' && hasSkill(save, 'mythic_forge')) ? 1.35 : 1; }
+function activeSpecName(s) {
+  if (s.spec2 && SPECS2[s.spec2]) return SPECS2[s.spec2].n;
+  if (s.spec && SPECS[s.spec]) return SPECS[s.spec].n;
+  return CLS[s.cls].n;
+}
 
 // ---------- Unified Balanced Stat Calculation ----------
-function armorDR(arm, refLvl = 1, abyssFloor = 0) {
+function armorDR(arm, refLvl = 1, abyssFloor = 0, abyssSov = 0) {
   const denom = Math.max(1, arm + 52 * Math.pow(1.15, Math.max(0, refLvl - 1)));
   let dr = clamp(arm / denom, 0, 0.62);
-  if (abyssFloor > 0) dr *= Math.max(0.55, 1 - abyssFloor * 0.015);
+  if (abyssFloor > 0) {
+    const shred = abyssSov ? 0.0075 : 0.015;
+    dr *= Math.max(abyssSov ? 0.72 : 0.55, 1 - abyssFloor * shred);
+  }
   return dr;
 }
 
@@ -748,6 +930,7 @@ function calcStats(s, refLvl, abyssFloor = 0) {
   pruneSkills(s);
   const C = CLS[s.cls];
   const sp = s.spec && SPECS[s.spec] ? SPECS[s.spec] : null;
+  const sp2 = s.spec2 && SPECS2[s.spec2] ? SPECS2[s.spec2] : null;
   const w = s.gear.weapon;
   const arch = ARCHS[(w && w.arch) || C.defArch];
   const L = s.lvl;
@@ -794,22 +977,24 @@ function calcStats(s, refLvl, abyssFloor = 0) {
   crit += st.prc * 3.0;
   critDmg += st.prc * 0.08;
 
-  // Spec passives
+  // Tier-1 & Tier-2 Permanent Evolution passives
   if (sp) addFx(sp);
+  if (sp2 && sp2.fx) addFx(sp2.fx);
 
-  // Three Goblets-style Icon Skill Tree unlocks
+  // Three Goblets-style 30-Node Icon Skill Tree unlocks
   const web = getSkillWeb(s.cls);
   for (const n of web) if (s.skills[n.id] && n.fx) addFx(n.fx);
 
-  // Relic Resonance: +12% All Stats per equipped Named Unique!
+  // Relic Resonance (+12% per Unique) & Abyss Sovereign (+25% All Stats in Endless Abyss)
   const relicMult = 1 + (fx.relicAmp || 0) * uniqueCnt;
+  const abMult = (abyssFloor > 0 && fx.abyssSov) ? 1.25 : 1;
 
   // Apply archetype & combined multipliers
-  hp *= (fx.hpM || 1) * relicMult;
-  dmg *= arch.dmgM * (fx.dmgM || 1) * relicMult;
-  arm *= (fx.armM || 1) * relicMult;
+  hp *= (fx.hpM || 1) * relicMult * abMult;
+  dmg *= arch.dmgM * (fx.dmgM || 1) * relicMult * abMult;
+  arm *= (fx.armM || 1) * relicMult * abMult;
   aps = aps * arch.spdM * spdBonus * (fx.spdM || 1);
-  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 90);
+  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 92);
   critDmg = Math.max(1.2, critDmg + (fx.critDmgB || 0));
   steal += fx.steal || 0;
 
@@ -818,16 +1003,17 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     dmg: Math.max(2, Math.round(dmg * 10) / 10),
     aps: clamp(aps, 0.35, 5.5),
     arm: Math.max(0, Math.round(arm)),
-    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L, abyssFloor),
+    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L, abyssFloor, fx.abyssSov || 0),
     crit: Math.round(crit * 10) / 10,
     critDmg,
     steal,
     arch,
     spec: sp,
+    spec2: sp2,
     uniqueCnt,
     // Combat keywords combined cleanly
-    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.60),
-    dodge: clamp(fx.dodgeB || 0, 0, 0.50),
+    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.62),
+    dodge: clamp(fx.dodgeB || 0, 0, 0.52),
     cleave: (arch.cleave || 0) + (arch.splash || 0) + (fx.splashB || 0),
     bounce: (arch.bounce || 0),
     extraBounce: fx.extraBounce || 0,
@@ -835,9 +1021,9 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     pierce: clamp((arch.pierce || 0) + (fx.pierce || 0), 0, 1.0),
     bleed: (arch.bleed || 0) + (fx.bleedB || 0),
     burn: (arch.burn || 0) + (fx.burnB || 0),
-    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.50),
+    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.55),
     thorns: (fx.thorns || 0) + (fx.thornsB || 0),
-    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.75),
+    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.78),
     ultGain: 1 + (arch.ultGain || 0) + (fx.ultGainB || 0),
     ultPow: 1 + (fx.ultPow || 0),
     ultHeal: fx.ultHeal || 0,
@@ -847,6 +1033,8 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     openPen: fx.openPen || 0,
     purge50: fx.purge50 || 0,
     gobHealM: fx.gobHealM || 1,
+    gobDur: fx.gobDur || 0,
+    gobEarly: fx.gobEarly || 0,
     revive: fx.revive || 0,
     antiHeal: fx.antiHeal || 0,
     brandAmp: fx.brandAmp || 0,
@@ -856,26 +1044,50 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     statusDmg: fx.statusDmg || 0,
     cleanPen: fx.cleanPen || 0,
     bossDmg: fx.bossDmg || 0,
+    mobPen: fx.mobPen || 0,
     low75Dmg: fx.low75Dmg || 0,
     dotM: 1 + (fx.dotM || 0),
     bleedM: 1 + (fx.bleedM || 0),
     critStun: fx.critStun || 0,
-    // Spec specials
+    // Spec specials (Tier 1 + Tier 2 Ascensions)
     rage: fx.rage || 0,
     wolf: fx.wolf || 0,
     critPierce: fx.critPierce || 0,
     chain4: fx.chain4 || 0,
     ignitePop: fx.ignitePop || 0,
     freeze5: fx.freeze5 || 0,
-    // New Three Goblets Skill Tree Ability Unlocks!
+    ascBastion: fx.ascBastion || 0,
+    ascBlood: fx.ascBlood || 0,
+    ascWorld: fx.ascWorld || 0,
+    ascPhantom: fx.ascPhantom || 0,
+    ascRonin: fx.ascRonin || 0,
+    ascPack: fx.ascPack || 0,
+    ascVoidSnipe: fx.ascVoidSnipe || 0,
+    ascGale: fx.ascGale || 0,
+    ascThunder: fx.ascThunder || 0,
+    ascFrostgale: fx.ascFrostgale || 0,
+    ascGlacial: fx.ascGlacial || 0,
+    ascParadox: fx.ascParadox || 0,
+    ascAstral: fx.ascAstral || 0,
+    // 30-Node Three Goblets Skill Tree Ability Unlocks!
     procPow: 1 + (fx.procPow || 0),
     dotCrit: fx.dotCrit || 0,
     gobSpark: hasSkill(s, 'gob_spark') ? 1.80 : 0,
     gobRefill: fx.gobRefill || 0,
+    eternalGob: fx.eternalGob || 0,
     sunder4: hasSkill(s, 'shield_brk') ? 1 : 0,
     killHaste: fx.killHaste || 0,
+    killHeal: fx.killHeal || 0,
+    killUlt: fx.killUlt || 0,
+    vanguard4: fx.vanguard4 || 0,
+    critFury: fx.critFury || 0,
+    critHeal: fx.critHeal || 0,
+    tempo: fx.tempo || 0,
+    hpShred5: fx.hpShred5 || 0,
+    abyssSov: fx.abyssSov || 0,
     critUlt: fx.critUlt || 0,
     ultReset: fx.ultReset || 0,
+    crit5: fx.crit5 || 0,
     // Warrior abilities
     whirl4: fx.whirl4 || 0,
     warCry: fx.warCry || 0,

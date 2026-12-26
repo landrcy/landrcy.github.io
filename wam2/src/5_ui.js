@@ -8,7 +8,9 @@ let selCls = 'warrior';
 let selItem = null; // { it, eq }
 let selGobSlot = 0;
 let selNode = 'c1';
-let webCam = { x: 0, y: 0 };
+let confirmSpec = null;
+let treeScroll = 0;
+const TREE_MAX_SCROLL = 88;
 let webDrag = null, webMoved = 0;
 let sKeyDown = false, shiftDown = false;
 let toast = null;
@@ -19,6 +21,7 @@ function goto(s) {
   scene = s;
   selItem = null;
   delConfirm = -1;
+  confirmSpec = null;
   SFX.click();
   persist();
 }
@@ -39,7 +42,8 @@ function drawTopBar(title, accent = COL.white) {
   if (title) T(title, 58, 7, COL.dim);
   if (save) {
     const C = CLS[save.cls];
-    T(C.n + ' Lv' + save.lvl, 250, 7, C.col, 1, 'r');
+    const spCol = (save.spec2 && SPECS2[save.spec2]) ? SPECS2[save.spec2].col : (save.spec && SPECS[save.spec]) ? SPECS[save.spec].col : C.col;
+    T(C.n + ' Lv' + save.lvl, 250, 7, spCol, 1, 'r');
   }
   btn(256, 4, 48, 16, meta.mute ? 'MUTE' : 'SFX', () => { meta.mute = !meta.mute; persist(); SFX.click(); }, { col: meta.mute ? COL.dim : COL.white });
   btn(308, 4, 46, 16, 'SLOTS', () => { B = null; goto('title'); }, { col: COL.dim });
@@ -48,7 +52,7 @@ function drawTopBar(title, accent = COL.white) {
 function drawNavBar() {
   rect(1, 326, LW - 2, 33, '#08080c');
   rect(1, 326, LW - 2, 1, COL.line);
-  const canSpec = save.lvl >= SPEC_LV && !save.spec;
+  const canSpec = (save.lvl >= SPEC_LV && !save.spec) || (save.lvl >= SPEC2_LV && save.spec && !save.spec2);
   const heroBadge = statPointsLeft(save) > 0 || canSpec;
   const forgeBadge = save.smelt >= smeltNeed(save.forgeTier);
   const skBadge = skillPointsLeft(save) > 0;
@@ -92,8 +96,9 @@ function drawTitle() {
       const clears = Object.keys(s.cleared || {}).length;
       panel(16, y, 328, 68, C.col);
       const bob = RM ? 0 : Math.floor(gtime * 2 + i) % 2;
-      drawHero(s.cls, s.spec, s.gear.weapon && s.gear.weapon.arch, 28, y + 14 - bob, 3);
-      const specN = s.spec && SPECS[s.spec] ? ' - ' + SPECS[s.spec].n : '';
+      drawHero(s.cls, s.spec, s.gear.weapon && s.gear.weapon.arch, 28, y + 14 - bob, 3, '', '#000000', 1, s.spec2);
+      const spN = activeSpecName(s);
+      const specN = spN !== C.n ? ' - ' + spN : '';
       T('SLOT ' + (i + 1) + ': ' + C.n + specN, 86, y + 10, C.col);
       T('Lv ' + s.lvl + '   Cleared ' + clears + '/' + STAGES.length, 86, y + 25, COL.white);
       const gobTxt = 'Goblets ' + s.gobletsOwned.length + '/7' + (s.endlessBest ? '   Abyss F' + s.endlessBest : '');
@@ -120,7 +125,7 @@ function drawTitle() {
 function drawSelect() {
   drawShell(CLS[selCls].col);
   T('CHOOSE YOUR HERO', 180, 14, COL.white, 2, 'c');
-  T('SLOT ' + (pendingSlot + 1) + ' - 3 CLASSES, DEEP BUILD WEBS', 180, 36, COL.dim, 1, 'c');
+  T('SLOT ' + (pendingSlot + 1) + ' - 3 CLASSES, 18 ASCENSIONS', 180, 36, COL.dim, 1, 'c');
 
   ORDER.forEach((id, i) => {
     const C = CLS[id];
@@ -136,7 +141,7 @@ function drawSelect() {
     T('WEAPONS:', x + w / 2, y + 116, COL.dim, 1, 'c');
     C.archs.forEach((a, k) => T(ARCHS[a].n, x + w / 2, y + 129 + k * 11, COL.white, 1, 'c'));
     rect(x + 8, y + 165, w - 16, 1, COL.line);
-    T('SPECS (Lv5):', x + w / 2, y + 171, COL.dim, 1, 'c');
+    T('PATHS (Lv8->14):', x + w / 2, y + 171, COL.dim, 1, 'c');
     C.specs.forEach((sp, k) => T(SPECS[sp].n, x + w / 2, y + 184 + k * 11, SPECS[sp].col, 1, 'c'));
     hit(x, y, w, h, () => {
       if (selCls === id) { startNewSlot(pendingSlot, id); SFX.lvl(); goto('map'); }
@@ -245,11 +250,20 @@ function drawMap() {
   // Selected Stage Preview Card (y = 242..322)
   panel(4, 242, LW - 8, 80, accent);
   if (save.selStage === 'endless') {
+    const maxStart = Math.max(1, (save.endlessBest || 0) + 1);
+    const chkFloor = Math.max(1, (save.endlessBest || 0) - 2);
+    save.endlessStart = clamp(save.endlessStart || chkFloor, 1, maxStart);
     T('ENDLESS ABYSS', 12, 248, '#c078ff');
-    T('Best Floor: ' + save.endlessBest, 250, 248, COL.gold, 1, 'r');
-    T('Infinite escalating floors. Boss every 5th floor.', 12, 263, COL.white);
-    T('Random fair enemy-mod puzzles & Mythic loot!', 12, 276, COL.dim);
-    btn(262, 250, 86, 62, 'ENTER', () => startStage('endless', 1), { border: '#c078ff', col: '#c078ff', sc: 1 });
+    T('Best: F' + save.endlessBest + ' | Chk: F' + chkFloor, 254, 248, COL.gold, 1, 'r');
+    T('Start Floor:', 12, 267, COL.white);
+    btn(88, 263, 20, 18, '-', () => { save.endlessStart = Math.max(1, save.endlessStart - 1); SFX.click(); persist(); }, { dis: save.endlessStart <= 1 });
+    T('F' + save.endlessStart, 128, 267, '#c078ff', 1, 'c');
+    btn(148, 263, 20, 18, '+', () => { save.endlessStart = Math.min(maxStart, save.endlessStart + 1); SFX.click(); persist(); }, { dis: save.endlessStart >= maxStart });
+    btn(174, 263, 38, 18, 'CHK', () => { save.endlessStart = chkFloor; SFX.click(); persist(); }, { col: COL.gold, border: save.endlessStart === chkFloor ? COL.gold : COL.dark });
+    btn(216, 263, 38, 18, 'MAX', () => { save.endlessStart = maxStart; SFX.click(); persist(); }, { col: '#c078ff', border: save.endlessStart === maxStart ? '#c078ff' : COL.dark });
+    T('Saves checkpoint 2 floors below Best!', 12, 289, COL.dim);
+    T('Boss every 5th floor. Mythic loot!', 12, 303, COL.dark);
+    btn(262, 250, 86, 62, 'ENTER F' + save.endlessStart, () => startStage('endless', save.endlessStart), { border: '#c078ff', col: '#c078ff', sc: 1 });
   } else if (selSt) {
     const cleared = !!save.cleared[selSt.id];
     T(selSt.id + '  ' + selSt.n, 12, 248, selSt.hue);
@@ -283,21 +297,22 @@ function drawMap() {
   drawNavBar();
 }
 
-// ================== 4. HERO, STATS & SPECS SCREEN ==================
+// ================== 4. HERO, STATS & PERMANENT 2-TIER EVOLUTIONS ==================
 function drawHeroScreen() {
   const C = CLS[save.cls];
   const refLvl = (STAGE_BY[save.selStage] && STAGE_BY[save.selStage].lvl) || save.lvl;
   const s = calcStats(save, refLvl);
-  drawShell(C.col);
-  drawTopBar('HERO & STATS', C.col);
+  const accentCol = s.spec2 ? s.spec2.col : s.spec ? s.spec.col : C.col;
+  drawShell(accentCol);
+  drawTopBar('HERO & STATS', accentCol);
 
   // Left: Hero Sprite & Transparent Stats
-  panel(6, 28, 152, 196, C.col);
+  panel(6, 28, 152, 196, accentCol);
   const bob = RM ? 0 : Math.floor(gtime * 2) % 2;
-  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, 60, 42 - bob, 3);
-  T(s.spec ? s.spec.n : C.n, 82, 86, s.spec ? s.spec.col : C.col, 1, 'c');
+  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, 60, 42 - bob, 3, '', '#000000', 1, save.spec2);
+  T(activeSpecName(save), 82, 86, accentCol, 1, 'c');
   T('Lv ' + save.lvl + ' (' + save.xp + '/' + xpNeed(save.lvl) + ' XP)', 82, 98, COL.dim, 1, 'c');
-  bar(16, 110, 132, 3, save.xp / xpNeed(save.lvl), C.col);
+  bar(16, 110, 132, 3, save.xp / xpNeed(save.lvl), accentCol);
 
   const lines = [
     ['HP',    fmtNum(s.hp), COL.green],
@@ -333,20 +348,85 @@ function drawHeroScreen() {
     btn(326, y + 2, 18, 18, '+', () => { save.stats[sd.k]++; SFX.click(); persist(); }, { dis: left <= 0, border: left > 0 ? sd.col : COL.dark, col: sd.col });
   });
 
-  // Bottom: 3 Major Class Specs (Unlock Lv 5, Free Swap!)
-  panel(6, 228, 348, 94, save.lvl >= SPEC_LV && !save.spec ? COL.gold : COL.line);
-  T('CLASS SPECIALIZATION ' + (save.lvl < SPEC_LV ? '(Unlocks Lv ' + SPEC_LV + ')' : '(Free Swap!)'), 14, 234, save.lvl >= SPEC_LV ? COL.gold : COL.dim);
-  C.specs.forEach((spId, i) => {
-    const sp = SPECS[spId];
-    const x = 12 + i * 114, y = 248, w = 108, h = 68;
-    const eq = save.spec === spId;
-    const locked = save.lvl < SPEC_LV;
-    slotBox(x, y, w, h, eq ? sp.col : locked ? '#1a1a22' : COL.dark, eq ? '#12121a' : '#060608');
-    T(sp.n, x + w / 2, y + 5, locked ? COL.dark : sp.col, 1, 'c');
-    wrap(sp.passive, w - 8).slice(0, 3).forEach((l, k) => T(l, x + 4, y + 17 + k * 9, locked ? COL.dark : COL.white));
-    T(sp.ultName, x + w / 2, y + 55, locked ? COL.dark : sp.col, 1, 'c');
-    if (!locked) hit(x, y, w, h, () => { save.spec = spId; SFX.lvl(); persist(); showToast(sp.n + ' active!', sp.col); });
-  });
+  // Bottom: Permanent Tier-1 Evolution (Lv 8) -> 2-Branch Tier-2 Ascension (Lv 14)!
+  const canT1 = save.lvl >= SPEC_LV && !save.spec;
+  const canT2 = save.lvl >= SPEC2_LV && save.spec && !save.spec2;
+  panel(6, 228, 348, 94, (canT1 || canT2) ? COL.gold : s.spec2 ? s.spec2.col : COL.line);
+
+  if (!save.spec) {
+    // Tier-1 Selection (Unlocks Lv 8, Permanent Lock w/ 2-tap confirmation)
+    const hdr = save.lvl < SPEC_LV
+      ? 'EVOLUTION - UNLOCKS LV ' + SPEC_LV + ' (PERMANENT)'
+      : 'PICK EVOLUTION (PERMANENT LOCK - 2X TAP)';
+    T(hdr, 14, 234, save.lvl >= SPEC_LV ? COL.gold : COL.dim);
+    C.specs.forEach((spId, i) => {
+      const sp = SPECS[spId];
+      const x = 12 + i * 114, y = 248, w = 108, h = 68;
+      const locked = save.lvl < SPEC_LV;
+      const arm = confirmSpec === spId;
+      slotBox(x, y, w, h, arm ? COL.gold : locked ? '#1a1a22' : sp.col, arm ? '#1a1608' : '#060608');
+      T(sp.n, x + w / 2, y + 5, locked ? COL.dark : sp.col, 1, 'c');
+      wrap(sp.passive, w - 8).slice(0, 3).forEach((l, k) => T(l, x + 4, y + 17 + k * 9, locked ? COL.dark : COL.white));
+      T(arm ? 'TAP TO LOCK!' : sp.ultName, x + w / 2, y + 55, arm ? COL.gold : locked ? COL.dark : sp.col, 1, 'c');
+      if (!locked) {
+        hit(x, y, w, h, () => {
+          if (confirmSpec === spId) {
+            save.spec = spId;
+            confirmSpec = null;
+            SFX.lvl(); persist();
+            showToast('LOCKED EVOLUTION: ' + sp.n + '!', sp.col);
+          } else {
+            confirmSpec = spId;
+            SFX.click();
+            showToast('Tap ' + sp.n + ' again to LOCK permanently!', COL.gold);
+          }
+        });
+      }
+    });
+  } else if (!save.spec2) {
+    // Tier-1 Locked -> Choose 1 of 2 Branching Tier-2 Ascensions at Lv 14!
+    const sp = SPECS[save.spec];
+    const locked = save.lvl < SPEC2_LV;
+    const hdr = sp.n.toUpperCase() + ' [LOCKED] -> ' + (locked ? 'ASCEND AT LV ' + SPEC2_LV : 'PICK ASCENSION (PERMANENT)');
+    T(hdr, 14, 234, locked ? sp.col : COL.gold);
+    (sp.branches || []).forEach((sp2Id, i) => {
+      const sp2 = SPECS2[sp2Id];
+      if (!sp2) return;
+      const x = 12 + i * 170, y = 248, w = 166, h = 68;
+      const arm = confirmSpec === sp2Id;
+      slotBox(x, y, w, h, arm ? COL.gold : locked ? '#1a1a22' : sp2.col, arm ? '#1a1608' : '#060608');
+      T(sp2.n, x + w / 2, y + 5, locked ? COL.dark : sp2.col, 1, 'c');
+      wrap(sp2.passive, w - 10).slice(0, 3).forEach((l, k) => T(l, x + 5, y + 17 + k * 9, locked ? COL.dark : COL.white));
+      T(arm ? 'TAP AGAIN TO LOCK!' : 'ULT: ' + sp2.ultName, x + w / 2, y + 55, arm ? COL.gold : locked ? COL.dark : sp2.col, 1, 'c');
+      if (!locked) {
+        hit(x, y, w, h, () => {
+          if (confirmSpec === sp2Id) {
+            save.spec2 = sp2Id;
+            confirmSpec = null;
+            SFX.lvl(); persist();
+            showToast('ASCENDED: ' + sp2.n + '!', sp2.col);
+          } else {
+            confirmSpec = sp2Id;
+            SFX.click();
+            showToast('Tap ' + sp2.n + ' again to LOCK Ascension!', COL.gold);
+          }
+        });
+      }
+    });
+  } else {
+    // Both Tier-1 & Tier-2 Permanently Locked -> Display Full Ascended Build!
+    const sp = SPECS[save.spec];
+    const sp2 = SPECS2[save.spec2];
+    T('ASCENDED: ' + sp.n + ' -> ' + sp2.n + ' [LOCKED]', 14, 234, sp2.col);
+    slotBox(12, 248, 164, 68, sp.col, '#0a0a10');
+    T('T1: ' + sp.n, 18, 253, sp.col);
+    wrap(sp.passive, 154).slice(0, 4).forEach((l, k) => T(l, 18, 266 + k * 10, COL.white));
+
+    slotBox(182, 248, 166, 68, sp2.col, '#0e0c14');
+    T('T2: ' + sp2.n, 188, 253, sp2.col);
+    wrap(sp2.passive, 156).slice(0, 3).forEach((l, k) => T(l, 188, 265 + k * 10, COL.white));
+    T('ULT: ' + sp2.ultName, 188, 303, COL.gold);
+  }
 
   drawNavBar();
 }
@@ -362,12 +442,42 @@ function equipItem(it) {
   persist();
 }
 
+function equipBest() {
+  let changed = 0;
+  for (const sl of SLOTS) {
+    const cur = save.gear[sl];
+    let best = cur;
+    let bestPow = itemPower(cur);
+    for (const it of save.inv) {
+      if (it.slot === sl) {
+        const p = itemPower(it);
+        if (p > bestPow) { best = it; bestPow = p; }
+      }
+    }
+    if (best && best !== cur) {
+      save.gear[sl] = best;
+      save.inv = save.inv.filter(x => x !== best);
+      if (cur) save.inv.push(cur);
+      changed++;
+    }
+  }
+  if (changed > 0) {
+    selItem = null;
+    SFX.forge();
+    persist();
+    showToast('Equipped ' + changed + ' best upgrade' + (changed > 1 ? 's' : '') + '!', COL.green);
+  } else {
+    SFX.click();
+    showToast('Already wearing your best gear!', COL.dim);
+  }
+}
+
 function smeltItem(it) {
   if (!it || it.lock) return;
   save.inv = save.inv.filter(x => x !== it);
   const val = RAR[it.rar].smeltVal;
   save.smelt += val;
-  save.scrap += val;
+  save.scrap += Math.round(val * smeltScrapMult());
   if (selItem && selItem.it === it) selItem = null;
   SFX.smelt();
   persist();
@@ -375,13 +485,14 @@ function smeltItem(it) {
 
 function smeltJunk() {
   let n = 0;
+  const mult = smeltScrapMult();
   save.inv = save.inv.filter(it => {
     if (it.lock || it.u) return true;
     const eq = save.gear[it.slot];
     if (itemPower(it) <= itemPower(eq)) {
       const val = RAR[it.rar].smeltVal;
       save.smelt += val;
-      save.scrap += val;
+      save.scrap += Math.round(val * mult);
       n++;
       return false;
     }
@@ -423,7 +534,7 @@ function drawGear() {
   panel(6, 28, 152, 134, COL.line);
   const previewWpn = selItem && selItem.it.slot === 'weapon' ? selItem.it.arch : (save.gear.weapon && save.gear.weapon.arch);
   const bob = RM ? 0 : Math.floor(gtime * 2) % 2;
-  drawHero(save.cls, save.spec, previewWpn, 18, 56 - bob, 3);
+  drawHero(save.cls, save.spec, previewWpn, 18, 56 - bob, 3, '', '#000000', 1, save.spec2);
   T(C.n, 38, 108, C.col, 1, 'c');
   T('Scrap: ' + save.scrap, 38, 122, COL.gold, 1, 'c');
 
@@ -482,20 +593,23 @@ function drawGear() {
     }
   } else {
     T('Select any item', 172, 38, COL.dim);
-    wrap('Hold S or Shift + click bag items to quick-smelt!\n\nLock a Unique to Infuse it up to your current level with Scrap.', 174).forEach((l, i) => T(l, 172, 56 + i * 11, COL.dark));
+    wrap('Hold S or Shift + click bag items to quick-smelt!\n\nTap EQUIP BEST below to auto-equip top power gear.', 174).forEach((l, i) => T(l, 172, 56 + i * 11, COL.dark));
   }
 
   // Bag Grid (24 slots: 2 rows x 12)
   T('BAG ' + save.inv.length + '/' + INV_MAX, 8, 168, COL.white);
   T('Hold S / Shift + click = quick smelt', 352, 168, COL.dim, 1, 'r');
+  let hasUpgrade = false;
   for (let i = 0; i < INV_MAX; i++) {
     const x = 6 + (i % 12) * 29, y = 180 + Math.floor(i / 12) * 29;
     const it = save.inv[i];
     if (it) {
       const sel = selItem && selItem.it === it;
+      const upg = itemPower(it) > itemPower(save.gear[it.slot]);
+      if (upg) hasUpgrade = true;
       slotBox(x, y, 26, 26, sel ? '#ffffff' : RAR[it.rar].c);
       drawGearIcon(it, x + 13, y + 13);
-      if (itemPower(it) > itemPower(save.gear[it.slot])) rect(x + 21, y + 2, 3, 3, COL.green);
+      if (upg) rect(x + 21, y + 2, 3, 3, COL.green);
       if (it.lock) rect(x + 2, y + 2, 3, 3, COL.gold);
       if (it.u) rect(x + 2, y + 21, 3, 3, '#ffffff');
       hit(x, y, 26, 26, () => {
@@ -517,19 +631,24 @@ function drawGear() {
   bar(14, 265, 224, 6, save.smelt / need, nextR.c);
   btn(246, 252, 100, 26, 'FORGE!', forgeFromSmelter, { dis: !ready, border: ready ? nextR.c : COL.line, col: ready ? nextR.c : COL.dark });
 
-  // Auto-Smelt filter & Smelt Junk
-  const autoLbl = save.autoSmelt < 0 ? 'AUTO-SMELT: OFF' : 'AUTO-SMELT: <=' + RAR[save.autoSmelt].n.toUpperCase();
-  btn(14, 290, 164, 24, autoLbl, () => {
+  // Equip Best, Auto-Smelt filter & Smelt Worse
+  btn(14, 290, 92, 24, 'EQUIP BEST', equipBest, {
+    col: hasUpgrade ? COL.green : COL.white,
+    border: hasUpgrade ? COL.green : COL.dark,
+  });
+
+  const autoLbl = save.autoSmelt < 0 ? 'AUTO: OFF' : 'AUTO: <=' + RAR[save.autoSmelt].n.toUpperCase();
+  btn(112, 290, 118, 24, autoLbl, () => {
     save.autoSmelt = save.autoSmelt >= 2 ? -1 : save.autoSmelt + 1;
     SFX.click(); persist();
   }, { col: save.autoSmelt >= 0 ? RAR[save.autoSmelt].c : COL.dim, border: save.autoSmelt >= 0 ? RAR[save.autoSmelt].c : COL.dark });
 
-  btn(186, 290, 160, 24, 'SMELT ALL WORSE', smeltJunk, { col: COL.white });
+  btn(236, 290, 110, 24, 'SMELT WORSE', smeltJunk, { col: COL.white });
 
   drawNavBar();
 }
 
-// ================== 6. THREE GOBLETS-STYLE ICON SKILL TREE SCREEN ==================
+// ================== 6. THREE GOBLETS-STYLE 6-TIER (30-NODE) ICON SKILL TREE ==================
 function drawSkills() {
   const C = CLS[save.cls];
   pruneSkills(save);
@@ -541,27 +660,47 @@ function drawSkills() {
   drawTopBar('SKILL TREE', C.col);
 
   const WX = 6, WY = 26, WW = 348, WH = 200;
+  const VY = 46, VH = 179;
+  treeScroll = clamp(treeScroll, 0, TREE_MAX_SCROLL);
+
   rect(WX, WY, WW, WH, '#040406');
   frame(WX, WY, WW, WH, COL.line);
-
-  // Subtle pixel grid dots
-  for (let y = WY + 14; y < WY + WH; y += 22) {
-    for (let x = WX + 14; x < WX + WW; x += 22) rect(x, y, 1, 1, '#12121a');
-  }
+  rect(WX + 1, WY + 1, WW - 2, 18, '#08080e');
+  rect(WX + 1, VY - 1, WW - 2, 1, COL.line);
 
   // Top header bar inside tree panel
-  T('PTS: ' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
-  T('UNLOCKED: ' + spent + '/19', 76, 31, COL.dim);
-  btn(278, 29, 72, 15, 'RESPEC ALL', () => {
+  T('PTS:' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
+  T(spent + '/29', 64, 31, COL.dim);
+  T('SP: Lv2,+1/3Lv', 102, 31, '#444456');
+  btn(198, 28, 34, 15, 'UP', () => { treeScroll = clamp(treeScroll - 44, 0, TREE_MAX_SCROLL); SFX.click(); }, { dis: treeScroll <= 0, col: COL.white });
+  btn(236, 28, 34, 15, 'DN', () => { treeScroll = clamp(treeScroll + 44, 0, TREE_MAX_SCROLL); SFX.click(); }, { dis: treeScroll >= TREE_MAX_SCROLL, col: COL.white });
+  btn(274, 28, 76, 15, 'RESPEC ALL', () => {
     save.skills = {};
     SFX.click(); persist();
     showToast('All skills refunded!');
   }, { dis: spent === 0, col: COL.gold });
 
-  // Fixed 5x4 Orthogonal Grid (ALL 20 icons fit crisply on screen with zero panning!)
-  const COL_X = [42, 111, 180, 249, 318];
-  const ROW_Y = [62, 108, 154, 200];
-  const nodePos = n => [COL_X[n.col], ROW_Y[n.row]];
+  // Register viewport drag background first so node taps override when not dragging
+  hit(WX + 1, VY, WW - 14, VH, () => {}, { drag: true });
+
+  // Clipped 5x6 Orthogonal Grid Viewport (30 nodes across 6 tiers!)
+  const COL_X = [48, 112, 176, 240, 304];
+  const ROW_BASE = [66, 110, 154, 198, 242, 286];
+  const nodePos = n => [COL_X[n.col], Math.round(ROW_BASE[n.row] - treeScroll)];
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(WX + 1, VY, WW - 2, VH);
+  ctx.clip();
+
+  // Subtle pixel grid dots scrolling with tree
+  for (let r = 0; r < 6; r++) {
+    const ry = Math.round(ROW_BASE[r] - treeScroll);
+    if (ry >= VY - 10 && ry <= VY + VH + 10) {
+      T('T' + (r + 1), 12, ry - 4, r === 5 ? '#705a20' : '#262634');
+      for (let x = 32; x < 334; x += 22) rect(x, ry, 1, 1, '#12121a');
+    }
+  }
 
   // Orthogonal pixel circuit rails between prerequisites
   const drawRail = (ax, ay, bx, by0, col, thick) => {
@@ -572,7 +711,6 @@ function drawSkills() {
     } else if (ay === by0) {
       rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
     } else {
-      // Clean 90-degree L-elbow (horizontal first, then vertical)
       rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
       rect(bx + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
     }
@@ -599,54 +737,70 @@ function drawSkills() {
   // Category colors for custom pixel icons
   const tagCol = n => n.root ? COL.white
     : n.key ? COL.gold
+    : n.tag === 'MASTERY' ? '#ff96e8'
     : n.tag === 'GOBLET' ? '#5ee87a'
     : n.tag === 'FORGE' ? '#ffa840'
     : n.id.startsWith('c') ? C.col : '#78e6ff';
 
-  // Draw all 20 Three-Goblets-style Square Pixel Icon Tiles!
+  // Draw all 30 Three-Goblets-style Square Pixel Icon Tiles!
   for (const n of web) {
     const [nx, ny] = nodePos(n);
+    const sz = n.key ? 26 : 24;
+    const half = sz >> 1;
+    const tx = nx - half, ty = ny - half;
+    if (ty + sz + 4 < VY || ty - 4 > VY + VH) continue;
+
     const own = n.root || !!save.skills[n.id];
     const avail = canTakeNode(save, n);
     const sel = selNode === n.id;
     const baseCol = tagCol(n);
-    const sz = n.key ? 26 : 24;
-    const half = sz >> 1;
-    const tx = nx - half, ty = ny - half;
 
-    // Tile background & crisp frame
     const bg = own ? darken(baseCol, 0.72) : avail ? '#0e0e16' : '#050508';
     const bCol = own ? baseCol : avail ? '#b8b8cc' : '#2a2a36';
     rect(tx, ty, sz, sz, bg);
     frame(tx, ty, sz, sz, bCol);
     if (n.key) {
-      // Gold Capstone outer corners!
       corners(tx - 2, ty - 2, sz + 4, sz + 4, own ? COL.gold : avail ? '#b89638' : '#3a3220', 4);
     }
     if (sel) {
       corners(tx - 3, ty - 3, sz + 6, sz + 6, '#ffffff', 4);
     }
 
-    // Draw custom 10x10 pixel icon centered at 2x scale (20x20)!
     const icMain = own ? baseCol : avail ? '#d6d6e4' : '#3a3a4a';
     const icAcc = own ? '#ffffff' : avail ? baseCol : '#22222c';
     drawSpr(n.ic, nx - 10, ny - 10, 2, icMain, icAcc, null);
 
-    // Tiny pulsing gold indicator pip on available nodes when player has points!
     if (avail && pts > 0 && !own) {
       rect(tx + sz - 4, ty + 2, 2, 2, COL.gold);
     }
 
-    hit(tx - 3, ty - 3, sz + 6, sz + 6, () => {
-      if (selNode === n.id && avail) {
-        save.skills[n.id] = 1;
-        SFX.lvl(); persist();
-      } else {
-        selNode = n.id;
-        SFX.click();
-      }
-    });
+    const hy1 = Math.max(VY, ty - 3);
+    const hy2 = Math.min(VY + VH, ty + sz + 3);
+    if (hy2 > hy1) {
+      hit(tx - 3, hy1, sz + 6, hy2 - hy1, () => {
+        if (selNode === n.id && avail) {
+          save.skills[n.id] = 1;
+          SFX.lvl(); persist();
+        } else {
+          selNode = n.id;
+          SFX.click();
+        }
+      }, { webNode: true });
+    }
   }
+  ctx.restore();
+
+  // Crisp vertical scrollbar on right edge of viewport
+  const sbX = 342, sbY = VY + 4, sbH = VH - 8;
+  rect(sbX, sbY, 4, sbH, '#14141e');
+  const thumbH = Math.round(sbH * 0.58);
+  const thumbY = sbY + Math.round((sbH - thumbH) * (treeScroll / TREE_MAX_SCROLL));
+  rect(sbX, thumbY, 4, thumbH, C.col);
+  hit(sbX - 6, sbY, 14, sbH, () => {
+    const ratio = clamp((mouse.y - sbY) / sbH, 0, 1);
+    treeScroll = Math.round(ratio * TREE_MAX_SCROLL);
+    SFX.click();
+  });
 
   // ---- Bottom Ability & Trade-Off Inspector (y = 230..324) ----
   const nd = by[selNode] || by.c1 || web[1];
@@ -692,7 +846,7 @@ function drawSkills() {
     }
     T(avail ? 'Tap icon again or UNLOCK!' : own ? 'Free respec anytime.' : 'Unlock a connected node first.', 14, 302, COL.dim);
   } else {
-    T('Origin Crest: branch outward to unlock abilities & keystones!', 14, 302, COL.dim);
+    T('Scroll or drag tree to explore all 6 tiers & keystones!', 14, 302, COL.dim);
   }
 
   drawNavBar();
@@ -772,10 +926,11 @@ function drawBattle() {
   const hy = Math.round(h.y - 36 - hBob - (h.hop > 0 ? Math.sin(h.hop / 0.25 * Math.PI) * 10 : 0));
   rect(hx + 4, h.y, 28, 2, darken(st.hue, 0.55));
   const hFlash = h.hurt > 0 && Math.floor(h.hurt * 30) % 2 ? 'hurt' : '';
+  const auraCol = h.s.spec2 ? h.s.spec2.col : h.s.spec ? h.s.spec.col : CLS[save.cls].col;
   if (B.ult.active || B.buff.invuln > 0) {
-    corners(hx - 4, hy - 4, 44, 44, B.buff.invuln > 0 ? COL.cyan : h.s.spec.col, 5);
+    corners(hx - 4, hy - 4, 44, 44, B.buff.invuln > 0 ? COL.cyan : auraCol, 5);
   }
-  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, hx, hy, 3, hFlash);
+  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, hx, hy, 3, hFlash, '#000000', 1, save.spec2);
   // Hero HP + Shield + Attack Progress bar above head
   bar(hx - 2, hy - 10, 40, 3, h.hp / h.max, COL.green);
   if (h.shield > 0) bar(hx - 2, hy - 14, 40, 2, h.shield / h.max, COL.cyan, '#000');
@@ -949,22 +1104,25 @@ function drawBattle() {
   if (!buffs.length) T('Click foes to switch target. [Space] Pause to inspect mods.', 10, 326, COL.dark);
   T('Lv ' + save.lvl + ' | XP +' + B.xp + ' | Loot ' + B.loot.length, 10, 342, COL.dim);
 
-  // Right Side: Manual Spec ULTIMATE Button!
+  // Right Side: Manual Spec / Ascended ULTIMATE Button!
   const sp = h.s.spec;
+  const sp2 = h.s.spec2;
   const ux = 196, uy = 256, uw = 156, uh = 62;
   if (sp) {
+    const uCol = sp2 ? sp2.col : sp.col;
+    const uName = sp2 ? sp2.ultName : sp.ultName;
     const ready = canUlt();
     const act = !!B.ult.active;
-    panel(ux, uy, uw, uh, ready || act ? sp.col : COL.line, ready ? '#14141e' : '#08080c');
+    panel(ux, uy, uw, uh, ready || act ? uCol : COL.line, ready ? '#14141e' : '#08080c');
     const fill = act ? B.ult.t / Math.max(0.1, B.ult.dur) : B.ult.m;
-    bar(ux + 6, uy + 46, uw - 12, 8, fill, sp.col, '#14141c');
-    T(sp.ultName, ux + uw / 2, uy + 10, ready || act ? sp.col : COL.dim, 1, 'c');
+    bar(ux + 6, uy + 46, uw - 12, 8, fill, uCol, '#14141c');
+    T(uName, ux + uw / 2, uy + 10, ready || act ? uCol : COL.dim, 1, 'c');
     T(act ? 'ACTIVE ' + B.ult.t.toFixed(1) + 's' : ready ? (TOUCH ? 'TAP TO UNLEASH!' : 'PRESS [K] OR CLICK!') : Math.round(B.ult.m * 100) + '% CHARGED', ux + uw / 2, uy + 26, ready ? COL.white : COL.dim, 1, 'c');
     if (ready) hit(ux, uy, uw, uh, triggerUlt);
   } else {
     panel(ux, uy, uw, uh, '#1c1c24', '#060608');
     T('ULTIMATE LOCKED', ux + uw / 2, uy + 18, COL.dark, 1, 'c');
-    T('Pick a Spec at Lv ' + SPEC_LV, ux + uw / 2, uy + 34, COL.dim, 1, 'c');
+    T('Evolve Hero at Lv ' + SPEC_LV, ux + uw / 2, uy + 34, COL.dim, 1, 'c');
   }
 
   // Banner overlay
@@ -1007,7 +1165,7 @@ function drawPauseInspect() {
   }
   btn(14, 326, 102, 22, 'RESUME [P]', () => { B.paused = false; B.inspectFoe = null; SFX.click(); }, { border: COL.green, col: COL.green });
   btn(129, 326, 102, 22, 'RETRY', () => startStage(B.stageId, B.endlessFloor || 1), { col: COL.gold });
-  btn(244, 326, 102, 22, 'WORLD MAP', () => { B = null; persist(); goto('map'); }, { col: COL.red });
+  btn(244, 326, 102, 22, 'WORLD MAP', () => { saveEndlessCheckpoint(B.endlessFloor); B = null; persist(); goto('map'); }, { col: COL.red });
 }
 
 function drawBattleResult() {
@@ -1018,7 +1176,11 @@ function drawBattleResult() {
   T(win ? (B.st.endless ? 'FLOOR ' + B.endlessFloor + ' CLEAR!' : 'STAGE CLEAR!') : 'DEFEATED', 180, 76, win ? COL.gold : COL.red, 2, 'c');
 
   T('XP +' + fmtNum(B.xp) + (B.lvlUps ? '  (+' + B.lvlUps + ' LVL!)' : ''), 180, 108, COL.white, 1, 'c');
-  if (B.smeltGain > 0) T('Auto-Smelted +' + B.smeltGain + ' Smelt / Scrap', 180, 122, COL.dim, 1, 'c');
+  if (B.st.endless) {
+    T('Abyss Best: F' + save.endlessBest + ' | Saved Checkpoint: F' + save.endlessStart, 180, 122, '#c078ff', 1, 'c');
+  } else if (B.smeltGain > 0) {
+    T('Auto-Smelted +' + B.smeltGain + ' Smelt / +' + B.scrapGain + ' Scrap', 180, 122, COL.dim, 1, 'c');
+  }
 
   if (B.newGoblet) {
     panel(52, 134, 256, 36, B.newGoblet.col, '#0c0c12');
@@ -1036,13 +1198,16 @@ function drawBattleResult() {
     T('All XP & loot kept - upgrade and push further!', 180, 154, COL.dim, 1, 'c');
   }
 
-  // Quick hints on unspent points
+  // Quick hints on unspent points & Evolutions
   const tips = [];
-  if (statPointsLeft(save) > 0) tips.push(statPointsLeft(save) + ' Stat Pts');
-  if (skillPointsLeft(save) > 0) tips.push(skillPointsLeft(save) + ' Skill Pts');
-  if (save.smelt >= smeltNeed(save.forgeTier)) tips.push('Forge Ready!');
+  if (save.lvl >= SPEC_LV && !save.spec) tips.push('Evolve!');
+  else if (save.lvl >= SPEC2_LV && save.spec && !save.spec2) tips.push('Ascend!');
+  if (statPointsLeft(save) > 0) tips.push(statPointsLeft(save) + ' Stat');
+  if (skillPointsLeft(save) > 0) tips.push(skillPointsLeft(save) + ' Skill');
+  if (save.smelt >= smeltNeed(save.forgeTier)) tips.push('Forge!');
   if (tips.length) T('Ready: ' + tips.join(' | '), 180, 188, COL.gold, 1, 'c');
 
+  const heroBadge = statPointsLeft(save) > 0 || (save.lvl >= SPEC_LV && !save.spec) || (save.lvl >= SPEC2_LV && save.spec && !save.spec2);
   if (B.stT <= 0) {
     if (win && B.st.endless) {
       btn(52, 212, 122, 28, 'NEXT FLOOR', () => startStage('endless', B.endlessFloor + 1), { border: '#c078ff', col: '#c078ff' });
@@ -1057,7 +1222,7 @@ function drawBattleResult() {
       btn(52, 212, 122, 28, 'INSTANT RETRY', () => startStage(B.stageId, B.endlessFloor || 1), { border: COL.gold, col: COL.gold });
     }
     btn(186, 212, 122, 28, 'WORLD MAP', () => { B = null; goto('map'); });
-    btn(52, 246, 82, 24, 'HERO', () => { B = null; goto('hero'); }, { badge: statPointsLeft(save) > 0 });
+    btn(52, 246, 82, 24, 'HERO', () => { B = null; goto('hero'); }, { badge: heroBadge });
     btn(140, 246, 82, 24, 'GEAR', () => { B = null; goto('gear'); }, { badge: save.smelt >= smeltNeed(save.forgeTier) });
     btn(228, 246, 80, 24, 'SKILLS', () => { B = null; goto('skills'); }, { badge: skillPointsLeft(save) > 0 });
   }

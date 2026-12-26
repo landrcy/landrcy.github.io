@@ -64,7 +64,7 @@ function drawAdmin() {
     }, { border: COL.green, col: COL.green });
     btn(184, y, 166, 24, 'ENTER ENDLESS ABYSS', () => {
       save.cleared['4-3'] = true;
-      startStage('endless', 1);
+      startStage('endless', save.endlessStart || 1);
     }, { border: '#c078ff', col: '#c078ff' });
   } else if (ADM.tab === 'hero') {
     T(CLS[save.cls].n + ' Lv ' + save.lvl + ' | Scrap ' + save.scrap + ' | Smelt ' + save.smelt, 12, y, CLS[save.cls].col);
@@ -76,14 +76,15 @@ function drawAdmin() {
       });
     });
     y += 30;
-    btn(10, y, 108, 22, '+50 SCRAP', () => { save.scrap += 50; persist(); showToast('+50 Scrap'); }, { col: COL.gold });
-    btn(126, y, 108, 22, '+20 SMELT', () => { save.smelt += 20; persist(); showToast('+20 Smelt'); }, { col: COL.cyan });
-    btn(242, y, 108, 22, 'ALL GOBLETS', () => { GOBLET_ORDER.forEach(g => grantGoblet(g)); persist(); showToast('7/7 Goblets'); }, { col: COL.green });
+    btn(10, y, 80, 22, '+50 SCRAP', () => { save.scrap += 50; persist(); showToast('+50 Scrap'); }, { col: COL.gold });
+    btn(96, y, 80, 22, '+20 SMELT', () => { save.smelt += 20; persist(); showToast('+20 Smelt'); }, { col: COL.cyan });
+    btn(182, y, 82, 22, 'ALL GOBLET', () => { GOBLET_ORDER.forEach(g => grantGoblet(g)); persist(); showToast('7/7 Goblets'); }, { col: COL.green });
+    btn(270, y, 80, 22, 'RESET SPEC', () => { save.spec = null; save.spec2 = null; confirmSpec = null; persist(); showToast('Spec unlocked (Admin)'); }, { col: COL.red });
     y += 32;
     T('Switch Class:', 12, y, COL.dim); y += 14;
     ORDER.forEach((id, i) => {
       btn(10 + i * 116, y, 108, 22, CLS[id].n, () => {
-        save.cls = id; save.spec = null; save.skills = {};
+        save.cls = id; save.spec = null; save.spec2 = null; confirmSpec = null; save.skills = {};
         save.gear.weapon = makeStarterWeapon(id);
         persist(); showToast('Switched to ' + CLS[id].n, CLS[id].col);
       }, { sel: save.cls === id, col: CLS[id].col, border: CLS[id].col });

@@ -260,7 +260,8 @@ function createSlotSave(cls) {
     lvl: 1,
     xp: 0,
     stats: { vig: 0, mig: 0, grd: 0, hst: 0, prc: 0 }, // 1 pt per level after 1, free respec
-    spec: null,       // chosen at Lv 5+, freely swappable
+    spec: null,       // Tier-1 Evolution at Lv 8 (PERMANENT LOCK!)
+    spec2: null,      // Tier-2 Ascension at Lv 14 (2 branches per Tier-1, PERMANENT LOCK!)
     skills: {},       // nodeId -> 1, free respec
     gear: { weapon: null, helm: null, armor: null, boots: null, ring: null, charm: null },
     inv: [],
@@ -273,6 +274,7 @@ function createSlotSave(cls) {
     gobletsOwned: [], // array of goblet ids
     gobletsEq: [null, null, null], // [75% slot, 50% slot, 25% slot]
     endlessBest: 0,
+    endlessStart: 1,  // Saved Endless Abyss checkpoint floor (defaults to max(1, best - 2))
     kills: 0,
     runs: 0,
     nextId: 1,
@@ -305,6 +307,12 @@ function persist() {
 function selectSlot(i) {
   activeSlot = i;
   save = meta.slots[i];
+  if (save) {
+    if (save.spec2 === undefined) save.spec2 = null;
+    if (!save.endlessStart || save.endlessStart < 1) {
+      save.endlessStart = Math.max(1, (save.endlessBest || 0) - 2);
+    }
+  }
 }
 function startNewSlot(i, cls) {
   activeSlot = i;

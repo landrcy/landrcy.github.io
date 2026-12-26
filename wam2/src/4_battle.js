@@ -76,6 +76,8 @@ function startStage(stageId, endlessFloor = 1) {
   if (!isEnd) save.selStage = stageId;
 
   const hs = calcStats(save, st.lvl, isEnd ? endlessFloor : 0);
+  const curseRate = hs.abyssSov ? 0.0125 : 0.025;
+  const curseFloor = hs.abyssSov ? 0.65 : 0.40;
   B = {
     stageId,
     st,
@@ -94,16 +96,16 @@ function startStage(stageId, endlessFloor = 1) {
       hp: hs.hp, max: hs.hp,
       shield: 0, waveBlocks: 0,
       atkT: 0.35, wolfT: 1.0, novaT: 0,
-      hits: 0, hitsTaken: 0, focusId: null, focusStacks: 0,
+      hits: 0, hitsTaken: 0, focusId: null, focusStacks: 0, furyStacks: 0,
       revUsed: 0, purgeUsed: false, immuneT: 0,
       lunge: 0, hurt: 0, hop: 0,
       s: hs,
     },
     ult: { m: hs.startUlt || 0, active: null, t: 0, dur: 0 },
     buff: { dmg: 0, spd: 0, heal: 0, crit100: 0, vamp: 0, invuln: 0, takenUp: 0, shieldDR: 0, timeWarp: 0, storm: 0, frenzy: 0, warCry: 0, killHaste: 0 },
-    // True Three Goblets rule: Goblets trigger ONCE per stage (unless Fourth Draught refills Slot 1)!
+    // True Three Goblets rule: Goblets trigger ONCE per stage (unless Fourth Draught / Eternal Chalice refills)!
     gobUsed: [false, false, false],
-    abyssHealM: isEnd ? Math.max(0.40, 1 - endlessFloor * 0.025) : 1,
+    abyssHealM: isEnd ? Math.max(curseFloor, 1 - endlessFloor * curseRate) : 1,
     fx: [], parts: [], nums: [], proj: [], eproj: [],
     shake: 0, hitstop: 0,
     banner: null,
@@ -175,16 +177,23 @@ function spawnWave(w) {
   h.purgeUsed = false;
   h.focusId = null;
   h.focusStacks = 0;
+  h.furyStacks = 0;
 
   B.foes = entries.map((e, i) => makeFoeObj(e, i, entries.length, B.lvl));
   const hasBoss = B.foes.some(f => f.T.boss);
+  const isLastWave = w === B.st.waves.length - 1;
   if (hasBoss) {
     SFX.boss();
     showBanner('BOSS: ' + B.foes.find(f => f.T.boss).T.n, B.st.hue, 1.4);
   }
 
-  // Skill Tree: Fourth Draught refills Goblet Slot 1 on Boss wave or every 2nd Abyss wave!
-  if (h.s.gobRefill && B.gobUsed[0] && (hasBoss || (B.endlessFloor > 0 && w > 0 && w % 2 === 1))) {
+  // Skill Tree Tier 6: Eternal Chalice refills ALL 3 Goblets on final wave!
+  if (h.s.eternalGob && isLastWave && w > 0 && B.gobUsed.some(Boolean)) {
+    B.gobUsed = [false, false, false];
+    SFX.goblet();
+    popNum(h.x, h.y - 52, 'ETERNAL CHALICE!', COL.gold);
+  } else if (h.s.gobRefill && B.gobUsed[0] && (hasBoss || (B.endlessFloor > 0 && w > 0 && w % 2 === 1))) {
+    // Tier 3: Fourth Draught refills Goblet Slot 1 on Boss wave or every 2nd Abyss wave!
     B.gobUsed[0] = false;
     SFX.goblet();
     popNum(h.x, h.y - 50, 'GOBLET REFILL!', COL.gold);
@@ -244,7 +253,6 @@ function autoPickTarget() {
   if (!live.length) { B.target = 0; return; }
   const cur = B.foes[B.target];
   if (cur && !cur.dead && !isLinkedInvuln(cur)) return;
-  // Prefer non-linked foes (and shielders/healers first if current died)
   const valid = live.filter(f => !isLinkedInvuln(f));
   const pickF = valid[0] || live[0];
   B.target = B.foes.indexOf(pickF);
@@ -266,103 +274,128 @@ function addSpark(x, y, col, sp = 95) {
   B.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 35, t: 0, life: rnd(0.22, 0.45), col, s: Math.random() < 0.35 ? 2 : 1, g: 220 });
 }
 
-// ---------- Spec Ultimates (9 Unique Manual Ultimates!) ----------
+// ---------- Spec & Ascended Ultimates (9 Tier-1 + 18 Tier-2 Enhanced Ultimates!) ----------
 function canUlt() {
   return B && B.state === 'fight' && !B.paused && B.hero.s.spec && (B.ult.m >= 1 || ADM.ult) && !B.ult.active;
 }
 
 function triggerUlt() {
   if (!canUlt()) return;
-  const h = B.hero, sp = h.s.spec;
+  const h = B.hero, s = h.s, sp = s.spec, sp2 = s.spec2;
+  const uName = sp2 ? sp2.ultName : sp.ultName;
+  const uCol = sp2 ? sp2.col : sp.col;
   B.ult.m = 0;
-  if (h.s.ultReset) h.atkT = 0;
+  if (s.ultReset) h.atkT = 0;
   SFX.ult();
-  B.shake = Math.max(B.shake, 5);
+  B.shake = Math.max(B.shake, sp2 ? 7 : 5);
   B.hitstop = 0.06;
-  showBanner(sp.ultName + '!', sp.col, 1.1);
-  B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.45, col: sp.col });
-  for (let i = 0; i < 18; i++) addSpark(h.x, h.y - 18, i % 2 ? sp.col : '#ffffff', 140);
-  if (h.s.ultHeal) healHero(h.max * h.s.ultHeal, 'ULT HEAL');
+  showBanner(uName + '!', uCol, 1.15);
+  B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.45, col: uCol });
+  for (let i = 0; i < 18; i++) addSpark(h.x, h.y - 18, i % 2 ? uCol : '#ffffff', 140);
+  if (s.ultHeal) healHero(h.max * s.ultHeal, 'ULT HEAL');
 
-  const pow = h.s.ultPow * h.s.procPow;
+  const pow = s.ultPow * s.procPow;
   const live = liveFoes();
   const f0 = getTarget();
 
   switch (sp.id) {
     case 'paladin':
       B.buff.shieldDR = Math.max(B.buff.shieldDR, 4.0);
+      if (s.ascBastion) B.buff.invuln = Math.max(B.buff.invuln, 2.8);
       healHero(h.max * 0.25, 'AEGIS');
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'pillar', x: cx, y: o.y, t: 0, dur: 0.4, col: sp.col });
-        damageFoe(o, h.s.dmg * 2.1 * pow, { ult: true, col: sp.col });
+        B.fx.push({ type: 'pillar', x: cx, y: o.y, t: 0, dur: 0.4, col: uCol });
+        damageFoe(o, s.dmg * 2.1 * pow, { ult: true, col: uCol });
       });
       break;
-    case 'berserker':
-      B.buff.frenzy = 5.0;
-      B.ult.active = 'berserker'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    case 'berserker': {
+      const dur = s.ascBlood ? 7.0 : 5.0;
+      B.buff.frenzy = dur;
+      if (s.ascWorld) B.buff.crit100 = Math.max(B.buff.crit100, dur);
+      B.ult.active = 'berserker'; B.ult.t = dur; B.ult.dur = dur;
       break;
-    case 'blademaster':
-      for (let k = 0; k < 8; k++) {
+    }
+    case 'blademaster': {
+      const cuts = s.ascPhantom ? 12 : 8;
+      for (let k = 0; k < cuts; k++) {
         setTimeout(() => {
           if (!B || B.state !== 'fight') return;
           const t = getTarget(); if (!t) return;
           const [cx, cy] = foeCenter(t);
-          B.fx.push({ type: 'slash', x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), t: 0, dur: 0.16, col: sp.col, big: true });
-          const d = h.s.dmg * 0.65 * h.s.critDmg * pow;
-          damageFoe(t, d, { crit: true, ult: true, col: sp.col });
-          applyBleed(t, d * 0.4);
+          B.fx.push({ type: 'slash', x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), t: 0, dur: 0.16, col: uCol, big: true });
+          const d = s.dmg * 0.65 * s.critDmg * pow;
+          damageFoe(t, d, { crit: true, ult: true, col: uCol });
+          applyBleed(t, d * (s.ascRonin ? 0.8 : 0.4));
           SFX.crit();
-        }, k * 55);
+        }, k * 48);
       }
       break;
+    }
     case 'ranger':
-      live.forEach((o, idx) => {
+      live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'slash', x: cx, y: cy, t: 0, dur: 0.25, col: sp.col, big: true });
-        damageFoe(o, h.s.dmg * 2.4 * pow, { ult: true, col: sp.col });
-        o.freezeT = Math.max(o.freezeT, 2.2);
+        B.fx.push({ type: 'slash', x: cx, y: cy, t: 0, dur: 0.25, col: uCol, big: true });
+        damageFoe(o, s.dmg * 2.4 * pow, { ult: true, col: uCol });
+        if (s.venomHit) applyPoison(o, s.dmg * 1.4 * pow);
+        o.freezeT = Math.max(o.freezeT, s.ascPack ? 3.2 : 2.2);
       });
       break;
-    case 'deadeye':
-      if (f0) {
-        const [cx, cy] = foeCenter(f0);
-        B.fx.push({ type: 'beam', x1: h.x + 16, y1: h.y - 18, x2: cx, y2: cy, t: 0, dur: 0.35, col: sp.col });
-        if (f0.barrier > 0) { f0.barrier = 0; popNum(cx, cy - 22, 'SHATTER!', sp.col); }
-        if (!f0.T.boss && f0.hp / f0.max <= 0.35) {
-          popNum(cx, cy - 18, 'EXECUTE!', sp.col, 2);
-          damageFoe(f0, f0.hp + 99, { crit: true, pierce: 1, ult: true, col: sp.col });
+    case 'deadeye': {
+      const tgts = s.ascGale ? live : (f0 ? [f0] : []);
+      const exTh = s.ascVoidSnipe ? 0.45 : 0.35;
+      const bossMult = s.ascVoidSnipe ? 6.0 : 4.2;
+      tgts.forEach(tgt => {
+        const [cx, cy] = foeCenter(tgt);
+        B.fx.push({ type: 'beam', x1: h.x + 16, y1: h.y - 18, x2: cx, y2: cy, t: 0, dur: 0.35, col: uCol });
+        if (tgt.barrier > 0) { tgt.barrier = 0; popNum(cx, cy - 22, 'SHATTER!', uCol); }
+        if (!tgt.T.boss && tgt.hp / tgt.max <= exTh) {
+          popNum(cx, cy - 18, 'EXECUTE!', uCol, 2);
+          damageFoe(tgt, tgt.hp + 99, { crit: true, pierce: 1, ult: true, col: uCol });
         } else {
-          damageFoe(f0, h.s.dmg * 4.2 * pow, { crit: true, pierce: 1, ult: true, col: sp.col });
+          damageFoe(tgt, s.dmg * bossMult * pow, { crit: true, pierce: 1, ult: true, col: uCol });
         }
-      }
+      });
       break;
-    case 'tempest':
-      B.buff.storm = 5.0;
-      B.ult.active = 'tempest'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    }
+    case 'tempest': {
+      const dur = s.ascThunder ? 7.0 : 5.0;
+      B.buff.storm = dur;
+      if (s.ascFrostgale) live.forEach(o => { o.freezeT = Math.max(o.freezeT, 2.5); applyChill(o, 0.35); });
+      B.ult.active = 'tempest'; B.ult.t = dur; B.ult.dur = dur;
       break;
+    }
     case 'pyro':
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: sp.col });
+        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: uCol });
         const burnBonus = o.burnT > 0 ? o.burnDps * o.burnT * 2.5 : 0;
         o.burnT = 0;
-        damageFoe(o, (h.s.dmg * 2.2 + burnBonus) * pow, { ult: true, col: sp.col });
-        applyBurn(o, h.s.dmg * 1.1 * pow);
+        damageFoe(o, (s.dmg * 2.2 + burnBonus) * pow, { ult: true, col: uCol });
+        applyBurn(o, s.dmg * 1.1 * pow);
       });
       break;
     case 'cryo':
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.4, col: sp.col });
-        o.freezeT = Math.max(o.freezeT, 3.0);
-        damageFoe(o, h.s.dmg * 2.4 * pow, { ult: true, col: sp.col });
+        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.4, col: uCol });
+        o.freezeT = Math.max(o.freezeT, s.ascGlacial ? 4.2 : 3.0);
+        damageFoe(o, s.dmg * 2.4 * pow, { ult: true, col: uCol });
       });
       break;
-    case 'chrono':
-      B.buff.timeWarp = 5.0;
-      B.ult.active = 'chrono'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    case 'chrono': {
+      const dur = s.ascParadox ? 7.0 : 5.0;
+      B.buff.timeWarp = dur;
+      if (s.ascAstral) {
+        live.forEach(o => {
+          const [cx, cy] = foeCenter(o);
+          B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: uCol });
+          damageFoe(o, s.dmg * 2.2 * pow, { ult: true, col: uCol });
+        });
+      }
+      B.ult.active = 'chrono'; B.ult.t = dur; B.ult.dur = dur;
       break;
+    }
   }
 }
 
@@ -385,23 +418,32 @@ function heroAttack(isEcho = false) {
   // Compute dynamic hit damage with all skill conditions
   let dmg = s.dmg;
   if (f.hp / f.max >= 0.75 && s.openPen) dmg *= (1 + s.openPen);
-  if (s.bossDmg && f.T.boss) dmg *= (1 + s.bossDmg);
+  if (s.bossDmg && (f.T.boss || f.mods.length > 0)) dmg *= (1 + s.bossDmg);
+  if (s.mobPen && !f.T.boss && !f.mods.length) dmg *= (1 + s.mobPen);
   if (s.low75Dmg && h.hp / h.max < 0.75) dmg *= (1 + s.low75Dmg);
   if (s.rage) dmg *= 1 + Math.min(0.60, (1 - h.hp / h.max) * 0.85);
   if (s.focusStack) dmg *= 1 + h.focusStacks * s.focusStack;
+  if (s.critFury && h.furyStacks > 0) dmg *= 1 + h.furyStacks * s.critFury;
+  if (s.tempo) dmg *= 1 + Math.min(5, Math.floor(B.waveT / 3)) * 0.08;
   if (s.statusDmg && (f.burnT > 0 || f.chillT > 0 || f.freezeT > 0 || f.poisonT > 0)) dmg *= (1 + s.statusDmg);
   else if (s.cleanPen) dmg *= (1 + s.cleanPen);
   if (f.brandT > 0 && s.brandAmp) dmg *= (1 + s.brandAmp);
   if (f.vulnT > 0) dmg *= (1 + f.vulnAmt);
   if (B.buff.dmg > 0) dmg *= 1.35;
   if (B.buff.warCry > 0) dmg *= 1.25;
+  if (s.eternalGob && (B.buff.dmg > 0 || B.buff.spd > 0 || B.buff.heal > 0 || B.buff.crit100 > 0 || B.buff.vamp > 0 || B.buff.invuln > 0)) {
+    dmg *= 1.25;
+  }
 
   const critChance = B.buff.crit100 > 0 ? 100 : s.crit;
-  const crit = Math.random() * 100 < critChance;
+  const crit = (s.crit5 && h.hits % 5 === 0) || Math.random() * 100 < critChance;
   if (crit) {
     dmg *= s.critDmg;
     // Overdrive Core: Crits grant +8% bonus Ult charge!
     if (s.critUlt && s.spec && !B.ult.active) B.ult.m = Math.min(1, B.ult.m + s.critUlt);
+    // Blood Rite: Crits stack Fury (+6% DMG, max 6 stacks) & heal 3% Max HP!
+    if (s.critFury) h.furyStacks = Math.min(6, h.furyStacks + 1);
+    if (s.critHeal) h.hp = Math.min(h.max, h.hp + Math.max(1, Math.round(h.max * s.critHeal * B.abyssHealM)));
   }
 
   const isSunder = s.sunder4 && h.hits % 4 === 0;
@@ -415,6 +457,12 @@ function heroAttack(isEcho = false) {
     if (info.sunder) popNum(tx, ty - 20, 'SUNDER!', COL.cyan);
     damageFoe(target, amount, info);
 
+    // Godslayer Tier-6 Keystone: every 5th hit deals +4% foe Max HP!
+    if (s.hpShred5 && h.hits % 5 === 0 && !target.dead) {
+      popNum(tx, ty - 24, 'GODSLAYER!', COL.gold);
+      damageFoe(target, Math.max(1, Math.round(target.max * s.hpShred5)), { splash: true, pierce: 1, col: COL.gold });
+    }
+
     if (s.bleed) applyBleed(target, amount * s.bleed);
     if (s.burn) applyBurn(target, amount * s.burn);
     if (s.chill) applyChill(target, s.chill);
@@ -424,8 +472,9 @@ function heroAttack(isEcho = false) {
     }
     if (s.antiHeal) { target.antiHealT = 4.0; target.brandT = 4.0; }
     if (crit && s.critStun) target.freezeT = Math.max(target.freezeT, s.critStun);
-    if (s.freeze5 && !isEcho && h.hits % 5 === 0) {
-      target.freezeT = Math.max(target.freezeT, s.freeze5);
+    const freezeMod = s.ascGlacial ? 3 : 5;
+    if (s.freeze5 && !isEcho && h.hits % freezeMod === 0) {
+      target.freezeT = Math.max(target.freezeT, s.ascGlacial ? 2.0 : s.freeze5);
       popNum(tx, ty - 14, 'FREEZE', '#78e6ff');
     }
 
@@ -521,12 +570,14 @@ function heroAttack(isEcho = false) {
         if (s.chill) applyChill(o, s.chill);
       });
     }
-    // Tempest chain lightning (every 4th shot or Stormcall Ult)
-    if ((s.chain4 && h.hits % 4 === 0 && info.primary) || (B.buff.storm > 0 && info.primary)) {
+    // Tempest chain lightning (every 4th shot, or every 2nd w/ Thunderlord Ascension, or Stormcall Ult)
+    const c4Mod = s.ascThunder ? 2 : 4;
+    if ((s.chain4 && h.hits % c4Mod === 0 && info.primary) || (B.buff.storm > 0 && info.primary)) {
+      const cMult = (B.buff.storm > 0 ? 0.75 : s.chain4) * (s.ascThunder ? 1.30 : 1);
       liveFoes().filter(o => o !== target).forEach(o => {
         const [ox, oy] = foeCenter(o);
         B.fx.push({ type: 'zap', x1: tx, y1: ty, x2: ox, y2: oy, t: 0, dur: 0.2, col: '#4ce8ff' });
-        damageFoe(o, amount * (B.buff.storm > 0 ? 0.75 : s.chain4), { splash: true, pierce });
+        damageFoe(o, amount * cMult, { splash: true, pierce });
         if (B.buff.storm > 0) applyChill(o, 0.30);
       });
     }
@@ -785,6 +836,9 @@ function killFoe(f) {
   }
   // Reaper's Toll: kill grants +25% Speed burst for 2s!
   if (s.killHaste) B.buff.killHaste = Math.max(B.buff.killHaste, 2.0);
+  // Soul Harvester: every kill restores 8% Max HP & grants +12% Ult charge!
+  if (s.killHeal) healHero(h.max * s.killHeal, 'SOUL');
+  if (s.killUlt && s.spec && !B.ult.active) B.ult.m = Math.min(1, B.ult.m + s.killUlt);
 
   // Twin revive check (revives in 1.1s if another twin is still alive!)
   if (f.mods.includes('twin') && liveFoes().some(o => o.mods.includes('twin'))) {
@@ -841,16 +895,19 @@ function killFoe(f) {
     });
     if (save.autoSmelt >= 0 && it.rar <= save.autoSmelt && !it.u) {
       const sv = RAR[it.rar].smeltVal;
+      const scv = Math.round(sv * smeltScrapMult());
       save.smelt += sv;
-      save.scrap += sv;
+      save.scrap += scv;
       B.smeltGain += sv;
-      B.scrapGain += sv;
+      B.scrapGain += scv;
       popNum(cx, cy - 22, 'smelt +' + sv, COL.dim);
     } else if (save.inv.length >= INV_MAX) {
       const sv = RAR[it.rar].smeltVal;
+      const scv = Math.round(sv * smeltScrapMult());
       save.smelt += sv;
-      save.scrap += sv;
+      save.scrap += scv;
       B.smeltGain += sv;
+      B.scrapGain += scv;
       popNum(cx, cy - 22, 'full +' + sv, COL.dim);
     } else {
       save.inv.push(it);
@@ -874,6 +931,13 @@ function killFoe(f) {
       nxt._fromLeap = false;
     }
   }
+}
+
+function saveEndlessCheckpoint(floor) {
+  if (!B || !B.st.endless) return;
+  const peak = Math.max(save.endlessBest || 0, floor || 1);
+  const chk = Math.max(1, peak - 2);
+  save.endlessStart = clamp(Math.max(save.endlessStart || 1, chk), 1, Math.max(1, (save.endlessBest || 0) + 1));
 }
 
 function triggerPhoenixPact() {
@@ -923,6 +987,7 @@ function foeStrike(f) {
   if (f.mods.includes('power')) d *= 2.0;
   if (f.mods.includes('enrage') && f.hp / f.max <= 0.40) d *= 1.45;
   d *= (1 - s.dr) * s.takenM;
+  if (s.vanguard4 && B.waveT <= 4.0) d *= 0.75;
   if (B.buff.shieldDR > 0) d *= 0.25;
   if (B.buff.takenUp > 0) d *= 1.20;
 
@@ -1001,6 +1066,7 @@ function foeStrike(f) {
       B.state = 'lose';
       B.stT = 0.5;
       SFX.lose();
+      saveEndlessCheckpoint(B.endlessFloor);
       persist();
     }
   }
@@ -1009,28 +1075,29 @@ function foeStrike(f) {
 function checkGoblets() {
   const h = B.hero, ratio = h.hp / h.max;
   if (h.hp <= 0) return;
+  const ex = h.s.gobDur || 0;
   for (let i = 0; i < 3; i++) {
     if (B.gobUsed[i]) continue;
     const gid = save.gobletsEq[i];
     if (!gid || !GOBLETS[gid]) continue;
-    const th = GOBLET_TH[i];
+    const th = Math.min(0.95, GOBLET_TH[i] + (h.s.gobEarly || 0));
     if (ratio < th) {
       B.gobUsed[i] = true;
       const G = GOBLETS[gid];
       SFX.goblet();
       showBanner(G.n + '!', G.col, 0.95);
       B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.4, col: G.col });
-      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5);
-      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4); h.immuneT = Math.max(h.immuneT, 4); }
-      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3);
+      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5 + ex);
+      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4 + ex); h.immuneT = Math.max(h.immuneT, 4 + ex); }
+      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3 + ex);
       else if (gid === 'venom') {
-        liveFoes().forEach(o => { o.poisonT = 4; o.poisonDps = (o.max * (o.T.boss ? 0.08 : 0.16)) / 4; });
+        liveFoes().forEach(o => { o.poisonT = 4 + ex; o.poisonDps = (o.max * (o.T.boss ? 0.08 : 0.16)) / 4; });
       } else if (gid === 'frenzy') {
-        B.buff.crit100 = Math.max(B.buff.crit100, 3.5);
+        B.buff.crit100 = Math.max(B.buff.crit100, 3.5 + ex);
         B.buff.takenUp = Math.max(B.buff.takenUp, 3.5);
-      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5);
+      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5 + ex);
       else if (gid === 'aegis') {
-        B.buff.invuln = Math.max(B.buff.invuln, 2.5);
+        B.buff.invuln = Math.max(B.buff.invuln, 2.5 + ex * 0.6);
         B.ult.m = Math.min(1, B.ult.m + 0.40);
       }
       // Skill Tree: Chalice Surge blasts all foes + stuns 0.8s whenever ANY Goblet triggers!
@@ -1054,6 +1121,7 @@ function finishStage() {
   SFX.win();
   if (B.st.endless) {
     save.endlessBest = Math.max(save.endlessBest, B.endlessFloor);
+    saveEndlessCheckpoint(B.endlessFloor);
   } else {
     const first = !save.cleared[B.stageId];
     save.cleared[B.stageId] = true;
@@ -1154,7 +1222,7 @@ function updateBattle(dt) {
     checkGoblets();
     if (h.hp <= 0) {
       if (h.s.revive > h.revUsed) triggerPhoenixPact();
-      else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); persist(); return; }
+      else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); saveEndlessCheckpoint(B.endlessFloor); persist(); return; }
     }
   }
 
@@ -1175,6 +1243,7 @@ function updateBattle(dt) {
   if (B.buff.frenzy > 0) effAps *= 1.75;
   if (B.buff.storm > 0) effAps *= 1.70;
   if (B.buff.timeWarp > 0) effAps *= 2.0;
+  if (h.s.tempo) effAps *= 1 + Math.min(5, Math.floor(B.waveT / 3)) * 0.09;
   if (h.s.rage) effAps *= 1 + Math.min(0.35, (1 - h.hp / h.max) * 0.50);
   if (hasSlow) effAps *= 0.70;
   effAps = clamp(effAps, 0.25, 7.5);
@@ -1185,17 +1254,27 @@ function updateBattle(dt) {
     heroAttack(false);
   }
 
-  // Ranger Spirit Wolf companion
+  // Ranger Spirit Wolf companion (+ Alpha Packlord Twin Wolves & Blight Stalker Venom)
   if (h.s.wolf && live.length) {
     h.wolfT -= dt;
     if (h.wolfT <= 0) {
-      h.wolfT = 1.4;
+      h.wolfT = h.s.ascPack ? 0.95 : 1.4;
       const t = getTarget();
       if (t) {
-        const [cx, cy] = foeCenter(t);
-        B.fx.push({ type: 'slash', x: cx, y: cy + 4, t: 0, dur: 0.16, col: '#5ee87a' });
-        popNum(cx - 12, cy + 8, 'WOLF', '#5ee87a');
-        damageFoe(t, h.s.dmg * 0.75 * h.s.procPow, { splash: true, col: '#5ee87a' });
+        const wolfBite = (tgt, label, mult) => {
+          if (!tgt || tgt.dead) return;
+          const [cx, cy] = foeCenter(tgt);
+          const wd = h.s.dmg * mult * h.s.procPow;
+          B.fx.push({ type: 'slash', x: cx, y: cy + 4, t: 0, dur: 0.16, col: '#5ee87a' });
+          popNum(cx - 12, cy + 8, label, '#5ee87a');
+          damageFoe(tgt, wd, { splash: true, col: '#5ee87a' });
+          if (h.s.venomHit && !tgt.dead) applyPoison(tgt, wd * h.s.venomHit);
+        };
+        wolfBite(t, h.s.ascPack ? 'ALPHA' : 'WOLF', 0.75);
+        if (h.s.ascPack) {
+          const second = liveFoes().find(o => o !== t) || (!t.dead ? t : null);
+          if (second) wolfBite(second, 'TWIN', 0.65);
+        }
       }
     }
   }
@@ -1242,7 +1321,7 @@ function updateBattle(dt) {
 
     let rate = 1;
     if (f.chillT > 0) { f.chillT -= dt; rate *= (1 - f.chillAmt); }
-    if (B.buff.timeWarp > 0) rate *= 0.40;
+    if (B.buff.timeWarp > 0) rate *= (h.s.ascAstral ? 0.25 : 0.40);
     if (f.mods.includes('enrage') && f.hp / f.max <= 0.40) rate *= 1.55;
 
     // Healer modifier

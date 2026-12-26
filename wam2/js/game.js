@@ -260,7 +260,8 @@ function createSlotSave(cls) {
     lvl: 1,
     xp: 0,
     stats: { vig: 0, mig: 0, grd: 0, hst: 0, prc: 0 }, // 1 pt per level after 1, free respec
-    spec: null,       // chosen at Lv 5+, freely swappable
+    spec: null,       // Tier-1 Evolution at Lv 8 (PERMANENT LOCK!)
+    spec2: null,      // Tier-2 Ascension at Lv 14 (2 branches per Tier-1, PERMANENT LOCK!)
     skills: {},       // nodeId -> 1, free respec
     gear: { weapon: null, helm: null, armor: null, boots: null, ring: null, charm: null },
     inv: [],
@@ -273,6 +274,7 @@ function createSlotSave(cls) {
     gobletsOwned: [], // array of goblet ids
     gobletsEq: [null, null, null], // [75% slot, 50% slot, 25% slot]
     endlessBest: 0,
+    endlessStart: 1,  // Saved Endless Abyss checkpoint floor (defaults to max(1, best - 2))
     kills: 0,
     runs: 0,
     nextId: 1,
@@ -305,6 +307,12 @@ function persist() {
 function selectSlot(i) {
   activeSlot = i;
   save = meta.slots[i];
+  if (save) {
+    if (save.spec2 === undefined) save.spec2 = null;
+    if (!save.endlessStart || save.endlessStart < 1) {
+      save.endlessStart = Math.max(1, (save.endlessBest || 0) - 2);
+    }
+  }
 }
 function startNewSlot(i, cls) {
   activeSlot = i;
@@ -1654,6 +1662,151 @@ const SPR = {
     "..######..",
     "..........",
   ],
+  // ---- Tier 4-6 Extended Skill Tree Icons (10x10) ----
+  sk_mythic_forge: [
+    "....AA....",
+    "...AAAA...",
+    "..AA##AA..",
+    "....##....",
+    ".########.",
+    "##########",
+    "..######..",
+    "...####...",
+    "..######..",
+    ".########.",
+  ],
+  sk_soul_harv: [
+    "..######..",
+    ".##AAAA##.",
+    "##A####A##",
+    "##k#AA#k##",
+    "##kk##kk##",
+    ".########.",
+    "..##kk##..",
+    "...####...",
+    "..##..##..",
+    "..........",
+  ],
+  sk_vanguard: [
+    "...####...",
+    "..######..",
+    ".###AA###.",
+    "###AAAA###",
+    "###A##A###",
+    "###AAAA###",
+    ".###AA###.",
+    "..######..",
+    "...####...",
+    "....##....",
+  ],
+  sk_gob_echo: [
+    ".###..###.",
+    "####..AAAA",
+    ".##....AA.",
+    "..#....A..",
+    ".###..AAA.",
+    "..........",
+    "..AA..AA..",
+    ".AAAAAAAA.",
+    "..AA..AA..",
+    "..........",
+  ],
+  sk_blood_rite: [
+    "...#..#...",
+    "..##..##..",
+    ".###AA###.",
+    "###AAAA###",
+    "###A##A###",
+    ".##AAAA##.",
+    "..######..",
+    "...####...",
+    "....##....",
+    "..........",
+  ],
+  sk_w_master: [
+    "#...AA...#",
+    "##..AA..##",
+    ".##.##.##.",
+    "..######..",
+    "...####...",
+    "...####...",
+    "..##AA##..",
+    ".##.AA.##.",
+    "##......##",
+    "..........",
+  ],
+  sk_a_master: [
+    ".....AAA..",
+    "....##..A.",
+    "...##...A.",
+    "..##....A.",
+    "########AA",
+    "..##....A.",
+    "...##...A.",
+    "....##..A.",
+    ".....AAA..",
+    "..........",
+  ],
+  sk_m_master: [
+    "....AA....",
+    "...#AA#...",
+    "..##AA##..",
+    ".###AA###.",
+    "AAAA##AAAA",
+    ".###AA###.",
+    "..##AA##..",
+    "...#AA#...",
+    "....AA....",
+    "..........",
+  ],
+  sk_godslayer: [
+    "....AA....",
+    "...AAAA...",
+    "..##AA##..",
+    "..##AA##..",
+    "..##AA##..",
+    "AAAA##AAAA",
+    "...####...",
+    "...#AA#...",
+    "...####...",
+    "....AA....",
+  ],
+  sk_eternal_gob: [
+    "A..AAAA..A",
+    ".A.####.A.",
+    "..######..",
+    "..#A##A#..",
+    "..######..",
+    "...####...",
+    "....##....",
+    "...####...",
+    "..######..",
+    ".AAAAAAAA.",
+  ],
+  sk_abyss_sov: [
+    ".#..AA..#.",
+    "##.AAAA.##",
+    "###AAAA###",
+    ".########.",
+    ".##k##k##.",
+    ".##A##A##.",
+    ".########.",
+    "..##AA##..",
+    "...####...",
+    "....AA....",
+  ],
+  sk_tempo: [
+    ".########.",
+    "..##AA##..",
+    "...####...",
+    "....AA....",
+    "....##....",
+    "....AA....",
+    "...####...",
+    "..##AA##..",
+    ".########.",
+    "..........",
+  ],
 };
 
 // Normalize all sprites to rectangular grids
@@ -1717,9 +1870,9 @@ function drawSpr(key, x, y, sc, mainCol, accCol, outlineCol = '#000000', flash =
   if (alpha < 1) ctx.globalAlpha = 1;
 }
 
-function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#000000', alpha = 1) {
+function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#000000', alpha = 1, spec2 = null) {
   const C = CLS[cls] || CLS.warrior;
-  const acc = spec && SPECS[spec] ? SPECS[spec].col : C.col;
+  const acc = (spec2 && SPECS2[spec2]) ? SPECS2[spec2].col : (spec && SPECS[spec] ? SPECS[spec].col : C.col);
   drawSpr(cls, x, y, sc, '#f4f4f6', acc, outline, flash, alpha);
   const wKey = 'w_' + (weaponArch || C.defArch);
   if (SPR[wKey]) {
@@ -1730,7 +1883,14 @@ function drawHero(cls, spec, weaponArch, x, y, sc, flash = '', outline = '#00000
   if (spec && SPR['s_' + spec]) {
     const sw = SPR['s_' + spec][0].length * sc;
     const sh = SPR['s_' + spec].length * sc;
-    drawSpr('s_' + spec, x + 6 * sc - Math.floor(sw / 2), y - sh - sc, sc, acc, '#ffffff', '#000000', flash, alpha);
+    const cx = x + 6 * sc - Math.floor(sw / 2);
+    const cy = y - sh - sc;
+    drawSpr('s_' + spec, cx, cy, sc, acc, '#ffffff', '#000000', flash, alpha);
+    if (spec2 && SPECS2[spec2]) {
+      // Crisp pixel Ascension crown pips flanking the spec emblem
+      rect(cx - sc - 1, cy + sc, sc, sc, '#ffffff');
+      rect(cx + sw + 1, cy + sc, sc, sc, '#ffffff');
+    }
   }
 }
 
@@ -1899,7 +2059,8 @@ function drawStageBackdrop(motif, hue, t) {
 // ================= W.A.M. 2.0 — Classes, Specs, Trade-Off Skill Webs, Gear, Goblets & Stages =================
 
 const ORDER = ['warrior', 'archer', 'mage'];
-const SPEC_LV = 5;
+const SPEC_LV = 8;    // Permanent Tier-1 Class Evolution
+const SPEC2_LV = 14;  // Permanent Tier-2 Branching Ascension (2 branches per Tier-1!)
 const INV_MAX = 24;
 
 // ---------- Classes ----------
@@ -1946,23 +2107,26 @@ const ARCHS = {
   tome:     { n: 'Grimoire',    cls: 'mage',    dmgM: 0.92, spdM: 1.02, critB: 2,  burn: 0.35, chill: 0.22, desc: 'Cursed pages. Burns (35%) & Chills (-22%).' },
 };
 
-// ---------- 9 Major Class Specializations (Unlock Lv 5, Free Swap!) ----------
+// ---------- 9 Tier-1 Class Evolutions (Unlock Lv 8, PERMANENT LOCK!) ----------
 const SPECS = {
   // Warrior
   paladin: {
     id: 'paladin', cls: 'warrior', n: 'Paladin', col: '#ffd659',
+    branches: ['sunbreaker', 'bastion'],
     passive: '+25% Armor, +20% HP, reflect 25% dmg taken.',
     ultName: 'SOLAR AEGIS', ultDesc: '4s barrier (-75% dmg), heal 25% HP & blast all foes.',
     hpM: 1.20, armM: 1.25, thorns: 0.25,
   },
   berserker: {
     id: 'berserker', cls: 'warrior', n: 'Berserker', col: '#ff5260',
+    branches: ['bloodreaver', 'worldbreaker'],
     passive: 'Gain up to +60% DMG & +35% SPD as HP drops.',
     ultName: 'BLOOD FRENZY', ultDesc: '5s +75% SPD, +35% lifesteal & cleave all foes.',
     rage: 1,
   },
   blademaster: {
     id: 'blademaster', cls: 'warrior', n: 'Blademaster', col: '#e8e8ff',
+    branches: ['phantom', 'ronin'],
     passive: '+14% Crit. Attacks have 30% chance to echo for 70%.',
     ultName: 'THOUSAND CUTS', ultDesc: 'Instant 8-hit crit barrage on target + heavy bleed.',
     critB: 14, echo: 0.30,
@@ -1970,18 +2134,21 @@ const SPECS = {
   // Archer
   ranger: {
     id: 'ranger', cls: 'archer', n: 'Ranger', col: '#5ee87a',
+    branches: ['packlord', 'blightstalk'],
     passive: 'Spirit Wolf strikes your target every 1.4s for 75% DMG.',
     ultName: 'PACK STAMPEDE', ultDesc: 'Spectral wolves slam all foes & stun them 2.2s.',
     wolf: 1,
   },
   deadeye: {
     id: 'deadeye', cls: 'archer', n: 'Deadeye', col: '#ff9642',
+    branches: ['voidsniper', 'galemark'],
     passive: '+12% Crit, +55% Crit DMG. Crits ignore enemy Shields.',
     ultName: 'TRUE SHOT', ultDesc: 'Piercing shot: executes foes <35% HP, huge boss dmg.',
     critB: 12, critDmgB: 0.55, critPierce: 1,
   },
   tempest: {
     id: 'tempest', cls: 'archer', n: 'Tempest', col: '#4ce8ff',
+    branches: ['thunderlord', 'frostgale'],
     passive: 'Every 4th shot chains lightning to all foes for 85%.',
     ultName: 'STORMCALL', ultDesc: '5s hyper speed: every shot chains lightning & chills.',
     chain4: 0.85,
@@ -1989,21 +2156,145 @@ const SPECS = {
   // Mage
   pyro: {
     id: 'pyro', cls: 'mage', n: 'Pyromancer', col: '#ff7040',
+    branches: ['cinderlord', 'hellwarlock'],
     passive: 'Hits ignite targets; burning foes explode on death (65%).',
     ultName: 'SUPERNOVA', ultDesc: 'Detonate all burns for 2.5x + massive AoE blast.',
     burnB: 0.30, ignitePop: 0.65,
   },
   cryo: {
     id: 'cryo', cls: 'mage', n: 'Cryomancer', col: '#78e6ff',
+    branches: ['glacial', 'rimeweaver'],
     passive: 'Hits chill foes (-28% spd); every 5th hit freezes 1.6s.',
     ultName: 'ABSOLUTE ZERO', ultDesc: 'Freeze ALL foes & bosses 3s + shatter for 2.4x dmg.',
     chillB: 0.28, freeze5: 1.6,
   },
   chrono: {
     id: 'chrono', cls: 'mage', n: 'Chronomancer', col: '#c898ff',
+    branches: ['paradox', 'astral'],
     passive: '+30% Ult charge & 22% chance to double-cast spells.',
     ultName: 'TIME WARP', ultDesc: '5s 2x Attack Speed, double-casts & foes slowed 60%.',
     ultGainB: 0.30, echo: 0.22,
+  },
+};
+
+// ---------- 18 Tier-2 Branching Ascensions (Unlock Lv 14, 2 per Tier-1, PERMANENT LOCK!) ----------
+const SPECS2 = {
+  // Paladin branches
+  sunbreaker: {
+    id: 'sunbreaker', parent: 'paladin', cls: 'warrior', n: 'Sunbreaker', col: '#ffe066',
+    passive: '+25% DMG & attacks smite all foes for 28% holy AoE. Ult blasts 2x!',
+    ultName: 'SOLAR CATACLYSM',
+    fx: { dmgM: 1.25, splashB: 0.28, ultPow: 0.85 },
+  },
+  bastion: {
+    id: 'bastion', parent: 'paladin', cls: 'warrior', n: 'Bastion Saint', col: '#fff2b0',
+    passive: '+30% HP, +40% ARM, +35% Reflect & Solar Aegis grants 2.8s Invuln!',
+    ultName: 'IMMORTAL AEGIS',
+    fx: { hpM: 1.30, armM: 1.40, thornsB: 0.35, ascBastion: 1 },
+  },
+  // Berserker branches
+  bloodreaver: {
+    id: 'bloodreaver', parent: 'berserker', cls: 'warrior', n: 'Bloodreaver', col: '#ff3058',
+    passive: '+10% Lifesteal, +45% Bleed & Blood Frenzy lasts 7s!',
+    ultName: 'CRIMSON RAMPAGE',
+    fx: { steal: 0.10, bleedB: 0.45, ascBlood: 1 },
+  },
+  worldbreaker: {
+    id: 'worldbreaker', parent: 'berserker', cls: 'warrior', n: 'Worldbreaker', col: '#ff7040',
+    passive: '+35% DMG, pierce 60% Shields & Blood Frenzy auto-crits every hit!',
+    ultName: 'WORLD SHATTER',
+    fx: { dmgM: 1.35, pierce: 0.60, ascWorld: 1 },
+  },
+  // Blademaster branches
+  phantom: {
+    id: 'phantom', parent: 'blademaster', cls: 'warrior', n: 'Phantom Duelist', col: '#a8d8ff',
+    passive: '+22% Dodge, +22% Echo chance & Thousand Cuts strikes 12 times!',
+    ultName: 'PHANTOM BLUR',
+    fx: { dodgeB: 0.22, echoB: 0.22, ascPhantom: 1 },
+  },
+  ronin: {
+    id: 'ronin', parent: 'blademaster', cls: 'warrior', n: 'Crimson Ronin', col: '#ff5278',
+    passive: '+16% Crit, +65% Crit DMG & Thousand Cuts inflicts 2x Bleed!',
+    ultName: 'CRIMSON SEVER',
+    fx: { critB: 16, critDmgB: 0.65, bleedM: 0.80, ascRonin: 1 },
+  },
+  // Ranger branches
+  packlord: {
+    id: 'packlord', parent: 'ranger', cls: 'archer', n: 'Alpha Packlord', col: '#78ff96',
+    passive: 'Twin Spirit Wolves strike every 0.95s & Pack Stampede stuns 3.2s!',
+    ultName: 'ALPHA STAMPEDE',
+    fx: { ascPack: 1, dmgM: 1.15 },
+  },
+  blightstalk: {
+    id: 'blightstalk', parent: 'ranger', cls: 'archer', n: 'Blight Stalker', col: '#9eff3b',
+    passive: 'Wolf & shots apply Venom (+40% DMG vs poisoned/statused foes)!',
+    ultName: 'PLAGUE HUNT',
+    fx: { venomHit: 0.40, statusDmg: 0.40, dotM: 0.45 },
+  },
+  // Deadeye branches
+  voidsniper: {
+    id: 'voidsniper', parent: 'deadeye', cls: 'archer', n: 'Void Sniper', col: '#ffb84d',
+    passive: '+90% Crit DMG & True Shot executes <45% and deals 6x boss DMG!',
+    ultName: 'OBLIVION SHOT',
+    fx: { critDmgB: 0.90, ascVoidSnipe: 1 },
+  },
+  galemark: {
+    id: 'galemark', parent: 'deadeye', cls: 'archer', n: 'Gale Marksman', col: '#66f0ff',
+    passive: '+32% ATK SPD, +30% Volley & True Shot pierces ALL enemies!',
+    ultName: 'GALE BARRAGE',
+    fx: { spdM: 1.32, volleyB: 0.30, ascGale: 1 },
+  },
+  // Tempest branches
+  thunderlord: {
+    id: 'thunderlord', parent: 'tempest', cls: 'archer', n: 'Thunderlord', col: '#5ce8ff',
+    passive: 'Chain lightning procs every 2nd shot (+30% DMG) & Stormcall 7s!',
+    ultName: 'THUNDER REIGN',
+    fx: { dmgM: 1.25, ascThunder: 1 },
+  },
+  frostgale: {
+    id: 'frostgale', parent: 'tempest', cls: 'archer', n: 'Frostgale', col: '#b0f4ff',
+    passive: 'Shots Chill -35% & Stormcall Freezes ALL foes 2.5s on cast!',
+    ultName: 'BLIZZARD STORM',
+    fx: { chillB: 0.35, statusDmg: 0.30, ascFrostgale: 1 },
+  },
+  // Pyromancer branches
+  cinderlord: {
+    id: 'cinderlord', parent: 'pyro', cls: 'mage', n: 'Cinder Sovereign', col: '#ff5228',
+    passive: '+75% Burn DMG, +50% death blast & Supernova detonates for 3.6x!',
+    ultName: 'CATACLYSM NOVA',
+    fx: { dotM: 0.75, ignitePop: 0.50, ultPow: 0.65 },
+  },
+  hellwarlock: {
+    id: 'hellwarlock', parent: 'pyro', cls: 'mage', n: 'Hellfire Warlock', col: '#ff4080',
+    passive: '+12% Spell Steal vs burning foes & Supernova heals 28% Max HP!',
+    ultName: 'SOUL INFERNO',
+    fx: { statusSteal: 0.12, ultHeal: 0.28, hpM: 1.20 },
+  },
+  // Cryomancer branches
+  glacial: {
+    id: 'glacial', parent: 'cryo', cls: 'mage', n: 'Glacial Monarch', col: '#a0f0ff',
+    passive: 'Every 3rd cast Freezes 2s & Absolute Zero freezes 4.2s (3.2x)!',
+    ultName: 'ETERNAL WINTER',
+    fx: { ascGlacial: 1, ultPow: 0.45 },
+  },
+  rimeweaver: {
+    id: 'rimeweaver', parent: 'cryo', cls: 'mage', n: 'Rime Weaver', col: '#68b8ff',
+    passive: '+45% DMG vs Chilled/Frozen & start every wave w/ 35% Frost Shield!',
+    ultName: 'SHATTERING RIME',
+    fx: { statusDmg: 0.45, waveShield: 0.35 },
+  },
+  // Chronomancer branches
+  paradox: {
+    id: 'paradox', parent: 'chrono', cls: 'mage', n: 'Paradox Weaver', col: '#d8a8ff',
+    passive: '+25% Double-Cast, +45% Ult Charge & Time Warp lasts 7s!',
+    ultName: 'INFINITE LOOP',
+    fx: { echoB: 0.25, ultGainB: 0.45, ascParadox: 1 },
+  },
+  astral: {
+    id: 'astral', parent: 'chrono', cls: 'mage', n: 'Astral Reaver', col: '#ff96e8',
+    passive: '+25% DMG, +16% Crit & Time Warp blasts all foes + slows 75%!',
+    ultName: 'ASTRAL COLLAPSE',
+    fx: { dmgM: 1.25, critB: 16, ascAstral: 1 },
   },
 };
 
@@ -2016,52 +2307,81 @@ const STAT_DEFS = [
   { k: 'prc', n: 'Precision', short: 'CRIT', desc: '+3% Crit, +8% CD',    col: '#c898ff' },
 ];
 
-// ---------- Three Goblets-Style 5x4 Orthogonal Icon Skill Tree (20 Nodes per Class) ----------
-// Grid coordinates: col 0..4, row 0..3. Every node has a custom 10x10 pixel icon (ic)
-// and unlocks a real triggered combat ability, Goblet power, Forge/Relic rule, or Keystone!
+// ---------- Three Goblets-Style 5x6 Orthogonal Icon Skill Tree (30 Nodes per Class, 6 Tiers!) ----------
+// Grid coordinates: col 0..4, row 0..5. Scroll smoothly across 6 deep tiers!
 const SHARED_NODES = [
-  // Row 0 (Origin + outer Forge/Goblet unlocks)
-  { id: 'root',       col: 2, row: 0, root: true, ic: 'sk_origin',     tag: 'ORIGIN',
-    n: 'Hero Crest',       up: 'Branch left, right, or down to unlock abilities.', down: '' },
-  { id: 'forge_luck', col: 0, row: 0, req: ['c1'], ic: 'sk_forge_luck', tag: 'FORGE',
+  // Row 0 (Tier 1: Origin + Forge/Goblet)
+  { id: 'root',        col: 2, row: 0, root: true, ic: 'sk_origin',     tag: 'ORIGIN',
+    n: 'Hero Crest',       up: 'Branch outward & deep through 6 tiers to unlock abilities!', down: '' },
+  { id: 'forge_luck',  col: 0, row: 0, req: ['c1'], ic: 'sk_forge_luck', tag: 'FORGE',
     n: 'Master Smelter',   up: '+35% Rare/Mythic luck & Forge charges 25% faster.', down: '' },
-  { id: 'gob_spark',  col: 4, row: 0, req: ['c2'], ic: 'sk_gob_spark',  tag: 'GOBLET',
+  { id: 'gob_spark',   col: 4, row: 0, req: ['c2'], ic: 'sk_gob_spark',  tag: 'GOBLET',
     n: 'Chalice Surge',    up: 'Any Goblet trigger blasts all foes (180%) + 0.8s stun.', down: '' },
 
-  // Row 1 (Center tactical unlock + right survival unlock)
-  { id: 'shield_brk', col: 2, row: 1, req: ['root'], ic: 'sk_shield_brk', tag: 'ABILITY',
+  // Row 1 (Tier 2: Center Sunder + Right Aegis)
+  { id: 'shield_brk',  col: 2, row: 1, req: ['root'], ic: 'sk_shield_brk', tag: 'ABILITY',
     n: 'Sunder Strike',    up: 'Every 4th hit deals 2.5x vs Barriers & pierces 75% Shield.', down: '' },
-  { id: 'ward_wave',  col: 4, row: 1, req: ['gob_spark', 'c5'], ic: 'sk_ward_wave', tag: 'ABILITY',
+  { id: 'ward_wave',   col: 4, row: 1, req: ['gob_spark', 'c5'], ic: 'sk_ward_wave', tag: 'ABILITY',
     n: 'Runic Aegis',      up: 'Start each wave w/ 30% HP Barrier + purge Slow/Poison <50%.', down: '-14% Base Max HP',
     fx: { waveShield: 0.30, purge50: 1, hpM: 0.86 } },
 
-  // Row 2 (Relic, Execution, Anti-Heal, Goblet Refill)
-  { id: 'relic_amp',  col: 0, row: 2, req: ['c3'], ic: 'sk_relic_amp',  tag: 'FORGE',
+  // Row 2 (Tier 3: Relics, Execution, Anti-Heal, Goblet Refill)
+  { id: 'relic_amp',   col: 0, row: 2, req: ['c3'], ic: 'sk_relic_amp',  tag: 'FORGE',
     n: 'Relic Resonance',  up: 'Each equipped Unique gives +12% All Stats; Infuse -30% cost.', down: '',
     fx: { relicAmp: 0.12, infuseDisc: 0.30 } },
-  { id: 'exec_fin',   col: 1, row: 2, req: ['c4', 'shield_brk'], ic: 'sk_exec_fin', tag: 'ABILITY',
+  { id: 'exec_fin',    col: 1, row: 2, req: ['c4', 'shield_brk'], ic: 'sk_exec_fin', tag: 'ABILITY',
     n: 'Reaper\'s Toll',   up: 'Execute foes <22% HP (+35% boss <30%) + kill +25% SPD 2s.', down: '-12% DMG vs foes >75% HP',
     fx: { exec: 0.22, killHaste: 1, openPen: -0.12 } },
-  { id: 'anti_heal',  col: 2, row: 2, req: ['shield_brk'], ic: 'sk_anti_heal', tag: 'ABILITY',
+  { id: 'anti_heal',   col: 2, row: 2, req: ['shield_brk'], ic: 'sk_anti_heal', tag: 'ABILITY',
     n: 'Cursed Brand',     up: 'Hits brand foes 4s: -80% Enemy Healing & +20% DMG taken.', down: 'Take +10% more damage',
     fx: { antiHeal: 0.80, brandAmp: 0.20, takenM: 1.10 } },
-  { id: 'gob_refill', col: 4, row: 2, req: ['ward_wave'], ic: 'sk_gob_refill', tag: 'GOBLET',
+  { id: 'gob_refill',  col: 4, row: 2, req: ['ward_wave'], ic: 'sk_gob_refill', tag: 'GOBLET',
     n: 'Fourth Draught',   up: 'Refill Goblet Slot 1 on Boss waves & every 2nd Abyss wave!', down: '-10% Base Max HP',
     fx: { gobRefill: 1, hpM: 0.90 } },
 
-  // Row 3 (Shared Gold-Framed Capstone Keystones)
-  { id: 'ult_over',   col: 1, row: 3, key: true, req: ['exec_fin'], ic: 'sk_ult_over', tag: 'KEYSTONE',
+  // Row 3 (Tier 4: Forge Mastery, Soul Harvest, Vanguard, Goblet Echo)
+  { id: 'mythic_forge',col: 0, row: 3, req: ['relic_amp'], ic: 'sk_mythic_forge', tag: 'FORGE',
+    n: 'Mythic Anvil',     up: 'Smelting grants +35% Scrap & Forge rolls +1 bonus Rarity luck.', down: '' },
+  { id: 'soul_harv',   col: 1, row: 3, req: ['exec_fin'], ic: 'sk_soul_harv', tag: 'ABILITY',
+    n: 'Soul Harvester',   up: 'Every kill restores 8% Max HP & grants +12% Ult charge!', down: '',
+    fx: { killHeal: 0.08, killUlt: 0.12 } },
+  { id: 'vanguard',    col: 2, row: 3, req: ['anti_heal'], ic: 'sk_vanguard', tag: 'ABILITY',
+    n: 'Vanguard Crest',   up: 'Take -25% DMG for first 4s each wave & start w/ +18% Ult.', down: '',
+    fx: { vanguard4: 1, startUlt: 0.18 } },
+  { id: 'gob_echo',    col: 4, row: 3, req: ['gob_refill'], ic: 'sk_gob_echo', tag: 'GOBLET',
+    n: 'Chalice Echo',     up: 'All Goblet buffs last +2.5s longer & trigger +8% earlier!', down: '',
+    fx: { gobDur: 2.5, gobEarly: 0.08 } },
+
+  // Row 4 (Tier 5: Grandmaster Synergies & Heavy Trade-Offs)
+  { id: 'blood_rite',  col: 0, row: 4, req: ['mythic_forge'], ic: 'sk_blood_rite', tag: 'ABILITY',
+    n: 'Blood Rite',       up: 'Crits heal 3% HP & stack +6% Fury DMG (max +36% per wave).', down: '-18% Armor',
+    fx: { critFury: 0.06, critHeal: 0.03, armM: 0.82 } },
+  { id: 'ult_over',    col: 1, row: 4, req: ['soul_harv'], ic: 'sk_ult_over', tag: 'ABILITY',
     n: 'Overdrive Core',   up: 'Crits +8% Ult charge; Ult resets attack & +40% power.', down: '-12% Basic Attack DMG',
     fx: { critUlt: 0.08, ultReset: 1, ultPow: 0.40, dmgM: 0.88 } },
-  { id: 'glass_key',  col: 2, row: 3, key: true, req: ['anti_heal'], ic: 'sk_glass_key', tag: 'KEYSTONE',
+  { id: 'glass_key',   col: 2, row: 4, req: ['vanguard'], ic: 'sk_glass_key', tag: 'ABILITY',
     n: 'Glass Overlord',   up: '+55% DMG, +18% Crit, +40% Ability Power & DoTs can Crit!', down: '-32% Max HP & -30% Armor',
     fx: { dmgM: 1.55, critB: 18, procPow: 0.40, dotCrit: 1, hpM: 0.68, armM: 0.70 } },
-  { id: 'second_w',   col: 4, row: 3, key: true, req: ['gob_refill'], ic: 'sk_second_w', tag: 'KEYSTONE',
+  { id: 'tempo',       col: 3, row: 4, req: ['c9'], ic: 'sk_tempo', tag: 'ABILITY',
+    n: 'Momentum',         up: 'Every 3s in a wave grants +9% SPD & +8% DMG (max 5 stacks).', down: '-10% opening DMG',
+    fx: { tempo: 1, openPen: -0.10 } },
+  { id: 'second_w',    col: 4, row: 4, req: ['gob_echo'], ic: 'sk_second_w', tag: 'ABILITY',
     n: 'Phoenix Pact',     up: 'Revive once/stage at 40% HP + 2.2s Freeze + shockwave!', down: '-18% Base Max HP',
     fx: { revive: 1, hpM: 0.82 } },
+
+  // Row 5 (Tier 6: 3 Shared Gold-Crowned Mythic Capstones!)
+  { id: 'godslayer',   col: 1, row: 5, key: true, req: ['ult_over'], ic: 'sk_godslayer', tag: 'KEYSTONE',
+    n: 'Godslayer',        up: '+45% Boss/Elite DMG; every 5th hit deals +4% foe Max HP!', down: '-15% DMG vs normal mobs',
+    fx: { bossDmg: 0.45, hpShred5: 0.04, mobPen: -0.15 } },
+  { id: 'abyss_sov',   col: 2, row: 5, key: true, req: ['glass_key'], ic: 'sk_abyss_sov', tag: 'KEYSTONE',
+    n: 'Abyss Sovereign',  up: 'Halve Abyss Heal Curse & Armor Shred; +25% All Stats in Abyss!', down: 'Take +12% more damage',
+    fx: { abyssSov: 1, takenM: 1.12 } },
+  { id: 'eternal_gob', col: 4, row: 5, key: true, req: ['second_w'], ic: 'sk_eternal_gob', tag: 'KEYSTONE',
+    n: 'Eternal Chalice',  up: 'Refill ALL 3 Goblets on final wave & active Goblets +25% DMG!', down: '-22% Base Max HP',
+    fx: { eternalGob: 1, hpM: 0.78 } },
 ];
 
-// 8 Unique Class Ability & Capstone Nodes per Class (ids c1..c8 mapped cleanly onto the 5x4 grid)
+// 9 Unique Class Ability, Mastery & Apex Keystone Nodes per Class (ids c1..c9)
 const CLASS_NODES = {
   warrior: [
     { id: 'c1', col: 1, row: 0, req: ['root'], ic: 'sk_w_whirl', tag: 'ABILITY',
@@ -2082,10 +2402,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_w_blood', tag: 'ABILITY',
       n: 'Bloodlust',        up: 'Hits inflict 45% Bleed/3s & +8% Lifesteal below 55% HP.', down: 'Goblet heals cut by 35%',
       fx: { bleedB: 0.45, lowSteal: 0.08, gobHealM: 0.65 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_w_berserk', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_w_master', tag: 'MASTERY',
+      n: 'Battle Mastery',   up: '+14% Block, +20% Cleave, +10% Crit & +20% Ability Power!', down: '',
+      fx: { blockB: 0.14, splashB: 0.20, critB: 10, procPow: 0.20 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_w_berserk', tag: 'KEYSTONE',
       n: 'Deathblade Avatar',up: 'All hits cleave 35%, 28% Double-Strike & Bleeds explode!', down: 'Take +18% more damage',
       fx: { splashB: 0.35, echoB: 0.28, bleedPop: 0.85, takenM: 1.18 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_w_titan', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_w_titan', tag: 'KEYSTONE',
       n: 'Titan Juggernaut', up: '+45% HP, +35% ARM; every 3rd hit taken triggers 150% Slam!', down: '-22% Attack Speed',
       fx: { hpM: 1.45, armM: 1.35, slam3: 1.50, spdM: 0.78 } },
   ],
@@ -2108,10 +2431,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_a_mark', tag: 'ABILITY',
       n: 'Hunter\'s Mark',   up: '+11% DMG per consecutive hit on same foe (max +77%).', down: 'Switching targets resets stack',
       fx: { focusStack: 0.11 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_a_rain', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_a_master', tag: 'MASTERY',
+      n: 'Hunt Mastery',     up: '+20% ATK SPD & every 5th shot is a guaranteed Crit!', down: '',
+      fx: { spdM: 1.20, crit5: 1 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_a_rain', tag: 'KEYSTONE',
       n: 'Rain of Arrows',   up: 'Every 6th shot showers ALL foes 3x (60% each) + Venom!', down: '-15% Attack Speed',
       fx: { rain6: 0.60, spdM: 0.85 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_a_snipe', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_a_snipe', tag: 'KEYSTONE',
       n: 'Deadeye Execution',up: '+85% Crit DMG; Crits pierce 100% Shields & stun 0.35s!', down: '-22% Attack Speed',
       fx: { critDmgB: 0.85, critPierce: 1, critStun: 0.35, spdM: 0.78 } },
   ],
@@ -2134,10 +2460,13 @@ const CLASS_NODES = {
     { id: 'c6', col: 3, row: 2, req: ['c5', 'shield_brk'], ic: 'sk_m_echo', tag: 'ABILITY',
       n: 'Arcane Echo',      up: '30% chance any spell Double-Casts (charges procs faster!).', down: '-15% Cast Speed',
       fx: { echoB: 0.30, spdM: 0.85 } },
-    { id: 'c7', col: 0, row: 3, key: true, req: ['relic_amp', 'exec_fin'], ic: 'sk_m_arch', tag: 'KEYSTONE',
+    { id: 'c9', col: 3, row: 3, req: ['c6'], ic: 'sk_m_master', tag: 'MASTERY',
+      n: 'Arcane Mastery',   up: '+25% Ability Power, +25% Ult Charge & +20% DoT DMG!', down: '',
+      fx: { procPow: 0.25, ultGainB: 0.25, dotM: 0.20 } },
+    { id: 'c7', col: 0, row: 5, key: true, req: ['blood_rite'], ic: 'sk_m_arch', tag: 'KEYSTONE',
       n: 'Void Singularity', up: 'Every 4th cast strips enemy Barrier & +40% Magic Vuln 3s!', down: '-20% Base Max HP',
       fx: { sing4: 0.40, hpM: 0.80 } },
-    { id: 'c8', col: 3, row: 3, key: true, req: ['c6'], ic: 'sk_m_lich', tag: 'KEYSTONE',
+    { id: 'c8', col: 3, row: 5, key: true, req: ['tempo'], ic: 'sk_m_lich', tag: 'KEYSTONE',
       n: 'Frostfire Conduit',up: 'All spells Burn & Chill; Frost Nova & Chain proc 2x faster!', down: 'Goblet heals cut by 45%',
       fx: { burnB: 0.25, chillB: 0.25, conduit2x: 1, gobHealM: 0.55 } },
   ],
@@ -2244,7 +2573,7 @@ function statRoll(st, ilvl, rar) {
 }
 
 function rollRarity(minR = 0, bonus = 0) {
-  const luck = (typeof save !== 'undefined' && hasSkill(save, 'forge_luck')) ? 0.35 : 0;
+  const luck = (typeof save !== 'undefined' ? ((hasSkill(save, 'forge_luck') ? 0.35 : 0) + (hasSkill(save, 'mythic_forge') ? 0.40 : 0)) : 0);
   const base = [48, 28, 14, 6, 3, 1];
   const w = base.map((v, i) => i < minR ? 0 : v * (1 + (bonus + luck) * i));
   let tot = w.reduce((a, b) => a + b, 0);
@@ -2627,18 +2956,31 @@ function bonusSkillPts(s) {
   for (const st of STAGES) if ((st.boss || st.secret) && s.cleared[st.id]) b++;
   return b;
 }
-function skillPointsTotal(s) { return 1 + Math.floor(s.lvl / 2) + bonusSkillPts(s); }
+function skillPointsTotal(s) {
+  // Slower, more meaningful pacing: 1 SP at Lv 2, then +1 every 3 levels (Lv 5, 8, 11, 14...) + Boss/Secret clears
+  const fromLvl = s.lvl >= 2 ? 1 + Math.floor((s.lvl - 2) / 3) : 0;
+  return fromLvl + bonusSkillPts(s);
+}
 function skillPointsSpent(s) {
   pruneSkills(s);
   return Object.keys(s.skills).filter(k => s.skills[k]).length;
 }
 function skillPointsLeft(s) { return Math.max(0, skillPointsTotal(s) - skillPointsSpent(s)); }
+function smeltScrapMult() { return (typeof save !== 'undefined' && hasSkill(save, 'mythic_forge')) ? 1.35 : 1; }
+function activeSpecName(s) {
+  if (s.spec2 && SPECS2[s.spec2]) return SPECS2[s.spec2].n;
+  if (s.spec && SPECS[s.spec]) return SPECS[s.spec].n;
+  return CLS[s.cls].n;
+}
 
 // ---------- Unified Balanced Stat Calculation ----------
-function armorDR(arm, refLvl = 1, abyssFloor = 0) {
+function armorDR(arm, refLvl = 1, abyssFloor = 0, abyssSov = 0) {
   const denom = Math.max(1, arm + 52 * Math.pow(1.15, Math.max(0, refLvl - 1)));
   let dr = clamp(arm / denom, 0, 0.62);
-  if (abyssFloor > 0) dr *= Math.max(0.55, 1 - abyssFloor * 0.015);
+  if (abyssFloor > 0) {
+    const shred = abyssSov ? 0.0075 : 0.015;
+    dr *= Math.max(abyssSov ? 0.72 : 0.55, 1 - abyssFloor * shred);
+  }
   return dr;
 }
 
@@ -2646,6 +2988,7 @@ function calcStats(s, refLvl, abyssFloor = 0) {
   pruneSkills(s);
   const C = CLS[s.cls];
   const sp = s.spec && SPECS[s.spec] ? SPECS[s.spec] : null;
+  const sp2 = s.spec2 && SPECS2[s.spec2] ? SPECS2[s.spec2] : null;
   const w = s.gear.weapon;
   const arch = ARCHS[(w && w.arch) || C.defArch];
   const L = s.lvl;
@@ -2692,22 +3035,24 @@ function calcStats(s, refLvl, abyssFloor = 0) {
   crit += st.prc * 3.0;
   critDmg += st.prc * 0.08;
 
-  // Spec passives
+  // Tier-1 & Tier-2 Permanent Evolution passives
   if (sp) addFx(sp);
+  if (sp2 && sp2.fx) addFx(sp2.fx);
 
-  // Three Goblets-style Icon Skill Tree unlocks
+  // Three Goblets-style 30-Node Icon Skill Tree unlocks
   const web = getSkillWeb(s.cls);
   for (const n of web) if (s.skills[n.id] && n.fx) addFx(n.fx);
 
-  // Relic Resonance: +12% All Stats per equipped Named Unique!
+  // Relic Resonance (+12% per Unique) & Abyss Sovereign (+25% All Stats in Endless Abyss)
   const relicMult = 1 + (fx.relicAmp || 0) * uniqueCnt;
+  const abMult = (abyssFloor > 0 && fx.abyssSov) ? 1.25 : 1;
 
   // Apply archetype & combined multipliers
-  hp *= (fx.hpM || 1) * relicMult;
-  dmg *= arch.dmgM * (fx.dmgM || 1) * relicMult;
-  arm *= (fx.armM || 1) * relicMult;
+  hp *= (fx.hpM || 1) * relicMult * abMult;
+  dmg *= arch.dmgM * (fx.dmgM || 1) * relicMult * abMult;
+  arm *= (fx.armM || 1) * relicMult * abMult;
   aps = aps * arch.spdM * spdBonus * (fx.spdM || 1);
-  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 90);
+  crit = clamp(crit + (arch.critB || 0) + (fx.critB || 0), 0, 92);
   critDmg = Math.max(1.2, critDmg + (fx.critDmgB || 0));
   steal += fx.steal || 0;
 
@@ -2716,16 +3061,17 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     dmg: Math.max(2, Math.round(dmg * 10) / 10),
     aps: clamp(aps, 0.35, 5.5),
     arm: Math.max(0, Math.round(arm)),
-    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L, abyssFloor),
+    dr: armorDR(Math.max(0, Math.round(arm)), refLvl || L, abyssFloor, fx.abyssSov || 0),
     crit: Math.round(crit * 10) / 10,
     critDmg,
     steal,
     arch,
     spec: sp,
+    spec2: sp2,
     uniqueCnt,
     // Combat keywords combined cleanly
-    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.60),
-    dodge: clamp(fx.dodgeB || 0, 0, 0.50),
+    block: clamp((arch.block || 0) + (fx.blockB || 0), 0, 0.62),
+    dodge: clamp(fx.dodgeB || 0, 0, 0.52),
     cleave: (arch.cleave || 0) + (arch.splash || 0) + (fx.splashB || 0),
     bounce: (arch.bounce || 0),
     extraBounce: fx.extraBounce || 0,
@@ -2733,9 +3079,9 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     pierce: clamp((arch.pierce || 0) + (fx.pierce || 0), 0, 1.0),
     bleed: (arch.bleed || 0) + (fx.bleedB || 0),
     burn: (arch.burn || 0) + (fx.burnB || 0),
-    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.50),
+    chill: clamp((arch.chill || 0) + (fx.chillB || 0), 0, 0.55),
     thorns: (fx.thorns || 0) + (fx.thornsB || 0),
-    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.75),
+    echo: clamp((fx.echo || 0) + (fx.echoB || 0), 0, 0.78),
     ultGain: 1 + (arch.ultGain || 0) + (fx.ultGainB || 0),
     ultPow: 1 + (fx.ultPow || 0),
     ultHeal: fx.ultHeal || 0,
@@ -2745,6 +3091,8 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     openPen: fx.openPen || 0,
     purge50: fx.purge50 || 0,
     gobHealM: fx.gobHealM || 1,
+    gobDur: fx.gobDur || 0,
+    gobEarly: fx.gobEarly || 0,
     revive: fx.revive || 0,
     antiHeal: fx.antiHeal || 0,
     brandAmp: fx.brandAmp || 0,
@@ -2754,26 +3102,50 @@ function calcStats(s, refLvl, abyssFloor = 0) {
     statusDmg: fx.statusDmg || 0,
     cleanPen: fx.cleanPen || 0,
     bossDmg: fx.bossDmg || 0,
+    mobPen: fx.mobPen || 0,
     low75Dmg: fx.low75Dmg || 0,
     dotM: 1 + (fx.dotM || 0),
     bleedM: 1 + (fx.bleedM || 0),
     critStun: fx.critStun || 0,
-    // Spec specials
+    // Spec specials (Tier 1 + Tier 2 Ascensions)
     rage: fx.rage || 0,
     wolf: fx.wolf || 0,
     critPierce: fx.critPierce || 0,
     chain4: fx.chain4 || 0,
     ignitePop: fx.ignitePop || 0,
     freeze5: fx.freeze5 || 0,
-    // New Three Goblets Skill Tree Ability Unlocks!
+    ascBastion: fx.ascBastion || 0,
+    ascBlood: fx.ascBlood || 0,
+    ascWorld: fx.ascWorld || 0,
+    ascPhantom: fx.ascPhantom || 0,
+    ascRonin: fx.ascRonin || 0,
+    ascPack: fx.ascPack || 0,
+    ascVoidSnipe: fx.ascVoidSnipe || 0,
+    ascGale: fx.ascGale || 0,
+    ascThunder: fx.ascThunder || 0,
+    ascFrostgale: fx.ascFrostgale || 0,
+    ascGlacial: fx.ascGlacial || 0,
+    ascParadox: fx.ascParadox || 0,
+    ascAstral: fx.ascAstral || 0,
+    // 30-Node Three Goblets Skill Tree Ability Unlocks!
     procPow: 1 + (fx.procPow || 0),
     dotCrit: fx.dotCrit || 0,
     gobSpark: hasSkill(s, 'gob_spark') ? 1.80 : 0,
     gobRefill: fx.gobRefill || 0,
+    eternalGob: fx.eternalGob || 0,
     sunder4: hasSkill(s, 'shield_brk') ? 1 : 0,
     killHaste: fx.killHaste || 0,
+    killHeal: fx.killHeal || 0,
+    killUlt: fx.killUlt || 0,
+    vanguard4: fx.vanguard4 || 0,
+    critFury: fx.critFury || 0,
+    critHeal: fx.critHeal || 0,
+    tempo: fx.tempo || 0,
+    hpShred5: fx.hpShred5 || 0,
+    abyssSov: fx.abyssSov || 0,
     critUlt: fx.critUlt || 0,
     ultReset: fx.ultReset || 0,
+    crit5: fx.crit5 || 0,
     // Warrior abilities
     whirl4: fx.whirl4 || 0,
     warCry: fx.warCry || 0,
@@ -2900,6 +3272,8 @@ function startStage(stageId, endlessFloor = 1) {
   if (!isEnd) save.selStage = stageId;
 
   const hs = calcStats(save, st.lvl, isEnd ? endlessFloor : 0);
+  const curseRate = hs.abyssSov ? 0.0125 : 0.025;
+  const curseFloor = hs.abyssSov ? 0.65 : 0.40;
   B = {
     stageId,
     st,
@@ -2918,16 +3292,16 @@ function startStage(stageId, endlessFloor = 1) {
       hp: hs.hp, max: hs.hp,
       shield: 0, waveBlocks: 0,
       atkT: 0.35, wolfT: 1.0, novaT: 0,
-      hits: 0, hitsTaken: 0, focusId: null, focusStacks: 0,
+      hits: 0, hitsTaken: 0, focusId: null, focusStacks: 0, furyStacks: 0,
       revUsed: 0, purgeUsed: false, immuneT: 0,
       lunge: 0, hurt: 0, hop: 0,
       s: hs,
     },
     ult: { m: hs.startUlt || 0, active: null, t: 0, dur: 0 },
     buff: { dmg: 0, spd: 0, heal: 0, crit100: 0, vamp: 0, invuln: 0, takenUp: 0, shieldDR: 0, timeWarp: 0, storm: 0, frenzy: 0, warCry: 0, killHaste: 0 },
-    // True Three Goblets rule: Goblets trigger ONCE per stage (unless Fourth Draught refills Slot 1)!
+    // True Three Goblets rule: Goblets trigger ONCE per stage (unless Fourth Draught / Eternal Chalice refills)!
     gobUsed: [false, false, false],
-    abyssHealM: isEnd ? Math.max(0.40, 1 - endlessFloor * 0.025) : 1,
+    abyssHealM: isEnd ? Math.max(curseFloor, 1 - endlessFloor * curseRate) : 1,
     fx: [], parts: [], nums: [], proj: [], eproj: [],
     shake: 0, hitstop: 0,
     banner: null,
@@ -2999,16 +3373,23 @@ function spawnWave(w) {
   h.purgeUsed = false;
   h.focusId = null;
   h.focusStacks = 0;
+  h.furyStacks = 0;
 
   B.foes = entries.map((e, i) => makeFoeObj(e, i, entries.length, B.lvl));
   const hasBoss = B.foes.some(f => f.T.boss);
+  const isLastWave = w === B.st.waves.length - 1;
   if (hasBoss) {
     SFX.boss();
     showBanner('BOSS: ' + B.foes.find(f => f.T.boss).T.n, B.st.hue, 1.4);
   }
 
-  // Skill Tree: Fourth Draught refills Goblet Slot 1 on Boss wave or every 2nd Abyss wave!
-  if (h.s.gobRefill && B.gobUsed[0] && (hasBoss || (B.endlessFloor > 0 && w > 0 && w % 2 === 1))) {
+  // Skill Tree Tier 6: Eternal Chalice refills ALL 3 Goblets on final wave!
+  if (h.s.eternalGob && isLastWave && w > 0 && B.gobUsed.some(Boolean)) {
+    B.gobUsed = [false, false, false];
+    SFX.goblet();
+    popNum(h.x, h.y - 52, 'ETERNAL CHALICE!', COL.gold);
+  } else if (h.s.gobRefill && B.gobUsed[0] && (hasBoss || (B.endlessFloor > 0 && w > 0 && w % 2 === 1))) {
+    // Tier 3: Fourth Draught refills Goblet Slot 1 on Boss wave or every 2nd Abyss wave!
     B.gobUsed[0] = false;
     SFX.goblet();
     popNum(h.x, h.y - 50, 'GOBLET REFILL!', COL.gold);
@@ -3068,7 +3449,6 @@ function autoPickTarget() {
   if (!live.length) { B.target = 0; return; }
   const cur = B.foes[B.target];
   if (cur && !cur.dead && !isLinkedInvuln(cur)) return;
-  // Prefer non-linked foes (and shielders/healers first if current died)
   const valid = live.filter(f => !isLinkedInvuln(f));
   const pickF = valid[0] || live[0];
   B.target = B.foes.indexOf(pickF);
@@ -3090,103 +3470,128 @@ function addSpark(x, y, col, sp = 95) {
   B.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 35, t: 0, life: rnd(0.22, 0.45), col, s: Math.random() < 0.35 ? 2 : 1, g: 220 });
 }
 
-// ---------- Spec Ultimates (9 Unique Manual Ultimates!) ----------
+// ---------- Spec & Ascended Ultimates (9 Tier-1 + 18 Tier-2 Enhanced Ultimates!) ----------
 function canUlt() {
   return B && B.state === 'fight' && !B.paused && B.hero.s.spec && (B.ult.m >= 1 || ADM.ult) && !B.ult.active;
 }
 
 function triggerUlt() {
   if (!canUlt()) return;
-  const h = B.hero, sp = h.s.spec;
+  const h = B.hero, s = h.s, sp = s.spec, sp2 = s.spec2;
+  const uName = sp2 ? sp2.ultName : sp.ultName;
+  const uCol = sp2 ? sp2.col : sp.col;
   B.ult.m = 0;
-  if (h.s.ultReset) h.atkT = 0;
+  if (s.ultReset) h.atkT = 0;
   SFX.ult();
-  B.shake = Math.max(B.shake, 5);
+  B.shake = Math.max(B.shake, sp2 ? 7 : 5);
   B.hitstop = 0.06;
-  showBanner(sp.ultName + '!', sp.col, 1.1);
-  B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.45, col: sp.col });
-  for (let i = 0; i < 18; i++) addSpark(h.x, h.y - 18, i % 2 ? sp.col : '#ffffff', 140);
-  if (h.s.ultHeal) healHero(h.max * h.s.ultHeal, 'ULT HEAL');
+  showBanner(uName + '!', uCol, 1.15);
+  B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.45, col: uCol });
+  for (let i = 0; i < 18; i++) addSpark(h.x, h.y - 18, i % 2 ? uCol : '#ffffff', 140);
+  if (s.ultHeal) healHero(h.max * s.ultHeal, 'ULT HEAL');
 
-  const pow = h.s.ultPow * h.s.procPow;
+  const pow = s.ultPow * s.procPow;
   const live = liveFoes();
   const f0 = getTarget();
 
   switch (sp.id) {
     case 'paladin':
       B.buff.shieldDR = Math.max(B.buff.shieldDR, 4.0);
+      if (s.ascBastion) B.buff.invuln = Math.max(B.buff.invuln, 2.8);
       healHero(h.max * 0.25, 'AEGIS');
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'pillar', x: cx, y: o.y, t: 0, dur: 0.4, col: sp.col });
-        damageFoe(o, h.s.dmg * 2.1 * pow, { ult: true, col: sp.col });
+        B.fx.push({ type: 'pillar', x: cx, y: o.y, t: 0, dur: 0.4, col: uCol });
+        damageFoe(o, s.dmg * 2.1 * pow, { ult: true, col: uCol });
       });
       break;
-    case 'berserker':
-      B.buff.frenzy = 5.0;
-      B.ult.active = 'berserker'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    case 'berserker': {
+      const dur = s.ascBlood ? 7.0 : 5.0;
+      B.buff.frenzy = dur;
+      if (s.ascWorld) B.buff.crit100 = Math.max(B.buff.crit100, dur);
+      B.ult.active = 'berserker'; B.ult.t = dur; B.ult.dur = dur;
       break;
-    case 'blademaster':
-      for (let k = 0; k < 8; k++) {
+    }
+    case 'blademaster': {
+      const cuts = s.ascPhantom ? 12 : 8;
+      for (let k = 0; k < cuts; k++) {
         setTimeout(() => {
           if (!B || B.state !== 'fight') return;
           const t = getTarget(); if (!t) return;
           const [cx, cy] = foeCenter(t);
-          B.fx.push({ type: 'slash', x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), t: 0, dur: 0.16, col: sp.col, big: true });
-          const d = h.s.dmg * 0.65 * h.s.critDmg * pow;
-          damageFoe(t, d, { crit: true, ult: true, col: sp.col });
-          applyBleed(t, d * 0.4);
+          B.fx.push({ type: 'slash', x: cx + rnd(-8, 8), y: cy + rnd(-8, 8), t: 0, dur: 0.16, col: uCol, big: true });
+          const d = s.dmg * 0.65 * s.critDmg * pow;
+          damageFoe(t, d, { crit: true, ult: true, col: uCol });
+          applyBleed(t, d * (s.ascRonin ? 0.8 : 0.4));
           SFX.crit();
-        }, k * 55);
+        }, k * 48);
       }
       break;
+    }
     case 'ranger':
-      live.forEach((o, idx) => {
+      live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'slash', x: cx, y: cy, t: 0, dur: 0.25, col: sp.col, big: true });
-        damageFoe(o, h.s.dmg * 2.4 * pow, { ult: true, col: sp.col });
-        o.freezeT = Math.max(o.freezeT, 2.2);
+        B.fx.push({ type: 'slash', x: cx, y: cy, t: 0, dur: 0.25, col: uCol, big: true });
+        damageFoe(o, s.dmg * 2.4 * pow, { ult: true, col: uCol });
+        if (s.venomHit) applyPoison(o, s.dmg * 1.4 * pow);
+        o.freezeT = Math.max(o.freezeT, s.ascPack ? 3.2 : 2.2);
       });
       break;
-    case 'deadeye':
-      if (f0) {
-        const [cx, cy] = foeCenter(f0);
-        B.fx.push({ type: 'beam', x1: h.x + 16, y1: h.y - 18, x2: cx, y2: cy, t: 0, dur: 0.35, col: sp.col });
-        if (f0.barrier > 0) { f0.barrier = 0; popNum(cx, cy - 22, 'SHATTER!', sp.col); }
-        if (!f0.T.boss && f0.hp / f0.max <= 0.35) {
-          popNum(cx, cy - 18, 'EXECUTE!', sp.col, 2);
-          damageFoe(f0, f0.hp + 99, { crit: true, pierce: 1, ult: true, col: sp.col });
+    case 'deadeye': {
+      const tgts = s.ascGale ? live : (f0 ? [f0] : []);
+      const exTh = s.ascVoidSnipe ? 0.45 : 0.35;
+      const bossMult = s.ascVoidSnipe ? 6.0 : 4.2;
+      tgts.forEach(tgt => {
+        const [cx, cy] = foeCenter(tgt);
+        B.fx.push({ type: 'beam', x1: h.x + 16, y1: h.y - 18, x2: cx, y2: cy, t: 0, dur: 0.35, col: uCol });
+        if (tgt.barrier > 0) { tgt.barrier = 0; popNum(cx, cy - 22, 'SHATTER!', uCol); }
+        if (!tgt.T.boss && tgt.hp / tgt.max <= exTh) {
+          popNum(cx, cy - 18, 'EXECUTE!', uCol, 2);
+          damageFoe(tgt, tgt.hp + 99, { crit: true, pierce: 1, ult: true, col: uCol });
         } else {
-          damageFoe(f0, h.s.dmg * 4.2 * pow, { crit: true, pierce: 1, ult: true, col: sp.col });
+          damageFoe(tgt, s.dmg * bossMult * pow, { crit: true, pierce: 1, ult: true, col: uCol });
         }
-      }
+      });
       break;
-    case 'tempest':
-      B.buff.storm = 5.0;
-      B.ult.active = 'tempest'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    }
+    case 'tempest': {
+      const dur = s.ascThunder ? 7.0 : 5.0;
+      B.buff.storm = dur;
+      if (s.ascFrostgale) live.forEach(o => { o.freezeT = Math.max(o.freezeT, 2.5); applyChill(o, 0.35); });
+      B.ult.active = 'tempest'; B.ult.t = dur; B.ult.dur = dur;
       break;
+    }
     case 'pyro':
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: sp.col });
+        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: uCol });
         const burnBonus = o.burnT > 0 ? o.burnDps * o.burnT * 2.5 : 0;
         o.burnT = 0;
-        damageFoe(o, (h.s.dmg * 2.2 + burnBonus) * pow, { ult: true, col: sp.col });
-        applyBurn(o, h.s.dmg * 1.1 * pow);
+        damageFoe(o, (s.dmg * 2.2 + burnBonus) * pow, { ult: true, col: uCol });
+        applyBurn(o, s.dmg * 1.1 * pow);
       });
       break;
     case 'cryo':
       live.forEach(o => {
         const [cx, cy] = foeCenter(o);
-        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.4, col: sp.col });
-        o.freezeT = Math.max(o.freezeT, 3.0);
-        damageFoe(o, h.s.dmg * 2.4 * pow, { ult: true, col: sp.col });
+        B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.4, col: uCol });
+        o.freezeT = Math.max(o.freezeT, s.ascGlacial ? 4.2 : 3.0);
+        damageFoe(o, s.dmg * 2.4 * pow, { ult: true, col: uCol });
       });
       break;
-    case 'chrono':
-      B.buff.timeWarp = 5.0;
-      B.ult.active = 'chrono'; B.ult.t = 5.0; B.ult.dur = 5.0;
+    case 'chrono': {
+      const dur = s.ascParadox ? 7.0 : 5.0;
+      B.buff.timeWarp = dur;
+      if (s.ascAstral) {
+        live.forEach(o => {
+          const [cx, cy] = foeCenter(o);
+          B.fx.push({ type: 'ring', x: cx, y: cy, t: 0, dur: 0.35, col: uCol });
+          damageFoe(o, s.dmg * 2.2 * pow, { ult: true, col: uCol });
+        });
+      }
+      B.ult.active = 'chrono'; B.ult.t = dur; B.ult.dur = dur;
       break;
+    }
   }
 }
 
@@ -3209,23 +3614,32 @@ function heroAttack(isEcho = false) {
   // Compute dynamic hit damage with all skill conditions
   let dmg = s.dmg;
   if (f.hp / f.max >= 0.75 && s.openPen) dmg *= (1 + s.openPen);
-  if (s.bossDmg && f.T.boss) dmg *= (1 + s.bossDmg);
+  if (s.bossDmg && (f.T.boss || f.mods.length > 0)) dmg *= (1 + s.bossDmg);
+  if (s.mobPen && !f.T.boss && !f.mods.length) dmg *= (1 + s.mobPen);
   if (s.low75Dmg && h.hp / h.max < 0.75) dmg *= (1 + s.low75Dmg);
   if (s.rage) dmg *= 1 + Math.min(0.60, (1 - h.hp / h.max) * 0.85);
   if (s.focusStack) dmg *= 1 + h.focusStacks * s.focusStack;
+  if (s.critFury && h.furyStacks > 0) dmg *= 1 + h.furyStacks * s.critFury;
+  if (s.tempo) dmg *= 1 + Math.min(5, Math.floor(B.waveT / 3)) * 0.08;
   if (s.statusDmg && (f.burnT > 0 || f.chillT > 0 || f.freezeT > 0 || f.poisonT > 0)) dmg *= (1 + s.statusDmg);
   else if (s.cleanPen) dmg *= (1 + s.cleanPen);
   if (f.brandT > 0 && s.brandAmp) dmg *= (1 + s.brandAmp);
   if (f.vulnT > 0) dmg *= (1 + f.vulnAmt);
   if (B.buff.dmg > 0) dmg *= 1.35;
   if (B.buff.warCry > 0) dmg *= 1.25;
+  if (s.eternalGob && (B.buff.dmg > 0 || B.buff.spd > 0 || B.buff.heal > 0 || B.buff.crit100 > 0 || B.buff.vamp > 0 || B.buff.invuln > 0)) {
+    dmg *= 1.25;
+  }
 
   const critChance = B.buff.crit100 > 0 ? 100 : s.crit;
-  const crit = Math.random() * 100 < critChance;
+  const crit = (s.crit5 && h.hits % 5 === 0) || Math.random() * 100 < critChance;
   if (crit) {
     dmg *= s.critDmg;
     // Overdrive Core: Crits grant +8% bonus Ult charge!
     if (s.critUlt && s.spec && !B.ult.active) B.ult.m = Math.min(1, B.ult.m + s.critUlt);
+    // Blood Rite: Crits stack Fury (+6% DMG, max 6 stacks) & heal 3% Max HP!
+    if (s.critFury) h.furyStacks = Math.min(6, h.furyStacks + 1);
+    if (s.critHeal) h.hp = Math.min(h.max, h.hp + Math.max(1, Math.round(h.max * s.critHeal * B.abyssHealM)));
   }
 
   const isSunder = s.sunder4 && h.hits % 4 === 0;
@@ -3239,6 +3653,12 @@ function heroAttack(isEcho = false) {
     if (info.sunder) popNum(tx, ty - 20, 'SUNDER!', COL.cyan);
     damageFoe(target, amount, info);
 
+    // Godslayer Tier-6 Keystone: every 5th hit deals +4% foe Max HP!
+    if (s.hpShred5 && h.hits % 5 === 0 && !target.dead) {
+      popNum(tx, ty - 24, 'GODSLAYER!', COL.gold);
+      damageFoe(target, Math.max(1, Math.round(target.max * s.hpShred5)), { splash: true, pierce: 1, col: COL.gold });
+    }
+
     if (s.bleed) applyBleed(target, amount * s.bleed);
     if (s.burn) applyBurn(target, amount * s.burn);
     if (s.chill) applyChill(target, s.chill);
@@ -3248,8 +3668,9 @@ function heroAttack(isEcho = false) {
     }
     if (s.antiHeal) { target.antiHealT = 4.0; target.brandT = 4.0; }
     if (crit && s.critStun) target.freezeT = Math.max(target.freezeT, s.critStun);
-    if (s.freeze5 && !isEcho && h.hits % 5 === 0) {
-      target.freezeT = Math.max(target.freezeT, s.freeze5);
+    const freezeMod = s.ascGlacial ? 3 : 5;
+    if (s.freeze5 && !isEcho && h.hits % freezeMod === 0) {
+      target.freezeT = Math.max(target.freezeT, s.ascGlacial ? 2.0 : s.freeze5);
       popNum(tx, ty - 14, 'FREEZE', '#78e6ff');
     }
 
@@ -3345,12 +3766,14 @@ function heroAttack(isEcho = false) {
         if (s.chill) applyChill(o, s.chill);
       });
     }
-    // Tempest chain lightning (every 4th shot or Stormcall Ult)
-    if ((s.chain4 && h.hits % 4 === 0 && info.primary) || (B.buff.storm > 0 && info.primary)) {
+    // Tempest chain lightning (every 4th shot, or every 2nd w/ Thunderlord Ascension, or Stormcall Ult)
+    const c4Mod = s.ascThunder ? 2 : 4;
+    if ((s.chain4 && h.hits % c4Mod === 0 && info.primary) || (B.buff.storm > 0 && info.primary)) {
+      const cMult = (B.buff.storm > 0 ? 0.75 : s.chain4) * (s.ascThunder ? 1.30 : 1);
       liveFoes().filter(o => o !== target).forEach(o => {
         const [ox, oy] = foeCenter(o);
         B.fx.push({ type: 'zap', x1: tx, y1: ty, x2: ox, y2: oy, t: 0, dur: 0.2, col: '#4ce8ff' });
-        damageFoe(o, amount * (B.buff.storm > 0 ? 0.75 : s.chain4), { splash: true, pierce });
+        damageFoe(o, amount * cMult, { splash: true, pierce });
         if (B.buff.storm > 0) applyChill(o, 0.30);
       });
     }
@@ -3609,6 +4032,9 @@ function killFoe(f) {
   }
   // Reaper's Toll: kill grants +25% Speed burst for 2s!
   if (s.killHaste) B.buff.killHaste = Math.max(B.buff.killHaste, 2.0);
+  // Soul Harvester: every kill restores 8% Max HP & grants +12% Ult charge!
+  if (s.killHeal) healHero(h.max * s.killHeal, 'SOUL');
+  if (s.killUlt && s.spec && !B.ult.active) B.ult.m = Math.min(1, B.ult.m + s.killUlt);
 
   // Twin revive check (revives in 1.1s if another twin is still alive!)
   if (f.mods.includes('twin') && liveFoes().some(o => o.mods.includes('twin'))) {
@@ -3665,16 +4091,19 @@ function killFoe(f) {
     });
     if (save.autoSmelt >= 0 && it.rar <= save.autoSmelt && !it.u) {
       const sv = RAR[it.rar].smeltVal;
+      const scv = Math.round(sv * smeltScrapMult());
       save.smelt += sv;
-      save.scrap += sv;
+      save.scrap += scv;
       B.smeltGain += sv;
-      B.scrapGain += sv;
+      B.scrapGain += scv;
       popNum(cx, cy - 22, 'smelt +' + sv, COL.dim);
     } else if (save.inv.length >= INV_MAX) {
       const sv = RAR[it.rar].smeltVal;
+      const scv = Math.round(sv * smeltScrapMult());
       save.smelt += sv;
-      save.scrap += sv;
+      save.scrap += scv;
       B.smeltGain += sv;
+      B.scrapGain += scv;
       popNum(cx, cy - 22, 'full +' + sv, COL.dim);
     } else {
       save.inv.push(it);
@@ -3698,6 +4127,13 @@ function killFoe(f) {
       nxt._fromLeap = false;
     }
   }
+}
+
+function saveEndlessCheckpoint(floor) {
+  if (!B || !B.st.endless) return;
+  const peak = Math.max(save.endlessBest || 0, floor || 1);
+  const chk = Math.max(1, peak - 2);
+  save.endlessStart = clamp(Math.max(save.endlessStart || 1, chk), 1, Math.max(1, (save.endlessBest || 0) + 1));
 }
 
 function triggerPhoenixPact() {
@@ -3747,6 +4183,7 @@ function foeStrike(f) {
   if (f.mods.includes('power')) d *= 2.0;
   if (f.mods.includes('enrage') && f.hp / f.max <= 0.40) d *= 1.45;
   d *= (1 - s.dr) * s.takenM;
+  if (s.vanguard4 && B.waveT <= 4.0) d *= 0.75;
   if (B.buff.shieldDR > 0) d *= 0.25;
   if (B.buff.takenUp > 0) d *= 1.20;
 
@@ -3825,6 +4262,7 @@ function foeStrike(f) {
       B.state = 'lose';
       B.stT = 0.5;
       SFX.lose();
+      saveEndlessCheckpoint(B.endlessFloor);
       persist();
     }
   }
@@ -3833,28 +4271,29 @@ function foeStrike(f) {
 function checkGoblets() {
   const h = B.hero, ratio = h.hp / h.max;
   if (h.hp <= 0) return;
+  const ex = h.s.gobDur || 0;
   for (let i = 0; i < 3; i++) {
     if (B.gobUsed[i]) continue;
     const gid = save.gobletsEq[i];
     if (!gid || !GOBLETS[gid]) continue;
-    const th = GOBLET_TH[i];
+    const th = Math.min(0.95, GOBLET_TH[i] + (h.s.gobEarly || 0));
     if (ratio < th) {
       B.gobUsed[i] = true;
       const G = GOBLETS[gid];
       SFX.goblet();
       showBanner(G.n + '!', G.col, 0.95);
       B.fx.push({ type: 'ring', x: h.x, y: h.y - 18, t: 0, dur: 0.4, col: G.col });
-      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5);
-      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4); h.immuneT = Math.max(h.immuneT, 4); }
-      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3);
+      if (gid === 'blue') B.buff.dmg = Math.max(B.buff.dmg, 5 + ex);
+      else if (gid === 'green') { B.buff.spd = Math.max(B.buff.spd, 4 + ex); h.immuneT = Math.max(h.immuneT, 4 + ex); }
+      else if (gid === 'red') B.buff.heal = Math.max(B.buff.heal, 3 + ex);
       else if (gid === 'venom') {
-        liveFoes().forEach(o => { o.poisonT = 4; o.poisonDps = (o.max * (o.T.boss ? 0.08 : 0.16)) / 4; });
+        liveFoes().forEach(o => { o.poisonT = 4 + ex; o.poisonDps = (o.max * (o.T.boss ? 0.08 : 0.16)) / 4; });
       } else if (gid === 'frenzy') {
-        B.buff.crit100 = Math.max(B.buff.crit100, 3.5);
+        B.buff.crit100 = Math.max(B.buff.crit100, 3.5 + ex);
         B.buff.takenUp = Math.max(B.buff.takenUp, 3.5);
-      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5);
+      } else if (gid === 'vamp') B.buff.vamp = Math.max(B.buff.vamp, 5 + ex);
       else if (gid === 'aegis') {
-        B.buff.invuln = Math.max(B.buff.invuln, 2.5);
+        B.buff.invuln = Math.max(B.buff.invuln, 2.5 + ex * 0.6);
         B.ult.m = Math.min(1, B.ult.m + 0.40);
       }
       // Skill Tree: Chalice Surge blasts all foes + stuns 0.8s whenever ANY Goblet triggers!
@@ -3878,6 +4317,7 @@ function finishStage() {
   SFX.win();
   if (B.st.endless) {
     save.endlessBest = Math.max(save.endlessBest, B.endlessFloor);
+    saveEndlessCheckpoint(B.endlessFloor);
   } else {
     const first = !save.cleared[B.stageId];
     save.cleared[B.stageId] = true;
@@ -3978,7 +4418,7 @@ function updateBattle(dt) {
     checkGoblets();
     if (h.hp <= 0) {
       if (h.s.revive > h.revUsed) triggerPhoenixPact();
-      else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); persist(); return; }
+      else { h.hp = 0; B.state = 'lose'; B.stT = 0.5; SFX.lose(); saveEndlessCheckpoint(B.endlessFloor); persist(); return; }
     }
   }
 
@@ -3999,6 +4439,7 @@ function updateBattle(dt) {
   if (B.buff.frenzy > 0) effAps *= 1.75;
   if (B.buff.storm > 0) effAps *= 1.70;
   if (B.buff.timeWarp > 0) effAps *= 2.0;
+  if (h.s.tempo) effAps *= 1 + Math.min(5, Math.floor(B.waveT / 3)) * 0.09;
   if (h.s.rage) effAps *= 1 + Math.min(0.35, (1 - h.hp / h.max) * 0.50);
   if (hasSlow) effAps *= 0.70;
   effAps = clamp(effAps, 0.25, 7.5);
@@ -4009,17 +4450,27 @@ function updateBattle(dt) {
     heroAttack(false);
   }
 
-  // Ranger Spirit Wolf companion
+  // Ranger Spirit Wolf companion (+ Alpha Packlord Twin Wolves & Blight Stalker Venom)
   if (h.s.wolf && live.length) {
     h.wolfT -= dt;
     if (h.wolfT <= 0) {
-      h.wolfT = 1.4;
+      h.wolfT = h.s.ascPack ? 0.95 : 1.4;
       const t = getTarget();
       if (t) {
-        const [cx, cy] = foeCenter(t);
-        B.fx.push({ type: 'slash', x: cx, y: cy + 4, t: 0, dur: 0.16, col: '#5ee87a' });
-        popNum(cx - 12, cy + 8, 'WOLF', '#5ee87a');
-        damageFoe(t, h.s.dmg * 0.75 * h.s.procPow, { splash: true, col: '#5ee87a' });
+        const wolfBite = (tgt, label, mult) => {
+          if (!tgt || tgt.dead) return;
+          const [cx, cy] = foeCenter(tgt);
+          const wd = h.s.dmg * mult * h.s.procPow;
+          B.fx.push({ type: 'slash', x: cx, y: cy + 4, t: 0, dur: 0.16, col: '#5ee87a' });
+          popNum(cx - 12, cy + 8, label, '#5ee87a');
+          damageFoe(tgt, wd, { splash: true, col: '#5ee87a' });
+          if (h.s.venomHit && !tgt.dead) applyPoison(tgt, wd * h.s.venomHit);
+        };
+        wolfBite(t, h.s.ascPack ? 'ALPHA' : 'WOLF', 0.75);
+        if (h.s.ascPack) {
+          const second = liveFoes().find(o => o !== t) || (!t.dead ? t : null);
+          if (second) wolfBite(second, 'TWIN', 0.65);
+        }
       }
     }
   }
@@ -4066,7 +4517,7 @@ function updateBattle(dt) {
 
     let rate = 1;
     if (f.chillT > 0) { f.chillT -= dt; rate *= (1 - f.chillAmt); }
-    if (B.buff.timeWarp > 0) rate *= 0.40;
+    if (B.buff.timeWarp > 0) rate *= (h.s.ascAstral ? 0.25 : 0.40);
     if (f.mods.includes('enrage') && f.hp / f.max <= 0.40) rate *= 1.55;
 
     // Healer modifier
@@ -4124,7 +4575,9 @@ let selCls = 'warrior';
 let selItem = null; // { it, eq }
 let selGobSlot = 0;
 let selNode = 'c1';
-let webCam = { x: 0, y: 0 };
+let confirmSpec = null;
+let treeScroll = 0;
+const TREE_MAX_SCROLL = 88;
 let webDrag = null, webMoved = 0;
 let sKeyDown = false, shiftDown = false;
 let toast = null;
@@ -4135,6 +4588,7 @@ function goto(s) {
   scene = s;
   selItem = null;
   delConfirm = -1;
+  confirmSpec = null;
   SFX.click();
   persist();
 }
@@ -4155,7 +4609,8 @@ function drawTopBar(title, accent = COL.white) {
   if (title) T(title, 58, 7, COL.dim);
   if (save) {
     const C = CLS[save.cls];
-    T(C.n + ' Lv' + save.lvl, 250, 7, C.col, 1, 'r');
+    const spCol = (save.spec2 && SPECS2[save.spec2]) ? SPECS2[save.spec2].col : (save.spec && SPECS[save.spec]) ? SPECS[save.spec].col : C.col;
+    T(C.n + ' Lv' + save.lvl, 250, 7, spCol, 1, 'r');
   }
   btn(256, 4, 48, 16, meta.mute ? 'MUTE' : 'SFX', () => { meta.mute = !meta.mute; persist(); SFX.click(); }, { col: meta.mute ? COL.dim : COL.white });
   btn(308, 4, 46, 16, 'SLOTS', () => { B = null; goto('title'); }, { col: COL.dim });
@@ -4164,7 +4619,7 @@ function drawTopBar(title, accent = COL.white) {
 function drawNavBar() {
   rect(1, 326, LW - 2, 33, '#08080c');
   rect(1, 326, LW - 2, 1, COL.line);
-  const canSpec = save.lvl >= SPEC_LV && !save.spec;
+  const canSpec = (save.lvl >= SPEC_LV && !save.spec) || (save.lvl >= SPEC2_LV && save.spec && !save.spec2);
   const heroBadge = statPointsLeft(save) > 0 || canSpec;
   const forgeBadge = save.smelt >= smeltNeed(save.forgeTier);
   const skBadge = skillPointsLeft(save) > 0;
@@ -4208,8 +4663,9 @@ function drawTitle() {
       const clears = Object.keys(s.cleared || {}).length;
       panel(16, y, 328, 68, C.col);
       const bob = RM ? 0 : Math.floor(gtime * 2 + i) % 2;
-      drawHero(s.cls, s.spec, s.gear.weapon && s.gear.weapon.arch, 28, y + 14 - bob, 3);
-      const specN = s.spec && SPECS[s.spec] ? ' - ' + SPECS[s.spec].n : '';
+      drawHero(s.cls, s.spec, s.gear.weapon && s.gear.weapon.arch, 28, y + 14 - bob, 3, '', '#000000', 1, s.spec2);
+      const spN = activeSpecName(s);
+      const specN = spN !== C.n ? ' - ' + spN : '';
       T('SLOT ' + (i + 1) + ': ' + C.n + specN, 86, y + 10, C.col);
       T('Lv ' + s.lvl + '   Cleared ' + clears + '/' + STAGES.length, 86, y + 25, COL.white);
       const gobTxt = 'Goblets ' + s.gobletsOwned.length + '/7' + (s.endlessBest ? '   Abyss F' + s.endlessBest : '');
@@ -4236,7 +4692,7 @@ function drawTitle() {
 function drawSelect() {
   drawShell(CLS[selCls].col);
   T('CHOOSE YOUR HERO', 180, 14, COL.white, 2, 'c');
-  T('SLOT ' + (pendingSlot + 1) + ' - 3 CLASSES, DEEP BUILD WEBS', 180, 36, COL.dim, 1, 'c');
+  T('SLOT ' + (pendingSlot + 1) + ' - 3 CLASSES, 18 ASCENSIONS', 180, 36, COL.dim, 1, 'c');
 
   ORDER.forEach((id, i) => {
     const C = CLS[id];
@@ -4252,7 +4708,7 @@ function drawSelect() {
     T('WEAPONS:', x + w / 2, y + 116, COL.dim, 1, 'c');
     C.archs.forEach((a, k) => T(ARCHS[a].n, x + w / 2, y + 129 + k * 11, COL.white, 1, 'c'));
     rect(x + 8, y + 165, w - 16, 1, COL.line);
-    T('SPECS (Lv5):', x + w / 2, y + 171, COL.dim, 1, 'c');
+    T('PATHS (Lv8->14):', x + w / 2, y + 171, COL.dim, 1, 'c');
     C.specs.forEach((sp, k) => T(SPECS[sp].n, x + w / 2, y + 184 + k * 11, SPECS[sp].col, 1, 'c'));
     hit(x, y, w, h, () => {
       if (selCls === id) { startNewSlot(pendingSlot, id); SFX.lvl(); goto('map'); }
@@ -4361,11 +4817,20 @@ function drawMap() {
   // Selected Stage Preview Card (y = 242..322)
   panel(4, 242, LW - 8, 80, accent);
   if (save.selStage === 'endless') {
+    const maxStart = Math.max(1, (save.endlessBest || 0) + 1);
+    const chkFloor = Math.max(1, (save.endlessBest || 0) - 2);
+    save.endlessStart = clamp(save.endlessStart || chkFloor, 1, maxStart);
     T('ENDLESS ABYSS', 12, 248, '#c078ff');
-    T('Best Floor: ' + save.endlessBest, 250, 248, COL.gold, 1, 'r');
-    T('Infinite escalating floors. Boss every 5th floor.', 12, 263, COL.white);
-    T('Random fair enemy-mod puzzles & Mythic loot!', 12, 276, COL.dim);
-    btn(262, 250, 86, 62, 'ENTER', () => startStage('endless', 1), { border: '#c078ff', col: '#c078ff', sc: 1 });
+    T('Best: F' + save.endlessBest + ' | Chk: F' + chkFloor, 254, 248, COL.gold, 1, 'r');
+    T('Start Floor:', 12, 267, COL.white);
+    btn(88, 263, 20, 18, '-', () => { save.endlessStart = Math.max(1, save.endlessStart - 1); SFX.click(); persist(); }, { dis: save.endlessStart <= 1 });
+    T('F' + save.endlessStart, 128, 267, '#c078ff', 1, 'c');
+    btn(148, 263, 20, 18, '+', () => { save.endlessStart = Math.min(maxStart, save.endlessStart + 1); SFX.click(); persist(); }, { dis: save.endlessStart >= maxStart });
+    btn(174, 263, 38, 18, 'CHK', () => { save.endlessStart = chkFloor; SFX.click(); persist(); }, { col: COL.gold, border: save.endlessStart === chkFloor ? COL.gold : COL.dark });
+    btn(216, 263, 38, 18, 'MAX', () => { save.endlessStart = maxStart; SFX.click(); persist(); }, { col: '#c078ff', border: save.endlessStart === maxStart ? '#c078ff' : COL.dark });
+    T('Saves checkpoint 2 floors below Best!', 12, 289, COL.dim);
+    T('Boss every 5th floor. Mythic loot!', 12, 303, COL.dark);
+    btn(262, 250, 86, 62, 'ENTER F' + save.endlessStart, () => startStage('endless', save.endlessStart), { border: '#c078ff', col: '#c078ff', sc: 1 });
   } else if (selSt) {
     const cleared = !!save.cleared[selSt.id];
     T(selSt.id + '  ' + selSt.n, 12, 248, selSt.hue);
@@ -4399,21 +4864,22 @@ function drawMap() {
   drawNavBar();
 }
 
-// ================== 4. HERO, STATS & SPECS SCREEN ==================
+// ================== 4. HERO, STATS & PERMANENT 2-TIER EVOLUTIONS ==================
 function drawHeroScreen() {
   const C = CLS[save.cls];
   const refLvl = (STAGE_BY[save.selStage] && STAGE_BY[save.selStage].lvl) || save.lvl;
   const s = calcStats(save, refLvl);
-  drawShell(C.col);
-  drawTopBar('HERO & STATS', C.col);
+  const accentCol = s.spec2 ? s.spec2.col : s.spec ? s.spec.col : C.col;
+  drawShell(accentCol);
+  drawTopBar('HERO & STATS', accentCol);
 
   // Left: Hero Sprite & Transparent Stats
-  panel(6, 28, 152, 196, C.col);
+  panel(6, 28, 152, 196, accentCol);
   const bob = RM ? 0 : Math.floor(gtime * 2) % 2;
-  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, 60, 42 - bob, 3);
-  T(s.spec ? s.spec.n : C.n, 82, 86, s.spec ? s.spec.col : C.col, 1, 'c');
+  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, 60, 42 - bob, 3, '', '#000000', 1, save.spec2);
+  T(activeSpecName(save), 82, 86, accentCol, 1, 'c');
   T('Lv ' + save.lvl + ' (' + save.xp + '/' + xpNeed(save.lvl) + ' XP)', 82, 98, COL.dim, 1, 'c');
-  bar(16, 110, 132, 3, save.xp / xpNeed(save.lvl), C.col);
+  bar(16, 110, 132, 3, save.xp / xpNeed(save.lvl), accentCol);
 
   const lines = [
     ['HP',    fmtNum(s.hp), COL.green],
@@ -4449,20 +4915,85 @@ function drawHeroScreen() {
     btn(326, y + 2, 18, 18, '+', () => { save.stats[sd.k]++; SFX.click(); persist(); }, { dis: left <= 0, border: left > 0 ? sd.col : COL.dark, col: sd.col });
   });
 
-  // Bottom: 3 Major Class Specs (Unlock Lv 5, Free Swap!)
-  panel(6, 228, 348, 94, save.lvl >= SPEC_LV && !save.spec ? COL.gold : COL.line);
-  T('CLASS SPECIALIZATION ' + (save.lvl < SPEC_LV ? '(Unlocks Lv ' + SPEC_LV + ')' : '(Free Swap!)'), 14, 234, save.lvl >= SPEC_LV ? COL.gold : COL.dim);
-  C.specs.forEach((spId, i) => {
-    const sp = SPECS[spId];
-    const x = 12 + i * 114, y = 248, w = 108, h = 68;
-    const eq = save.spec === spId;
-    const locked = save.lvl < SPEC_LV;
-    slotBox(x, y, w, h, eq ? sp.col : locked ? '#1a1a22' : COL.dark, eq ? '#12121a' : '#060608');
-    T(sp.n, x + w / 2, y + 5, locked ? COL.dark : sp.col, 1, 'c');
-    wrap(sp.passive, w - 8).slice(0, 3).forEach((l, k) => T(l, x + 4, y + 17 + k * 9, locked ? COL.dark : COL.white));
-    T(sp.ultName, x + w / 2, y + 55, locked ? COL.dark : sp.col, 1, 'c');
-    if (!locked) hit(x, y, w, h, () => { save.spec = spId; SFX.lvl(); persist(); showToast(sp.n + ' active!', sp.col); });
-  });
+  // Bottom: Permanent Tier-1 Evolution (Lv 8) -> 2-Branch Tier-2 Ascension (Lv 14)!
+  const canT1 = save.lvl >= SPEC_LV && !save.spec;
+  const canT2 = save.lvl >= SPEC2_LV && save.spec && !save.spec2;
+  panel(6, 228, 348, 94, (canT1 || canT2) ? COL.gold : s.spec2 ? s.spec2.col : COL.line);
+
+  if (!save.spec) {
+    // Tier-1 Selection (Unlocks Lv 8, Permanent Lock w/ 2-tap confirmation)
+    const hdr = save.lvl < SPEC_LV
+      ? 'EVOLUTION - UNLOCKS LV ' + SPEC_LV + ' (PERMANENT)'
+      : 'PICK EVOLUTION (PERMANENT LOCK - 2X TAP)';
+    T(hdr, 14, 234, save.lvl >= SPEC_LV ? COL.gold : COL.dim);
+    C.specs.forEach((spId, i) => {
+      const sp = SPECS[spId];
+      const x = 12 + i * 114, y = 248, w = 108, h = 68;
+      const locked = save.lvl < SPEC_LV;
+      const arm = confirmSpec === spId;
+      slotBox(x, y, w, h, arm ? COL.gold : locked ? '#1a1a22' : sp.col, arm ? '#1a1608' : '#060608');
+      T(sp.n, x + w / 2, y + 5, locked ? COL.dark : sp.col, 1, 'c');
+      wrap(sp.passive, w - 8).slice(0, 3).forEach((l, k) => T(l, x + 4, y + 17 + k * 9, locked ? COL.dark : COL.white));
+      T(arm ? 'TAP TO LOCK!' : sp.ultName, x + w / 2, y + 55, arm ? COL.gold : locked ? COL.dark : sp.col, 1, 'c');
+      if (!locked) {
+        hit(x, y, w, h, () => {
+          if (confirmSpec === spId) {
+            save.spec = spId;
+            confirmSpec = null;
+            SFX.lvl(); persist();
+            showToast('LOCKED EVOLUTION: ' + sp.n + '!', sp.col);
+          } else {
+            confirmSpec = spId;
+            SFX.click();
+            showToast('Tap ' + sp.n + ' again to LOCK permanently!', COL.gold);
+          }
+        });
+      }
+    });
+  } else if (!save.spec2) {
+    // Tier-1 Locked -> Choose 1 of 2 Branching Tier-2 Ascensions at Lv 14!
+    const sp = SPECS[save.spec];
+    const locked = save.lvl < SPEC2_LV;
+    const hdr = sp.n.toUpperCase() + ' [LOCKED] -> ' + (locked ? 'ASCEND AT LV ' + SPEC2_LV : 'PICK ASCENSION (PERMANENT)');
+    T(hdr, 14, 234, locked ? sp.col : COL.gold);
+    (sp.branches || []).forEach((sp2Id, i) => {
+      const sp2 = SPECS2[sp2Id];
+      if (!sp2) return;
+      const x = 12 + i * 170, y = 248, w = 166, h = 68;
+      const arm = confirmSpec === sp2Id;
+      slotBox(x, y, w, h, arm ? COL.gold : locked ? '#1a1a22' : sp2.col, arm ? '#1a1608' : '#060608');
+      T(sp2.n, x + w / 2, y + 5, locked ? COL.dark : sp2.col, 1, 'c');
+      wrap(sp2.passive, w - 10).slice(0, 3).forEach((l, k) => T(l, x + 5, y + 17 + k * 9, locked ? COL.dark : COL.white));
+      T(arm ? 'TAP AGAIN TO LOCK!' : 'ULT: ' + sp2.ultName, x + w / 2, y + 55, arm ? COL.gold : locked ? COL.dark : sp2.col, 1, 'c');
+      if (!locked) {
+        hit(x, y, w, h, () => {
+          if (confirmSpec === sp2Id) {
+            save.spec2 = sp2Id;
+            confirmSpec = null;
+            SFX.lvl(); persist();
+            showToast('ASCENDED: ' + sp2.n + '!', sp2.col);
+          } else {
+            confirmSpec = sp2Id;
+            SFX.click();
+            showToast('Tap ' + sp2.n + ' again to LOCK Ascension!', COL.gold);
+          }
+        });
+      }
+    });
+  } else {
+    // Both Tier-1 & Tier-2 Permanently Locked -> Display Full Ascended Build!
+    const sp = SPECS[save.spec];
+    const sp2 = SPECS2[save.spec2];
+    T('ASCENDED: ' + sp.n + ' -> ' + sp2.n + ' [LOCKED]', 14, 234, sp2.col);
+    slotBox(12, 248, 164, 68, sp.col, '#0a0a10');
+    T('T1: ' + sp.n, 18, 253, sp.col);
+    wrap(sp.passive, 154).slice(0, 4).forEach((l, k) => T(l, 18, 266 + k * 10, COL.white));
+
+    slotBox(182, 248, 166, 68, sp2.col, '#0e0c14');
+    T('T2: ' + sp2.n, 188, 253, sp2.col);
+    wrap(sp2.passive, 156).slice(0, 3).forEach((l, k) => T(l, 188, 265 + k * 10, COL.white));
+    T('ULT: ' + sp2.ultName, 188, 303, COL.gold);
+  }
 
   drawNavBar();
 }
@@ -4478,12 +5009,42 @@ function equipItem(it) {
   persist();
 }
 
+function equipBest() {
+  let changed = 0;
+  for (const sl of SLOTS) {
+    const cur = save.gear[sl];
+    let best = cur;
+    let bestPow = itemPower(cur);
+    for (const it of save.inv) {
+      if (it.slot === sl) {
+        const p = itemPower(it);
+        if (p > bestPow) { best = it; bestPow = p; }
+      }
+    }
+    if (best && best !== cur) {
+      save.gear[sl] = best;
+      save.inv = save.inv.filter(x => x !== best);
+      if (cur) save.inv.push(cur);
+      changed++;
+    }
+  }
+  if (changed > 0) {
+    selItem = null;
+    SFX.forge();
+    persist();
+    showToast('Equipped ' + changed + ' best upgrade' + (changed > 1 ? 's' : '') + '!', COL.green);
+  } else {
+    SFX.click();
+    showToast('Already wearing your best gear!', COL.dim);
+  }
+}
+
 function smeltItem(it) {
   if (!it || it.lock) return;
   save.inv = save.inv.filter(x => x !== it);
   const val = RAR[it.rar].smeltVal;
   save.smelt += val;
-  save.scrap += val;
+  save.scrap += Math.round(val * smeltScrapMult());
   if (selItem && selItem.it === it) selItem = null;
   SFX.smelt();
   persist();
@@ -4491,13 +5052,14 @@ function smeltItem(it) {
 
 function smeltJunk() {
   let n = 0;
+  const mult = smeltScrapMult();
   save.inv = save.inv.filter(it => {
     if (it.lock || it.u) return true;
     const eq = save.gear[it.slot];
     if (itemPower(it) <= itemPower(eq)) {
       const val = RAR[it.rar].smeltVal;
       save.smelt += val;
-      save.scrap += val;
+      save.scrap += Math.round(val * mult);
       n++;
       return false;
     }
@@ -4539,7 +5101,7 @@ function drawGear() {
   panel(6, 28, 152, 134, COL.line);
   const previewWpn = selItem && selItem.it.slot === 'weapon' ? selItem.it.arch : (save.gear.weapon && save.gear.weapon.arch);
   const bob = RM ? 0 : Math.floor(gtime * 2) % 2;
-  drawHero(save.cls, save.spec, previewWpn, 18, 56 - bob, 3);
+  drawHero(save.cls, save.spec, previewWpn, 18, 56 - bob, 3, '', '#000000', 1, save.spec2);
   T(C.n, 38, 108, C.col, 1, 'c');
   T('Scrap: ' + save.scrap, 38, 122, COL.gold, 1, 'c');
 
@@ -4598,20 +5160,23 @@ function drawGear() {
     }
   } else {
     T('Select any item', 172, 38, COL.dim);
-    wrap('Hold S or Shift + click bag items to quick-smelt!\n\nLock a Unique to Infuse it up to your current level with Scrap.', 174).forEach((l, i) => T(l, 172, 56 + i * 11, COL.dark));
+    wrap('Hold S or Shift + click bag items to quick-smelt!\n\nTap EQUIP BEST below to auto-equip top power gear.', 174).forEach((l, i) => T(l, 172, 56 + i * 11, COL.dark));
   }
 
   // Bag Grid (24 slots: 2 rows x 12)
   T('BAG ' + save.inv.length + '/' + INV_MAX, 8, 168, COL.white);
   T('Hold S / Shift + click = quick smelt', 352, 168, COL.dim, 1, 'r');
+  let hasUpgrade = false;
   for (let i = 0; i < INV_MAX; i++) {
     const x = 6 + (i % 12) * 29, y = 180 + Math.floor(i / 12) * 29;
     const it = save.inv[i];
     if (it) {
       const sel = selItem && selItem.it === it;
+      const upg = itemPower(it) > itemPower(save.gear[it.slot]);
+      if (upg) hasUpgrade = true;
       slotBox(x, y, 26, 26, sel ? '#ffffff' : RAR[it.rar].c);
       drawGearIcon(it, x + 13, y + 13);
-      if (itemPower(it) > itemPower(save.gear[it.slot])) rect(x + 21, y + 2, 3, 3, COL.green);
+      if (upg) rect(x + 21, y + 2, 3, 3, COL.green);
       if (it.lock) rect(x + 2, y + 2, 3, 3, COL.gold);
       if (it.u) rect(x + 2, y + 21, 3, 3, '#ffffff');
       hit(x, y, 26, 26, () => {
@@ -4633,19 +5198,24 @@ function drawGear() {
   bar(14, 265, 224, 6, save.smelt / need, nextR.c);
   btn(246, 252, 100, 26, 'FORGE!', forgeFromSmelter, { dis: !ready, border: ready ? nextR.c : COL.line, col: ready ? nextR.c : COL.dark });
 
-  // Auto-Smelt filter & Smelt Junk
-  const autoLbl = save.autoSmelt < 0 ? 'AUTO-SMELT: OFF' : 'AUTO-SMELT: <=' + RAR[save.autoSmelt].n.toUpperCase();
-  btn(14, 290, 164, 24, autoLbl, () => {
+  // Equip Best, Auto-Smelt filter & Smelt Worse
+  btn(14, 290, 92, 24, 'EQUIP BEST', equipBest, {
+    col: hasUpgrade ? COL.green : COL.white,
+    border: hasUpgrade ? COL.green : COL.dark,
+  });
+
+  const autoLbl = save.autoSmelt < 0 ? 'AUTO: OFF' : 'AUTO: <=' + RAR[save.autoSmelt].n.toUpperCase();
+  btn(112, 290, 118, 24, autoLbl, () => {
     save.autoSmelt = save.autoSmelt >= 2 ? -1 : save.autoSmelt + 1;
     SFX.click(); persist();
   }, { col: save.autoSmelt >= 0 ? RAR[save.autoSmelt].c : COL.dim, border: save.autoSmelt >= 0 ? RAR[save.autoSmelt].c : COL.dark });
 
-  btn(186, 290, 160, 24, 'SMELT ALL WORSE', smeltJunk, { col: COL.white });
+  btn(236, 290, 110, 24, 'SMELT WORSE', smeltJunk, { col: COL.white });
 
   drawNavBar();
 }
 
-// ================== 6. THREE GOBLETS-STYLE ICON SKILL TREE SCREEN ==================
+// ================== 6. THREE GOBLETS-STYLE 6-TIER (30-NODE) ICON SKILL TREE ==================
 function drawSkills() {
   const C = CLS[save.cls];
   pruneSkills(save);
@@ -4657,27 +5227,47 @@ function drawSkills() {
   drawTopBar('SKILL TREE', C.col);
 
   const WX = 6, WY = 26, WW = 348, WH = 200;
+  const VY = 46, VH = 179;
+  treeScroll = clamp(treeScroll, 0, TREE_MAX_SCROLL);
+
   rect(WX, WY, WW, WH, '#040406');
   frame(WX, WY, WW, WH, COL.line);
-
-  // Subtle pixel grid dots
-  for (let y = WY + 14; y < WY + WH; y += 22) {
-    for (let x = WX + 14; x < WX + WW; x += 22) rect(x, y, 1, 1, '#12121a');
-  }
+  rect(WX + 1, WY + 1, WW - 2, 18, '#08080e');
+  rect(WX + 1, VY - 1, WW - 2, 1, COL.line);
 
   // Top header bar inside tree panel
-  T('PTS: ' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
-  T('UNLOCKED: ' + spent + '/19', 76, 31, COL.dim);
-  btn(278, 29, 72, 15, 'RESPEC ALL', () => {
+  T('PTS:' + pts, 12, 31, pts > 0 ? COL.gold : COL.white);
+  T(spent + '/29', 64, 31, COL.dim);
+  T('SP: Lv2,+1/3Lv', 102, 31, '#444456');
+  btn(198, 28, 34, 15, 'UP', () => { treeScroll = clamp(treeScroll - 44, 0, TREE_MAX_SCROLL); SFX.click(); }, { dis: treeScroll <= 0, col: COL.white });
+  btn(236, 28, 34, 15, 'DN', () => { treeScroll = clamp(treeScroll + 44, 0, TREE_MAX_SCROLL); SFX.click(); }, { dis: treeScroll >= TREE_MAX_SCROLL, col: COL.white });
+  btn(274, 28, 76, 15, 'RESPEC ALL', () => {
     save.skills = {};
     SFX.click(); persist();
     showToast('All skills refunded!');
   }, { dis: spent === 0, col: COL.gold });
 
-  // Fixed 5x4 Orthogonal Grid (ALL 20 icons fit crisply on screen with zero panning!)
-  const COL_X = [42, 111, 180, 249, 318];
-  const ROW_Y = [62, 108, 154, 200];
-  const nodePos = n => [COL_X[n.col], ROW_Y[n.row]];
+  // Register viewport drag background first so node taps override when not dragging
+  hit(WX + 1, VY, WW - 14, VH, () => {}, { drag: true });
+
+  // Clipped 5x6 Orthogonal Grid Viewport (30 nodes across 6 tiers!)
+  const COL_X = [48, 112, 176, 240, 304];
+  const ROW_BASE = [66, 110, 154, 198, 242, 286];
+  const nodePos = n => [COL_X[n.col], Math.round(ROW_BASE[n.row] - treeScroll)];
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(WX + 1, VY, WW - 2, VH);
+  ctx.clip();
+
+  // Subtle pixel grid dots scrolling with tree
+  for (let r = 0; r < 6; r++) {
+    const ry = Math.round(ROW_BASE[r] - treeScroll);
+    if (ry >= VY - 10 && ry <= VY + VH + 10) {
+      T('T' + (r + 1), 12, ry - 4, r === 5 ? '#705a20' : '#262634');
+      for (let x = 32; x < 334; x += 22) rect(x, ry, 1, 1, '#12121a');
+    }
+  }
 
   // Orthogonal pixel circuit rails between prerequisites
   const drawRail = (ax, ay, bx, by0, col, thick) => {
@@ -4688,7 +5278,6 @@ function drawSkills() {
     } else if (ay === by0) {
       rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
     } else {
-      // Clean 90-degree L-elbow (horizontal first, then vertical)
       rect(Math.min(ax, bx), ay + off, Math.abs(bx - ax) + 1, t, col);
       rect(bx + off, Math.min(ay, by0), t, Math.abs(by0 - ay) + 1, col);
     }
@@ -4715,54 +5304,70 @@ function drawSkills() {
   // Category colors for custom pixel icons
   const tagCol = n => n.root ? COL.white
     : n.key ? COL.gold
+    : n.tag === 'MASTERY' ? '#ff96e8'
     : n.tag === 'GOBLET' ? '#5ee87a'
     : n.tag === 'FORGE' ? '#ffa840'
     : n.id.startsWith('c') ? C.col : '#78e6ff';
 
-  // Draw all 20 Three-Goblets-style Square Pixel Icon Tiles!
+  // Draw all 30 Three-Goblets-style Square Pixel Icon Tiles!
   for (const n of web) {
     const [nx, ny] = nodePos(n);
+    const sz = n.key ? 26 : 24;
+    const half = sz >> 1;
+    const tx = nx - half, ty = ny - half;
+    if (ty + sz + 4 < VY || ty - 4 > VY + VH) continue;
+
     const own = n.root || !!save.skills[n.id];
     const avail = canTakeNode(save, n);
     const sel = selNode === n.id;
     const baseCol = tagCol(n);
-    const sz = n.key ? 26 : 24;
-    const half = sz >> 1;
-    const tx = nx - half, ty = ny - half;
 
-    // Tile background & crisp frame
     const bg = own ? darken(baseCol, 0.72) : avail ? '#0e0e16' : '#050508';
     const bCol = own ? baseCol : avail ? '#b8b8cc' : '#2a2a36';
     rect(tx, ty, sz, sz, bg);
     frame(tx, ty, sz, sz, bCol);
     if (n.key) {
-      // Gold Capstone outer corners!
       corners(tx - 2, ty - 2, sz + 4, sz + 4, own ? COL.gold : avail ? '#b89638' : '#3a3220', 4);
     }
     if (sel) {
       corners(tx - 3, ty - 3, sz + 6, sz + 6, '#ffffff', 4);
     }
 
-    // Draw custom 10x10 pixel icon centered at 2x scale (20x20)!
     const icMain = own ? baseCol : avail ? '#d6d6e4' : '#3a3a4a';
     const icAcc = own ? '#ffffff' : avail ? baseCol : '#22222c';
     drawSpr(n.ic, nx - 10, ny - 10, 2, icMain, icAcc, null);
 
-    // Tiny pulsing gold indicator pip on available nodes when player has points!
     if (avail && pts > 0 && !own) {
       rect(tx + sz - 4, ty + 2, 2, 2, COL.gold);
     }
 
-    hit(tx - 3, ty - 3, sz + 6, sz + 6, () => {
-      if (selNode === n.id && avail) {
-        save.skills[n.id] = 1;
-        SFX.lvl(); persist();
-      } else {
-        selNode = n.id;
-        SFX.click();
-      }
-    });
+    const hy1 = Math.max(VY, ty - 3);
+    const hy2 = Math.min(VY + VH, ty + sz + 3);
+    if (hy2 > hy1) {
+      hit(tx - 3, hy1, sz + 6, hy2 - hy1, () => {
+        if (selNode === n.id && avail) {
+          save.skills[n.id] = 1;
+          SFX.lvl(); persist();
+        } else {
+          selNode = n.id;
+          SFX.click();
+        }
+      }, { webNode: true });
+    }
   }
+  ctx.restore();
+
+  // Crisp vertical scrollbar on right edge of viewport
+  const sbX = 342, sbY = VY + 4, sbH = VH - 8;
+  rect(sbX, sbY, 4, sbH, '#14141e');
+  const thumbH = Math.round(sbH * 0.58);
+  const thumbY = sbY + Math.round((sbH - thumbH) * (treeScroll / TREE_MAX_SCROLL));
+  rect(sbX, thumbY, 4, thumbH, C.col);
+  hit(sbX - 6, sbY, 14, sbH, () => {
+    const ratio = clamp((mouse.y - sbY) / sbH, 0, 1);
+    treeScroll = Math.round(ratio * TREE_MAX_SCROLL);
+    SFX.click();
+  });
 
   // ---- Bottom Ability & Trade-Off Inspector (y = 230..324) ----
   const nd = by[selNode] || by.c1 || web[1];
@@ -4808,7 +5413,7 @@ function drawSkills() {
     }
     T(avail ? 'Tap icon again or UNLOCK!' : own ? 'Free respec anytime.' : 'Unlock a connected node first.', 14, 302, COL.dim);
   } else {
-    T('Origin Crest: branch outward to unlock abilities & keystones!', 14, 302, COL.dim);
+    T('Scroll or drag tree to explore all 6 tiers & keystones!', 14, 302, COL.dim);
   }
 
   drawNavBar();
@@ -4888,10 +5493,11 @@ function drawBattle() {
   const hy = Math.round(h.y - 36 - hBob - (h.hop > 0 ? Math.sin(h.hop / 0.25 * Math.PI) * 10 : 0));
   rect(hx + 4, h.y, 28, 2, darken(st.hue, 0.55));
   const hFlash = h.hurt > 0 && Math.floor(h.hurt * 30) % 2 ? 'hurt' : '';
+  const auraCol = h.s.spec2 ? h.s.spec2.col : h.s.spec ? h.s.spec.col : CLS[save.cls].col;
   if (B.ult.active || B.buff.invuln > 0) {
-    corners(hx - 4, hy - 4, 44, 44, B.buff.invuln > 0 ? COL.cyan : h.s.spec.col, 5);
+    corners(hx - 4, hy - 4, 44, 44, B.buff.invuln > 0 ? COL.cyan : auraCol, 5);
   }
-  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, hx, hy, 3, hFlash);
+  drawHero(save.cls, save.spec, save.gear.weapon && save.gear.weapon.arch, hx, hy, 3, hFlash, '#000000', 1, save.spec2);
   // Hero HP + Shield + Attack Progress bar above head
   bar(hx - 2, hy - 10, 40, 3, h.hp / h.max, COL.green);
   if (h.shield > 0) bar(hx - 2, hy - 14, 40, 2, h.shield / h.max, COL.cyan, '#000');
@@ -5065,22 +5671,25 @@ function drawBattle() {
   if (!buffs.length) T('Click foes to switch target. [Space] Pause to inspect mods.', 10, 326, COL.dark);
   T('Lv ' + save.lvl + ' | XP +' + B.xp + ' | Loot ' + B.loot.length, 10, 342, COL.dim);
 
-  // Right Side: Manual Spec ULTIMATE Button!
+  // Right Side: Manual Spec / Ascended ULTIMATE Button!
   const sp = h.s.spec;
+  const sp2 = h.s.spec2;
   const ux = 196, uy = 256, uw = 156, uh = 62;
   if (sp) {
+    const uCol = sp2 ? sp2.col : sp.col;
+    const uName = sp2 ? sp2.ultName : sp.ultName;
     const ready = canUlt();
     const act = !!B.ult.active;
-    panel(ux, uy, uw, uh, ready || act ? sp.col : COL.line, ready ? '#14141e' : '#08080c');
+    panel(ux, uy, uw, uh, ready || act ? uCol : COL.line, ready ? '#14141e' : '#08080c');
     const fill = act ? B.ult.t / Math.max(0.1, B.ult.dur) : B.ult.m;
-    bar(ux + 6, uy + 46, uw - 12, 8, fill, sp.col, '#14141c');
-    T(sp.ultName, ux + uw / 2, uy + 10, ready || act ? sp.col : COL.dim, 1, 'c');
+    bar(ux + 6, uy + 46, uw - 12, 8, fill, uCol, '#14141c');
+    T(uName, ux + uw / 2, uy + 10, ready || act ? uCol : COL.dim, 1, 'c');
     T(act ? 'ACTIVE ' + B.ult.t.toFixed(1) + 's' : ready ? (TOUCH ? 'TAP TO UNLEASH!' : 'PRESS [K] OR CLICK!') : Math.round(B.ult.m * 100) + '% CHARGED', ux + uw / 2, uy + 26, ready ? COL.white : COL.dim, 1, 'c');
     if (ready) hit(ux, uy, uw, uh, triggerUlt);
   } else {
     panel(ux, uy, uw, uh, '#1c1c24', '#060608');
     T('ULTIMATE LOCKED', ux + uw / 2, uy + 18, COL.dark, 1, 'c');
-    T('Pick a Spec at Lv ' + SPEC_LV, ux + uw / 2, uy + 34, COL.dim, 1, 'c');
+    T('Evolve Hero at Lv ' + SPEC_LV, ux + uw / 2, uy + 34, COL.dim, 1, 'c');
   }
 
   // Banner overlay
@@ -5123,7 +5732,7 @@ function drawPauseInspect() {
   }
   btn(14, 326, 102, 22, 'RESUME [P]', () => { B.paused = false; B.inspectFoe = null; SFX.click(); }, { border: COL.green, col: COL.green });
   btn(129, 326, 102, 22, 'RETRY', () => startStage(B.stageId, B.endlessFloor || 1), { col: COL.gold });
-  btn(244, 326, 102, 22, 'WORLD MAP', () => { B = null; persist(); goto('map'); }, { col: COL.red });
+  btn(244, 326, 102, 22, 'WORLD MAP', () => { saveEndlessCheckpoint(B.endlessFloor); B = null; persist(); goto('map'); }, { col: COL.red });
 }
 
 function drawBattleResult() {
@@ -5134,7 +5743,11 @@ function drawBattleResult() {
   T(win ? (B.st.endless ? 'FLOOR ' + B.endlessFloor + ' CLEAR!' : 'STAGE CLEAR!') : 'DEFEATED', 180, 76, win ? COL.gold : COL.red, 2, 'c');
 
   T('XP +' + fmtNum(B.xp) + (B.lvlUps ? '  (+' + B.lvlUps + ' LVL!)' : ''), 180, 108, COL.white, 1, 'c');
-  if (B.smeltGain > 0) T('Auto-Smelted +' + B.smeltGain + ' Smelt / Scrap', 180, 122, COL.dim, 1, 'c');
+  if (B.st.endless) {
+    T('Abyss Best: F' + save.endlessBest + ' | Saved Checkpoint: F' + save.endlessStart, 180, 122, '#c078ff', 1, 'c');
+  } else if (B.smeltGain > 0) {
+    T('Auto-Smelted +' + B.smeltGain + ' Smelt / +' + B.scrapGain + ' Scrap', 180, 122, COL.dim, 1, 'c');
+  }
 
   if (B.newGoblet) {
     panel(52, 134, 256, 36, B.newGoblet.col, '#0c0c12');
@@ -5152,13 +5765,16 @@ function drawBattleResult() {
     T('All XP & loot kept - upgrade and push further!', 180, 154, COL.dim, 1, 'c');
   }
 
-  // Quick hints on unspent points
+  // Quick hints on unspent points & Evolutions
   const tips = [];
-  if (statPointsLeft(save) > 0) tips.push(statPointsLeft(save) + ' Stat Pts');
-  if (skillPointsLeft(save) > 0) tips.push(skillPointsLeft(save) + ' Skill Pts');
-  if (save.smelt >= smeltNeed(save.forgeTier)) tips.push('Forge Ready!');
+  if (save.lvl >= SPEC_LV && !save.spec) tips.push('Evolve!');
+  else if (save.lvl >= SPEC2_LV && save.spec && !save.spec2) tips.push('Ascend!');
+  if (statPointsLeft(save) > 0) tips.push(statPointsLeft(save) + ' Stat');
+  if (skillPointsLeft(save) > 0) tips.push(skillPointsLeft(save) + ' Skill');
+  if (save.smelt >= smeltNeed(save.forgeTier)) tips.push('Forge!');
   if (tips.length) T('Ready: ' + tips.join(' | '), 180, 188, COL.gold, 1, 'c');
 
+  const heroBadge = statPointsLeft(save) > 0 || (save.lvl >= SPEC_LV && !save.spec) || (save.lvl >= SPEC2_LV && save.spec && !save.spec2);
   if (B.stT <= 0) {
     if (win && B.st.endless) {
       btn(52, 212, 122, 28, 'NEXT FLOOR', () => startStage('endless', B.endlessFloor + 1), { border: '#c078ff', col: '#c078ff' });
@@ -5173,7 +5789,7 @@ function drawBattleResult() {
       btn(52, 212, 122, 28, 'INSTANT RETRY', () => startStage(B.stageId, B.endlessFloor || 1), { border: COL.gold, col: COL.gold });
     }
     btn(186, 212, 122, 28, 'WORLD MAP', () => { B = null; goto('map'); });
-    btn(52, 246, 82, 24, 'HERO', () => { B = null; goto('hero'); }, { badge: statPointsLeft(save) > 0 });
+    btn(52, 246, 82, 24, 'HERO', () => { B = null; goto('hero'); }, { badge: heroBadge });
     btn(140, 246, 82, 24, 'GEAR', () => { B = null; goto('gear'); }, { badge: save.smelt >= smeltNeed(save.forgeTier) });
     btn(228, 246, 80, 24, 'SKILLS', () => { B = null; goto('skills'); }, { badge: skillPointsLeft(save) > 0 });
   }
@@ -5244,7 +5860,7 @@ function drawAdmin() {
     }, { border: COL.green, col: COL.green });
     btn(184, y, 166, 24, 'ENTER ENDLESS ABYSS', () => {
       save.cleared['4-3'] = true;
-      startStage('endless', 1);
+      startStage('endless', save.endlessStart || 1);
     }, { border: '#c078ff', col: '#c078ff' });
   } else if (ADM.tab === 'hero') {
     T(CLS[save.cls].n + ' Lv ' + save.lvl + ' | Scrap ' + save.scrap + ' | Smelt ' + save.smelt, 12, y, CLS[save.cls].col);
@@ -5256,14 +5872,15 @@ function drawAdmin() {
       });
     });
     y += 30;
-    btn(10, y, 108, 22, '+50 SCRAP', () => { save.scrap += 50; persist(); showToast('+50 Scrap'); }, { col: COL.gold });
-    btn(126, y, 108, 22, '+20 SMELT', () => { save.smelt += 20; persist(); showToast('+20 Smelt'); }, { col: COL.cyan });
-    btn(242, y, 108, 22, 'ALL GOBLETS', () => { GOBLET_ORDER.forEach(g => grantGoblet(g)); persist(); showToast('7/7 Goblets'); }, { col: COL.green });
+    btn(10, y, 80, 22, '+50 SCRAP', () => { save.scrap += 50; persist(); showToast('+50 Scrap'); }, { col: COL.gold });
+    btn(96, y, 80, 22, '+20 SMELT', () => { save.smelt += 20; persist(); showToast('+20 Smelt'); }, { col: COL.cyan });
+    btn(182, y, 82, 22, 'ALL GOBLET', () => { GOBLET_ORDER.forEach(g => grantGoblet(g)); persist(); showToast('7/7 Goblets'); }, { col: COL.green });
+    btn(270, y, 80, 22, 'RESET SPEC', () => { save.spec = null; save.spec2 = null; confirmSpec = null; persist(); showToast('Spec unlocked (Admin)'); }, { col: COL.red });
     y += 32;
     T('Switch Class:', 12, y, COL.dim); y += 14;
     ORDER.forEach((id, i) => {
       btn(10 + i * 116, y, 108, 22, CLS[id].n, () => {
-        save.cls = id; save.spec = null; save.skills = {};
+        save.cls = id; save.spec = null; save.spec2 = null; confirmSpec = null; save.skills = {};
         save.gear.weapon = makeStarterWeapon(id);
         persist(); showToast('Switched to ' + CLS[id].n, CLS[id].col);
       }, { sel: save.cls === id, col: CLS[id].col, border: CLS[id].col });
@@ -5331,8 +5948,7 @@ cv.addEventListener('pointermove', e => {
   if (scene === 'skills' && webDrag) {
     const dx = m.x - webDrag.x, dy = m.y - webDrag.y;
     webMoved += Math.abs(dx) + Math.abs(dy);
-    webCam.x = clamp(webCam.x - dx, -110, 110);
-    webCam.y = clamp(webCam.y - dy, -80, 80);
+    treeScroll = clamp(treeScroll - dy, 0, TREE_MAX_SCROLL);
     webDrag = { x: m.x, y: m.y };
   }
 });
@@ -5347,8 +5963,7 @@ cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('wheel', e => {
   if (scene !== 'skills') return;
   e.preventDefault();
-  webCam.x = clamp(webCam.x + e.deltaX * 0.4, -110, 110);
-  webCam.y = clamp(webCam.y + e.deltaY * 0.4, -80, 80);
+  treeScroll = clamp(treeScroll + e.deltaY * 0.35, 0, TREE_MAX_SCROLL);
 }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
