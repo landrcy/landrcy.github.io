@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 133;
+window.LLC_VERSION = 134;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -551,6 +551,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'hanabi',
+    title: 'HANABI',
+    url: 'https://landrcy.github.io/hanabi/',
+    category: 'ai-jam',
+    added: '2026-12-26',
+    pixel: false,
+    seed: 6007,
+    scene: 'cosmic-lab',
+    motif: 'hanabi',
+    rim: '#f7cd63',
+    glow: '#e2533f',
+    bg: '#0f1b2b',
+    accent2: '#4aa898',
+    card: { kind: 'plaque', main: 'HANABI', sub: '1733 EDO FIREWORKS', icon: 'sakura', font: 'serif', surface: 'dark' },
   },
   {
     id: 'hadal',

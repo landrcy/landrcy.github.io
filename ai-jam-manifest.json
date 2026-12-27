@@ -159,6 +159,25 @@
       ],
       "summary": "Pilot a 1960 Trieste-class bathyscaphe 10,916 meters to Challenger Deep: fire active hydrophone sonar pings that leave lingering P1 green phosphor contours, meter iron-shot ballast against crushing gasoline compression, dodge black smokers & giant siphonophores, and strobe-photograph 12 deep-sea specimens across Daily & Uncharted trenches.",
       "seed": 6005
+    },
+    {
+      "slug": "hanabi",
+      "title": "HANABI",
+      "url": "https://landrcy.github.io/hanabi/",
+      "repo": "https://github.com/landrcy/hanabi",
+      "added": "2026-12-26",
+      "dimension": "2D",
+      "genre": "Ballistic Apogee-Timing Fireworks Choreographer & Sympathy Chain Arcade",
+      "artDirection": "1858 Hiroshige Ukiyo-e Woodblock Print (Prussian-Indigo Bokashi Sky, Ivory Washi Mat, Vermilion Hanko Seal, Ryogoku Bridge & Sumida Reflections)",
+      "scope": "Tight Pure Gem + Festival 90s & Zen Sandbox",
+      "researchTopics": [
+        "1733 Ryogoku Kawabiraki Sumida River Edo fireworks festival and Tamaya/Kagiya guilds",
+        "Utagawa Hiroshige Fireworks at Ryogoku woodblock Prussian-indigo bokashi composition",
+        "Ballistic firework shell gravity, air drag, golden apogee detonation, and Kiku/Yanagi/Botan/Senrin burst patterns",
+        "Authentic Japanese 13-string Hirajoshi pentatonic koto (C-D-Eb-G-Ab) & Taiko Web Audio synthesis"
+      ],
+      "summary": "Launch traditional Edo Kiku, Yanagi, Botan, and Senrin bamboo mortar shells from Sumida River barges, detonate at Golden Apogee for expanded luminous silk blooms, ignite drifting Sky Lanterns and Spirit Cranes into Tamaya! sympathy chains, and hear live Hirajoshi koto chords.",
+      "seed": 6007
     }
   ],
   "expansions": [],
@@ -175,7 +194,7 @@
       "artDirection": "1912 Edwardian Mahogany, Burnished Brass & Ivory/Prussian-Blue Admiralty Hydrographic Chart",
       "seed": 6006,
       "status": "built_and_qa_passed_awaiting_push",
-      "note": "Repo landrcy/sparkgap created and local main commit 387d99d ready, but GitHub push returned HTTP 403 (Resource not accessible by integration). Retry git push + Pages enable + llc-sites.js registration on next run or push locally."
+      "note": "Locally built & Playwright QA'd on main; push returned HTTP 403 when hitting project repo limit. Ready for local git push by user."
     }
   ],
   "unpushedAutomationRepos": [
@@ -194,6 +213,7 @@
     "belay",
     "plenum",
     "schatten",
-    "pawl"
+    "pawl",
+    "sparkgap-1912"
   ]
 }
