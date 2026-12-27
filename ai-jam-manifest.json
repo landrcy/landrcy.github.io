@@ -195,6 +195,21 @@
       "seed": 6006,
       "status": "built_and_qa_passed_awaiting_push",
       "note": "Locally built & Playwright QA'd on main; push returned HTTP 403 when hitting project repo limit. Ready for local git push by user."
+    },
+    {
+      "slug": "switchyard",
+      "title": "SWITCHYARD",
+      "localPath": "/home/antigravity/landrcy/switchyard",
+      "repo": "https://github.com/landrcy/switchyard",
+      "url": "https://landrcy.github.io/switchyard/",
+      "added": "2026-12-27",
+      "dimension": "2D",
+      "genre": "Crisp 16-Bit Pixel-Art Railway Signal Box Interlocking & Train Dispatch Simulator",
+      "artDirection": "1954 Swiss RhB Alpine Travel Poster × 320x196 Crisp Pixel Art (Spruce Meadow, Glacier Gorge, Granite Viaducts, Swiss Red/Cobalt/Ochre/Emerald Chalets & Snowfall)",
+      "scope": "Deep Flagship",
+      "seed": 6008,
+      "status": "built_and_qa_passed_awaiting_push",
+      "note": "Repo landrcy/switchyard created via gh and local main commit be5be42 ready, but create_github_repository failed with 168h conversation attestation expiry so scoped push token could not auto-attach it. Ready to push + enable Pages + register on hub."
     }
   ],
   "unpushedAutomationRepos": [
