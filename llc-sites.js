@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 134;
+window.LLC_VERSION = 135;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -551,6 +551,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'rosette',
+    title: 'ROSETTE',
+    url: 'https://landrcy.github.io/rosette/',
+    category: 'ai-jam',
+    added: '2026-12-27',
+    pixel: false,
+    seed: 6009,
+    scene: 'math-graph',
+    motif: 'rosette',
+    rim: '#d9a94e',
+    glow: '#c066f2',
+    bg: '#121018',
+    accent2: '#3782f5',
+    card: { kind: 'plaque', main: 'ROSETTE', sub: 'STAINED-GLASS OPTICS', icon: 'gem', font: 'serif', surface: 'dark' },
   },
   {
     id: 'hanabi',
