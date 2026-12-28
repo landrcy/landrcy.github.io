@@ -55,6 +55,13 @@ def exact_views(ids):
                 m = re.search(r'"viewCount":"(\d+)"', h)
                 if m:
                     return vid, int(m.group(1))
+                # Some Short pages no longer include the "viewCount" JSON field.
+                # The exact count is still in the description factoid, e.g. "31,224 views".
+                f = re.search(r'"viewCountFactoidRenderer":\{.*?"accessibilityText":"([\d,]+) views?"', h)
+                if f:
+                    return vid, int(f.group(1).replace(',', ''))
+                if re.search(r'"viewCountFactoidRenderer":\{.*?"accessibilityText":"No views"', h):
+                    return vid, 0
                 if re.search(r'"videoViewCountRenderer":\{"viewCount":\{"simpleText":"No views"', h):
                     return vid, 0
             except Exception as ex:
