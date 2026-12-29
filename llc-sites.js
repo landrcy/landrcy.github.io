@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 135;
+window.LLC_VERSION = 136;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'loop-yourself',
+    title: 'NEW TOOL: Loop Yourself — Instant Infinite Voice Looper',
+    url: '/loop-yourself/',
+    badge: 'V136 · NEW',
+    date: 'Dec 28',
+    accent: '#ef4444',
+    notes: [
+      'Set any loop length (2s, 3s, 4s, 6s, 8s, or custom 1–15s) and hit Start to get stuck in an infinite streamer-style voice overdub loop',
+      'Every pass replays your previous audio right on beat while layering new reactions on top, with a live circular waveform ring and soft limiter so it never clips',
+      'Includes Freeze (lock & listen), Undo (peel back the last loop), Clear, one-tap .wav download, and Headphones Mode in Audio Settings',
+    ],
+  },
   {
     id: 'pixel-sandbox-v129',
     title: 'Pixel Sandbox Massive Overhaul + Stack Tower Fix',
@@ -825,6 +838,21 @@ window.LLC_SITES = [
     accent2: '#7a7a7a',
     light: true,
     card: { kind: 'plaque', main: 'Only Up', sub: 'INFINITE OBBY', icon: 'cowboy-obby', font: 'sans', surface: 'light' },
+  },
+  {
+    id: 'loop-yourself',
+    title: 'Loop Yourself',
+    url: '/loop-yourself/',
+    category: 'tools',
+    added: '2026-12-28',
+    pixel: false,
+    seed: 8821,
+    scene: 'studio-wave',
+    rim: '#ef4444',
+    glow: '#f87171',
+    bg: '#111214',
+    accent2: '#f4f3ef',
+    card: { kind: 'plaque', main: 'Loop Yourself', sub: 'INFINITE VOICE LOOPER', font: 'sans', surface: 'dark' },
   },
   {
     id: 'aerialscout',
