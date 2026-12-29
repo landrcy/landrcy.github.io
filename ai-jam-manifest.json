@@ -229,6 +229,27 @@
       "seed": 6008,
       "status": "built_and_qa_passed_awaiting_push",
       "note": "Repo landrcy/switchyard created via gh and local main commit be5be42 ready, but create_github_repository failed with 168h conversation attestation expiry so scoped push token could not auto-attach it. Ready to push + enable Pages + register on hub."
+    },
+    {
+      "slug": "thermal",
+      "title": "THERMAL",
+      "localPath": "/home/antigravity/landrcy/thermal",
+      "repo": "https://github.com/landrcy/thermal",
+      "url": "https://landrcy.github.io/thermal/",
+      "added": "2026-12-28",
+      "dimension": "2D",
+      "genre": "Zero-Engine Sailplane Soaring Physics & Cloud-Street Energy Arcade",
+      "artDirection": "1934 Wasserkuppe Alpine Travel Poster Gouache (Linen Cream, Cobalt Sky, Crimson Rhonadler Wing, Alpenglow Dusk Transitions)",
+      "scope": "Tight Pure Gem + Daily Wind & Free Soar",
+      "researchTopics": [
+        "1930s Wasserkuppe Rhonadler sailplane aerodynamics, glide polars, cumulus cloud streets & anabatic ridge lift",
+        "Authentic sailplane audio variometer pitch/chopped cadence in rising lift vs steady sink tone",
+        "1930s vintage Swiss/Alpine travel poster gouache color blocking and parallax mountain layers",
+        "Procedural Web Audio dynamic airspeed wind bandpass rush, variometer synth & F-major pentatonic ring chimes"
+      ],
+      "seed": 6010,
+      "status": "built_and_qa_passed_awaiting_push",
+      "note": "Repo landrcy/thermal created & attached (after detaching prior jam repos to bring project below repo cap); local main commit 7a72d97 passed node --check + Playwright desktop/mobile QA & visual inspection. Scoped token returned HTTP 403 in same turn; try pushing on next turn after token refresh, then enable Pages, register in llc-sites.js, and detach."
     }
   ],
   "unpushedAutomationRepos": [
