@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 136;
+window.LLC_VERSION = 137;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -564,6 +564,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'bagatelle',
+    title: 'BAGATELLE',
+    url: 'https://landrcy.github.io/bagatelle/',
+    category: 'ai-jam',
+    added: '2026-12-29',
+    pixel: false,
+    seed: 6011,
+    scene: 'arcade-arena',
+    motif: 'bagatelle',
+    rim: '#e5be67',
+    glow: '#1d7351',
+    bg: '#0e281d',
+    accent2: '#cf4238',
+    card: { kind: 'plaque', main: 'BAGATELLE', sub: '1819 PARISIAN PIN-TABLE', icon: 'rings', font: 'serif', surface: 'dark' },
   },
   {
     id: 'rosette',

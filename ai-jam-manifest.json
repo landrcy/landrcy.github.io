@@ -197,6 +197,25 @@
       ],
       "summary": "Rotate silvered mirrors and split-lead crystal prisms inside a 37-cell hexagonal Gothic Rose Window across 10 mathematically verified puzzles + Daily Rose to weave Ruby, Chartres Cobalt, and Silver-Stain Amber sunbeams into Violet, Emerald, Flame, and Celestial White medallions.",
       "seed": 6009
+    },
+    {
+      "slug": "bagatelle",
+      "title": "BAGATELLE",
+      "url": "https://landrcy.github.io/bagatelle/",
+      "repo": "https://github.com/landrcy/bagatelle",
+      "added": "2026-12-29",
+      "dimension": "2D",
+      "genre": "Tactile Tabletop Pin-Table / Billiard-Pinball Physics Score-Chaser & Fitting Draft",
+      "artDirection": "1819 Parisian Parlor Craft (Sheesham Mahogany Woodgrain, Woven Emerald Baize Felt, Gold-Leaf Filigree, Turned Brass Pins, Ivory & Crimson Billiard Balls)",
+      "scope": "Tight Pure Gem + 3-Frame Parlor Match, Daily Table & Free Parlor",
+      "researchTopics": [
+        "1819 Parisian tabletop Bagatelle wooden pin-table layouts, brass pin cradles, curved launch dome, and numbered scoring cups",
+        "Sub-stepped 2D elastic circle/segment collision physics with mass-weighted billiard caroms and recessed cup wells",
+        "Flemish bronze carillon bell 5-partial tuning ratios (0.5, 1.0, 1.2 minor-third tierce, 1.5, 2.0)",
+        "Procedural Web Audio plunger spring ratchets, D-major celesta brass-pin tinks, ivory billiard clacks, and wooden cup plunks"
+      ],
+      "summary": "Pull the coiled brass plunger on an 1819 rosewood & emerald baize Bagatelle table, ring three Flemish tuning bells to stack up to x4 frame multipliers, carom 2x Crimson and heavy 1.85x Brass Boules into inlaid cups, dodge plumb-bob TILT, and bolt heirloom brass fittings between frames.",
+      "seed": 6011
     }
   ],
   "expansions": [],
