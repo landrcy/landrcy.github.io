@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPARKGAP — 1912 Marconi Wireless & RDF Rescue Mystery</title>
+  <meta name="description" content="Operate a 1912 Edwardian Marconi spark-gap wireless cabin on the Grand Banks. Tune drifting kHz carriers, decode Morse distress tapes, find Bellini-Tosi radio nulls, and triangulate sinking ships." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Mahogany & Brass Cabin Header -->
+    <header class="cabin-header">
+      <div class="brand-group">
+        <span class="tube-glow" id="tube-glow" aria-hidden="true"></span>
+        <h1>SPARKGAP</h1>
+        <span class="watch-badge" id="watch-badge">WATCH I / V</span>
+      </div>
+
+      <div class="watch-meta">
+        <div class="meta-pill">
+          <span class="meta-lbl">CASE</span>
+          <span class="meta-val" id="hud-case-title">CQD ON 500 kHz</span>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-lbl">STATION</span>
+          <span class="meta-val brass" id="hud-station">MCE CAPE RACE</span>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-lbl">SAVED</span>
+          <span class="meta-val" id="hud-solved">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-audio" class="brass-btn" title="Toggle Radio Audio (M)">AUDIO ON</button>
+        <button id="btn-cases" class="brass-btn" title="Select Night Watch">WATCHES</button>
+        <button id="btn-reset" class="brass-btn" title="Reset Current Watch (R)">RESET</button>
+      </div>
+    </header>
+
+    <!-- Main Split Cabin Workspace: Admiralty Chart + Brass Marconi Desk -->
+    <main class="cabin-workspace">
+      <!-- Left: Ivory & Prussian-Blue Admiralty Hydrographic Chart -->
+      <section class="chart-panel">
+        <div class="panel-bar">
+          <span class="panel-title">ADMIRALTY CHART · GRAND BANKS (41°N–48°N)</span>
+          <span class="panel-hint" id="chart-hint">Plot MCE &amp; VCT bearings, then click chart to pin rescue</span>
+        </div>
+        <div class="chart-stage">
+          <canvas id="chart-canvas" aria-label="North Atlantic Hydrographic Chart"></canvas>
+          <div id="chart-toast" class="chart-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+        <!-- Dispatch Action Bar beneath Chart -->
+        <div class="dispatch-bar">
+          <div class="dispatch-select-wrap">
+            <label for="dispatch-vessel">DISTRESS CALLSIGN:</label>
+            <select id="dispatch-vessel" class="brass-select"></select>
+          </div>
+          <div class="dispatch-coords">
+            PIN: <strong id="pin-readout">NOT SET</strong>
+          </div>
+          <button id="btn-dispatch" class="dispatch-btn" disabled>DISPATCH RESCUE</button>
+        </div>
+      </section>
+
+      <!-- Right: Mahogany & Smoked Bakelite Marconi Receiver + Bellini-Tosi RDF -->
+      <aside class="radio-desk">
+        <!-- Spark-Gap Oscilloscope & Live Siphon Morse Paper Tape -->
+        <div class="instrument-box scope-box">
+          <div class="inst-header">
+            <span>GALVANOMETER &amp; SPARK MONITOR</span>
+            <span class="freq-readout" id="freq-readout">500.0 kHz</span>
+          </div>
+          <canvas id="scope-canvas" aria-label="Spark-Gap Waveform Oscilloscope"></canvas>
+          <div class="tape-strip" aria-live="polite">
+            <div class="tape-dots" id="morse-dots">· · · — — — · · ·</div>
+            <div class="tape-text" id="morse-text">SWEEP TUNING DIAL (460–560 kHz) TO LOCK SIGNAL...</div>
+          </div>
+        </div>
+
+        <!-- Tuning Vernier & Bellini-Tosi Goniometer Controls -->
+        <div class="instrument-box tuner-box">
+          <div class="dial-row">
+            <div class="dial-head">
+              <label for="freq-slider">TUNING CAPACITOR (kHz)</label>
+              <span class="meter-tag" id="lock-meter">NO CARRIER</span>
+            </div>
+            <input id="freq-slider" type="range" min="460" max="560" step="0.5" value="492" class="brass-range" />
+            <div class="freq-ticks">
+              <span>460</span><span>480</span><span>500 ★</span><span>520</span><span>540</span><span>560</span>
+            </div>
+          </div>
+
+          <div class="rdf-section">
+            <div class="dial-head">
+              <span>BELLINI-TOSI RDF LOOP</span>
+              <div class="station-switch" role="group" aria-label="RDF Station">
+                <button id="stn-mce" class="stn-btn active" data-stn="MCE">MCE (NORTH)</button>
+                <button id="stn-vct" class="stn-btn" data-stn="VCT">VCT (WEST)</button>
+              </div>
+            </div>
+
+            <div class="rdf-controls-row">
+              <div class="rdf-slider-col">
+                <div class="dial-head small">
+                  <label for="rdf-slider">BEARING: <strong id="rdf-deg">135°</strong></label>
+                  <span class="null-pill" id="null-readout">SIGNAL: 0%</span>
+                </div>
+                <input id="rdf-slider" type="range" min="0" max="359" step="1" value="135" class="brass-range" />
+              </div>
+              <button id="btn-plot" class="plot-btn" title="Ink bearing line onto chart (Enter)">INK BEARING</button>
+            </div>
+            <div class="rdf-tip">Swing loop until signal drops to a sharp <strong>NULL (&lt;12%)</strong>, then ink bearing.</div>
+          </div>
+
+          <div class="key-row">
+            <button id="btn-key" class="telegraph-key" title="Tap or hold Space to transmit QTH? interrogation pulse">
+              ⚡ BRASS KEY <kbd>SPACE</kbd> — INTERROGATE (QTH?)
+            </button>
+          </div>
+        </div>
+
+        <!-- Intercepted Signal Dossier -->
+        <div class="instrument-box log-box">
+          <div class="inst-header">
+            <span>INTERCEPT LOGBOOK</span>
+            <span class="log-count" id="log-count">0 SIGNALS</span>
+          </div>
+          <div class="intercept-list" id="intercept-list">
+            <div class="empty-log">Tune across 460–560 kHz to intercept ship transmissions.</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Title / Watch Selector Overlay -->
+    <div id="title-overlay" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-kicker">MARCONI WIRELESS TELEGRAPH CO. · NORTH ATLANTIC · APRIL 1912</div>
+        <h2 class="modal-title">SPARKGAP</h2>
+        <p class="modal-desc">
+          Take the midnight wireless watch at <strong>Cape Race (MCE)</strong> and <strong>Sable Island (VCT)</strong>.
+          Sweep the brass tuning capacitor across <strong>460–560 kHz</strong> to intercept spark-gap Morse calls,
+          swing the <strong>Bellini-Tosi loop antenna</strong> to find each station's razor-sharp <strong>radio null</strong>,
+          cross-check Morse clues against false beacons, and pin the true shipwreck on the Admiralty chart.
+        </p>
+
+        <div class="watch-picker" id="watch-picker"></div>
+
+        <div class="modal-keys">
+          <span><kbd>A</kbd><kbd>D</kbd> Tune kHz</span>
+          <span><kbd>W</kbd><kbd>S</kbd> Swing RDF Loop</span>
+          <span><kbd>TAB</kbd> Switch MCE/VCT</span>
+          <span><kbd>ENTER</kbd> Ink Bearing</span>
+          <span><kbd>SPACE</kbd> Brass Spark Key</span>
+        </div>
+
+        <button id="btn-start-watch" class="primary-brass-btn">OPEN WIRELESS LOG</button>
+      </div>
+    </div>
+
+    <!-- Case Resolution Debrief Modal -->
+    <div id="result-overlay" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-kicker" id="res-kicker">ADMIRALTY DISPATCH REPORT</div>
+        <h2 class="modal-title" id="res-title">RESCUE CONFIRMED</h2>
+        <p class="modal-desc" id="res-summary"></p>
+        <div class="res-stats" id="res-stats"></div>
+        <div class="res-actions">
+          <button id="btn-next-watch" class="primary-brass-btn">NEXT NIGHT WATCH</button>
+          <button id="btn-replay-watch" class="brass-btn">REPLAY WATCH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

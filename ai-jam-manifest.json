@@ -216,45 +216,50 @@
       ],
       "summary": "Pull the coiled brass plunger on an 1819 rosewood & emerald baize Bagatelle table, ring three Flemish tuning bells to stack up to x4 frame multipliers, carom 2x Crimson and heavy 1.85x Brass Boules into inlaid cups, dodge plumb-bob TILT, and bolt heirloom brass fittings between frames.",
       "seed": 6011
-    }
-  ],
-  "expansions": [],
-  "pendingLocalGames": [
+    },
     {
       "slug": "sparkgap",
       "title": "SPARKGAP",
-      "localPath": "/home/antigravity/landrcy/sparkgap",
-      "repo": "https://github.com/landrcy/sparkgap",
-      "url": "https://landrcy.github.io/sparkgap/",
+      "url": "https://landrcy.github.io/ai-jam/sparkgap/",
+      "repo": "https://github.com/landrcy/landrcy.github.io/tree/main/ai-jam/sparkgap",
       "added": "2026-12-26",
       "dimension": "2D",
       "genre": "1912 Maritime Spark-Gap Wireless & Bellini-Tosi RDF Triangulation Mystery",
       "artDirection": "1912 Edwardian Mahogany, Burnished Brass & Ivory/Prussian-Blue Admiralty Hydrographic Chart",
-      "seed": 6006,
-      "status": "built_and_qa_passed_awaiting_push",
-      "note": "Locally built & Playwright QA'd on main; push returned HTTP 403 when hitting project repo limit. Ready for local git push by user."
+      "scope": "Deep Flagship",
+      "researchTopics": [
+        "1912 Marconi 500 kHz maritime distress watch at Cape Race (MCE) & Sable Island (VCT)",
+        "Bellini-Tosi radio direction-finding crossed-loop antenna figure-8 null triangulation",
+        "Authentic spark-gap quenched rotary tone, Morse siphon-recorder tape & atmospheric static Web Audio synthesis",
+        "Edwardian brass instrumentation & Admiralty hydrographic chart typography"
+      ],
+      "summary": "Stand the April 1912 midnight wireless watch at Cape Race & Sable Island: tune drifting spark-gap carriers across 460-560 kHz, read live Morse siphon tapes, sweep Bellini-Tosi loop nulls across two coastal stations, expose false beacons, and triangulate sinking ships on an Admiralty chart.",
+      "seed": 6006
     },
     {
       "slug": "switchyard",
       "title": "SWITCHYARD",
-      "localPath": "/home/antigravity/landrcy/switchyard",
-      "repo": "https://github.com/landrcy/switchyard",
-      "url": "https://landrcy.github.io/switchyard/",
+      "url": "https://landrcy.github.io/ai-jam/switchyard/",
+      "repo": "https://github.com/landrcy/landrcy.github.io/tree/main/ai-jam/switchyard",
       "added": "2026-12-27",
       "dimension": "2D",
       "genre": "Crisp 16-Bit Pixel-Art Railway Signal Box Interlocking & Train Dispatch Simulator",
       "artDirection": "1954 Swiss RhB Alpine Travel Poster × 320x196 Crisp Pixel Art (Spruce Meadow, Glacier Gorge, Granite Viaducts, Swiss Red/Cobalt/Ochre/Emerald Chalets & Snowfall)",
       "scope": "Deep Flagship",
-      "seed": 6008,
-      "status": "built_and_qa_passed_awaiting_push",
-      "note": "Repo landrcy/switchyard created via gh and local main commit be5be42 ready, but create_github_repository failed with 168h conversation attestation expiry so scoped push token could not auto-attach it. Ready to push + enable Pages + register on hub."
+      "researchTopics": [
+        "1954 Swiss Rhaetian Railway (RhB) Albula-style Alpine viaducts, passing loops & single-track interlocking",
+        "16-bit 320x196 crisp nearest-neighbor pixel art railway junctions, semaphores & dynamic weather",
+        "Multi-shift escalating timetable dispatch, priority express trains & route conflict prevention",
+        "Procedural Web Audio mechanical signal-lever clanks, Swiss station chimes & steam/electric rail rhythms"
+      ],
+      "summary": "Operate a 1954 Swiss Alpine signal box in crisp 320x196 pixel art: throw turnouts and semaphore signals across granite viaducts and snow-dusted passing loops to route Express, Mail, and Freight trains cleanly without collisions.",
+      "seed": 6008
     },
     {
       "slug": "thermal",
       "title": "THERMAL",
-      "localPath": "/home/antigravity/landrcy/thermal",
-      "repo": "https://github.com/landrcy/thermal",
-      "url": "https://landrcy.github.io/thermal/",
+      "url": "https://landrcy.github.io/ai-jam/thermal/",
+      "repo": "https://github.com/landrcy/landrcy.github.io/tree/main/ai-jam/thermal",
       "added": "2026-12-28",
       "dimension": "2D",
       "genre": "Zero-Engine Sailplane Soaring Physics & Cloud-Street Energy Arcade",
@@ -266,11 +271,12 @@
         "1930s vintage Swiss/Alpine travel poster gouache color blocking and parallax mountain layers",
         "Procedural Web Audio dynamic airspeed wind bandpass rush, variometer synth & F-major pentatonic ring chimes"
       ],
-      "seed": 6010,
-      "status": "built_and_qa_passed_awaiting_push",
-      "note": "Repo landrcy/thermal created & attached (after detaching prior jam repos to bring project below repo cap); local main commit 7a72d97 passed node --check + Playwright desktop/mobile QA & visual inspection. Scoped token returned HTTP 403 in same turn; try pushing on next turn after token refresh, then enable Pages, register in llc-sites.js, and detach."
+      "summary": "Pilot a zero-engine 1934 Rhonadler wooden sailplane across endless Alpine cloud streets: trade altitude and airspeed with real energy physics, deploy thermal flaps inside spiraling cumulus updrafts, ride anabatic ridge lift from Morning to Alpenglow Dusk, and listen to an authentic audio variometer.",
+      "seed": 6010
     }
   ],
+  "expansions": [],
+  "pendingLocalGames": [],
   "unpushedAutomationRepos": [
     "overprint",
     "tideward",

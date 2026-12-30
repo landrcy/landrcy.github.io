@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THERMAL — 1934 Alpine Sailplane Soaring</title>
+  <meta name="description" content="Pilot a zero-engine 1930s wood-and-linen sailplane across sunlit Alpine valleys. Read cumulus cloud streets, listen to your audio variometer, ride anabatic ridge lift, and soar for kilometers." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top 1930s Alpine Aviation Poster Instrument Strip -->
+    <header class="cockpit-header">
+      <div class="brand-crest">
+        <span class="wing-mark" aria-hidden="true">✈</span>
+        <h1>THERMAL</h1>
+        <span class="poster-tag" id="time-badge">MORNING RIDGE</span>
+      </div>
+
+      <div class="flight-gauges">
+        <div class="dial-pill">
+          <span class="dial-lbl">DISTANCE</span>
+          <span class="dial-val sky" id="hud-dist">0.0 km</span>
+        </div>
+        <div class="dial-pill">
+          <span class="dial-lbl">ALTITUDE</span>
+          <span class="dial-val" id="hud-alt">900 m</span>
+        </div>
+        <div class="dial-pill">
+          <span class="dial-lbl">AIRSPEED</span>
+          <span class="dial-val" id="hud-spd">78 km/h</span>
+        </div>
+        <div class="dial-pill">
+          <span class="dial-lbl">VARIO</span>
+          <span class="dial-val vario" id="hud-vario">+0.0 m/s</span>
+        </div>
+        <div class="dial-pill">
+          <span class="dial-lbl">SCORE</span>
+          <span class="dial-val crimson" id="hud-score">0</span>
+        </div>
+      </div>
+
+      <div class="header-btns">
+        <button id="btn-sound" class="poster-btn" title="Toggle Variometer & Wind Audio (M)">AUDIO ON</button>
+        <button id="btn-restart" class="poster-btn" title="Relaunch from Ridge (R)">RELAUNCH</button>
+      </div>
+    </header>
+
+    <!-- Main 1930s Gouache Travel Poster Sky Canvas -->
+    <main class="poster-frame">
+      <div class="poster-mat">
+        <canvas id="thermal-canvas" aria-label="Alpine Sailplane Soaring Viewport"></canvas>
+
+        <!-- Compact Floating Flight Banner (Ridge Lift / Thermal Core / Stall) -->
+        <div id="flight-toast" class="flight-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- Translucent Travel-Poster Title Overlay over Live Animated Glider Backdrop -->
+        <div id="title-overlay" class="poster-overlay">
+          <div class="ov-kicker">WASSERKUPPE · ALPS · 1934 · ZERO-ENGINE SOARING</div>
+          <h2 class="ov-title">THERMAL</h2>
+          <p class="ov-copy">
+            Launch your spruce-and-linen sailplane into sunlit Alpine skies with <strong>no engine</strong>.
+            Dive to build airspeed, pull up to zoom-climb, and listen to your <strong>audio variometer</strong> climb as you ride warm
+            <strong>Cumulus Thermals</strong> and <strong>Anabatic Ridge Lift</strong>. Hold <strong>FLAPS</strong> inside a thermal to soak maximum height.
+          </p>
+
+          <div class="mode-switch" role="group" aria-label="Wind Seed">
+            <button id="mode-daily" class="mode-pill active" data-mode="daily">DAILY WIND</button>
+            <button id="mode-free" class="mode-pill" data-mode="free">FREE SOAR</button>
+          </div>
+
+          <div class="ov-keys">
+            <span><kbd>W</kbd>/<kbd>↑</kbd> Pitch Up</span>
+            <span><kbd>S</kbd>/<kbd>↓</kbd> Dive Faster</span>
+            <span><kbd>SPACE</kbd> Thermal Flaps</span>
+            <span><kbd>R</kbd> Relaunch</span>
+          </div>
+
+          <div class="record-line" id="title-records">
+            Best Distance: <strong>0.0 km</strong> · Best Score: <strong>0</strong>
+          </div>
+
+          <button id="btn-launch" class="crimson-launch-btn">LAUNCH FROM RIDGE</button>
+        </div>
+
+        <!-- Touchdown / Flight Log Debrief Overlay -->
+        <div id="end-overlay" class="poster-overlay hidden">
+          <div class="ov-kicker" id="end-kicker">ALPINE FLIGHT LOGBOOK</div>
+          <h2 class="ov-title" id="end-title">MEADOW TOUCHDOWN</h2>
+          <p class="ov-copy" id="end-copy"></p>
+          <div class="log-grid" id="end-grid"></div>
+          <div class="end-actions">
+            <button id="btn-fly-again" class="crimson-launch-btn">FLY AGAIN</button>
+            <button id="btn-toggle-seed" class="poster-btn">SWITCH WIND</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Tactile Stick & Thermal Flap Controls -->
+    <footer class="stick-bar">
+      <div class="stick-group">
+        <button id="ctrl-up" class="stick-btn" data-act="up" aria-label="Pitch Nose Up">
+          <span>▲ PITCH UP</span><kbd>W</kbd>
+        </button>
+        <button id="ctrl-down" class="stick-btn" data-act="down" aria-label="Dive Nose Down">
+          <span>▼ DIVE</span><kbd>S</kbd>
+        </button>
+      </div>
+
+      <div class="vario-bar-wrap" aria-hidden="true">
+        <span class="vb-lbl">SINK</span>
+        <div class="vb-track">
+          <div class="vb-center"></div>
+          <div class="vb-needle" id="vario-needle"></div>
+        </div>
+        <span class="vb-lbl">LIFT</span>
+      </div>
+
+      <div class="stick-group">
+        <button id="ctrl-flaps" class="stick-btn flap-btn" data-act="flaps" aria-label="Hold Thermal Flaps">
+          <span>✦ THERMAL FLAPS</span><kbd>SPACE</kbd>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

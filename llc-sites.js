@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 140;
+window.LLC_VERSION = 141;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -634,6 +634,55 @@ window.LLC_SITES = [
     bg: '#0e281d',
     accent2: '#cf4238',
     card: { kind: 'plaque', main: 'BAGATELLE', sub: '1819 PARISIAN PIN-TABLE', icon: 'rings', font: 'serif', surface: 'dark' },
+  },
+  {
+    id: 'thermal',
+    title: 'THERMAL',
+    url: 'https://landrcy.github.io/ai-jam/thermal/',
+    category: 'ai-jam',
+    added: '2026-12-28',
+    pixel: false,
+    light: true,
+    seed: 6010,
+    scene: 'editorial-paper',
+    motif: 'thermal',
+    rim: '#3b7eb8',
+    glow: '#cf4332',
+    bg: '#f4ecdc',
+    accent2: '#d99b26',
+    card: { kind: 'plaque', main: 'THERMAL', sub: '1934 ALPINE SOARING', icon: 'origami', font: 'serif', surface: 'light' },
+  },
+  {
+    id: 'switchyard',
+    title: 'SWITCHYARD',
+    url: 'https://landrcy.github.io/ai-jam/switchyard/',
+    category: 'ai-jam',
+    added: '2026-12-27',
+    pixel: true,
+    seed: 6008,
+    scene: 'pixel-world',
+    motif: 'switchyard',
+    rim: '#e04238',
+    glow: '#4ba872',
+    bg: '#162820',
+    accent2: '#f2c14e',
+    card: { kind: 'plaque', main: 'SWITCHYARD', sub: 'SWISS RAIL DISPATCH', icon: 'cube', font: 'pixel', surface: 'dark' },
+  },
+  {
+    id: 'sparkgap',
+    title: 'SPARKGAP',
+    url: 'https://landrcy.github.io/ai-jam/sparkgap/',
+    category: 'ai-jam',
+    added: '2026-12-26',
+    pixel: false,
+    seed: 6006,
+    scene: 'studio-wave',
+    motif: 'sparkgap',
+    rim: '#d6a44e',
+    glow: '#58b4e3',
+    bg: '#101d2c',
+    accent2: '#e85d3f',
+    card: { kind: 'plaque', main: 'SPARKGAP', sub: '1912 WIRELESS MYSTERY', icon: 'seal', font: 'serif', surface: 'dark' },
   },
   {
     id: 'rosette',

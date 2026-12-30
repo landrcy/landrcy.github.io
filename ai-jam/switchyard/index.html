@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SWITCHYARD — 1954 Swiss Alpine Pixel-Art Railway Dispatch</title>
+  <meta name="description" content="Command a 1954 Swiss Alpine railway signal box in crisp 16-bit pixel art. Throw interlocked track switches, hold red semaphores, and route Bernina Express and freight trains across mountain passes." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Swiss Railway Signal Box Header -->
+    <header class="signal-header">
+      <div class="brand-box">
+        <span class="swiss-badge" aria-hidden="true">✚</span>
+        <h1>SWITCHYARD</h1>
+        <span class="pass-tag" id="pass-tag">PASS I</span>
+      </div>
+
+      <div class="board-stats">
+        <div class="stat-cell">
+          <span class="stat-lbl">DISPATCHED</span>
+          <span class="stat-val green" id="hud-done">0 / 6</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-lbl">SCORE</span>
+          <span class="stat-val gold" id="hud-score">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-lbl">SAFETY</span>
+          <span class="safety-lamps" id="hud-safety" aria-label="Safety rating"></span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-lbl">NEXT TRAIN</span>
+          <span class="stat-val" id="hud-next">--</span>
+        </div>
+      </div>
+
+      <div class="header-tools">
+        <button id="btn-speed" class="box-btn" title="Toggle 1x / 2x Speed (F)">1×</button>
+        <button id="btn-pause" class="box-btn" title="Pause / Resume (Space)">PAUSE</button>
+        <button id="btn-sound" class="box-btn" title="Toggle Audio (M)">AUDIO ON</button>
+        <button id="btn-passes" class="box-btn" title="Select Alpine Pass">PASSES</button>
+        <button id="btn-reset" class="box-btn" title="Restart Pass (R)">RESET</button>
+      </div>
+    </header>
+
+    <!-- Crisp 16-Bit Pixel-Art Alpine Railway Viewport -->
+    <main class="viewport-frame">
+      <div class="canvas-bezel">
+        <canvas id="rail-canvas" aria-label="Alpine Railway Pixel-Art Map"></canvas>
+        <div id="rail-toast" class="rail-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- Translucent Signal Box Title / Pass Selector Overlay -->
+        <div id="title-overlay" class="box-overlay">
+          <div class="ov-kicker">RHAETIAN ALPINE RAILWAY · SIGNAL BOX NO. 4 · 1954</div>
+          <h2 class="ov-title">SWITCHYARD</h2>
+          <p class="ov-desc">
+            Command a mechanical interlocking signal box across 6 Swiss Alpine passes.
+            Click <strong>Track Switches</strong> (or press <strong>1–6</strong>) to route trains to their matching colored chalet station (<strong>A, B, C, D</strong>),
+            toggle <strong>Semaphores</strong> (<strong>Q/W/E/R</strong>) to hold freights in passing sidings, and click any train for an emergency hold.
+          </p>
+
+          <div class="pass-grid" id="pass-grid"></div>
+
+          <div class="ov-keys">
+            <span><kbd>CLICK</kbd> Switch / Signal / Train</span>
+            <span><kbd>1</kbd>–<kbd>6</kbd> Switches</span>
+            <span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> Signals</span>
+            <span><kbd>F</kbd> 2× Speed</span>
+            <span><kbd>SPACE</kbd> Pause</span>
+          </div>
+
+          <button id="btn-start-pass" class="swiss-launch-btn">OPEN SIGNAL BOX</button>
+        </div>
+
+        <!-- Shift Debrief Overlay -->
+        <div id="end-overlay" class="box-overlay hidden">
+          <div class="ov-kicker" id="end-kicker">TIMETABLE COMPLETE</div>
+          <h2 class="ov-title" id="end-title">ALL TRAINS CLEARED</h2>
+          <div class="stars-row" id="end-stars"></div>
+          <p class="ov-desc" id="end-summary"></p>
+          <div class="end-stats" id="end-stats"></div>
+          <div class="end-actions">
+            <button id="btn-next-pass" class="swiss-launch-btn">NEXT ALPINE PASS</button>
+            <button id="btn-retry-pass" class="box-btn dark">REPLAY PASS</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Cast-Iron Mechanical Interlocking Lever Frame -->
+    <footer class="lever-frame">
+      <div class="lever-bank" id="switch-bank">
+        <span class="bank-title">POINTS (SWITCHES)</span>
+        <div class="lever-slots" id="switch-levers"></div>
+      </div>
+      <div class="lever-divider" aria-hidden="true"></div>
+      <div class="lever-bank" id="signal-bank">
+        <span class="bank-title">SEMAPHORES</span>
+        <div class="lever-slots" id="signal-levers"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
