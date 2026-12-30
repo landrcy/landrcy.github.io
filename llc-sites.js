@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 137;
+window.LLC_VERSION = 138;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'chang-royale',
+    title: 'NEW GAME: Chang Royale — Paper & Ink Tactical Arena Battler',
+    url: 'https://landrcy.github.io/chang-royale/',
+    badge: 'V138 · NEW',
+    date: 'Dec 29',
+    accent: '#1d4ed8',
+    notes: [
+      'Minimalist Paper & Ink Clash Royale-inspired real-time arena battler with dual Paper (light) and Ink (dark) themes and zero UI clutter',
+      'Full 18-card roster including 3 signature Chang cards (Chang Cannon, Ink Stamp, Grand Chang), Deck Builder, Draft Mode, and 2× Elixir Arcade mode',
+      'Authentic Wing & King tower wake-up, pocket deployment, bridge routing, river jumpers, flying units, Sudden Death overtime, Tiebreaker, and 3 Trophy Arenas',
+    ],
+  },
   {
     id: 'loop-yourself',
     title: 'NEW TOOL: Loop Yourself — Instant Infinite Voice Looper',
@@ -726,6 +739,22 @@ window.LLC_SITES = [
     accent2: '#9a6f20',
     light: true,
     card: { kind: 'plaque', main: 'Culture of Your Life', sub: '1980–2026 · TWISTING TIMELINE', icon: 'culture-ribbon', font: 'serif', surface: 'light' },
+  },
+  {
+    id: 'chang-royale',
+    title: 'Chang Royale',
+    url: 'https://landrcy.github.io/chang-royale/',
+    category: 'games',
+    added: '2026-12-29',
+    pixel: false,
+    seed: 7219,
+    scene: 'destruction',
+    rim: '#16171a',
+    glow: '#1d4ed8',
+    bg: '#f5f4ef',
+    accent2: '#dc2626',
+    light: true,
+    card: { kind: 'plaque', main: 'CHANG ROYALE', sub: 'PAPER & INK ARENA BATTLER', icon: 'bulwark-shield', font: 'sans', surface: 'light' },
   },
   {
     id: 'memory',
