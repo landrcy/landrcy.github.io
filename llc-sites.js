@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 139;
+window.LLC_VERSION = 140;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'chang-royale-v2',
+    title: 'MAJOR UPDATE: Chang Royale 2.0 — 50 Cards, Online 1v1 & Boiling 3D VFX',
+    url: 'https://landrcy.github.io/chang-royale/',
+    badge: 'V140 · UPDATE',
+    date: 'Dec 29',
+    accent: '#f5c542',
+    notes: [
+      'Expanded from 18 to 50 playable 3D cards (P.E.K.K.A, Mega Knight, Prince, Dark Prince, Golem, Lava Hound, Balloon, Sparky, Electro Wizard, Ice Wizard, Witch, Magic Archer, Bandit, Bowler, Hidden Tesla, X-Bow, Mortar, The Log, Zap, Freeze, Poison, Rage, Rocket & Chang Barrel) with authentic shields, death splits, death bombs, charges, and stun resets',
+      'Added live zero-backend Online 1v1 Multiplayer over WebRTC (Quick Match auto-pairing, 6-letter Private Room codes, shareable ?room= invite links, 20Hz mirrored arena sync, live ping, In-Battle Emotes & mutual Rematch)',
+      'Overhauled controls with authentic hold-and-drag & tap-aim-release placement (zero instant-deploy spells, slide-to-dock cancel, legal territory clamping), larger heroic 3D models with smooth animations, GPU-instanced boiling particle effects, and Clash Royale-themed rarity card frames',
+    ],
+  },
   {
     id: 'changball',
     title: 'NEW GAME: Changball — 3D Pop-Art Comic Pinball Roguelike',
@@ -781,7 +794,7 @@ window.LLC_SITES = [
     glow: '#3b82f6',
     bg: '#0c1222',
     accent2: '#ef4444',
-    card: { kind: 'plaque', main: 'CHANG ROYALE', sub: '3D ROYAL ARENA BATTLER', icon: 'bulwark-shield', font: 'sans', surface: 'dark' },
+    card: { kind: 'plaque', main: 'CHANG ROYALE', sub: '50 CARDS · ONLINE 1v1 · 3D ARENA', icon: 'bulwark-shield', font: 'sans', surface: 'dark' },
   },
   {
     id: 'memory',
