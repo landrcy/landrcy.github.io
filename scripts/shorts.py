@@ -28,6 +28,67 @@ except Exception:
     prev_views = {}
 out = {'updated': int(time.time()*1000), 'llc': [], 'ffc': [], 'latest': {}}
 
+def parse_channel_count(text, kind):
+    """Parse a public YouTube channel count; hidden or unrecognized counts stay unavailable."""
+    if not isinstance(text, str):
+        return None
+    from decimal import Decimal
+    text = ' '.join(text.split())
+    noun = 'subscriber' if kind == 'subs' else 'view'
+    if text.lower() == 'no ' + noun + 's':
+        return 0
+    m = re.fullmatch(r'(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([KMB]?)\s+' + noun + r's?', text, re.I)
+    if not m:
+        return None
+    mult = {'': 1, 'K': 1000, 'M': 1000000, 'B': 1000000000}[m.group(2).upper()]
+    value = Decimal(m.group(1).replace(',', '')) * mult
+    return int(value) if value == value.to_integral_value() else None
+
+def parse_channel_about(cid, h):
+    """Read only this channel's own About panel, not recommended channels."""
+    m = re.search(r'(?:var\s+ytInitialData|window\["ytInitialData"\]|ytInitialData)\s*=\s*', h)
+    if not m:
+        raise ValueError('YouTube channel data missing')
+    data = json.JSONDecoder().raw_decode(h[m.end():])[0]
+    stack = [data]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict):
+            a = x.get('aboutChannelViewModel')
+            if isinstance(a, dict) and a.get('channelId') == cid:
+                result = {}
+                for k, field in (('subs', 'subscriberCountText'), ('views', 'viewCountText')):
+                    n = parse_channel_count(a.get(field), k)
+                    if n is not None:
+                        result[k] = n
+                joined = (a.get('joinedDateText') or {}).get('content', '')
+                jm = re.fullmatch(r'Joined ([A-Za-z]{3} \d{1,2}, \d{4})', joined)
+                if jm:
+                    result['joined'] = datetime.datetime.strptime(jm.group(1), '%b %d, %Y').strftime('%Y-%m-%d')
+                return result
+            stack.extend(x.values())
+        elif isinstance(x, list):
+            stack.extend(x)
+    raise ValueError('matching YouTube channel About panel missing')
+
+def fetch_channel_stats(cid):
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                f'https://www.youtube.com/channel/{cid}/about?hl=en&gl=US',
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                         'Accept-Language': 'en-US,en;q=0.9'})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                h = r.read().decode('utf-8', 'replace')
+            return parse_channel_about(cid, h)
+        except Exception as e:
+            last = e
+            if attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+    print('channel stats fail', cid, last, flush=True)
+    return {}
+
 EXACT_PUB = {}
 
 def exact_views(ids):
@@ -125,20 +186,39 @@ for g, ids in CH.items():
             out[g].append({'id': e['id'], 'title': e.get('title') or '', 'views': vc, 'ch': d.get('channel') or cid, 'cid': cid, 'first': prev.get(e['id']) or out['updated']})
 out['handles'] = HANDLES
 try:
-    oldj = json.load(open('youtube/shorts.json')).get('joined', {})
+    _previous_channels = json.load(open('youtube/shorts.json'))
 except Exception:
-    oldj = {}
+    _previous_channels = {}
+oldj = _previous_channels.get('joined', {})
 out['joined'] = {}
-for cid in [c for ids in CH.values() for c in ids]:
-    j = oldj.get(cid)
-    if not j:
-        try:
-            h = urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/channel/{cid}/about', headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US'}), timeout=30).read().decode('utf8', 'ignore')
-            m = re.search(r'"joinedDateText":\{"content":"Joined ([A-Za-z]{3} \d{1,2}, \d{4})"', h)
-            if m: j = datetime.datetime.strptime(m.group(1), '%b %d, %Y').strftime('%Y-%m-%d')
-        except Exception as e:
-            print('joined fail', cid, e)
-    if j: out['joined'][cid] = j
+# yt-dlp no longer returns channel_follower_count for these Shorts listings.
+# Read the public channel-wide totals and subscriber counts from YouTube's own About panel.
+from concurrent.futures import ThreadPoolExecutor as _ChannelPool
+_channel_ids = [c for ids in CH.values() for c in ids]
+with _ChannelPool(4) as _pool:
+    _about = dict(zip(_channel_ids, _pool.map(fetch_channel_stats, _channel_ids)))
+out['channel_stats'] = {}
+for cid in _channel_ids:
+    a = _about.get(cid) or {}
+    if 'subs' in a:
+        SUBS[cid] = a['subs']
+    j = oldj.get(cid) or a.get('joined')
+    if j:
+        out['joined'][cid] = j
+    current = {}
+    previous = (_previous_channels.get('channel_stats') or {}).get(cid) or {}
+    for k in ('subs', 'views'):
+        value = SUBS.get(cid) if k == 'subs' else a.get('views')
+        if isinstance(value, int):
+            current[k] = value
+            current[k + '_t'] = int(time.time() * 1000)
+        elif isinstance(previous.get(k), int) and previous.get(k + '_t'):
+            # Keep the last real current value for display, with its original time.
+            # It is not added to this run's subscriber history.
+            current[k] = previous[k]
+            current[k + '_t'] = previous[k + '_t']
+    out['channel_stats'][cid] = current
+print('channel stats', {cid: {'subs': SUBS.get(cid), 'views': (_about.get(cid) or {}).get('views')} for cid in _channel_ids}, flush=True)
 # upload dates (immutable, cached) -> "started" = first Short of the current regular-posting streak
 try:
     oldf = json.load(open('youtube/shorts.json'))

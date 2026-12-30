@@ -8,12 +8,16 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    outputs:
+      chain: ${{ steps.collect.outputs.chain }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q yt-dlp
       # Commit shorts.json updates to a dedicated orphan `shorts-data` branch so main
       # stays clean and GitHub Pages doesn't trigger 144 full 70MB site rebuilds/day.
-      - run: |
+      - id: collect
+        shell: bash
+        run: |
           git config user.name shorts-bot; git config user.email shorts-bot@users.noreply.github.com
           git fetch -q origin shorts-data || true
           if git rev-parse --verify origin/shorts-data >/dev/null 2>&1; then
@@ -25,10 +29,37 @@ jobs:
           git -C /tmp/sd config user.name shorts-bot
           git -C /tmp/sd config user.email shorts-bot@users.noreply.github.com
 
+          workflow_blob=$(git rev-parse HEAD:.github/workflows/shorts.yml)
           end=$(( $(date +%s) + 19800 ))
+          first=1
           while [ $(date +%s) -lt $end ]; do
-            git -C /tmp/sd fetch -q origin shorts-data 2>/dev/null || true
-            git -C /tmp/sd reset -q --hard origin/shorts-data 2>/dev/null || true
+            if [ "$first" -eq 0 ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              if git fetch -q origin main; then
+                latest_workflow=$(git rev-parse origin/main:.github/workflows/shorts.yml)
+                if [ "$latest_workflow" != "$workflow_blob" ]; then
+                  echo "Workflow changed on main; handing over to a new run."
+                  break
+                fi
+                if git show origin/main:scripts/shorts.py > /tmp/shorts-latest.py && python3 -m py_compile /tmp/shorts-latest.py; then
+                  cp /tmp/shorts-latest.py scripts/shorts.py
+                fi
+              else
+                echo "::warning::Could not check main for scraper updates; continuing with current code."
+              fi
+            fi
+            first=0
+
+            fetched=0
+            for attempt in 1 2 3; do
+              if git -C /tmp/sd fetch -q origin shorts-data; then fetched=1; break; fi
+              sleep $((attempt * 5))
+            done
+            if [ "$fetched" -ne 1 ]; then
+              echo "::error::Could not fetch the latest stats; stopping without overwriting data."
+              echo "chain=true" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            git -C /tmp/sd reset -q --hard origin/shorts-data
             [ -f /tmp/sd/youtube/shorts.json ] && cp /tmp/sd/youtube/shorts.json youtube/shorts.json
             python3 scripts/shorts.py || true
             mkdir -p /tmp/sd/youtube
@@ -36,7 +67,74 @@ jobs:
             git -C /tmp/sd add youtube/shorts.json
             if ! git -C /tmp/sd diff --cached --quiet; then
               git -C /tmp/sd commit -qm "shorts stats"
-              git -C /tmp/sd push -q origin HEAD:shorts-data || true
+              pushed=0
+              for attempt in 1 2 3; do
+                if git -C /tmp/sd push -q origin HEAD:shorts-data; then pushed=1; break; fi
+                sleep $((attempt * 5))
+              done
+              if [ "$pushed" -ne 1 ]; then
+                echo "::error::Could not publish stats snapshot."
+                echo "chain=true" >> "$GITHUB_OUTPUT"
+                exit 1
+              fi
             fi
             sleep 540
           done
+          echo "chain=true" >> "$GITHUB_OUTPUT"
+
+  # Separate job: only this short handoff needs permission to dispatch workflows.
+  successor:
+    needs: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.run.outputs.chain == 'true' }}
+    steps:
+      - name: Queue the next scraper run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+
+          base = os.environ.get("GITHUB_API_URL", "https://api.github.com") + "/repos/" + os.environ["GITHUB_REPOSITORY"]
+          current = int(os.environ["GITHUB_RUN_ID"])
+
+          def request(path, body=None):
+              req = urllib.request.Request(
+                  base + path,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={
+                      "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "Content-Type": "application/json",
+                      "User-Agent": "shorts-stats-handoff",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = r.read()
+                  return json.loads(data) if data else None
+
+          for attempt in range(3):
+              try:
+                  others = {}
+                  for status in ("queued", "in_progress", "pending", "waiting", "requested"):
+                      result = request("/actions/workflows/shorts.yml/runs?per_page=100&status=" + status)
+                      for run in result["workflow_runs"]:
+                          if run["id"] != current and run["status"] != "completed":
+                              others[run["id"]] = run["status"]
+                  if others:
+                      print("Another scraper run already exists; not dispatching a duplicate:", others)
+                      break
+                  request("/actions/workflows/shorts.yml/dispatches", {"ref": "main"})
+                  print("Queued the next scraper run on main.")
+                  break
+              except Exception as e:
+                  print("Successor dispatch attempt", attempt + 1, "failed:", e)
+                  if attempt == 2:
+                      raise
+                  time.sleep(5 * (attempt + 1))
+          PY

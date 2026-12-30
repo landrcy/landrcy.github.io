@@ -93,6 +93,15 @@ footer{margin-top:28px;font-size:16px;color:#8d84a6}
 .nt:nth-child(4n+1){background:#ffe066;transform:rotate(-2deg)}.nt:nth-child(4n+2){background:#ff9fb2;transform:rotate(1.5deg)}.nt:nth-child(4n+3){background:#9ff0e0;transform:rotate(-1deg)}.nt:nth-child(4n){background:#c9b6ff;transform:rotate(2deg)}
 .nt:hover{transform:rotate(0) scale(1.04);z-index:2}.nt::before{content:'';position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;background:#ff3a4d;border:2px solid #000}
 .nt.llc::before{background:#3a5cff}.nt small{display:block;margin-top:8px;font-family:Silkscreen;font-size:9px;color:#3a2a18}
+.row{gap:12px}
+#board-llc .row,#board-ffc .row{height:82px;gap:12px}
+#board-llc .nm,#board-ffc .nm{line-height:1.1}
+.race .ln{height:auto;min-height:30px}
+.race .ln .tx{position:relative;display:block;left:auto;top:auto;padding:7px 8px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.race .ln .bar{position:absolute;inset:0 auto 0 0}
+@media(max-width:520px){
+ #board-llc .row,#board-ffc .row{height:90px;gap:8px}
+}
 </style></head><body><canvas id="sky"></canvas><div id="clash"></div>
 <main>
 
@@ -101,7 +110,7 @@ footer{margin-top:28px;font-size:16px;color:#8d84a6}
   <h2><svg viewBox="0 0 24 17" shape-rendering="crispEdges"><path fill="#ff0033" d="M2 0h20v1h1v1h1v13h-1v1h-1v1h-20v-1h-1v-1h-1v-13h1v-1h1z"/><path fill="#b8001f" d="M1 14h22v1h-1v1h-20v-1h-1z"/><path fill="#fff" d="M9 4h2v1h2v1h2v1h2v2h-2v1h-2v1h-2v1h-2z"/></svg>L</h2>
   <div class="tot">
    <div class="card s"><h3>TOTAL SUBSCRIBERS</h3><div class="odo" id="ts-llc">–</div><div class="note" id="tsn-llc"></div></div>
-   <div class="card v"><h3>TOTAL VIEWS</h3><div class="odo" id="tv-llc">–</div><div class="note" id="tvn-llc"></div></div>
+   <div class="card v"><h3 title="Channel-wide views reported by YouTube. YouTube may update this total later than individual Short view counts.">TOTAL VIEWS</h3><div class="odo" id="tv-llc">–</div><div class="note" id="tvn-llc"></div></div>
   </div>
   <div class="card d24c"><h3>LAST 24H</h3><div class="d24" id="d24-llc">tracking…</div></div><p class="lb" style="margin-top:14px">LEADERBOARD · BY SUBSCRIBERS</p>
   <div class="board" id="board-llc"></div>
@@ -110,7 +119,7 @@ footer{margin-top:28px;font-size:16px;color:#8d84a6}
   <h2><svg viewBox="0 0 24 17" shape-rendering="crispEdges"><path fill="#38e1d0" d="M2 0h20v1h1v1h1v13h-1v1h-1v1h-20v-1h-1v-1h-1v-13h1v-1h1z"/><path fill="#0e6a62" d="M1 14h22v1h-1v1h-20v-1h-1z"/><path fill="#07201e" d="M9 4h2v1h2v1h2v1h2v2h-2v1h-2v1h-2v1h-2z"/></svg>F</h2>
   <div class="tot">
    <div class="card s"><h3>TOTAL SUBSCRIBERS</h3><div class="odo" id="ts-ffc">–</div><div class="note" id="tsn-ffc"></div></div>
-   <div class="card v"><h3>TOTAL VIEWS</h3><div class="odo" id="tv-ffc">–</div><div class="note" id="tvn-ffc"></div></div>
+   <div class="card v"><h3 title="Channel-wide views reported by YouTube. YouTube may update this total later than individual Short view counts.">TOTAL VIEWS</h3><div class="odo" id="tv-ffc">–</div><div class="note" id="tvn-ffc"></div></div>
   </div>
   <div class="card d24c"><h3>LAST 24H</h3><div class="d24" id="d24-ffc">tracking…</div></div><p class="lb" style="margin-top:14px">LEADERBOARD · BY SUBSCRIBERS</p>
   <div class="board" id="board-ffc"></div>
@@ -120,7 +129,7 @@ footer{margin-top:28px;font-size:16px;color:#8d84a6}
 <section class="hof cmw"><h2>✎ COMMENT BOARD</h2><p class="note" id="cnote" style="margin:-6px 0 12px">Best (most-liked) comments on L + F Shorts · refreshed every ~3h</p><div id="cboard"></div></section>
 <section class="hof wall"><h2>▶ LIVE SHORTS WALL</h2><p class="note" style="margin:-6px 0 12px">Each channel's latest Short · hover/tap a tile to play muted · <button id="wallall">▶ PLAY ALL</button></p><div id="wall"></div></section>
 <section class="hof race"><h2>⚑ THE RACE</h2><p class="note" style="margin:-6px 0 12px">L vs F to 1,000 subs and 1,000,000 views · ETA from recent pace (stored samples)</p><div id="race"></div></section>
-<section class="hof heat"><h2>▦ 7-DAY HEAT MAP</h2><p class="note" style="margin:-6px 0 12px">Daily gains from this browser's stored samples · <button data-hm="subs" class="on">SUBS</button> <button data-hm="views">VIEWS</button> · ? = no samples that day</p><div id="heat"></div></section>
+<section class="hof heat"><h2>▦ 7-DAY HEAT MAP</h2><p class="note" style="margin:-6px 0 12px">Daily gains between actual recorded snapshots · <button data-hm="subs" class="on">SUBS</button> <button data-hm="views">VIEWS</button> · ? = no samples that day</p><div id="heat"></div></section>
 <p class="note" id="sfoot"></p>
 
 <button class="ctog" id="ctog" aria-expanded="false">▶ SHOW CHARTS</button>
@@ -131,7 +140,7 @@ footer{margin-top:28px;font-size:16px;color:#8d84a6}
   <div class="card"><h3>VIEWS GAINED</h3><canvas id="c-views" width="320" height="120"></canvas></div>
   <div class="card" style="grid-column:1/-1"><h3>CURRENT SUBS BY CHANNEL</h3><canvas id="c-bar" width="640" height="120"></canvas></div>
  </div>
- <div class="note">History comes from samples this browser has stored (localStorage). Charts show change within the selected range (not raw totals), resampled smoothly; channels without data yet are held flat at their first value so no fake jumps. Up to ~1500 samples/channel kept (dense for last 2h, thinned older).</div>
+ <div class="note">History comes from recorded YouTube snapshots. Charts show changes between actual recorded values; each value is held until the next snapshot.</div>
 </section>
 <footer id="foot">Loading live counts…</footer>
 </main>
@@ -175,7 +184,7 @@ function JF(){return 0}
 function J(c,k){const v=c[k];return v==null?v:v+JF(c,k,Date.now())}
 
 function renderGroup(g){
- const H=innerWidth<=520?66:72;
+ const H=innerWidth<=520?98:90;
  const order=[...g.channels].sort((a,b)=>(J(b,'subs')??-1)-(J(a,'subs')??-1)||(J(b,'views')??-1)-(J(a,'views')??-1));
  order.forEach((c,i)=>{const r=g.rows[c.id];r.style.transform=`translateY(${i*H}px)`;r.classList.toggle('first',i===0&&c.subs!=null);
   r.querySelector('.rk').textContent='#'+(i+1);const nm=r.querySelector('.nm'),cr=nm.querySelector('.crown');if(i===0&&c.subs!=null){if(!cr)nm.insertAdjacentHTML('afterbegin',CROWN)}else if(cr)cr.remove();
@@ -206,9 +215,7 @@ function hist(id){const p=VH.filter(x=>(x.v&&x.v[id]!=null)||(x.s&&x.s[id]!=null
  const xvOnly=p.some(x=>x.xv);
  const a=p.map(x=>({t:x.t,subs:x.s&&x.s[id]!=null?x.s[id]:null,views:x.v&&x.v[id]!=null&&(!xvOnly||x.xv)?x.v[id]+(xvOnly?0:off):null}));
  const old=xvOnly?[]:lhist(id).filter(x=>x.t<a[0].t-60e3);a.unshift(...old);
- // Don't extend exact Shorts history to "now" with socialcounts channel views (a different total).
- if(!xvOnly&&c&&(c.subs!=null||c.views!=null)&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs??a[a.length-1].subs,views:c.views??a[a.length-1].views});
- else if(xvOnly&&c&&c.subs!=null&&Date.now()-a[a.length-1].t>60e3)a.push({t:Date.now(),subs:c.subs,views:null});
+ // History contains only recorded snapshots, at their original scrape times.
  return a}
 function addSample(c){if(c.subs==null&&c.views==null)return;const a=lhist(c.id),t=Date.now(),l=a[a.length-1],p=a[a.length-2];
  // coalesce only if the previous anchor is <MINGAP old (old code slid the last point forward forever when polls were <60s apart, so history never aged)
@@ -231,9 +238,9 @@ function renderD24(g){let s=0,v=0,ns=0,nv=0,age=Infinity,est=false,sp=Infinity;g
  el.innerHTML=(!ns&&!nv)?trk(age===Infinity?0:age):`${ns?sg(s):'?'} subs · ${nv?sg(v):'?'} views`+(est&&sp<Infinity?` <span class="tr">(last ${Math.round(sp/36e5)}h)</span>`:'')+(ns<live?` <span class="tr">(${ns}/${live} ch. have 24h)</span>`:'')}
 // ---- charts (hand-drawn canvas) ----
 let cb='both',copen=false,crng=864e5,cmode='gain';const COL={llc:['#ff4d6a','#ffcc4d'],ffc:['#38e1d0','#7c6cff']};
-// per-channel value at time t: linear interpolation; before first sample = first value (no fake spike from 0)
+// per-channel value at time t: latest real sample at or before t; no interpolation
 function vAt(h,t,k){if(!h.length)return null;if(t<=h[0].t)return h[0][k];const L=h[h.length-1];if(t>=L.t)return L[k];
- let lo=0,hi=h.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(h[m].t<=t)lo=m;else hi=m}const A=h[lo],B=h[hi];return A[k]+(B[k]-A[k])*(t-A.t)/((B.t-A.t)||1)}
+ let lo=0,hi=h.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(h[m].t<=t)lo=m;else hi=m}return h[lo][k]}
 // uniform resample of group total over window; only channels that have history
 function series(gk,k,N){const hc=GROUPS[gk].channels.map(c=>[c,hist(c.id).filter(p=>p[k]!=null)]).filter(x=>x[1].length),hs=hc.map(x=>x[1]);if(!hs.length)return null;
  const now=Date.now(),first=Math.min(...hs.map(h=>h[0].t)),t0=Math.max(now-crng,first),t1=now;if(t1-t0<60e3)return null;
@@ -267,6 +274,18 @@ document.querySelectorAll('#charts .ctl button').forEach(b=>b.onclick=()=>{const
  document.querySelectorAll('#charts .ctl button').forEach(q=>{const qg=q.dataset.b?'b':q.dataset.r?'r':'m';if(qg===grp)q.classList.toggle('on',q===b)});drawCharts()});
 addEventListener('resize',()=>drawCharts());setInterval(drawCharts,30e3);
 let last=0,delay=4000,i=0,busy=false;
+let CHANNEL_STATS={};const liveAt={};
+const countOK=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+function applyChannelStats(){
+ ALL.forEach(c=>{const a=CHANNEL_STATS[c.id]||{},l=liveAt[c.id]||{};let applied=false;
+  for(const k of ['subs','views']){
+   if(countOK(a[k])&&(c[k]==null||!l[k]||(a[k+'_t']||0)>l[k])){
+    c[k]=a[k];applied=true;delete l[k];
+   }
+  }
+  if(applied){c.ok=true;c.tried=true}
+ });
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function fetchOne(c,opts){opts=opts||{};if(busy&&!opts.force)return;busy=true;
  try{for(let attempt=0;attempt<4;attempt++){
@@ -274,15 +293,19 @@ async function fetchOne(c,opts){opts=opts||{};if(busy&&!opts.force)return;busy=t
   const rl=r.headers.get('ratelimit')||r.headers.get('RateLimit');
   const rem=rl&&+(/remaining=(\d+)/i.exec(rl)||[])[1];
   if(r.status===429){delay=Math.min(120000,Math.max(delay*2,15000));await sleep(delay);continue}
-  if(!r.ok)throw 0;const j=await r.json(),a=j.counters&&(j.counters.api||j.counters.estimation);
+  if(!r.ok)throw 0;const j=await r.json(),a=j.counters&&j.counters.api; // never display socialcounts estimates
   if(!a)throw 0;
   // treat missing both counts as empty; allow 0-sub / 0-view channels that still have videos
   const empty=(a.subscriberCount==null&&a.viewCount==null)||(!a.videoCount&&!a.viewCount&&!a.subscriberCount);
-  c.subs=empty?null:a.subscriberCount;c.views=empty?null:a.viewCount;c.ok=!empty;c.tried=true;last=Date.now();addSample(c);
+  last=Date.now();
+  c.subs=empty||!countOK(a.subscriberCount)?null:a.subscriberCount;
+  c.views=empty||!countOK(a.viewCount)?null:a.viewCount;
+  liveAt[c.id]={};for(const k of ['subs','views'])if(c[k]!=null)liveAt[c.id][k]=last;
+  c.ok=!empty;c.tried=true;applyChannelStats();
   delay=rem!=null&&rem<20?60000:Math.max(3000,delay>30000?10000:4000);
   return
  } // exhausted 429 retries — leave untried so loop will try again
- }catch(e){c.subs=c.subs??null;c.views=c.views??null;c.tried=true}
+ }catch(e){c.subs=c.subs??null;c.views=c.views??null;c.tried=true;applyChannelStats()}
  finally{busy=false}}
 // instant paint: seed each channel from its last stored sample, then refresh live in parallel
 ALL.forEach(c=>{const l=hist(c.id).slice(-1)[0];if(l&&c.subs==null){c.subs=l.subs;c.views=l.views;c.ok=true;c.tried=true}});
@@ -290,7 +313,13 @@ async function boot(){const q=[...ALL];let pend=0;
  const worker=async()=>{while(q.length){await fetchOne(q.shift(),{force:true});if(!pend++)requestAnimationFrame(()=>{pend=0;render()})}};
  await Promise.all(Array.from({length:4},worker));render();loop()}
 async function loop(){await sleep(delay);if(!document.hidden){await fetchOne(ALL[i++%ALL.length],{force:true});render()}loop()}
-setInterval(()=>{document.getElementById('foot').textContent=last?`Live counts from socialcounts.org · refreshing a channel every ${Math.round(delay/1000)}s · last update ${Math.round((Date.now()-last)/1000)}s ago`:'Loading live counts…'},1000);
+setInterval(()=>{const times=Object.values(CHANNEL_STATS).flatMap(a=>[a.views_t,a.subs_t]).filter(countOK);
+ const direct=times.length?Math.max(...times):0;
+ const usingLive=Object.values(liveAt).some(l=>Object.keys(l).length);
+ if(last&&usingLive)document.getElementById('foot').textContent='Live channel counts from socialcounts.org'+(direct?' and YouTube':'')+' · refreshing a channel every '+Math.round(delay/1000)+'s · last update '+Math.round((Date.now()-last)/1000)+'s ago';
+ else if(direct)document.getElementById('foot').textContent='Channel counts from YouTube · last update '+Math.max(0,Math.round((Date.now()-direct)/60000))+' min ago';
+ else document.getElementById('foot').textContent=ALL.every(c=>c.tried)?'Channel counts unavailable':'Loading live counts…';
+},1000);
 
 // ---- Shorts hall of fame / shame (shorts.json, rescraped by GitHub Action every ~10 min) ----
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -305,10 +334,11 @@ function applyChNames(d){const name={},meta=d.handles||{},ok=u=>typeof u==='stri
  ALL.forEach(c=>{const m=meta[c.id]||{},a=GROUPS[c.group].rows[c.id].querySelector('.nm a'),n=(ok(m.url)&&m.name)||name[c.id];
   if(n&&n!==c.name&&!/^UC[\w-]{22}$/.test(n)){c.name=n;if(a)a.textContent=n}
   if(a&&ok(m.url)){c.url=m.url;a.href=m.url}})}
-function shortsRender(d){const now=Date.now();applyChNames(d);latestRender(d);wallRender(d);cboard(d);JOINED=d.started||d.joined||JOINED;VH=d.vh||VH;D24=d.d24||D24;V90={};const c90=Date.now()-90*864e5;for(const gk of['llc','ffc'])V90[gk]=(d[gk]||[]).filter(v=>{const p=(d.pub||{})[v.id];return p?new Date(p+'T00:00:00')>=c90:true}).reduce((a,v)=>a+v.views,0);try{render()}catch(e){}ageRender();
+function shortsRender(d){const now=Date.now();if(d.channel_stats){CHANNEL_STATS=d.channel_stats;applyChannelStats()}applyChNames(d);latestRender(d);wallRender(d);cboard(d);JOINED=d.started||d.joined||JOINED;VH=d.vh||VH;D24=d.d24||D24;V90={};const c90=Date.now()-90*864e5;for(const gk of['llc','ffc'])V90[gk]=(d[gk]||[]).filter(v=>{const p=(d.pub||{})[v.id];return p?new Date(p+'T00:00:00')>=c90:true}).reduce((a,v)=>a+v.views,0);try{render()}catch(e){}ageRender();
  const card=(v,i)=>`<a class="t2 ${v.g}" href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener"><img alt="" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><div><div class="rk2">BEST · ${esc(v.ch)} ${i?'':CROWN}</div><b>${esc(v.title.replace(/\s*#\S+/g,'').trim())}</b><small>${esc(v.ch)} · ${v.g[0].toUpperCase()}</small><em>${v.views.toLocaleString('en-US')} views</em></div></a>`;
  document.getElementById('top2').innerHTML=['llc','ffc'].map(gk=>{const b=(d[gk]||[]).map(v=>({...v,g:gk})).sort((x,y)=>y.views-x.views).filter((v,i,a)=>a.findIndex(w=>w.cid===v.cid)===i);
   return`<div class="t2col"><p class="lb" style="color:${gk==='llc'?'#3a8cff':'#ff3a4d'}">${gk[0].toUpperCase()} · BEST PER CHANNEL</p>${b.map(card).join('')||'<span class="na">no shorts yet</span>'}</div>`}).join('');
+ heat();
  document.getElementById('sfoot').textContent=`Shorts stats updated ${Math.max(0,Math.round((now-d.updated)/60000))} min ago · rescraped every ~10 min · page re-checks every 60s`}
 
 // ---- live shorts wall ----
@@ -324,16 +354,40 @@ function wallRender(d){const seen={};(d.llc||[]).concat(d.ffc||[]).forEach(v=>{i
 document.getElementById('wallall').onclick=()=>document.querySelectorAll('.wt').forEach(t=>t.dispatchEvent(new Event('mouseenter')));
 // ---- 7-day heat map ----
 let hmk='subs';
-function dayGain(h,k,a,b){const v=h.filter(p=>p[k]!=null);if(v.length<2||v[v.length-1].t<a||v[0].t>b)return null;const s=vAt(v,Math.max(a,v[0].t),k),e=vAt(v,Math.min(b,v[v.length-1].t),k);return e-s}
-function heat(){const el=document.getElementById('heat');if(!el)return;const now=new Date(),days=[];for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);days.push(d)}
- const rows=[];const cell=(g,val,mx)=>{if(val==null)return`<td class="c" style="color:#4a3d70">?</td>`;const f=mx?Math.min(1,Math.abs(val)/mx):0,rgb=val<0?'150,150,150':g==='llc'?'58,92,255':'255,58,77';
-  return`<td class="c" style="background:rgba(${rgb},${(.08+f*.82).toFixed(2)});box-shadow:0 0 ${Math.round(f*14)}px rgba(${rgb},${f.toFixed(2)});border-color:rgba(${rgb},.6)">${val<0?'−':val>0?'+':''}${cmp(Math.abs(Math.round(val)))}</td>`};
- const data=ALL.map(c=>{const h=hist(c.id);return{c,g:days.map(d=>dayGain(h,hmk,+d,+d+864e5))}});
+function daySamples(h,k,a,b){
+ const v=h.filter(p=>typeof p[k]==='number'&&Number.isFinite(p[k])).sort((x,y)=>x.t-y.t);
+ let prev=null,end=null,first=null;
+ for(const p of v){
+  if(p.t<a)prev=p;
+  else if(p.t<b){if(!first)first=p;end=p}
+ }
+ if(!end)return null;
+ const start=prev||first;
+ if(start.t===end.t)return null;
+ return {start,end,gain:end[k]-start[k]};
+}
+function dayGain(h,k,a,b){const r=daySamples(h,k,a,b);return r?r.gain:null}
+function heatHistory(id){
+ const p=VH.filter(x=>x&&typeof x.t==='number');
+ const exact=p.some(x=>x.xv&&x.v&&x.v[id]!=null);
+ return p.map(x=>({t:x.t,
+  subs:x.s&&x.s[id]!=null?x.s[id]:null,
+  views:x.v&&x.v[id]!=null&&(!exact||x.xv)?x.v[id]:null}));
+}
+function heat(){const el=document.getElementById('heat');if(!el)return;const now=new Date(),days=[];for(let i=6;i>=0;i--){days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i))}
+ const stamp=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const detail=r=>r?stamp(r.start.t)+': '+r.start[hmk].toLocaleString('en-US')+' to '+stamp(r.end.t)+': '+r.end[hmk].toLocaleString('en-US'):'Not enough recorded samples';
+ const title=t=>esc(String(t)).replace(/"/g,'&quot;');
+ const cell=(g,val,mx,tip)=>{if(val==null)return '<td class="c" style="color:#4a3d70" title="Not enough recorded samples">?</td>';
+  const f=mx?Math.min(1,Math.abs(val)/mx):0,rgb=val<0?'150,150,150':g==='llc'?'58,92,255':'255,58,77';
+  return '<td class="c" title="'+title(tip||'')+'" style="background:rgba('+rgb+','+(.08+f*.82).toFixed(2)+');box-shadow:0 0 '+Math.round(f*14)+'px rgba('+rgb+','+f.toFixed(2)+');border-color:rgba('+rgb+',.6)">'+(val<0?'−':val>0?'+':'')+cmp(Math.abs(val))+'</td>'};
+ const data=ALL.map(c=>{const h=heatHistory(c.id),samples=days.map(d=>daySamples(h,hmk,+d,+new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)));return{c,samples,g:samples.map(r=>r?r.gain:null)}});
  const tot=gk=>days.map((d,i)=>{const xs=data.filter(o=>o.c.group===gk).map(o=>o.g[i]).filter(x=>x!=null);return xs.length?xs.reduce((a,b)=>a+b,0):null});
  const T={llc:tot('llc'),ffc:tot('ffc')};const mxc=Math.max(1,...data.flatMap(o=>o.g.filter(x=>x!=null).map(Math.abs))),mxt=Math.max(1,...T.llc.concat(T.ffc).filter(x=>x!=null).map(Math.abs));
- let hd='<tr><th></th>'+days.map((d,i)=>`<th>${i===6?'TODAY':d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+' '+d.getDate()}</th>`).join('')+'</tr>';
- for(const gk of['llc','ffc']){hd+=`<tr class="htot"><th>${gk[0].toUpperCase()} TOTAL</th>${T[gk].map(v=>cell(gk,v,mxt)).join('')}</tr>`;
-  data.filter(o=>o.c.group===gk).forEach(o=>hd+=`<tr><th>${esc(o.c.name)}</th>${o.g.map(v=>cell(gk,v,mxc)).join('')}</tr>`)}
+ let hd='<tr><th></th>'+days.map((d,i)=>'<th>'+(i===6?'TODAY':d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+' '+d.getDate())+'</th>').join('')+'</tr>';
+ for(const gk of['llc','ffc']){
+  hd+='<tr class="htot"><th>'+gk[0].toUpperCase()+' TOTAL</th>'+T[gk].map((v,i)=>cell(gk,v,mxt,data.filter(o=>o.c.group===gk&&o.samples[i]).map(o=>o.c.name+': '+detail(o.samples[i])).join('; '))).join('')+'</tr>';
+  data.filter(o=>o.c.group===gk).forEach(o=>hd+='<tr><th>'+esc(o.c.name)+'</th>'+o.g.map((v,i)=>cell(gk,v,mxc,detail(o.samples[i]))).join('')+'</tr>')}
  el.innerHTML='<table>'+hd+'</table>'}
 document.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{hmk=b.dataset.hm;document.querySelectorAll('[data-hm]').forEach(q=>q.classList.toggle('on',q===b));heat()});
 setTimeout(heat,2000);setInterval(heat,60e3);
@@ -343,7 +397,7 @@ let JOINED={};const dage=j=>Math.floor((Date.now()-new Date(j+'T00:00:00'))/864e
 const agefmt=n=>n>=365?`${Math.floor(n/365)}y ${Math.floor(n%365/30)}m`:n>=30?`${Math.floor(n/30)}m ${n%30}d`:n+'d';
 function ageRender(){ALL.forEach(c=>{const j=JOINED[c.id],nm=GROUPS[c.group].rows[c.id].querySelector('.nm');let e=nm.querySelector('.age');
   if(!e){e=document.createElement('span');e.className='age';nm.insertBefore(e,nm.querySelector('.ls'))}
-  e.textContent=j?`posting ${agefmt(dage(j))} · 1st short ${new Date(j+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`:''});
+  e.textContent=j?`posting ${agefmt(dage(j))} · since ${new Date(j+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`:''});
  for(const gk of['llc','ffc']){const js=GROUPS[gk].channels.map(c=>JOINED[c.id]).filter(Boolean);const n=js.length?Math.max(...js.map(dage)):null;
   for(const id of['ts-','tv-']){const o=document.getElementById(id+gk);let e=o.parentNode.querySelector('.indays');if(!e){e=document.createElement('div');e.className='indays';o.after(e)}
    e.textContent=n==null?'':`in ${n.toLocaleString('en-US')} days`}}}
@@ -354,7 +408,7 @@ function pace(gk,k){const hs=GROUPS[gk].channels.map(c=>hist(c.id).filter(p=>p[k
  return hs.reduce((a,h)=>a+vAt(h,now,k)-vAt(h,t0,k),0)/((now-t0)/864e5)}
 function race(){const el=document.getElementById('race');if(!el)return;const T=(gk,k)=>k==='v90'?((V90||{})[gk]||0):GROUPS[gk].channels.reduce((a,c)=>a+(c[k]||0),0);
  el.innerHTML=[['subs',1000,'1,000 SUBS'],['v90',1e7,'10M SHORTS VIEWS (90D · YPP)']].map(([k,goal,lab])=>`<div class="trk"><h3>RACE TO ${lab}</h3>${['llc','ffc'].map(gk=>{const v=T(gk,k),f=Math.min(1,v/goal),st=GROUPS[gk].channels.map(c=>JOINED[c.id]).filter(Boolean).map(dage),dd=st.length?Math.min(k==='v90'?90:1e9,Math.max(1,...st)):0,pc=dd?v/dd:pace(gk,k);
-  const eta=v>=goal?'FINISHED!':pc>0?`ETA ~${Math.ceil((goal-v)/pc).toLocaleString('en-US')} days at ${cmp(Math.round(pc))}/day avg since 1st short`:'ETA: need more samples';
+  const eta=v>=goal?'FINISHED!':pc>0?`ETA ~${Math.ceil((goal-v)/pc).toLocaleString('en-US')} days at ${cmp(Math.round(pc))}/day avg since posting started`:'ETA: need more samples';
   return`<div class="ln ${gk[0]}"><span class="lb2" style="color:${gk==='llc'?'#3a8cff':'#ff3a4d'}">${gk[0].toUpperCase()}</span><div class="bar" style="width:${(f*100).toFixed(2)}%"></div><span class="rn" style="left:${Math.max(2,f*100).toFixed(2)}%">▶</span><span class="tx">${v.toLocaleString('en-US')} / ${cmp(goal)} · ${(f*100).toFixed(1)}% · ${eta}</span></div>`}).join('')}</div>`).join('')}
 function spark(c){const r=GROUPS[c.group].rows[c.id];let cv=r.querySelector('canvas.spk');if(!cv){cv=document.createElement('canvas');cv.className='spk';cv.title='views gained, last 24h';r.insertBefore(cv,r.querySelector('.st'))}
  const W=90,H=30,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
