@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 138;
+window.LLC_VERSION = 139;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -18,6 +18,19 @@ window.LLC_CATEGORIES = [
 ];
 
 window.LLC_UPDATES = [
+  {
+    id: 'changball',
+    title: 'NEW GAME: Changball — 3D Pop-Art Comic Pinball Roguelike',
+    url: 'https://landrcy.github.io/changball/',
+    badge: 'V139 · NEW',
+    date: 'Dec 29',
+    accent: '#facc15',
+    notes: [
+      'Full 3D top-down cel-shaded Pop-Art Comic pinball table with crisp ink outlines, halftone playfield, comic starbursts & BAM!/POW!/ZAP! pop-ups',
+      'Features 5 chunky pop bumpers, slingshots, a 3D elevated orbit ramp, rapid-fire comic spinner gate, mystery Multiball kickout hole & 8-second Ball Save',
+      'Level up to draft 1 of 3 roguelike upgrades or 5 Custom Balls (Bomb, Splitter, Lightning, Giant Heavy, Magnet Save) as the table shifts through 5 pop-art color palettes',
+    ],
+  },
   {
     id: 'chang-royale',
     title: 'NEW GAME: Chang Royale — Paper & Ink Tactical Arena Battler',
@@ -275,6 +288,21 @@ window.LLC_UPDATES = [
 ];
 
 window.LLC_SITES = [
+  {
+    id: 'changball',
+    title: 'Changball',
+    url: 'https://landrcy.github.io/changball/',
+    category: 'games',
+    added: '2026-12-29',
+    pixel: false,
+    seed: 9104,
+    scene: 'pop-arcade',
+    rim: '#facc15',
+    glow: '#ff3b5c',
+    bg: '#1c2440',
+    accent2: '#38bdf8',
+    card: { kind: 'plaque', main: 'CHANGBALL!', sub: '3D COMIC PINBALL ROGUELIKE', font: 'sans', surface: 'dark' },
+  },
   // ---- Offline Arcade (20 zero-WiFi iPhone games precached in sw.js) ----
   {
     id: 'offline-slime',
