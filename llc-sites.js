@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 141;
+window.LLC_VERSION = 142;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'wick',
+    title: 'WICK',
+    url: 'https://landrcy.github.io/ai-jam/wick/',
+    category: 'ai-jam',
+    added: '2026-12-30',
+    pixel: true,
+    seed: 6012,
+    scene: 'pixel-world',
+    motif: 'wick',
+    rim: '#9bbc0f',
+    glow: '#8bac0f',
+    bg: '#0f380f',
+    accent2: '#306230',
+    card: { kind: 'plaque', main: 'WICK', sub: '1989 DMG ROGUELIKE', icon: 'cube', font: 'pixel', surface: 'dark' },
   },
   {
     id: 'bagatelle',

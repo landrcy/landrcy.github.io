@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WICK — 1989 DMG-01 Candlelight Micro-Roguelike</title>
+  <meta name="description" content="A 1989 Game Boy DMG-01 4-tone pixel-art candlelight stealth & tactics micro-roguelike. Your lantern wick is your clock, your shield, and your weapon." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="dmg-shell">
+    <header class="top-strip" aria-label="Game controls">
+      <div class="brand-left">
+        <span class="power-led" aria-hidden="true"></span>
+        <span class="brand-word">WICK</span>
+        <span id="mode-pill" class="mode-pill">DMG-01</span>
+      </div>
+
+      <div class="strip-actions">
+        <button id="btn-palette" class="strip-btn" type="button" title="Cycle 4-Tone Palette (C)">PAL</button>
+        <button id="btn-grid" class="strip-btn" type="button" title="Toggle LCD Dot Grid (G)">LCD</button>
+        <button id="btn-mute" class="strip-btn" type="button" title="Toggle Sound (M)">SFX</button>
+        <button id="btn-restart" class="strip-btn" type="button" title="Restart (R)">RST</button>
+      </div>
+    </header>
+
+    <main class="handheld-stage">
+      <!-- Left Cartridge Instruction Card (Desktop) -->
+      <aside class="side-card left-card" aria-label="Lantern rules and telemetry">
+        <div class="card-section">
+          <div class="card-title">LANTERN STATE</div>
+          <div class="stat-row"><span>Floor</span><strong id="side-floor">B1 / B5</strong></div>
+          <div class="stat-row"><span>Health</span><strong id="side-hp">4 / 4</strong></div>
+          <div class="stat-row"><span>Tallow Wax</span><strong id="side-wax">24 / 24</strong></div>
+          <div class="stat-row"><span>Wick</span><strong id="side-lit">LIT</strong></div>
+          <div class="stat-row"><span>Turn</span><strong id="side-turn">0</strong></div>
+          <div class="stat-row"><span>Gold</span><strong id="side-gold">0</strong></div>
+        </div>
+
+        <div class="card-section">
+          <div class="card-title">RELICS</div>
+          <div id="side-relics" class="relic-list">
+            <span class="relic-empty">None yet — find Altars on B2 &amp; B4.</span>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <div class="card-title">RECORDS</div>
+          <div class="stat-row"><span>Best Score</span><strong id="side-best">0</strong></div>
+          <div class="stat-row"><span>Deepest</span><strong id="side-deepest">B1</strong></div>
+          <div class="stat-row"><span>Daily Best</span><strong id="side-daily">0</strong></div>
+        </div>
+      </aside>
+
+      <!-- Authentic 160x144 Dot Matrix LCD Bezel -->
+      <section class="bezel-wrap" aria-label="Dot Matrix LCD Screen">
+        <div class="lcd-bezel">
+          <div class="bezel-header">
+            <span class="bezel-line"></span>
+            <span class="bezel-caption">DOT MATRIX WITH STEREO SOUND</span>
+            <span class="bezel-line"></span>
+          </div>
+
+          <div class="screen-housing">
+            <canvas id="game-canvas" width="160" height="144" aria-label="WICK 160x144 Pixel Art Crypt"></canvas>
+            <div id="lcd-grid" class="lcd-grid" aria-hidden="true"></div>
+          </div>
+
+          <div class="bezel-footer">
+            <span id="status-log" class="status-log" role="status" aria-live="polite">DESCEND TO B5 · CLAIM THE SUN-TALLOW</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Cartridge Field Guide (Desktop) -->
+      <aside class="side-card right-card" aria-label="Controls and field guide">
+        <div class="card-section">
+          <div class="card-title">CONTROLS</div>
+          <ul class="key-list">
+            <li><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move &amp; Bump Attack</li>
+            <li><kbd>Space</kbd> / <kbd>Z</kbd> <strong>FLARE</strong> (3 Wax · 4-way fire)</li>
+            <li><kbd>X</kbd> / <kbd>Shift</kbd> <strong>SNUFF</strong> (toggle dark stealth)</li>
+            <li><kbd>.</kbd> / <kbd>E</kbd> Wait 1 turn</li>
+            <li><kbd>C</kbd> Palette · <kbd>G</kbd> LCD Grid · <kbd>M</kbd> Mute</li>
+          </ul>
+        </div>
+
+        <div class="card-section">
+          <div class="card-title">CRYPT TACTICS</div>
+          <ul class="tip-list">
+            <li><strong>Lit Braziers</strong> refill <strong>+6 Wax</strong> and scorch nearby Shade Moths.</li>
+            <li><strong>Snuff your wick</strong> to save wax and slip past patrolling <strong>Iron Knights</strong>.</li>
+            <li>Bump <strong>Oil Casks</strong> to shove them, then <strong>FLARE</strong> for a cross blast!</li>
+            <li>Watch for <strong>!</strong> telegraphs before Knights &amp; Gargoyles strike.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Tactile Game Boy Handheld Controls (Shown on Mobile & Compact Screens) -->
+    <footer class="handheld-pad" aria-label="Handheld touch controls">
+      <div class="dpad" aria-label="Directional pad">
+        <button id="pad-up" class="dpad-btn up" type="button" aria-label="Move Up">▲</button>
+        <button id="pad-left" class="dpad-btn left" type="button" aria-label="Move Left">◀</button>
+        <button id="pad-wait" class="dpad-btn center" type="button" aria-label="Wait Turn">·</button>
+        <button id="pad-right" class="dpad-btn right" type="button" aria-label="Move Right">▶</button>
+        <button id="pad-down" class="dpad-btn down" type="button" aria-label="Move Down">▼</button>
+      </div>
+
+      <div class="ab-cluster" aria-label="Action buttons">
+        <div class="ab-item">
+          <button id="pad-b" class="ab-btn b-btn" type="button" aria-label="Snuff Lantern">B</button>
+          <span class="ab-label">SNUFF</span>
+        </div>
+        <div class="ab-item a-offset">
+          <button id="pad-a" class="ab-btn a-btn" type="button" aria-label="Lantern Flare">A</button>
+          <span class="ab-label">FLARE</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
