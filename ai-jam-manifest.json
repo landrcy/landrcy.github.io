@@ -292,6 +292,25 @@
       ],
       "summary": "Descend 5+ procedurally generated 13x9 catacomb floors in authentic 160x144 DMG-01 4-tone pixel art: your lantern wick is your clock, light source, and weapon. Snuff your flame to slip unseen past patrolling Iron Knights, unleash 4-way Lantern Flares to scorch Shade Moths and chain-detonate shoveable Oil Casks, light Braziers, and claim Relic Altar blessings.",
       "seed": 6012
+    },
+    {
+      "slug": "carillon",
+      "title": "CARILLON",
+      "url": "https://landrcy.github.io/carillon/",
+      "repo": "https://github.com/landrcy/carillon",
+      "added": "2026-12-31",
+      "dimension": "2D",
+      "genre": "Playable Musical Rhythm Performance & Mechanical Drum-Pinning Sequencer Puzzle",
+      "artDirection": "1658 Prussian Cyanotype Architectural Blueprint & Hammered Cast-Bronze (#081830-#143c73 Blueprint Drafting Grid, Chalk-White Elevation Lines, Gleaming Bronze Bells & Brass Drum Pegs)",
+      "scope": "Finale Bonus Sprint — 5 Live Peal Scores + Daily Peal, 5 Speeltrommel Commissions & Free 16-Step Composer",
+      "researchTopics": [
+        "17th-century Bruges & Delft Nieuwe Kerk Flemish carillon bells and mechanical speeltrommel brass pinning drums",
+        "Authentic 5-partial Flemish cast-bronze tuning (0.5x hum, 1.0x prime, 1.2x minor-third tierce, 1.5x quint, 2.0x nominal) with procedural stone-belfry ConvolverNode reverb",
+        "Prussian cyanotype architectural drafting color theory and elevation linework",
+        "Damped bell pendulum physics, Euclidean polyrhythm generation, and tight Web Audio rhythm timing"
+      ],
+      "summary": "Ring six swinging cast-bronze Flemish bells across 5 Live Peal scores + Daily Peal, restore 5 rotating 16-step speeltrommel pinning drum blueprints by placing brass pegs and unscrewing detuned rusty pegs, or compose your own Euclidean carillon loops in D Dorian, C Lydian, and Hirajoshi tunings.",
+      "seed": 6013
     }
   ],
   "expansions": [],

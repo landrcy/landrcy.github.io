@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 142;
+window.LLC_VERSION = 143;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'carillon',
+    title: 'CARILLON',
+    url: 'https://landrcy.github.io/carillon/',
+    category: 'ai-jam',
+    added: '2026-12-31',
+    pixel: false,
+    seed: 6013,
+    scene: 'studio-wave',
+    motif: 'carillon',
+    rim: '#f8d486',
+    glow: '#3b82d6',
+    bg: '#091d3a',
+    accent2: '#ff6b52',
+    card: { kind: 'plaque', main: 'CARILLON', sub: '1658 BELFRY RHYTHM', icon: 'rings', font: 'serif', surface: 'dark' },
   },
   {
     id: 'wick',
