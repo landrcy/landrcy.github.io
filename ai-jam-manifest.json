@@ -311,6 +311,25 @@
       ],
       "summary": "Ring six swinging cast-bronze Flemish bells across 5 Live Peal scores + Daily Peal, restore 5 rotating 16-step speeltrommel pinning drum blueprints by placing brass pegs and unscrewing detuned rusty pegs, or compose your own Euclidean carillon loops in D Dorian, C Lydian, and Hirajoshi tunings.",
       "seed": 6013
+    },
+    {
+      "slug": "trapeze",
+      "title": "TRAPEZE",
+      "url": "https://landrcy.github.io/ai-jam/trapeze/",
+      "repo": "https://github.com/landrcy/landrcy.github.io/tree/main/ai-jam/trapeze",
+      "added": "2026-12-31",
+      "dimension": "2D",
+      "genre": "Precision 2D Kinetic Pendulum-Swing & Ballistic Acrobat Arcade",
+      "artDirection": "1926 Montmartre Art-Deco Risograph Lithograph Poster (Warm Cream Rag Paper #f6eee0, Vermilion Marquee Stripes #d4412b, French Cobalt #1d3c6a, Diagonal Ochre Spotlights #e5a328)",
+      "scope": "Tight Pure Gem — 5 Escalating Big-Top Acts, Daily Show & Best-Run Ghost Acrobat",
+      "researchTopics": [
+        "Non-linear 2D pendulum rope constraint projection, tangential velocity preservation, and bottom-arc acrobat pump torque",
+        "1920s French Montmartre Cirque d'Hiver Art-Deco circus poster palettes and Risograph paper grain",
+        "Precision kinetic movement game feel: forgiving forward grab halo, golden apex release hitstop, mid-air 360-degree tuck flips, and best-run ghost replay",
+        "1926 Parisian salon Web Audio: upright double-bass plucks, muted jazz brass triads, tissue-paper hoop bursts, and canvas trampoline drum thumps"
+      ],
+      "summary": "Swing across a sunlit 1926 Montmartre big-top tent with true pendulum rope physics: catch overhead brass rigging bars, release in the golden apex cone for brass fanfare and x8 Flow chains, burst tissue-paper star hoops, chain mid-air tuck flips, bounce off canvas trampolines, and race your own Best-Run Ghost Acrobat.",
+      "seed": 6014
     }
   ],
   "expansions": [],

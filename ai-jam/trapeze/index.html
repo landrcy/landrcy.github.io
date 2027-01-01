@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRAPEZE — 1926 Montmartre Big-Top Acrobat</title>
+  <meta name="description" content="A 1926 Montmartre Art-Deco Risograph flying-trapeze pendulum physics game. Hold to catch brass rigging bars, release at the golden apex, burst paper hoops, and chain mid-air flips." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="cirque-shell">
+    <!-- Minimal Editorial Header Bar -->
+    <header class="cirque-header" aria-label="Score and controls">
+      <div class="brand-block">
+        <span class="year-stamp">1926</span>
+        <span class="brand-name">TRAPEZE</span>
+        <span id="act-badge" class="act-badge">ACT I · MATINÉE</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-cell">
+          <span class="hud-k">SCORE</span>
+          <span id="hud-score" class="hud-v">0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-k">DIST</span>
+          <span id="hud-dist" class="hud-v">0m</span>
+        </div>
+        <div class="hud-cell accent">
+          <span class="hud-k">FLOW</span>
+          <span id="hud-mult" class="hud-v">×1</span>
+        </div>
+      </div>
+
+      <div class="hdr-actions">
+        <button id="btn-mute" class="hdr-btn" type="button" title="Mute Audio (M)" aria-label="Toggle Sound">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="btn-pause" class="hdr-btn" type="button" title="Pause (P)" aria-label="Pause">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>
+        </button>
+        <button id="btn-restart" class="hdr-btn" type="button" title="Restart (R)" aria-label="Restart">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Bleed Big-Top Risograph Stage -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" aria-label="1926 Montmartre Flying Trapeze Arena"></canvas>
+
+      <!-- Subtle floating hint pill at bottom of canvas on desktop -->
+      <div id="live-hint" class="live-hint hidden">HOLD <strong>SPACE / CLICK</strong> TO SWING · RELEASE AT APEX · <strong>W / ↑</strong> TUCK FLIP</div>
+
+      <!-- Title Poster Card -->
+      <div id="title-overlay" class="poster-modal">
+        <div class="poster-card">
+          <div class="poster-banner">CIRQUE D'HIVER · MONTMARTRE · 1926</div>
+          <h1 class="poster-title">TRAPEZE</h1>
+          <p class="poster-copy">Catch the brass rigging bars, swing with true pendulum momentum, release at the golden apex to burst paper hoops, and chain mid-air flips across the big top.</p>
+          <div class="poster-ctas">
+            <button id="btn-play-tour" class="cta-primary" type="button">PLAY BIG-TOP TOUR</button>
+            <button id="btn-play-daily" class="cta-secondary" type="button">DAILY SHOW</button>
+          </div>
+          <div class="poster-records">
+            <span>Tour Best: <strong id="rec-tour">0</strong></span>
+            <span>Daily Best: <strong id="rec-daily">0</strong></span>
+          </div>
+          <div class="poster-keys">
+            <span><strong>Hold Space / Touch</strong> Swing</span>
+            <span><strong>Release</strong> Launch</span>
+            <span><strong>W / ↑</strong> Flip</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Card -->
+      <div id="pause-overlay" class="poster-modal hidden">
+        <div class="poster-card compact">
+          <div class="poster-banner">INTERMISSION</div>
+          <h2 class="poster-sub-title">ACT PAUSED</h2>
+          <div class="poster-ctas">
+            <button id="btn-resume" class="cta-primary" type="button">RESUME ACT</button>
+            <button id="btn-menu" class="cta-secondary" type="button">MAIN POSTER</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curtain Call / Game Over Card -->
+      <div id="end-overlay" class="poster-modal hidden">
+        <div class="poster-card">
+          <div id="end-banner" class="poster-banner">CURTAIN CALL</div>
+          <h2 id="end-heading" class="poster-sub-title">BRAVO!</h2>
+          <div id="end-score" class="end-score">0</div>
+          <div id="end-stats" class="end-stats"></div>
+          <div class="poster-ctas">
+            <button id="btn-retry" class="cta-primary" type="button">ENCORE (SPACE / R)</button>
+            <button id="btn-end-menu" class="cta-secondary" type="button">MAIN POSTER</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Touch Action Footer (Hidden on Wide Desktop) -->
+    <footer class="mobile-bar" aria-label="Touch acrobat controls">
+      <button id="mob-swing" class="mob-btn swing-btn" type="button">HOLD TO SWING · RELEASE TO FLY</button>
+      <button id="mob-flip" class="mob-btn flip-btn" type="button">↻ FLIP</button>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

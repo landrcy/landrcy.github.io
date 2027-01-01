@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 143;
+window.LLC_VERSION = 144;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,23 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'trapeze',
+    title: 'TRAPEZE',
+    url: 'https://landrcy.github.io/ai-jam/trapeze/',
+    category: 'ai-jam',
+    added: '2026-12-31',
+    pixel: false,
+    light: true,
+    seed: 6014,
+    scene: 'editorial-paper',
+    motif: 'trapeze',
+    rim: '#d4412b',
+    glow: '#e5a328',
+    bg: '#f6eee0',
+    accent2: '#1d3c6a',
+    card: { kind: 'plaque', main: 'TRAPEZE', sub: '1926 BIG-TOP SWING', icon: 'origami', font: 'serif', surface: 'light' },
   },
   {
     id: 'carillon',
