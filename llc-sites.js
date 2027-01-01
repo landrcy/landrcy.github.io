@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 144;
+window.LLC_VERSION = 145;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,22 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'caliber',
+    title: 'CALIBER',
+    url: 'https://landrcy.github.io/caliber/',
+    category: 'ai-jam',
+    added: '2026-12-31',
+    pixel: false,
+    seed: 6015,
+    scene: 'math-graph',
+    motif: 'caliber',
+    rim: '#f2cf7e',
+    glow: '#cf3d63',
+    bg: '#18171d',
+    accent2: '#6aa2e0',
+    card: { kind: 'plaque', main: 'CALIBER', sub: '1761 CHRONOMETER', icon: 'gem', font: 'serif', surface: 'dark' },
   },
   {
     id: 'trapeze',

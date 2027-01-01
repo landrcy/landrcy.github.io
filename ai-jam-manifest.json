@@ -330,6 +330,25 @@
       ],
       "summary": "Swing across a sunlit 1926 Montmartre big-top tent with true pendulum rope physics: catch overhead brass rigging bars, release in the golden apex cone for brass fanfare and x8 Flow chains, burst tissue-paper star hoops, chain mid-air tuck flips, bounce off canvas trampolines, and race your own Best-Run Ghost Acrobat.",
       "seed": 6014
+    },
+    {
+      "slug": "caliber",
+      "title": "CALIBER",
+      "url": "https://landrcy.github.io/caliber/",
+      "repo": "https://github.com/landrcy/caliber",
+      "added": "2026-12-31",
+      "dimension": "2D",
+      "genre": "Precision Horological Gear-Train & Compound Coaxial Escapement Automation Puzzle",
+      "artDirection": "1761 John Harrison H4 Marine Chronometer Bench (Brushed Gunmetal Swiss Perlage Stippling, Gilded Brass Lower Plate, Brushed Silver Upper Bridge, Crimson Ruby Jewel Bearings, Heat-Blued Steel Screws & Emerald Lock Rings)",
+      "scope": "New Year's Eve Finale Bonus Sprint — 8 Mathematically Verified Chronometer Commissions (I-VIII) + Free Horology Sandbox",
+      "researchTopics": [
+        "1761 John Harrison H4 Marine Chronometer ruby jewel bearings, brass/silver dual-plate movement architecture & heat-blued steel screws",
+        "2D involute spur gear meshing geometry (center distance d = r1 + r2) and exact tooth-to-valley angular phase alignment",
+        "Compound coaxial gear-train ratio multiplication across stacked Lower Brass and Upper Silver plates with real kinematic jam detection",
+        "Web Audio mechanical Swiss lever escapement tick-tock impulse synthesis, brass/silver seating clicks, and Westminster repeater certification chimes"
+      ],
+      "summary": "Assemble precision involute gilded-brass wheels and coaxial brushed-silver bridge pinions across ruby jewel bearings on a 1761 marine chronometer movement plate. Master spin-direction reversal, 3:1 overdrive, dual-plate compound ratios, split-dial trains, and John Harrison's 3-dial H4 chronometer across 8 par-graded commissions plus a Free Horology Sandbox.",
+      "seed": 6015
     }
   ],
   "expansions": [],
