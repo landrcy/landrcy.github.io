@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 146;
+window.LLC_VERSION = 147;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,23 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'ai-jam-reel',
+    title: 'AI Game Jam Showcase Reel',
+    url: 'https://landrcy.github.io/ai-jam/showcase-reel/',
+    category: 'ai-jam',
+    featured: true,
+    added: '2027-01-01',
+    pixel: false,
+    seed: 6017,
+    scene: 'studio-wave',
+    motif: 'showcase-reel',
+    rim: '#f2cf7e',
+    glow: '#e4563e',
+    bg: '#100f15',
+    accent2: '#58ce94',
+    card: { kind: 'plaque', main: 'SHOWCASE REEL', sub: '16 GAMES · 1080P VIDEO', icon: 'fx', font: 'serif', surface: 'dark' },
   },
   {
     id: 'kintsugi',

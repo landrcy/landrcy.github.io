@@ -371,6 +371,16 @@
     }
   ],
   "expansions": [],
+  "showcaseVideo": {
+    "title": "Two Week AI Game Jam — Official 1080p Showcase Reel",
+    "url": "https://landrcy.github.io/ai-jam/showcase-reel/",
+    "repo": "https://github.com/landrcy/landrcy.github.io/tree/main/ai-jam/showcase-reel",
+    "added": "2027-01-01",
+    "durationSeconds": 75.0,
+    "resolution": "1920x1080@30fps",
+    "gamesFeatured": 16,
+    "seed": 6017
+  },
   "pendingLocalGames": [],
   "unpushedAutomationRepos": [
     "overprint",

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Two Week AI Game Jam — Official Showcase Reel</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="theater-shell">
+    <header class="theater-header">
+      <div class="brand-cluster">
+        <span class="archive-stamp">DEC 19, 2026 — JAN 1, 2027</span>
+        <h1 class="theater-title">Two Week AI Game Jam</h1>
+      </div>
+      <div class="header-actions">
+        <a class="nav-pill" href="https://landrcy.github.io/" target="_blank" rel="noopener">Open LLC Hub</a>
+        <a class="nav-pill gold" href="./showcase.mp4" download="two-week-ai-game-jam-showcase.mp4">Download MP4</a>
+      </div>
+    </header>
+
+    <main class="theater-main">
+      <section class="cinema-stage" aria-label="Showcase Video Player">
+        <div class="video-frame">
+          <video id="reel-video" controls playsinline preload="metadata" poster="./poster.jpg">
+            <source src="./showcase.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="now-playing-bar">
+          <div class="np-left">
+            <span class="np-eyebrow" id="np-eyebrow">SHOWCASE REEL · 1080P · 75s</span>
+            <strong class="np-title" id="np-title">16 Original Autonomous 2D Web Games</strong>
+          </div>
+          <div class="np-right">
+            <a id="np-play-link" class="play-now-btn hidden" href="#" target="_blank" rel="noopener">Play Game</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapters-section" aria-label="Interactive Game Chapters">
+        <div class="section-head">
+          <h2>Interactive Chapters — Click to Jump or Play Live</h2>
+          <div class="quick-jumps">
+            <button type="button" class="jump-chip" data-time="0">Title Open</button>
+            <button type="button" class="jump-chip" data-time="60.5">4×4 Mosaic</button>
+            <button type="button" class="jump-chip" data-time="64.25">Hub Tour</button>
+            <button type="button" class="jump-chip" data-time="68.5">Finale</button>
+          </div>
+        </div>
+
+        <div class="chapter-grid" id="chapter-grid"></div>
+      </section>
+    </main>
+
+    <footer class="theater-footer">
+      <span>Welcome back, Landry · 16 original 2D web games built &amp; shipped live for the Two Week AI Game Jam</span>
+      <a href="https://landrcy.github.io/" target="_blank" rel="noopener">landrcy.github.io</a>
+    </footer>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      { idx: 'I',    day: 'Dec 19', time: 4.5,  title: 'ALEMBIC',    sub: 'Thermal Falling-Sand Alchemy · Pixel Art',         accent: '#e8a838', url: 'https://landrcy.github.io/alembic/' },
+      { idx: 'II',   day: 'Dec 25', time: 8.0,  title: 'PORTOLAN',   sub: '1311 Illuminated Vellum Sailing & Echolocation',   accent: '#d04830', url: 'https://landrcy.github.io/portolan/' },
+      { idx: 'III',  day: 'Dec 26', time: 11.5, title: 'FULCRUM',    sub: '1923 Bauhaus Zero-RNG Push Micro-Tactics',         accent: '#de3e30', url: 'https://landrcy.github.io/fulcrum/' },
+      { idx: 'IV',   day: 'Dec 26', time: 15.0, title: 'FORMICARY',  sub: 'Storybook Gouache Ant Colony Pheromone Sim',       accent: '#76b266', url: 'https://landrcy.github.io/formicary/' },
+      { idx: 'V',    day: 'Dec 26', time: 18.5, title: 'HADAL',      sub: '1960 Trieste P1 Phosphor CRT Sonar Descent',       accent: '#48e884', url: 'https://landrcy.github.io/hadal/' },
+      { idx: 'VI',   day: 'Dec 26', time: 22.0, title: 'SPARKGAP',   sub: '1912 Marconi Wireless & RDF Triangulation',        accent: '#e6b858', url: 'https://landrcy.github.io/ai-jam/sparkgap/' },
+      { idx: 'VII',  day: 'Dec 26', time: 25.5, title: 'HANABI',     sub: '1858 Ukiyo-e Sumida Fireworks Apogee Arcade',      accent: '#f46c4a', url: 'https://landrcy.github.io/hanabi/' },
+      { idx: 'VIII', day: 'Dec 27', time: 29.0, title: 'SWITCHYARD', sub: '1954 Swiss Alpine 16-Bit Pixel Signal Box',        accent: '#e04840', url: 'https://landrcy.github.io/ai-jam/switchyard/' },
+      { idx: 'IX',   day: 'Dec 27', time: 32.5, title: 'ROSETTE',    sub: 'Chartres Gothic Stained-Glass Hex Optics',         accent: '#6aa8f5', url: 'https://landrcy.github.io/rosette/' },
+      { idx: 'X',    day: 'Dec 28', time: 36.0, title: 'THERMAL',    sub: '1934 Wasserkuppe Sailplane Cloud-Street Soaring',  accent: '#e4563e', url: 'https://landrcy.github.io/ai-jam/thermal/' },
+      { idx: 'XI',   day: 'Dec 29', time: 39.5, title: 'BAGATELLE',  sub: '1819 Parisian Mahogany Pin-Table & Fitting Draft', accent: '#58ce94', url: 'https://landrcy.github.io/bagatelle/' },
+      { idx: 'XII',  day: 'Dec 30', time: 43.0, title: 'WICK',       sub: '1989 Game Boy DMG-01 Candlelight Stealth Rogue',   accent: '#9bbc0f', url: 'https://landrcy.github.io/ai-jam/wick/' },
+      { idx: 'XIII', day: 'Dec 31', time: 46.5, title: 'CARILLON',   sub: '1658 Prussian Cyanotype Bronze Bell Sequencer',    accent: '#f4cc76', url: 'https://landrcy.github.io/carillon/' },
+      { idx: 'XIV',  day: 'Dec 31', time: 50.0, title: 'TRAPEZE',    sub: '1926 Montmartre Art-Deco Flying-Trapeze Arcade',   accent: '#e5a328', url: 'https://landrcy.github.io/ai-jam/trapeze/' },
+      { idx: 'XV',   day: 'Dec 31', time: 53.5, title: 'CALIBER',    sub: '1761 Marine Chronometer Coaxial Gear-Train',       accent: '#f2cf7e', url: 'https://landrcy.github.io/caliber/' },
+      { idx: 'XVI',  day: 'Jan 1',  time: 57.0, title: 'KINTSUGI',   sub: 'Kyoto Stoneware Dicebuilder · 24k Gold Seams',     accent: '#e2ac44', url: 'https://landrcy.github.io/kintsugi/' },
+    ];
+
+    const video = document.getElementById('reel-video');
+    const grid = document.getElementById('chapter-grid');
+    const npEyebrow = document.getElementById('np-eyebrow');
+    const npTitle = document.getElementById('np-title');
+    const npPlayLink = document.getElementById('np-play-link');
+
+    function fmtTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${String(sec).padStart(2, '0')}`;
+    }
+
+    const cards = CHAPTERS.map((ch, i) => {
+      const card = document.createElement('div');
+      card.className = 'chapter-card';
+      card.style.setProperty('--acc', ch.accent);
+      card.innerHTML = `
+        <button type="button" class="chapter-jump" aria-label="Jump to ${ch.title}">
+          <div class="ch-top">
+            <span class="ch-idx">ENTRY ${ch.idx} · ${ch.day}</span>
+            <span class="ch-time">${fmtTime(ch.time)}</span>
+          </div>
+          <div class="ch-title">${ch.title}</div>
+          <div class="ch-sub">${ch.sub}</div>
+        </button>
+        <a class="ch-play" href="${ch.url}" target="_blank" rel="noopener">Play Live</a>
+      `;
+      card.querySelector('.chapter-jump').addEventListener('click', () => {
+        video.currentTime = ch.time + 0.05;
+        video.play().catch(() => {});
+      });
+      grid.appendChild(card);
+      return card;
+    });
+
+    document.querySelectorAll('.jump-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        video.currentTime = parseFloat(btn.dataset.time) || 0;
+        video.play().catch(() => {});
+      });
+    });
+
+    function syncActiveChapter() {
+      const t = video.currentTime;
+      let activeIdx = -1;
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        if (t >= CHAPTERS[i].time && t < CHAPTERS[i].time + 3.5) {
+          activeIdx = i;
+          break;
+        }
+      }
+      cards.forEach((c, i) => c.classList.toggle('active', i === activeIdx));
+
+      if (activeIdx >= 0) {
+        const ch = CHAPTERS[activeIdx];
+        npEyebrow.textContent = `ENTRY ${ch.idx} · ${ch.day.toUpperCase()} · ${fmtTime(ch.time)}`;
+        npTitle.textContent = `${ch.title} — ${ch.sub}`;
+        npPlayLink.href = ch.url;
+        npPlayLink.textContent = `Play ${ch.title}`;
+        npPlayLink.classList.remove('hidden');
+      } else if (t >= 60.5 && t < 64.25) {
+        npEyebrow.textContent = '1:00 · SIMULTANEOUS 4×4 MOSAIC';
+        npTitle.textContent = 'All 16 Original Games Playing Live Together';
+        npPlayLink.classList.add('hidden');
+      } else if (t >= 64.25 && t < 68.5) {
+        npEyebrow.textContent = '1:04 · LANDRCY.GITHUB.IO';
+        npTitle.textContent = 'AI Game Jam Dimensional Rift Gallery';
+        npPlayLink.href = 'https://landrcy.github.io/';
+        npPlayLink.textContent = 'Open Hub';
+        npPlayLink.classList.remove('hidden');
+      } else if (t >= 68.5) {
+        npEyebrow.textContent = '1:08 · FINALE';
+        npTitle.textContent = 'Welcome Back, Landry!';
+        npPlayLink.href = 'https://landrcy.github.io/';
+        npPlayLink.textContent = 'Open Hub';
+        npPlayLink.classList.remove('hidden');
+      } else {
+        npEyebrow.textContent = 'SHOWCASE REEL · 1080P · 75s';
+        npTitle.textContent = '16 Original Autonomous 2D Web Games';
+        npPlayLink.classList.add('hidden');
+      }
+    }
+
+    video.addEventListener('timeupdate', syncActiveChapter);
+    video.addEventListener('seeked', syncActiveChapter);
+  </script>
+</body>
+</html>
