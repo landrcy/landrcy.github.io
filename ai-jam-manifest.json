@@ -349,6 +349,25 @@
       ],
       "summary": "Assemble precision involute gilded-brass wheels and coaxial brushed-silver bridge pinions across ruby jewel bearings on a 1761 marine chronometer movement plate. Master spin-direction reversal, 3:1 overdrive, dual-plate compound ratios, split-dial trains, and John Harrison's 3-dial H4 chronometer across 8 par-graded commissions plus a Free Horology Sandbox.",
       "seed": 6015
+    },
+    {
+      "slug": "kintsugi",
+      "title": "KINTSUGI",
+      "url": "https://landrcy.github.io/kintsugi/",
+      "repo": "https://github.com/landrcy/kintsugi",
+      "added": "2027-01-01",
+      "dimension": "2D",
+      "genre": "Tactile Push-Your-Luck Ceramic Dicebuilder & Glaze-Firing Roguelite",
+      "artDirection": "16th-Century Kyoto Stoneware Ceramic Studio (Warm Daylight Raw Linen #efe7da, Celadon Seiji Jade #5a8a78, Sometsuke Cobalt #23477c, 24k Maki-e Urushi Gold Seams #c98e22, Raku Ember Vermilion #c44127, Hand-Thrown Chawan & Split-Gold Typography)",
+      "scope": "New Year's Day Finale Bonus Sprint — 6 Imperial Tea Commissions + Endless Master Kiln, Daily Seed Kiln, Die-Face Carving & 8 Synergy Kiln Charms",
+      "researchTopics": [
+        "16th-century Japanese kintsugi urushi lacquer repair, gold maki-e dusting & raku thermal-shock crackle glazing",
+        "Celadon (seiji) and Arita sometsuke cobalt-blue porcelain chawan tea bowl palettes and hand-thrown pottery profiles",
+        "Roguelite dicebuilder risk-reward design (Balatro / Slice & Dice): live firing preview, intentional thermal-shock cracking, Gold Seam multipliers, custom die-face carving & synergy charms",
+        "Procedural Web Audio glazed porcelain dice clicks, hollow bamboo shishi-odoshi knocks, ceramic fracture snaps, and Japanese In-Sen pentatonic koto plucks"
+      ],
+      "summary": "Roll five carved ceramic dice to fire heirloom stoneware tea bowls across six Imperial Commissions. Push kiln heat past 85 degrees to fracture your live porcelain vessel on canvas, then pour molten 24k gold lacquer along the cracks to transform breaks into permanent +1.5x Gold Seams, trigger Live Kintsugi surges, carve Master Tier-II die faces, and draft synergy Kiln Charms.",
+      "seed": 6016
     }
   ],
   "expansions": [],

@@ -5,7 +5,7 @@
    (featured at top, quizzes at bottom of Games); /newest/ sorts newest-first.
    ========================================================================== */
 
-window.LLC_VERSION = 145;
+window.LLC_VERSION = 146;
 
 window.LLC_CATEGORIES = [
   { id: 'games', title: 'Games' },
@@ -618,6 +618,23 @@ window.LLC_SITES = [
     bg: '#120e12',
     accent2: '#60a5fa',
     card: { kind: 'plaque', main: 'Pocket Mines', sub: 'OFFLINE · MINESWEEPER', icon: 'oa-mine', font: 'sans', surface: 'dark' },
+  },
+  {
+    id: 'kintsugi',
+    title: 'KINTSUGI',
+    url: 'https://landrcy.github.io/kintsugi/',
+    category: 'ai-jam',
+    added: '2027-01-01',
+    pixel: false,
+    light: true,
+    seed: 6016,
+    scene: 'editorial-paper',
+    motif: 'kintsugi',
+    rim: '#c98e22',
+    glow: '#5a8a78',
+    bg: '#efe7da',
+    accent2: '#c44127',
+    card: { kind: 'plaque', main: 'KINTSUGI', sub: 'GOLD-SEAM DICEBUILDER', icon: 'seal', font: 'serif', surface: 'light' },
   },
   {
     id: 'caliber',
